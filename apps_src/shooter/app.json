@@ -1,0 +1,12 @@
+{
+  "id": "shooter",
+  "name": {"zh": "飛機射擊", "en": "Plane Shooter"},
+  "category": "games",
+  "tagline": {"zh": "左右閃躲，自動開火，擊落敵機", "en": "Steer left and right, auto-fire"},
+  "intro": {"zh": "你的飛機會自動連續射擊，用方向鍵左右移動，擊落從上面掉下來的敵機。擊落越多分數越高、敵機越快。被撞到或讓敵機漏掉都會扣血，3 條命用完遊戲結束。螢幕一秒更新約兩次，所以遊戲是一步一步走的。"},
+  "keys": [["← / → 或 A / D", "左右移動"], ["Space", "遊戲結束後重新開始"], ["Esc", "離開"]],
+  "notes": {"zh": "不需要網路。"},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "bmp", "shots": ["1_start.bmp", "2_fight.bmp", "4_over.bmp"]}
+}

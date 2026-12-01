@@ -1,0 +1,12 @@
+{
+  "id": "cat",
+  "name": {"zh": "數位貓咪", "en": "Digital Cat"},
+  "category": "pets",
+  "tagline": {"zh": "摸頭、餵食、摸肚、摸下巴，看心情值變化", "en": "Pat, feed, rub the belly and scratch the chin"},
+  "intro": {"zh": "一隻像素貓住在鍵盤螢幕上，上方顯示心情值（0–100），右下是飽食度。按鍵後螢幕會出現一隻手在對應位置，3 秒後回到平常的樣子。心情會慢慢下降，餓了掉更快；超過 2 分鐘沒理牠，或心情太低，貓就會生氣、哈氣，要多摸幾次才哄得好。摸肚子有風險，心情不好時可能被咬。離開太久再回來，貓會是不高興的。"},
+  "keys": [["F9", "摸頭"], ["F10", "給吃（太飽會拒絕）"], ["F11", "摸肚（可能被咬）"], ["F12", "摸下巴"], ["Ctrl+Alt+Q", "離開"]],
+  "notes": {"zh": "F9–F12 執行時會被攔截。心情與飽食度會存檔。"},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["cat_pat.png", "cat_eat.png", "cat_angry.png"]}
+}

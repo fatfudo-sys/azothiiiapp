@@ -1,0 +1,42 @@
+# AZOTH Store
+
+ROG AZOTH II 鍵盤螢幕（160×86）的小程式商店：看截圖、讀介紹、一鍵執行、自動更新。
+
+- 商店網頁（GitHub Pages）：<https://fatfudo-sys.github.io/azothiiiapp/>
+- 目前上架 11 個程式：股價看盤、即時新聞、番茄鐘、七日天氣、飛機射擊、打字測速、按鍵顯示、寵物小雞、Omni 養成遊戲、恐龍跳、數位貓咪。
+
+## 使用方式
+
+網頁不能直接執行你電腦上的程式，所以要在電腦上執行一個很小的「啟動器」（只監聽 `127.0.0.1`）。
+
+1. 電腦需要 **Python 3.8+** 和 **ROG MCP Service**，並把鍵盤螢幕切到 **Custom Widget** 模式。
+2. 下載 [`launcher/azoth_launcher.py`](launcher/azoth_launcher.py)，執行：
+   ```
+   python azoth_launcher.py
+   ```
+   想開機自動啟動：`python azoth_launcher.py --autostart on`（關閉用 `off`）。
+3. 用 Chrome / Edge / Firefox 打開商店網頁，按「安裝並執行」。同一時間只會執行一個程式，因為它們都要使用螢幕。
+
+## 自動更新
+
+啟動器開啟時和之後每 6 小時會讀一次 `catalog.json`，把已安裝程式的新版本下載好（保留上一版當備份）。正在執行的程式不會被打斷，新版在下一次啟動時生效。
+
+## 安全設計
+
+- 啟動器只綁定 `127.0.0.1`，只接受商店網頁（以及本機 `localhost` 測試）的請求，並檢查 `Origin` 與 `Host`。
+- 程式只從目錄所在的主機以 https 下載，並且 sha256 與大小必須和 `catalog.json` 相符才會安裝。
+- 程式以 `python -I` 執行；存檔放在 `%LOCALAPPDATA%\AzothStore\data\<程式>\`。
+- 因為這是公開倉庫，任何能推送到這個倉庫的人都能讓安裝者執行新程式碼：請替帳號開啟雙重驗證，並對 `main` 設定分支保護。
+
+## 新增或更新程式（維護者）
+
+1. 修改或新增 `apps_src/<id>/app.py` 與 `apps_src/<id>/app.json`，更新 `version`。
+2. `python -I tools/build_catalog.py`：產生截圖、sha256、`docs/catalog.json`，並檢查有沒有個人資訊（Email、`C:\Users\<名稱>`、`tools/privacy_terms.local.txt` 內的字詞）。
+3. 提交並推送。GitHub Pages 設定為「Deploy from a branch → `main` → `/docs`」。
+
+每個程式需支援 `--preview`（見 `app.json` 的 `preview` 欄位），建置時用它來產生截圖。
+
+## 注意
+
+- 鍵盤螢幕一秒只更新約兩次，所以動作類程式採回合制。
+- 程式內的 ROG、Omni 等名稱與角色屬於其權利人，使用前請確認可公開。

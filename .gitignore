@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+tools/privacy_terms.local.txt
+*_save.json

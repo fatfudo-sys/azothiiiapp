@@ -1,0 +1,12 @@
+{
+  "id": "chicken",
+  "name": {"zh": "寵物小雞", "en": "Pet Chicken"},
+  "category": "pets",
+  "tagline": {"zh": "你每按一個鍵，就餵小雞一顆飼料", "en": "Every key you press feeds the chicken"},
+  "intro": {"zh": "小雞住在鍵盤螢幕上。你每按一個鍵就會掉一顆飼料，小雞會走過去吃，吃 6 顆就生一顆蛋（左上蛋數）。右上是食物量，會慢慢減少；超過一分鐘沒打字，小雞就會睡著。蛋數和食物量會存檔，下次開啟小雞還在。"},
+  "keys": [["任何鍵", "餵飼料"], ["Ctrl+Alt+Q", "離開"]],
+  "notes": {"zh": "不會攔截任何按鍵。螢幕更新較慢，所以小雞是一小段一小段移動。"},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "bmp", "shots": ["2_walk.bmp", "3_peck_egg.bmp", "4_sleep.bmp"]}
+}

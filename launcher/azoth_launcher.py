@@ -1,0 +1,325 @@
+"""AZOTH Store launcher -- runs on your PC so the store web page can install / run / update AZOTH II screen apps.
+
+  python azoth_launcher.py                     start (listens on 127.0.0.1:47321 only)
+  python azoth_launcher.py --autostart on|off  start it automatically when you log in to Windows
+  python azoth_launcher.py --catalog URL       use another catalog (https, or http on 127.0.0.1 for testing)
+
+Safety: it only talks to this PC (127.0.0.1) and only accepts requests from the store page origin (CORS +
+Origin/Host checks). Apps are downloaded only from the catalog's own host over https and must match the
+sha256 in the catalog. Apps run as `python -I app.py` (isolated mode) and only one runs at a time.
+Needs Windows + Python 3.8+ (stdlib only) and ROG MCP Service installed.
+"""
+import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+PORT = 47321
+DEFAULT_CATALOG = "https://fatfudo-sys.github.io/azothiiiapp/catalog.json"
+ALLOWED_ORIGINS = {"https://fatfudo-sys.github.io"}           # plus http://localhost / http://127.0.0.1 (any port)
+UPDATE_EVERY_S = 6 * 3600
+ID_RE, VER_RE = re.compile(r"^[a-z0-9_-]{1,32}$"), re.compile(r"^[0-9A-Za-z.\-]{1,24}$")
+HOME = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "AzothStore")
+APPS_DIR, DATA_DIR, LOG_DIR = (os.path.join(HOME, n) for n in ("apps", "data", "logs"))
+STATE_FILE = os.path.join(HOME, "state.json")
+
+lock = threading.RLock()
+state = {"installed": {}}                     # id -> version
+catalog = {"apps": {}, "fetched": 0.0, "error": ""}
+running = {"id": None, "proc": None, "since": 0.0, "exit": None}
+CATALOG_URL = DEFAULT_CATALOG
+
+# ---------------------------------------------------------------- helpers
+def vkey(v):
+    return tuple(int(p) if p.isdigit() else 0 for p in re.split(r"[.\-]", v))
+
+def find_rog_exe():
+    env = os.environ.get("ROG_MCP_EXE")
+    if env and os.path.isfile(env):
+        return env
+    pats = [r"C:\Users\*\Downloads\ROG_MCP*\**\ROG MCP Service.exe",
+            os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "*ROG*", "**", "ROG MCP Service.exe")]
+    for p in pats:
+        hits = sorted(glob.glob(p, recursive=True), reverse=True)
+        if hits:
+            return hits[0]
+    return None
+
+def load_state():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        state["installed"] = {k: v for k, v in d.get("installed", {}).items() if ID_RE.match(k) and VER_RE.match(str(v))}
+    except (OSError, ValueError):
+        pass
+
+def save_state():
+    os.makedirs(HOME, exist_ok=True)
+    tmp = STATE_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(state, f)
+    os.replace(tmp, STATE_FILE)
+
+def url_ok(url):
+    """https only; plain http only for loopback (local testing)."""
+    p = urllib.parse.urlparse(url)
+    return p.scheme == "https" or (p.scheme == "http" and p.hostname in ("127.0.0.1", "localhost"))
+
+def http_get(url, limit=8_000_000):
+    if not url_ok(url):
+        raise ValueError("refusing non-https URL")
+    req = urllib.request.Request(url, headers={"User-Agent": "azoth-store-launcher/1"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError("download too large")
+    return data
+
+# ---------------------------------------------------------------- catalog / install
+def refresh_catalog():
+    try:
+        d = json.loads(http_get(CATALOG_URL).decode("utf-8"))
+        apps = {}
+        for a in d["apps"]:
+            if ID_RE.match(a["id"]) and VER_RE.match(a["version"]) and re.match(r"^[0-9a-f]{64}$", a["sha256"]):
+                apps[a["id"]] = a
+        with lock:
+            catalog.update(apps=apps, fetched=time.time(), error="")
+    except Exception as e:                                           # keep the old catalog, report the error
+        with lock:
+            catalog["error"] = "%s: %s" % (type(e).__name__, e)
+        return False
+    return True
+
+def app_dir(app_id, ver):
+    return os.path.join(APPS_DIR, app_id, ver)
+
+def install(app_id):
+    """Download the catalog's current version of app_id, verify it, make it the installed version."""
+    with lock:
+        a = catalog["apps"].get(app_id)
+    if not a:
+        raise KeyError("unknown app (catalog not loaded?)")
+    # the file must live under the catalog's own host
+    url = urllib.parse.urljoin(CATALOG_URL, a["file"])
+    if urllib.parse.urlparse(url).netloc != urllib.parse.urlparse(CATALOG_URL).netloc:
+        raise ValueError("app file is not on the catalog host")
+    data = http_get(url)
+    if hashlib.sha256(data).hexdigest() != a["sha256"] or len(data) != a["size"]:
+        raise ValueError("sha256/size mismatch: refusing to install")
+    dst = app_dir(app_id, a["version"])
+    os.makedirs(dst, exist_ok=True)
+    tmp = os.path.join(dst, "app.py.part")
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, os.path.join(dst, "app.py"))
+    with lock:
+        state["installed"][app_id] = a["version"]
+        save_state()
+    # keep the newest two versions only (the older one is the rollback)
+    vers = sorted((v for v in os.listdir(os.path.join(APPS_DIR, app_id)) if VER_RE.match(v)), key=vkey, reverse=True)
+    for v in vers[2:]:
+        shutil.rmtree(app_dir(app_id, v), ignore_errors=True)
+    return a["version"]
+
+def update_installed():
+    updated = []
+    with lock:
+        todo = [i for i, v in state["installed"].items() if i in catalog["apps"] and vkey(catalog["apps"][i]["version"]) > vkey(v)]
+    for i in todo:
+        try:
+            updated.append((i, install(i)))
+        except Exception as e:
+            print("update failed for", i, e)
+    return updated
+
+def updater_loop():
+    while True:
+        if refresh_catalog():
+            for i, v in update_installed():
+                print("updated %s -> %s (takes effect the next time it starts)" % (i, v))
+        time.sleep(UPDATE_EVERY_S)
+
+# ---------------------------------------------------------------- run / stop
+def kill_tree(proc):
+    try:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=15)
+    except Exception:
+        proc.kill()
+
+def poll_running():
+    with lock:
+        p = running["proc"]
+        if p is not None and p.poll() is not None:
+            running.update(exit=p.returncode, proc=None)
+        return running["id"] if running["proc"] else None
+
+def stop_app():
+    with lock:
+        p = running["proc"]
+        if p is not None:
+            kill_tree(p)
+            try: p.wait(timeout=10)
+            except Exception: pass
+        running.update(id=None, proc=None, exit=None)
+
+def run_app(app_id):
+    with lock:
+        if app_id not in state["installed"]:
+            install(app_id)
+        ver = state["installed"][app_id]
+        path = os.path.join(app_dir(app_id, ver), "app.py")
+        if not os.path.isfile(path):
+            install(app_id); ver = state["installed"][app_id]; path = os.path.join(app_dir(app_id, ver), "app.py")
+        stop_app()                                                   # one app at a time: they all own the screen
+        exe = find_rog_exe()
+        if not exe:
+            raise RuntimeError("ROG MCP Service.exe not found. Install ROG MCP Service, or set ROG_MCP_EXE.")
+        os.makedirs(LOG_DIR, exist_ok=True); os.makedirs(os.path.join(DATA_DIR, app_id), exist_ok=True)
+        env = dict(os.environ, ROG_MCP_EXE=exe, AZOTH_DATA=os.path.join(DATA_DIR, app_id),
+                   PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+        log = open(os.path.join(LOG_DIR, app_id + ".log"), "wb")
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        proc = subprocess.Popen([sys.executable, "-I", path], cwd=os.path.dirname(path), env=env, stdout=log,
+                                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags)
+        running.update(id=app_id, proc=proc, since=time.time(), exit=None)
+        return ver
+
+def read_log(app_id, n=4000):
+    try:
+        with open(os.path.join(LOG_DIR, app_id + ".log"), "rb") as f:
+            f.seek(0, 2); size = f.tell(); f.seek(max(0, size - n))
+            return f.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+
+def status():
+    poll_running()
+    with lock:
+        cat = catalog["apps"]
+        return {"launcher": 1, "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
+                "catalog_age_s": int(time.time() - catalog["fetched"]) if catalog["fetched"] else None,
+                "catalog_error": catalog["error"], "running": running["id"] if running["proc"] else None,
+                "last_exit": running["exit"], "installed": dict(state["installed"]),
+                "available": {i: a["version"] for i, a in cat.items()},
+                "updates": [i for i, v in state["installed"].items() if i in cat and vkey(cat[i]["version"]) > vkey(v)]}
+
+# ---------------------------------------------------------------- HTTP API
+def origin_allowed(origin):
+    if origin in ALLOWED_ORIGINS:
+        return True
+    p = urllib.parse.urlparse(origin)
+    return p.scheme == "http" and p.hostname in ("localhost", "127.0.0.1")
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "AzothLauncher/1"
+    def log_message(self, *a):
+        pass
+    def _guard(self):
+        host = (self.headers.get("Host") or "").split(":")[0]
+        if host not in ("127.0.0.1", "localhost"):                      # DNS-rebinding guard
+            self._send(403, {"error": "bad host"}); return False
+        o = self.headers.get("Origin")
+        if o and not origin_allowed(o):
+            self._send(403, {"error": "origin not allowed"}); return False
+        return True
+    def _send(self, code, obj, raw=None):
+        body = raw if raw is not None else json.dumps(obj).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8" if raw is None else "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        o = self.headers.get("Origin")
+        if o and origin_allowed(o):
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.end_headers(); self.wfile.write(body)
+    def do_OPTIONS(self):
+        if not self._guard(): return
+        self.send_response(204)
+        o = self.headers.get("Origin")
+        if o and origin_allowed(o):
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Vary", "Origin")
+        self.send_header("Content-Length", "0"); self.end_headers()
+    def do_GET(self):
+        if not self._guard(): return
+        if self.path == "/status":
+            self._send(200, status())
+        elif self.path.startswith("/log/") and ID_RE.match(self.path[5:]):
+            self._send(200, None, raw=read_log(self.path[5:]).encode("utf-8"))
+        else:
+            self._send(404, {"error": "not found"})
+    def do_POST(self):
+        if not self._guard(): return
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+            app_id = body.get("id", "")
+            if self.path in ("/install", "/update", "/run", "/remove") and not (isinstance(app_id, str) and ID_RE.match(app_id)):
+                self._send(400, {"error": "bad id"}); return
+            if self.path in ("/install", "/update"):
+                if not catalog["apps"]: refresh_catalog()
+                self._send(200, {"ok": True, "version": install(app_id)})
+            elif self.path == "/run":
+                if not catalog["apps"]: refresh_catalog()
+                self._send(200, {"ok": True, "version": run_app(app_id)})
+            elif self.path == "/stop":
+                stop_app(); self._send(200, {"ok": True})
+            elif self.path == "/remove":
+                with lock:
+                    if running["id"] == app_id: stop_app()
+                    state["installed"].pop(app_id, None); save_state()
+                shutil.rmtree(os.path.join(APPS_DIR, app_id), ignore_errors=True)
+                self._send(200, {"ok": True})
+            elif self.path == "/refresh":
+                self._send(200, {"ok": refresh_catalog(), "updated": update_installed()})
+            else:
+                self._send(404, {"error": "not found"})
+        except Exception as e:
+            self._send(500, {"ok": False, "error": "%s: %s" % (type(e).__name__, e)})
+
+# ---------------------------------------------------------------- autostart + main
+def set_autostart(on):
+    startup = os.path.join(os.environ["APPDATA"], "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+    cmd = os.path.join(startup, "AzothStoreLauncher.cmd")
+    if on:
+        pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        with open(cmd, "w") as f:
+            f.write('@start "" /min "%s" "%s"\n' % (pyw if os.path.isfile(pyw) else sys.executable, os.path.abspath(__file__)))
+        print("autostart on:", cmd)
+    else:
+        try: os.remove(cmd); print("autostart off")
+        except OSError: print("autostart was not on")
+
+def main():
+    global CATALOG_URL
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--catalog", default=DEFAULT_CATALOG)
+    ap.add_argument("--port", type=int, default=PORT)
+    ap.add_argument("--autostart", choices=("on", "off"))
+    a = ap.parse_args()
+    if a.autostart:
+        set_autostart(a.autostart == "on"); return
+    if not url_ok(a.catalog):
+        raise SystemExit("--catalog must be https (or http on 127.0.0.1)")
+    CATALOG_URL = a.catalog
+    load_state()
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    except OSError:
+        raise SystemExit("Port %d is busy: is the launcher already running?" % a.port)
+    threading.Thread(target=updater_loop, daemon=True).start()
+    print("AZOTH Store launcher on http://127.0.0.1:%d  (catalog: %s)" % (a.port, CATALOG_URL))
+    print("ROG MCP Service:", find_rog_exe() or "NOT FOUND (apps cannot show images until it is installed)")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop_app()
+
+if __name__ == "__main__":
+    main()

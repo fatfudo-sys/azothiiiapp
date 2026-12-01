@@ -1,0 +1,12 @@
+{
+  "id": "stock",
+  "name": {"zh": "股價看盤", "en": "Stock Ticker"},
+  "category": "tools",
+  "tagline": {"zh": "加權指數、0050、華碩 2357，即時價格與 K 線", "en": "TAIEX, 0050 and ASUS 2357 live prices with K-line"},
+  "intro": {"zh": "直接在鍵盤螢幕看台股。顯示成交價、漲跌幅、買賣價（ASK / BID）、成交量，以及 15 分鐘 K 線圖。台股慣例：紅漲綠跌。資料來自證交所即時報價與 Yahoo Finance，只會送出股票代號。僅供參考，不是投資建議。"},
+  "keys": [["F12", "切換 0050 → 華碩 2357 → 加權指數"], ["Ctrl+Alt+Q", "離開"]],
+  "notes": {"zh": "執行時 F12 會被程式攔截，不會打進其他視窗。"},
+  "version": "1.0.0",
+  "network": true,
+  "preview": {"mode": "file", "ext": "bmp"}
+}

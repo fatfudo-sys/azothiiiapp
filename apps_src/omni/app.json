@@ -1,0 +1,12 @@
+{
+  "id": "omni",
+  "name": {"zh": "Omni 養成遊戲", "en": "Omni Raising Game"},
+  "category": "games",
+  "tagline": {"zh": "打字養成超強電競選手，10 場品牌對戰、10 種結局", "en": "Raise Omni into a super gamer"},
+  "intro": {"zh": "用 360 天把 Omni 養成電競高手（FPS、LoL，或挑戰打敗 Faker）。你打的每個字都會給 Omni 行動力、金錢和體力，夠了他會自己決定訓練、打工、休息或社交。打出有情緒的單字（LOVE、HATE、MONEY、PIZZA、GG…）Omni 會換表情，目前有 120 多種。途中有考試、劇情、隨機事件，以及與 RAZER、LOGITECH、STEELSERIES…直到 FAKER 的 10 場對戰（每回合猛按鍵加戰力），最後依數值與關鍵事件進入 10 種結局之一。遊戲時間只在 Omni 行動時才前進，沒有現實時間限制。"},
+  "keys": [["1 / 2 / 3", "新遊戲：FPS / LoL / 打敗 Faker"], ["C", "繼續存檔"], ["F1–F4", "指定訓練 / 打工 / 休息 / 社交"], ["Enter", "立刻決定"], ["Space", "戳 Omni"], ["Backspace", "摸摸頭"], ["F12", "暫停（可去別的視窗打字）"], ["Esc", "離開"]],
+  "notes": {"zh": "執行時字母與數字會被攔截，按 F12 暫停才能在別處打字。進度會存檔。"},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["2_play.png", "6_match.png", "ending_QUEEN.png"]}
+}

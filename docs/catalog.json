@@ -1,0 +1,458 @@
+{
+ "schema": 1,
+ "updated": "2026-12-01T05:31:15Z",
+ "apps": [
+  {
+   "id": "cat",
+   "name": {
+    "zh": "數位貓咪",
+    "en": "Digital Cat"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "摸頭、餵食、摸肚、摸下巴，看心情值變化",
+    "en": "Pat, feed, rub the belly and scratch the chin"
+   },
+   "intro": {
+    "zh": "一隻像素貓住在鍵盤螢幕上，上方顯示心情值（0–100），右下是飽食度。按鍵後螢幕會出現一隻手在對應位置，3 秒後回到平常的樣子。心情會慢慢下降，餓了掉更快；超過 2 分鐘沒理牠，或心情太低，貓就會生氣、哈氣，要多摸幾次才哄得好。摸肚子有風險，心情不好時可能被咬。離開太久再回來，貓會是不高興的。"
+   },
+   "keys": [
+    [
+     "F9",
+     "摸頭"
+    ],
+    [
+     "F10",
+     "給吃（太飽會拒絕）"
+    ],
+    [
+     "F11",
+     "摸肚（可能被咬）"
+    ],
+    [
+     "F12",
+     "摸下巴"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "F9–F12 執行時會被攔截。心情與飽食度會存檔。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/cat/1.0.0/app.py",
+   "sha256": "26b39bdd5478ae03cb5312dda137a2a5a4a967fee7aab24086446761fee3a329",
+   "size": 24887,
+   "shots": [
+    "apps/cat/1.0.0/shot1.png",
+    "apps/cat/1.0.0/shot2.png",
+    "apps/cat/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "chicken",
+   "name": {
+    "zh": "寵物小雞",
+    "en": "Pet Chicken"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "你每按一個鍵，就餵小雞一顆飼料",
+    "en": "Every key you press feeds the chicken"
+   },
+   "intro": {
+    "zh": "小雞住在鍵盤螢幕上。你每按一個鍵就會掉一顆飼料，小雞會走過去吃，吃 6 顆就生一顆蛋（左上蛋數）。右上是食物量，會慢慢減少；超過一分鐘沒打字，小雞就會睡著。蛋數和食物量會存檔，下次開啟小雞還在。"
+   },
+   "keys": [
+    [
+     "任何鍵",
+     "餵飼料"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "不會攔截任何按鍵。螢幕更新較慢，所以小雞是一小段一小段移動。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/chicken/1.0.0/app.py",
+   "sha256": "946c322158208fd8195379538c4c39abcd2f018e28e90b93a663d9512fa8284e",
+   "size": 14631,
+   "shots": [
+    "apps/chicken/1.0.0/shot1.png",
+    "apps/chicken/1.0.0/shot2.png",
+    "apps/chicken/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "dino",
+   "name": {
+    "zh": "恐龍跳",
+    "en": "Dino Jump"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "跳過仙人掌、躲開翼龍，回合制恐龍跳",
+    "en": "Jump the cacti, dodge the birds"
+   },
+   "intro": {
+    "zh": "像 Chrome 的恐龍遊戲，但因為螢幕一秒只更新約兩次，所以是回合制：每次更新世界前進一步，你隨時按跳，下一步就起跳。跳一次在空中停 4 步。仙人掌只在地面時會撞到，翼龍在空中，所以遇到翼龍要待在地面。分數到 40 以後速度加倍。"
+   },
+   "keys": [
+    [
+     "Space 或 ↑",
+     "跳躍 / 結束後重新開始"
+    ],
+    [
+     "Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "執行時 Space 與 ↑ 會被攔截。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/dino/1.0.0/app.py",
+   "sha256": "104c1ad2ac1d3db5ea621cd0521a2c1a2e42185b463d66f3dd492b13c812976e",
+   "size": 15097,
+   "shots": [
+    "apps/dino/1.0.0/shot1.png",
+    "apps/dino/1.0.0/shot2.png",
+    "apps/dino/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "keys",
+   "name": {
+    "zh": "按鍵顯示",
+    "en": "Key Display"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "把你按的鍵顯示在鍵盤自己的螢幕上",
+    "en": "Show the keys you press on the keyboard screen"
+   },
+   "intro": {
+    "zh": "大字顯示目前按住的鍵（例如 CTRL+C），放開後會把最後一個組合暗暗留著，因為螢幕一秒只更新約兩次，快速點按否則會漏看。小字是最近的按鍵紀錄，角落是累計按鍵數。適合錄影、直播或教學。"
+   },
+   "keys": [
+    [
+     "Ctrl+Alt+Q",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "不會攔截任何按鍵，所有鍵照常運作。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/keys/1.0.0/app.py",
+   "sha256": "f6b77e45e68693455f545888fb1719afcfe4e951aa1291c4832834b037ca521a",
+   "size": 12701,
+   "shots": [
+    "apps/keys/1.0.0/shot1.png",
+    "apps/keys/1.0.0/shot2.png",
+    "apps/keys/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "news",
+   "name": {
+    "zh": "即時新聞",
+    "en": "News Ticker"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "Google 新聞台灣版頭條，一則一則輪播",
+    "en": "Taiwan headlines, one at a time"
+   },
+   "intro": {
+    "zh": "每 8 秒換一則頭條，每 5 分鐘更新一次，共 15 則。中文使用 Windows 內建的微軟正黑體繪製，所以可以直接顯示繁體中文。左上顯示第幾則，右上顯示更新時間，底下是新聞來源。"
+   },
+   "keys": [
+    [
+     "Ctrl+Alt+Q",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "不會攔截任何按鍵。需要網路。"
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/news/1.0.0/app.py",
+   "sha256": "2c94746f3accbcb3189eaf057b4151dbfb126d7d5c9e5977676c99c399c8500c",
+   "size": 11331,
+   "shots": [
+    "apps/news/1.0.0/shot1.png"
+   ]
+  },
+  {
+   "id": "omni",
+   "name": {
+    "zh": "Omni 養成遊戲",
+    "en": "Omni Raising Game"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "打字養成超強電競選手，10 場品牌對戰、10 種結局",
+    "en": "Raise Omni into a super gamer"
+   },
+   "intro": {
+    "zh": "用 360 天把 Omni 養成電競高手（FPS、LoL，或挑戰打敗 Faker）。你打的每個字都會給 Omni 行動力、金錢和體力，夠了他會自己決定訓練、打工、休息或社交。打出有情緒的單字（LOVE、HATE、MONEY、PIZZA、GG…）Omni 會換表情，目前有 120 多種。途中有考試、劇情、隨機事件，以及與 RAZER、LOGITECH、STEELSERIES…直到 FAKER 的 10 場對戰（每回合猛按鍵加戰力），最後依數值與關鍵事件進入 10 種結局之一。遊戲時間只在 Omni 行動時才前進，沒有現實時間限制。"
+   },
+   "keys": [
+    [
+     "1 / 2 / 3",
+     "新遊戲：FPS / LoL / 打敗 Faker"
+    ],
+    [
+     "C",
+     "繼續存檔"
+    ],
+    [
+     "F1–F4",
+     "指定訓練 / 打工 / 休息 / 社交"
+    ],
+    [
+     "Enter",
+     "立刻決定"
+    ],
+    [
+     "Space",
+     "戳 Omni"
+    ],
+    [
+     "Backspace",
+     "摸摸頭"
+    ],
+    [
+     "F12",
+     "暫停（可去別的視窗打字）"
+    ],
+    [
+     "Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "執行時字母與數字會被攔截，按 F12 暫停才能在別處打字。進度會存檔。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/omni/1.0.0/app.py",
+   "sha256": "49cc287fa874bb947328bd45b5d1d037e0a58a1ffa8f43b75d228569bf5e6680",
+   "size": 54786,
+   "shots": [
+    "apps/omni/1.0.0/shot1.png",
+    "apps/omni/1.0.0/shot2.png",
+    "apps/omni/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "pomodoro",
+   "name": {
+    "zh": "番茄鐘",
+    "en": "Pomodoro Timer"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "專注 25 分、休息 5 分，第 4 輪長休息 15 分",
+    "en": "25 min focus, 5 min break, long break every 4th"
+   },
+   "intro": {
+    "zh": "大字倒數剩餘時間，下面有進度條和 4 顆番茄，每完成一個專注就亮一顆。階段結束會嗶三聲並閃爍螢幕 4 秒，然後自動進入下一個階段。只攔截 F9 到 F12，其他鍵照常打字，可以邊工作邊用。"
+   },
+   "keys": [
+    [
+     "F9",
+     "暫停 / 繼續"
+    ],
+    [
+     "F10",
+     "跳過目前階段"
+    ],
+    [
+     "F11",
+     "重置"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "啟動時加參數可改時長，例如 --focus 50 --short 10 --long 20。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/pomodoro/1.0.0/app.py",
+   "sha256": "1467d115a19790ddd368977ce91994ed37836d6ecb57d9bdd854ff9f638c6068",
+   "size": 16454,
+   "shots": [
+    "apps/pomodoro/1.0.0/shot1.png",
+    "apps/pomodoro/1.0.0/shot2.png",
+    "apps/pomodoro/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "shooter",
+   "name": {
+    "zh": "飛機射擊",
+    "en": "Plane Shooter"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "左右閃躲，自動開火，擊落敵機",
+    "en": "Steer left and right, auto-fire"
+   },
+   "intro": {
+    "zh": "你的飛機會自動連續射擊，用方向鍵左右移動，擊落從上面掉下來的敵機。擊落越多分數越高、敵機越快。被撞到或讓敵機漏掉都會扣血，3 條命用完遊戲結束。螢幕一秒更新約兩次，所以遊戲是一步一步走的。"
+   },
+   "keys": [
+    [
+     "← / → 或 A / D",
+     "左右移動"
+    ],
+    [
+     "Space",
+     "遊戲結束後重新開始"
+    ],
+    [
+     "Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "不需要網路。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/shooter/1.0.0/app.py",
+   "sha256": "a6f7ddc8121533edfcc48c0d80b97a260505ccc07460e1ac4e7bfe2f61e96b54",
+   "size": 12414,
+   "shots": [
+    "apps/shooter/1.0.0/shot1.png",
+    "apps/shooter/1.0.0/shot2.png",
+    "apps/shooter/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "stock",
+   "name": {
+    "zh": "股價看盤",
+    "en": "Stock Ticker"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "加權指數、0050、華碩 2357，即時價格與 K 線",
+    "en": "TAIEX, 0050 and ASUS 2357 live prices with K-line"
+   },
+   "intro": {
+    "zh": "直接在鍵盤螢幕看台股。顯示成交價、漲跌幅、買賣價（ASK / BID）、成交量，以及 15 分鐘 K 線圖。台股慣例：紅漲綠跌。資料來自證交所即時報價與 Yahoo Finance，只會送出股票代號。僅供參考，不是投資建議。"
+   },
+   "keys": [
+    [
+     "F12",
+     "切換 0050 → 華碩 2357 → 加權指數"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "執行時 F12 會被程式攔截，不會打進其他視窗。"
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/stock/1.0.0/app.py",
+   "sha256": "a4342a5af110fabd07bda2373b71a471e91e953b9362acf7ab482eb05ae0bf9e",
+   "size": 15142,
+   "shots": [
+    "apps/stock/1.0.0/shot1.png"
+   ]
+  },
+  {
+   "id": "typing",
+   "name": {
+    "zh": "打字測速",
+    "en": "Typing / KPS"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "螢幕出現單字，限時打完，顯示 KPS 與準確率",
+    "en": "Type the word before the bar runs out"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕出現一個英文單字，在時間條跑完之前打完它。沒有「遊戲結束」，超時就跳過下一個。即時顯示分數、KPS（每秒按鍵數）、最高 KPS 和準確率。"
+   },
+   "keys": [
+    [
+     "A–Z",
+     "打單字"
+    ],
+    [
+     "Space",
+     "開始 / 重置分數與 KPS"
+    ],
+    [
+     "Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "執行時字母鍵會被攔截，不會打進其他視窗；Ctrl / Alt 組合鍵照常運作。"
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/typing/1.0.0/app.py",
+   "sha256": "7d670576866705e3058b3fc38127d7a9636a6dab0f82b5b6e11b1db34b63043a",
+   "size": 16157,
+   "shots": [
+    "apps/typing/1.0.0/shot1.png",
+    "apps/typing/1.0.0/shot2.png",
+    "apps/typing/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "weather",
+   "name": {
+    "zh": "七日天氣",
+    "en": "7-Day Weather"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "台北未來 7 天：氣溫、天氣圖示、降雨機率",
+    "en": "7-day forecast for Taipei"
+   },
+   "intro": {
+    "zh": "每一天一欄，今天排在最左邊：星期、天氣圖示、最高與最低溫（攝氏）和降雨機率。上方顯示城市、目前氣溫和最後更新時間。資料來自 Open-Meteo（免金鑰，只送出城市座標），每 10 分鐘更新。"
+   },
+   "keys": [
+    [
+     "Ctrl+Alt+Q",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "預設台北。啟動時可用 --city、--lat、--lon 改城市。不會攔截任何按鍵。"
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/weather/1.0.0/app.py",
+   "sha256": "146bc5e2a6e2adbec4cf050419181681680d1e506f57c9a975b1a7850676ab31",
+   "size": 11987,
+   "shots": [
+    "apps/weather/1.0.0/shot1.png"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "dino",
+  "name": {"zh": "恐龍跳", "en": "Dino Jump"},
+  "category": "games",
+  "tagline": {"zh": "跳過仙人掌、躲開翼龍，回合制恐龍跳", "en": "Jump the cacti, dodge the birds"},
+  "intro": {"zh": "像 Chrome 的恐龍遊戲，但因為螢幕一秒只更新約兩次，所以是回合制：每次更新世界前進一步，你隨時按跳，下一步就起跳。跳一次在空中停 4 步。仙人掌只在地面時會撞到，翼龍在空中，所以遇到翼龍要待在地面。分數到 40 以後速度加倍。"},
+  "keys": [["Space 或 ↑", "跳躍 / 結束後重新開始"], ["Esc", "離開"]],
+  "notes": {"zh": "執行時 Space 與 ↑ 會被攔截。"},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["2_run.png", "3_jump.png", "4_bird.png"]}
+}

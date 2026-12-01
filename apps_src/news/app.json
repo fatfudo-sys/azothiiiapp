@@ -1,0 +1,12 @@
+{
+  "id": "news",
+  "name": {"zh": "即時新聞", "en": "News Ticker"},
+  "category": "tools",
+  "tagline": {"zh": "Google 新聞台灣版頭條，一則一則輪播", "en": "Taiwan headlines, one at a time"},
+  "intro": {"zh": "每 8 秒換一則頭條，每 5 分鐘更新一次，共 15 則。中文使用 Windows 內建的微軟正黑體繪製，所以可以直接顯示繁體中文。左上顯示第幾則，右上顯示更新時間，底下是新聞來源。"},
+  "keys": [["Ctrl+Alt+Q", "離開"]],
+  "notes": {"zh": "不會攔截任何按鍵。需要網路。"},
+  "version": "1.0.0",
+  "network": true,
+  "preview": {"mode": "file", "ext": "png"}
+}

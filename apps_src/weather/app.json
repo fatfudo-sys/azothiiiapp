@@ -1,0 +1,12 @@
+{
+  "id": "weather",
+  "name": {"zh": "七日天氣", "en": "7-Day Weather"},
+  "category": "tools",
+  "tagline": {"zh": "台北未來 7 天：氣溫、天氣圖示、降雨機率", "en": "7-day forecast for Taipei"},
+  "intro": {"zh": "每一天一欄，今天排在最左邊：星期、天氣圖示、最高與最低溫（攝氏）和降雨機率。上方顯示城市、目前氣溫和最後更新時間。資料來自 Open-Meteo（免金鑰，只送出城市座標），每 10 分鐘更新。"},
+  "keys": [["Ctrl+Alt+Q", "離開"]],
+  "notes": {"zh": "預設台北。啟動時可用 --city、--lat、--lon 改城市。不會攔截任何按鍵。"},
+  "version": "1.0.0",
+  "network": true,
+  "preview": {"mode": "file", "ext": "bmp"}
+}

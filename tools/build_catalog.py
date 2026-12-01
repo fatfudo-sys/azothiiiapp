@@ -1,0 +1,131 @@
+"""Build the store: apps_src/<id>/{app.py,app.json} -> docs/apps/<id>/<version>/app.py + screenshots + docs/catalog.json.
+
+Usage:  python -I tools/build_catalog.py [--only ID ...]
+Needs Python 3 (stdlib only). Network apps (stock, news, weather) fetch live data for their screenshots.
+The build FAILS if any file that would be published contains a personal string: an e-mail address, a
+C:\\Users\\<name> path, or any term listed (one per line) in tools/privacy_terms.local.txt (git-ignored).
+"""
+import argparse, datetime, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile, zlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC, SITE = os.path.join(ROOT, "apps_src"), os.path.join(ROOT, "docs")
+W, H, SCALE = 160, 86, 4
+
+def bmp_to_png(src, dst):
+    b = open(src, "rb").read()
+    off = struct.unpack("<I", b[10:14])[0]
+    w, h = struct.unpack("<ii", b[18:26])
+    rows = [b[off + y * w * 3: off + (y + 1) * w * 3] for y in range(h)][::-1]
+    raw = bytearray()
+    for r in rows:
+        line = bytearray()
+        for x in range(w):
+            bb, g, rr = r[x * 3:x * 3 + 3]
+            line += bytes((rr, g, bb)) * SCALE
+        raw += (b"\x00" + bytes(line)) * SCALE
+    def ch(t, d):
+        c = struct.pack(">I", len(d)) + t + d
+        return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    with open(dst, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w * SCALE, h * SCALE, 8, 2, 0, 0, 0))
+                + ch(b"IDAT", zlib.compress(bytes(raw))) + ch(b"IEND", b""))
+
+def png_size(path):
+    b = open(path, "rb").read(32)
+    return struct.unpack(">II", b[16:24])
+
+def privacy_terms():
+    p = os.path.join(ROOT, "tools", "privacy_terms.local.txt")
+    terms = [t.strip() for t in open(p, encoding="utf-8").read().splitlines() if t.strip()] if os.path.exists(p) else []
+    if not terms:
+        print("WARNING: tools/privacy_terms.local.txt is missing/empty: only generic checks are active")
+    return terms
+
+GENERIC = [re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), re.compile(r"[A-Za-z]:\\Users\\(?!\*)[^\\\s\"']+", re.I)]
+
+def scan_text(label, text, terms):
+    bad = []
+    for t in terms:
+        if t.lower() in text.lower():
+            bad.append("term from privacy_terms.local.txt")
+    for rx in GENERIC:
+        m = rx.search(text)
+        if m:
+            bad.append("matches %s" % rx.pattern[:30])
+    if bad:
+        raise SystemExit("PRIVACY CHECK FAILED in %s: %s" % (label, "; ".join(sorted(set(bad)))))
+
+def make_shots(app_id, meta, app_py, outdir):
+    pv = meta["preview"]
+    tmp = tempfile.mkdtemp(prefix="azoth_shots_")
+    env = dict(os.environ, AZOTH_DATA=tmp, PYTHONIOENCODING="utf-8")
+    try:
+        if pv["mode"] == "dir":
+            target = os.path.join(tmp, "out"); os.makedirs(target)
+        else:
+            target = os.path.join(tmp, "shot." + pv["ext"])
+        r = subprocess.run([sys.executable, "-I", app_py, "--preview", target], env=env, capture_output=True,
+                           text=True, timeout=120)
+        if r.returncode != 0:
+            raise SystemExit("preview failed for %s:\n%s" % (app_id, (r.stdout + r.stderr)[-800:]))
+        files = [os.path.join(target, f) for f in (meta["preview"].get("shots") or sorted(os.listdir(target))[:3])] \
+            if pv["mode"] == "dir" else [target]
+        names = []
+        for i, f in enumerate(files, 1):
+            name = "shot%d.png" % i
+            dst = os.path.join(outdir, name)
+            if f.lower().endswith(".bmp"):
+                bmp_to_png(f, dst)
+            else:
+                shutil.copyfile(f, dst)
+            w, h = png_size(dst)
+            if (w, h) != (W * SCALE, H * SCALE):
+                raise SystemExit("%s: screenshot %s is %dx%d, expected %dx%d" % (app_id, name, w, h, W * SCALE, H * SCALE))
+            names.append(name)
+        return names
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*", help="build only these app ids (catalog keeps the others from the old catalog)")
+    a = ap.parse_args()
+    terms = privacy_terms()
+    cat_path = os.path.join(SITE, "catalog.json")
+    old = {x["id"]: x for x in json.load(open(cat_path, encoding="utf-8"))["apps"]} if os.path.exists(cat_path) else {}
+    apps = {}
+    ids = sorted(d for d in os.listdir(SRC) if os.path.isfile(os.path.join(SRC, d, "app.json")))
+    for app_id in ids:
+        if a.only and app_id not in a.only:
+            if app_id in old: apps[app_id] = old[app_id]
+            continue
+        d = os.path.join(SRC, app_id)
+        meta = json.load(open(os.path.join(d, "app.json"), encoding="utf-8"))
+        assert meta["id"] == app_id, "id mismatch in " + d
+        code = open(os.path.join(d, "app.py"), "rb").read()
+        scan_text(app_id + "/app.py", code.decode("utf-8"), terms)
+        scan_text(app_id + "/app.json", json.dumps(meta, ensure_ascii=False), terms)
+        out = os.path.join(SITE, "apps", app_id, meta["version"])
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "app.py"), "wb") as f:
+            f.write(code)
+        shots = make_shots(app_id, meta, os.path.join(d, "app.py"), out)
+        base = "apps/%s/%s/" % (app_id, meta["version"])
+        apps[app_id] = {
+            "id": app_id, "name": meta["name"], "category": meta["category"], "tagline": meta["tagline"],
+            "intro": meta["intro"], "keys": meta["keys"], "notes": meta.get("notes", {}),
+            "version": meta["version"], "network": meta["network"],
+            "file": base + "app.py", "sha256": hashlib.sha256(code).hexdigest(), "size": len(code),
+            "shots": [base + n for n in shots],
+        }
+        print("built %-9s v%s  %d shots  sha256 %s" % (app_id, meta["version"], len(shots), apps[app_id]["sha256"][:12]))
+    catalog = {"schema": 1, "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "apps": [apps[k] for k in sorted(apps)]}
+    text = json.dumps(catalog, ensure_ascii=False, indent=1)
+    scan_text("catalog.json", text, terms)
+    with open(cat_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text + "\n")
+    print("catalog.json: %d apps" % len(apps))
+
+if __name__ == "__main__":
+    main()

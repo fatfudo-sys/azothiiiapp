@@ -1,0 +1,12 @@
+{
+  "id": "typing",
+  "name": {"zh": "打字測速", "en": "Typing / KPS"},
+  "category": "games",
+  "tagline": {"zh": "螢幕出現單字，限時打完，顯示 KPS 與準確率", "en": "Type the word before the bar runs out"},
+  "intro": {"zh": "鍵盤螢幕出現一個英文單字，在時間條跑完之前打完它。沒有「遊戲結束」，超時就跳過下一個。即時顯示分數、KPS（每秒按鍵數）、最高 KPS 和準確率。"},
+  "keys": [["A–Z", "打單字"], ["Space", "開始 / 重置分數與 KPS"], ["Esc", "離開"]],
+  "notes": {"zh": "執行時字母鍵會被攔截，不會打進其他視窗；Ctrl / Alt 組合鍵照常運作。"},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "bmp", "shots": ["ready.bmp", "play.bmp", "stats.bmp"]}
+}

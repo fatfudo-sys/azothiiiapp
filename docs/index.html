@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZOTH Store</title>
+<meta name="description" content="ROG AZOTH II 螢幕小程式商店：看截圖、讀介紹、一鍵執行、自動更新。">
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>AZOTH Store</h1>
+        <p class="sub">ROG AZOTH II 螢幕小程式</p>
+      </div>
+    </div>
+    <button id="launcher-pill" class="pill" type="button" aria-live="polite">
+      <span class="dot"></span><span id="launcher-text">檢查啟動器…</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="setup" class="setup" hidden>
+    <h2>先在你的電腦啟動「啟動器」</h2>
+    <p>網頁不能直接執行你電腦上的程式，所以需要一個很小的啟動器（只在本機 127.0.0.1 運作）。裝好後，這個頁面就能一鍵安裝、執行與自動更新程式。</p>
+    <ol>
+      <li>電腦要有 <strong>Python 3</strong> 和 <strong>ROG MCP Service</strong>，並把鍵盤螢幕切到 <strong>Custom Widget</strong> 模式。</li>
+      <li>下載 <a id="dl-launcher" href="https://raw.githubusercontent.com/fatfudo-sys/azothiiiapp/main/launcher/azoth_launcher.py" download>azoth_launcher.py</a>，在終端機執行：
+        <code class="cmd">python azoth_launcher.py</code></li>
+      <li>想開機自動啟動：<code class="cmd">python azoth_launcher.py --autostart on</code></li>
+    </ol>
+    <p class="fine">用 Chrome、Edge 或 Firefox 開啟。Safari 會擋掉對本機的連線。</p>
+  </section>
+
+  <section id="warn" class="warn" hidden></section>
+
+  <nav class="chips" id="chips" aria-label="分類"></nav>
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <p id="empty" class="empty" hidden>目錄載入失敗，請稍後重新整理。</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="d-title">
+  <article>
+    <button id="d-close" class="x" type="button" aria-label="關閉">×</button>
+    <div class="d-grid">
+      <div class="d-media">
+        <div class="screen"><img id="d-img" alt=""></div>
+        <div id="d-thumbs" class="thumbs"></div>
+      </div>
+      <div class="d-body">
+        <h2 id="d-title"></h2>
+        <p id="d-en" class="en"></p>
+        <p id="d-intro"></p>
+        <h3>按鍵</h3>
+        <table id="d-keys"><tbody></tbody></table>
+        <p id="d-notes" class="fine"></p>
+        <p id="d-meta" class="fine"></p>
+        <div class="actions" id="d-actions"></div>
+        <p id="d-msg" class="msg" role="status"></p>
+        <details id="d-logbox"><summary>執行紀錄</summary><pre id="d-log"></pre></details>
+      </div>
+    </div>
+  </article>
+</dialog>
+
+<footer class="wrap foot">
+  <p>程式只在你自己的電腦上執行，並用 sha256 驗證後才安裝。鍵盤上的 Custom Widget 螢幕一秒更新約兩次，所以動作類程式採回合制。</p>
+</footer>
+<script src="store.js"></script>
+</body>
+</html>
