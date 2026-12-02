@@ -1,0 +1,12 @@
+{
+  "id": "weathernow",
+  "name": {"zh": "即時天氣", "en": "Weather Now"},
+  "category": "tools",
+  "tagline": {"zh": "你所在城市的即時天氣與未來 12 小時，全球可用", "en": "Current weather where you are, plus the next 12 hours"},
+  "intro": {"zh": "NOW 頁顯示目前溫度、天氣圖示、體感溫度和濕度，下方六欄是未來 12 小時（每兩小時一欄）的天氣、溫度和降雨機率；WEEK 頁是七天的高低溫和降雨機率。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 個城市。可切換攝氏／華氏。每 15 分鐘更新一次，斷線時保留上一次的資料並標示 OLD。", "en": "The NOW page shows the temperature, a weather icon, feels-like temperature and humidity, then six columns for the next 12 hours (every second hour) with weather, temperature and chance of rain. The WEEK page shows seven days with highs, lows and chance of rain. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities. Celsius or Fahrenheit. Refreshes every 15 minutes; when offline the last data stays and is marked OLD."},
+  "keys": [["F9", "切換 NOW／WEEK"], ["F10", "攝氏／華氏"], ["F11", "下一個地點（AUTO 自動，之後是內建城市）"], ["F12", "離開"]],
+  "notes": {"zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標）。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。", "en": "Only the listed function keys are swallowed; every other key works as usual. Weather data by Open-Meteo.com (free, no key; only coordinates are sent). Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address."},
+  "version": "1.0.0",
+  "network": true,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_now.png", "2_week.png", "3_night.png"]}
+}

@@ -47,22 +47,22 @@
 
 ## 100 個候選（依排名）
 
-狀態：**本輪製作** = 第一輪的 10 個；**之後** = 尚未製作。
+狀態：**已上架** = 第一輪的 10 個；**之後** = 尚未製作。
 
 | # | 名稱 | 分類 | 螢幕上顯示 | 需求依據 | 證據 | 需要 | 需求 | 可行性 | 可行性說明 | 狀態 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | World Clock | 時間與日曆 | 大時鐘、日期、另外 2 個城市的時間 | 時鐘是 Tidbyt 安裝第 2 名 [T]；Apple Watch 使用者 81% 用日期 [iM]；時鐘是手機前三大小工具 [DL] | A | 離線 | 高 | 易 | 內建城市與日光節約規則即可 | **本輪製作** |
-| 2 | Calendar | 時間與日曆 | 月曆、今天、週數、今年進度 | 行事曆在 2010 手機桌面投票排第 3（14%）[WP]；Fantastical 是 Apple Watch 第 3 名 App [W] | A | 離線 | 高 | 易 | 純計算 | **本輪製作** |
-| 3 | Weather Now | 天氣與環境 | 目前溫度與圖示、體感、未來數小時、降雨機率 | Tidbyt 安裝第 1 名 [T]；Android 讀者投票 46% 最不能沒有 [AA]；Apple Watch 使用者 78% [iM]；Elgato 前五 [EL] | A | 網路（Open-Meteo，免金鑰） | 高 | 易 | 現有 weather 已驗證同一 API | **本輪製作** |
-| 4 | Crypto Ticker | 金融 | 價格、24 小時漲跌、走勢線 | 加密貨幣是 Tidbyt 第 7 名 [T]；ESP32 桌面行情機是常見自製品 | A | 網路（免金鑰行情 API） | 高 | 易 | 公開 API 已實測可用 | **本輪製作** |
-| 5 | Market Watch | 金融 | 全球股票／指數的價格、漲跌、走勢線 | 股票是 Tidbyt 第 3 名 [T] | A | 網路（Yahoo 圖表端點，免金鑰） | 高 | 易 | 現有 stock 已用同一端點 | **本輪製作** |
-| 6 | Word Lock | 益智小遊戲 | 原創猜字遊戲：6 次內猜出 5 個字母的單字，每日一題 | 每日猜字類遊戲 2025 年在紐約時報就有 42 億局 [NY] | A | 離線 | 高 | 易 | 回合制，鍵盤打字最自然 | **本輪製作** |
+| 1 | World Clock | 時間與日曆 | 大時鐘、日期、另外 2 個城市的時間 | 時鐘是 Tidbyt 安裝第 2 名 [T]；Apple Watch 使用者 81% 用日期 [iM]；時鐘是手機前三大小工具 [DL] | A | 離線 | 高 | 易 | 內建城市與日光節約規則即可 | **已上架** |
+| 2 | Calendar | 時間與日曆 | 月曆、今天、週數、今年進度 | 行事曆在 2010 手機桌面投票排第 3（14%）[WP]；Fantastical 是 Apple Watch 第 3 名 App [W] | A | 離線 | 高 | 易 | 純計算 | **已上架** |
+| 3 | Weather Now | 天氣與環境 | 目前溫度與圖示、體感、未來數小時、降雨機率 | Tidbyt 安裝第 1 名 [T]；Android 讀者投票 46% 最不能沒有 [AA]；Apple Watch 使用者 78% [iM]；Elgato 前五 [EL] | A | 網路（Open-Meteo，免金鑰） | 高 | 易 | 現有 weather 已驗證同一 API | **已上架** |
+| 4 | Crypto Ticker | 金融 | 價格、24 小時漲跌、走勢線 | 加密貨幣是 Tidbyt 第 7 名 [T]；ESP32 桌面行情機是常見自製品 | A | 網路（免金鑰行情 API） | 高 | 易 | 公開 API 已實測可用 | **已上架** |
+| 5 | Market Watch | 金融 | 全球股票／指數的價格、漲跌、走勢線 | 股票是 Tidbyt 第 3 名 [T] | A | 網路（Yahoo 圖表端點，免金鑰） | 高 | 易 | 現有 stock 已用同一端點 | **已上架** |
+| 6 | Word Lock | 益智小遊戲 | 原創猜字遊戲：6 次內猜出 5 個字母的單字，每日一題 | 每日猜字類遊戲 2025 年在紐約時報就有 42 億局 [NY] | A | 離線 | 高 | 易 | 回合制，鍵盤打字最自然 | **已上架** |
 | 7 | Rain Radar Lite | 天氣與環境 | 未來兩小時每 15 分鐘的降雨長條 | Dark Sky（一小時降雨）是 Apple Watch 第 1 名 App [W]；AWTRIX 有降雨藍圖 [AW] | A | 網路（Open-Meteo） | 高 | 中 | 15 分鐘資料只在部分地區有 | 之後 |
-| 8 | PC Monitor | 電腦狀態 | CPU、記憶體、磁碟、開機時間、電池 | LibreHardwareMonitor 約 9,500 顆星 [GH]；Turing Smart Screen 約 2,400 顆星 [GH]；AIDA64、SteelSeries、iCUE 都內建 | A | 電腦（Windows 系統呼叫） | 高 | 中 | ctypes 可做，但我無法實機測試 | **本輪製作** |
+| 8 | PC Monitor | 電腦狀態 | CPU、記憶體、磁碟、開機時間、電池 | LibreHardwareMonitor 約 9,500 顆星 [GH]；Turing Smart Screen 約 2,400 顆星 [GH]；AIDA64、SteelSeries、iCUE 都內建 | A | 電腦（Windows 系統呼叫） | 高 | 中 | ctypes 可做，但我無法實機測試 | **已上架** |
 | 9 | Dashboard | 時間與日曆 | 自動輪播：時間、天氣、CPU／記憶體、一檔行情 | AWTRIX、Tidbyt 這類像素螢幕的核心設計就是輪播多個 App [AW]；時間、天氣、行情是 Tidbyt 前三名 [T] | B | 網路＋電腦 | 高 | 中 | 商店一次只能執行一個程式，所以合併成一個很有價值；要等各單項做好再組合 | 之後 |
 | 10 | Desk Plant | 寵物與氛圍 | 每天長一點的盆栽，要記得澆水 | Tamagotchi 累計出貨 1 億台 [BN]；寵物小工具是 App Store 現有類型（WidgetPet 自述 200 萬下載） | A | 離線 | 中 | 易 | 和現有 cat 同一套存檔做法 | 之後 |
-| 11 | Countdown | 時間與日曆 | 距離指定日期還有幾天幾小時 | Tidbyt「Time Until」約第 12 名（名次不確定）[T]；AWTRIX 有倒數藍圖 [AW] | B | 離線 | 中 | 易 | 用按鍵設定日期 | **本輪製作** |
-| 12 | Timer | 時間與日曆 | 碼錶、倒數計時，時間到會嗶 | Corsair iCUE 內建 Chronograph [IC]；Pebble 最受好評的工具之一是 Timer（編輯推薦） | B | 離線 | 中 | 易 | 與現有番茄鐘同一套做法 | **本輪製作** |
+| 11 | Countdown | 時間與日曆 | 距離指定日期還有幾天幾小時 | Tidbyt「Time Until」約第 12 名（名次不確定）[T]；AWTRIX 有倒數藍圖 [AW] | B | 離線 | 中 | 易 | 用按鍵設定日期 | **已上架** |
+| 12 | Timer | 時間與日曆 | 碼錶、倒數計時，時間到會嗶 | Corsair iCUE 內建 Chronograph [IC]；Pebble 最受好評的工具之一是 Timer（編輯推薦） | B | 離線 | 中 | 易 | 與現有番茄鐘同一套做法 | **已上架** |
 | 13 | Clock Faces | 時間與日曆 | 多種錶面：翻頁鐘、二進位、類比 | Divoom 宣稱有上千種時鐘錶面 [DV]；Pebble 錶面 TimeStyle 18 萬次安裝（開發者自述）[TS] | B | 離線 | 中 | 易 | 只是不同畫法 | 之後 |
 | 14 | Air Quality | 天氣與環境 | AQI、PM2.5、顏色等級 | iCUE、Elgato 都內建 [IC][EL] | B | 網路（Open-Meteo 空氣品質，免金鑰） | 中 | 易 | 同一家 API | 之後 |
 | 15 | Habit Tracker | 專注與效率 | 今天的打卡格與連續天數 | Habitify 宣稱 300 萬使用者（開發者自述）[HB] | B | 離線 | 中 | 易 | 按鍵切換、存檔 | 之後 |
@@ -71,7 +71,7 @@
 | 18 | Idle Miner | 益智小遊戲 | 放著會自己累積的放置遊戲 | Pixel Miner 被稱為 Pebble Time 2 最受歡迎的 App 之一 [PM] | B | 離線 | 中 | 易 | 不需要即時反應 | 之後 |
 | 19 | World News | 太空與知識 | 英文新聞標題輪播 | 新聞約 Tidbyt 第 8 名 [T]；微軟小工具主打 [MS] | B | 網路（RSS） | 中 | 易 | 現有 news 改來源即可 | 之後 |
 | 20 | Temperature Graph | 天氣與環境 | 未來 24 小時氣溫曲線 | 和 Weather Now 同一需求，沒有獨立數字 | C | 網路（Open-Meteo） | 中 | 易 | 畫一條折線 | 之後 |
-| 21 | FX Rates | 金融 | 一個基準貨幣對多個貨幣的匯率 | 只有編輯推薦與各地匯率 App | C | 網路（免金鑰匯率 API） | 中 | 易 | 單一 JSON | **本輪製作** |
+| 21 | FX Rates | 金融 | 一個基準貨幣對多個貨幣的匯率 | 只有編輯推薦與各地匯率 App | C | 網路（免金鑰匯率 API） | 中 | 易 | 單一 JSON | **已上架** |
 | 22 | Mines | 益智小遊戲 | 踩地雷式的推理格子 | 只有編輯推薦 | C | 離線 | 中 | 易 | 回合制 | 之後 |
 | 23 | Merge Tiles | 益智小遊戲 | 方向鍵合併數字方塊 | 只有編輯推薦 | C | 離線 | 中 | 易 | 回合制 | 之後 |
 | 24 | Focus Tree | 專注與效率 | 專心時樹會長大，分心就枯萎 | Forest 在 Google Play 約 4,800 萬次下載 [FO] | A | 電腦 | 中 | 中 | 要判斷是否分心 | 之後 |
@@ -159,6 +159,7 @@
 - 選入：World Clock、Calendar、Weather Now、Crypto Ticker、Market Watch、Word Lock、PC Monitor、Countdown、Timer、FX Rates。
 - **Now Playing 沒有選入**，雖然需求是最高的一級：它需要 Windows 的 WinRT 媒體介面，標準函式庫很難呼叫，而且這次開發無法在 Windows 或真的鍵盤上測試。它是下一輪最值得投資的項目，前提是能實機測試。
 - PC Monitor 選入但風險最高：用到的 Windows 系統呼叫無法在開發環境測試。
+- **這 10 個已經上架，但都還沒有在 Windows 和真的鍵盤上執行過。** 畫面和邏輯在開發環境檢查過，網路程式用真實的 API 測過；鍵盤 hook 和送畫面的程式碼沿用現有程式。第一次在真機上跑時請留意，特別是 PC Monitor。
 
 ## 建議的下一批
 

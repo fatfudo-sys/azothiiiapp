@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T04:36:31Z",
+ "updated": "2026-12-02T04:50:12Z",
  "launcher": {
   "version": "1.1.1",
   "file": "launcher/1.1.1/azoth_launcher.py",
@@ -241,6 +241,54 @@
    ]
   },
   {
+   "id": "crypto",
+   "name": {
+    "zh": "加密貨幣行情",
+    "en": "Crypto Ticker"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "十種主流幣的價格、24 小時漲跌與走勢",
+    "en": "Price, 24-hour change and chart for ten major coins"
+   },
+   "intro": {
+    "zh": "一次顯示一種幣：價格、過去 24 小時的漲跌幅，以及 24 小時走勢線（虛線是 24 小時前的價位）。內建 BTC、ETH、SOL、XRP、BNB、DOGE、ADA、TRX、LTC、DOT，可用美元、歐元、英鎊或日圓計價。每兩分鐘更新一次，斷線時保留上一次的資料並標示 OLD。",
+    "en": "One coin at a time: price, change over the last 24 hours and a 24-hour chart (the dotted line is the level 24 hours ago). BTC, ETH, SOL, XRP, BNB, DOGE, ADA, TRX, LTC and DOT are built in, priced in US dollars, euros, pounds or yen. Refreshes every two minutes; when offline the last data stays and is marked OLD."
+   },
+   "keys": [
+    [
+     "F9",
+     "下一種幣"
+    ],
+    [
+     "F10",
+     "上一種幣"
+    ],
+    [
+     "F11",
+     "切換計價貨幣（USD／EUR／GBP／JPY）"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/crypto/1.0.0/app.py",
+   "sha256": "ebf6a02894d18a6fa95f9eeff74812d17dad6a150e1d1042f07a0bdf21ef60d7",
+   "size": 27438,
+   "shots": [
+    "apps/crypto/1.0.0/shot1.png",
+    "apps/crypto/1.0.0/shot2.png",
+    "apps/crypto/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "dino",
    "name": {
     "zh": "恐龍跳",
@@ -279,6 +327,54 @@
    ]
   },
   {
+   "id": "fx",
+   "name": {
+    "zh": "匯率看板",
+    "en": "FX Rates"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "一個基準貨幣對十五種貨幣的匯率與漲跌",
+    "en": "What one unit of your currency buys in fifteen others"
+   },
+   "intro": {
+    "zh": "看板一次列出基準貨幣 1 單位可換到的五種貨幣，以及相對前一個工作日的漲跌百分比；三頁共十五種貨幣。任何一組都可以打開成最近數週的走勢圖。基準貨幣可選 USD、EUR、GBP、JPY、CNY、AUD、CAD、CHF。這是歐洲央行每個工作日公布一次的參考匯率，不是即時交易報價。",
+    "en": "The board lists what one unit of your base currency buys in five others, with the change in percent since the previous working day; three pages cover fifteen currencies. Any pair can be opened as a chart of the last weeks. The base can be USD, EUR, GBP, JPY, CNY, AUD, CAD or CHF. These are European Central Bank reference rates published once per working day, not a live trading feed."
+   },
+   "keys": [
+    [
+     "F9",
+     "下一個基準貨幣"
+    ],
+    [
+     "F10",
+     "下一頁"
+    ],
+    [
+     "F11",
+     "依序打開本頁各組的走勢圖，最後回到看板"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），約在歐洲中部時間 16:00 更新。連不上時改用 open.er-api.com 的最新匯率（Rates By Exchange Rate API），此時沒有漲跌與走勢。歐洲央行的資料不含新台幣。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated around 16:00 CET. If that cannot be reached, the latest rates come from open.er-api.com (Rates By Exchange Rate API), without change or history."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/fx/1.0.0/app.py",
+   "sha256": "c2e3af7b8b69d108a08c40d00143590e96136ca657380b65e2cc5289981cc071",
+   "size": 29460,
+   "shots": [
+    "apps/fx/1.0.0/shot1.png",
+    "apps/fx/1.0.0/shot2.png",
+    "apps/fx/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "keys",
    "name": {
     "zh": "按鍵顯示",
@@ -310,6 +406,54 @@
     "apps/keys/1.0.0/shot1.png",
     "apps/keys/1.0.0/shot2.png",
     "apps/keys/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "market",
+   "name": {
+    "zh": "全球股市看盤",
+    "en": "Market Watch"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "全球指數、大型股、黃金、原油與匯率",
+    "en": "World indices, big stocks, gold, oil and currency pairs"
+   },
+   "intro": {
+    "zh": "一次顯示一個標的：價格、相對前一日收盤的漲跌幅、當日走勢線（虛線是前收盤價），休市時標示 CLOSED。另一個檢視一次列出六個標的的漲跌幅。內建 18 個：S&P 500、NASDAQ、道瓊、日經、富時 100、DAX、恆生、AAPL、MSFT、NVDA、GOOGL、AMZN、META、TSLA、黃金、WTI 原油、EUR/USD、USD/JPY。畫面上的標的每分鐘更新，其他的在背景輪流更新。",
+    "en": "One instrument at a time: price, change since the previous close and today's chart (the dotted line is the previous close), with CLOSED shown when its market is shut. A second view lists six instruments with their change. 18 are built in: S&P 500, NASDAQ, Dow, Nikkei, FTSE 100, DAX, Hang Seng, AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA, gold, WTI oil, EUR/USD and USD/JPY. The one on screen refreshes every minute; the others take turns in the background."
+   },
+   "keys": [
+    [
+     "F9",
+     "下一個標的"
+    ],
+    [
+     "F10",
+     "上一個標的"
+    ],
+    [
+     "F11",
+     "切換單一檢視／清單"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料來自 Yahoo Finance 的圖表資料，這不是官方提供的服務，沒有任何保證：報價可能延遲，也可能哪天無法使用。不構成投資建議。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. Data comes from Yahoo Finance chart data, an unofficial source without any guarantee: quotes can be delayed and it may stop working. Not investment advice."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/market/1.0.0/app.py",
+   "sha256": "3b5cf4d7cedd6c73600c21f6277815dd23f0eabdcab0c274054592301d927d90",
+   "size": 30529,
+   "shots": [
+    "apps/market/1.0.0/shot1.png",
+    "apps/market/1.0.0/shot2.png",
+    "apps/market/1.0.0/shot3.png"
    ]
   },
   {
@@ -531,6 +675,46 @@
    ]
   },
   {
+   "id": "sysmon",
+   "name": {
+    "zh": "電腦狀態",
+    "en": "PC Monitor"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "CPU、記憶體、磁碟、開機時間與電量",
+    "en": "CPU, memory, disk, uptime and battery at a glance"
+   },
+   "intro": {
+    "zh": "總覽頁用長條和百分比顯示 CPU 負載、記憶體使用量和系統碟的使用率，下面是開機時間、筆電電量，以及最近一分鐘的 CPU 歷史。第二頁用大數字顯示 CPU 負載。顏色會隨負載變化（綠、黃、紅）。數值直接讀自 Windows，不需要安裝任何東西，資料也不會離開這台電腦。",
+    "en": "The overview shows CPU load, memory in use and how full the system drive is as bars with percentages, then uptime, laptop battery and the last minute of CPU history. A second page shows the CPU load in big digits. Colours follow the load (green, amber, red). The numbers come straight from Windows; nothing is installed and nothing leaves this PC."
+   },
+   "keys": [
+    [
+     "F9",
+     "切換總覽／大字 CPU"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。沒有溫度和風扇轉速：Windows 在不另外安裝驅動的情況下不提供這些數值。CPU 百分比在某些處理器上會比工作管理員略低。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. No temperatures or fan speeds: Windows does not offer those without extra drivers. On some processors the CPU percentage reads slightly lower than Task Manager."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/sysmon/1.0.0/app.py",
+   "sha256": "fc76fb2bd86f9e1a97f9ccada8b1626550af2879057bd1371cc36ceed78804e0",
+   "size": 27363,
+   "shots": [
+    "apps/sysmon/1.0.0/shot1.png",
+    "apps/sysmon/1.0.0/shot2.png",
+    "apps/sysmon/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "timer",
    "name": {
     "zh": "碼錶計時器",
@@ -650,6 +834,54 @@
    "size": 11987,
    "shots": [
     "apps/weather/1.0.0/shot1.png"
+   ]
+  },
+  {
+   "id": "weathernow",
+   "name": {
+    "zh": "即時天氣",
+    "en": "Weather Now"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "你所在城市的即時天氣與未來 12 小時，全球可用",
+    "en": "Current weather where you are, plus the next 12 hours"
+   },
+   "intro": {
+    "zh": "NOW 頁顯示目前溫度、天氣圖示、體感溫度和濕度，下方六欄是未來 12 小時（每兩小時一欄）的天氣、溫度和降雨機率；WEEK 頁是七天的高低溫和降雨機率。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 個城市。可切換攝氏／華氏。每 15 分鐘更新一次，斷線時保留上一次的資料並標示 OLD。",
+    "en": "The NOW page shows the temperature, a weather icon, feels-like temperature and humidity, then six columns for the next 12 hours (every second hour) with weather, temperature and chance of rain. The WEEK page shows seven days with highs, lows and chance of rain. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities. Celsius or Fahrenheit. Refreshes every 15 minutes; when offline the last data stays and is marked OLD."
+   },
+   "keys": [
+    [
+     "F9",
+     "切換 NOW／WEEK"
+    ],
+    [
+     "F10",
+     "攝氏／華氏"
+    ],
+    [
+     "F11",
+     "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標）。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. Weather data by Open-Meteo.com (free, no key; only coordinates are sent). Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/weathernow/1.0.0/app.py",
+   "sha256": "e01a80afc1078b179c2823718e6fb4b7660f26baab77b5ff3736bc39df5c3ec7",
+   "size": 32787,
+   "shots": [
+    "apps/weathernow/1.0.0/shot1.png",
+    "apps/weathernow/1.0.0/shot2.png",
+    "apps/weathernow/1.0.0/shot3.png"
    ]
   },
   {
