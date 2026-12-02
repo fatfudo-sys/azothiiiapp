@@ -16,6 +16,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
 NPM_URL = "https://api.npmjs.org/downloads/point/last-%s/%s"
 PYPI_URL = "https://pypistats.org/api/packages/%s/recent"
 DEFAULT = ["npm:react", "npm:typescript", "npm:vue", "pypi:requests", "pypi:numpy", "pypi:django"]
@@ -198,7 +199,10 @@ class App:
         return self.view(data, err, self.now())
 
 ACCENT = SYS_PURPLE
-HINT = "F9 NEXT  F10 PREVIOUS"
+
+def hint_text():
+    """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later)."""
+    return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
 
 def short(s, width, size, weight=0.15):
     """The text cut to at most `width` pixels."""
@@ -239,7 +243,7 @@ def render(s):
     draw_smooth(cv, short(s["name"], room, size, 0.17), L, 10 - size, size, ACCENT, 0.17)
     if s["wait"]:
         waiting(cv, s["err"])
-        footer(cv, HINT if s["hint"] else s["pos"])
+        footer(cv, hint_text() if s["hint"] else s["pos"])
         return cv
     size = fit_size(s["week"], R - L - smooth_width("DOWNLOADS", 7) - 5, range(20, 11, -1), 0.17)
     draw_smooth(cv, s["week"], L, 35 - size, size, LABEL, 0.17)
@@ -249,7 +253,7 @@ def render(s):
     _cell(cv, X0 + 1, half, "DAY", s["day"])
     _cell(cv, X1 - half, half, "MONTH", s["month"])
     if s["hint"]:
-        footer(cv, HINT)
+        footer(cv, hint_text())
     else:
         draw_smooth(cv, TAGS[s["reg"]][2], L, 77, 7, GRAY2)
         rsmooth(cv, s["pos"], R, 77, 7, GRAY2)

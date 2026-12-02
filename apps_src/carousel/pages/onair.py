@@ -73,6 +73,10 @@ def left_text(mins):
         return "ANY MINUTE"
     return "%d MIN" % mins if mins < 60 else "%d:%02d H" % divmod(mins, 60)
 
+def fit_hint(*options):
+    """The first of the hints that fits the footer line (the last one if none does)."""
+    return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
+
 def render(s):
     cv = Canvas()
     lines, colour = STATES[s["state"] if 0 <= s["state"] < len(STATES) else FREE]
@@ -90,10 +94,11 @@ def render(s):
     else:
         csmooth(cv, lines[0], 21, 14, colour, 0.18)
         csmooth(cv, lines[1], 43, fit_size(lines[1], w - 14, (22, 20, 18, 16), 0.19), colour, 0.19)
+    nxt, back, free = (ins_label(k) for k in ("F9", "F10", "F11"))
     if s["hint"] == 1:
-        footer(cv, "F9 NEXT  F11 FREE")
+        footer(cv, fit_hint("%s NEXT  %s FREE" % (nxt, free), "%s NEXT %s FREE" % (nxt, free)))
     elif s["hint"]:
-        footer(cv, "F10 BACK SOON +5")
+        footer(cv, fit_hint("%s BACK SOON +5" % back, "%s BACK +5 MIN" % back))
     return cv
 
 class Fake:

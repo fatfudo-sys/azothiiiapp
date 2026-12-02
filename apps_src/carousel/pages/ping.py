@@ -205,7 +205,7 @@ def render(s):
         rsmooth(cv, v, R, 15 + i * 10, 7, LABEL if v != "--" else GRAY2, 0.16)
     bars(cv, s["hist"])
     if s["hint"] and s["many"]:
-        footer(cv, "F9 NEXT HOST")
+        footer(cv, ins_label("F9") + " NEXT HOST")
     elif not s["n"]:
         footer(cv, "MEASURING")
     else:

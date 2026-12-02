@@ -14,6 +14,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: unicodedata
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9"}
 NAME = "message.txt"
 SIZES = ((19, 8, 1, 9), (9, 4, 2, 18))         # small and large: columns, lines, text scale, line pitch
 AUTO = (0, 5, 10)                              # seconds per screen; 0 = turn with F9 only
@@ -206,8 +207,9 @@ def render(s):
     auto = "AUTO %dS" % s["auto"] if s["auto"] else "AUTO OFF"
     pos = "%d/%d" % (s["page"], s["pages"]) if more else ""
     room = R - L + 1 - (smooth_width(pos, 7) + 6 if more else 0)   # pixels left of the screen number
-    if s["hint"] == 1: left = ("F9 NEXT  F10 SIZE", "F9  F10 SIZE", "F10 SIZE")
-    elif s["hint"]: left = ("F11 " + auto, auto)
+    nxt, grow, turn = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+    if s["hint"] == 1: left = ("%s NEXT  %s SIZE" % (nxt, grow), "%s  %s SIZE" % (nxt, grow), grow + " SIZE")
+    elif s["hint"]: left = (turn + " " + auto, auto)
     else: left = (auto if s["auto"] and more else "",)
     left = next((t for t in left if smooth_width(t, 7) <= room), "")
     foot = bool(left or more)

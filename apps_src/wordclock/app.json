@@ -7,17 +7,42 @@
   },
   "category": "time",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "用英文句子說出現在幾點",
+    "en": "The time, written out in words"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "以英文文字顯示時間，每五分鐘一個段落（IT IS TWENTY FIVE PAST FOUR），一到四個小點表示這個段落已經過了幾分鐘，所以 16:27 顯示同樣的文字、亮兩個點。第二種樣式多一行數字時間和日期。共有六種配色。",
+    "en": "The time written out in words, in steps of five minutes (IT IS TWENTY FIVE PAST FOUR). One to four small dots count the minutes since that step, so 16:27 shows the same words with two dots lit. A second style adds a line with the time in digits and the date. Six colour themes."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "切換樣式（只有文字／加上數字與日期）"
+    ],
+    [
+      "INS＋→／INS＋Enter／INS＋2",
+      "下一種配色"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：切換樣式"
+    ],
+    [
+      "F10",
+      "備用：下一種配色"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F10、F12 執行時會被攔截。時間取自這台電腦的時鐘，畫面文字為英文。樣式與配色會存檔，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. The time comes from this PC's clock. Style and theme are saved; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
   },
   "version": "1.0.0",
   "network": false,

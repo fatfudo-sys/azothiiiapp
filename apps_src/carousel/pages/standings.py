@@ -14,6 +14,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+ENTER": "F11",
+            "INS+BACKSPACE": None}                                           # used when it runs on its own
 URL = "https://site.api.espn.com/apis/v2/sports/%s/%s/standings"
 LEAGUES = [("NBA", "basketball", "nba"), ("NFL", "football", "nfl"), ("MLB", "baseball", "mlb"), ("NHL", "hockey", "nhl"),
            ("EPL", "soccer", "eng.1"), ("LA LIGA", "soccer", "esp.1"), ("UCL", "soccer", "uefa.champions")]
@@ -151,7 +153,9 @@ class App:
         return self.view(data, err, self.now(), self.mono())
 
 ACCENT = SYS_MINT
-HINT = "F9 PAGE  F11 LEAGUE"                   # F10 (page back) does not fit the line
+def hint():
+    """The key hint (F10, page back, does not fit the line)."""
+    return "%s PG %s LEAGUE" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
 
 def clip(s, width, size, weight=0.15):
     """The text cut at the right until it fits the width."""
@@ -182,7 +186,7 @@ def render(s):
         else:
             message(cv, "LOADING", LABEL2, [("ESPN STANDINGS", GRAY2)])
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, hint())
         return cv
     count = "%d/%d" % (s["page"], s["pages"])
     room = R - L - 8 - smooth_width(s["league"], 8, 0.17) - smooth_width(count, 8, 0.14)
@@ -197,7 +201,7 @@ def render(s):
         rsmooth(cv, val, R - 3, y + 2, 8, LABEL, 0.16)
         size = fit_size(rec, R - L - 62 - wide, (8, 7))
         rsmooth(cv, clip(rec, R - L - 62 - wide, size), R - 9 - wide, y + 10 - size, size, LABEL2)
-    footer(cv, HINT if s["hint"] else s["caption"], GRAY1 if s["hint"] else GRAY2)
+    footer(cv, hint() if s["hint"] else s["caption"], GRAY1 if s["hint"] else GRAY2)
     return cv
 
 # the shape of a real answer (trimmed to what the page reads, plus a little it must ignore)

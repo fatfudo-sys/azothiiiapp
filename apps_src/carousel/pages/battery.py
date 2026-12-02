@@ -147,7 +147,7 @@ def render(s):
         csmooth(cv, "LOW BATTERY", 9, 10, BLACK, 0.19)
         csmooth(cv, "%d%%" % s["pct"], 27, 28, BLACK, 0.18)
         csmooth(cv, s["left"] or "PLUG IN SOON", 63, 8, BLACK, 0.18)
-        csmooth(cv, "ANY KEY: OK", 75, 7, BLACK, 0.17)
+        csmooth(cv, ins_label("F9") + ": OK", 75, 7, BLACK, 0.17)
         return cv
     if s["wait"] or s["failed"]:
         header(cv, "BATTERY", ACCENT)

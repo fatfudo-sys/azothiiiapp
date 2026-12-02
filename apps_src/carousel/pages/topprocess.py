@@ -256,7 +256,7 @@ def render(s):
         rsmooth(cv, value, R, y, 8, col, 0.16)
         bar(cv, L, y + 10, R - L + 1, 3, amount / scale, col)
     if s["hint"]:
-        footer(cv, "F9 CPU" if s["mem"] else "F9 MEMORY")
+        footer(cv, ins_label("F9") + (" CPU" if s["mem"] else " MEMORY"))
     return cv
 
 MB = 1024 ** 2

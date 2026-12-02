@@ -16,6 +16,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F11", "INS+RIGHT": "F11", "INS+ENTER": "F10"}
 POLL_S, GEO_MAX_AGE = 600, 7 * 86400
 SLOT, BARS = 900, 8                            # one bar is 15 minutes; eight of them are shown
 WET = 0.1                                      # millimetres in 15 minutes from which a slot counts as rain
@@ -201,7 +202,7 @@ def render(s):
             csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
         else:
             csmooth(cv, "LOADING", 52, 8, LABEL2)
-        footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
         return cv
     head = headline(s["state"], s["mins"])
     if s["alert"]:                             # the minute of attention: the accent fills the page
@@ -237,7 +238,9 @@ def render(s):
         draw_smooth(cv, label, x0 + i * (BAR_W + BAR_GAP), 68, 7, LABEL2 if i == 0 else GRAY2, 0.15)
     rsmooth(cv, "+2H", x0 + BARS * (BAR_W + BAR_GAP) - BAR_GAP - 1, 68, 7, GRAY2, 0.15)
     if s["hint"]:
-        footer(cv, "F10 MM/IN  F11 CITY")
+        city, unit = ins_label("F11", INS_KEYS), ins_label("F10", INS_KEYS)
+        options = [fmt % (city, unit) for fmt in ("%s CITY  %s MM/IN", "%s CITY %s MM/IN", "%s CITY  %s UNIT", "%s CITY %s UNIT")]
+        footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
     elif s["old"]:
         footer(cv, age_text(s["old"]), SYS_ORANGE)
     return cv

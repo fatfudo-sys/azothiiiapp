@@ -7,17 +7,46 @@
   },
   "category": "info",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "全球下一次火箭發射的倒數計時",
+    "en": "A countdown to the next rocket launch anywhere in the world"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "顯示全球下一次火箭發射：距離升空的倒數、火箭型號、任務名稱、發射單位、發射地點，以及是否已確認 GO。可往後翻看接下來的幾次發射，兩分鐘沒按鍵會回到最近的一次。倒數依電腦時鐘計算；發射時間只確定到小時或日期時，不會顯示秒數。",
+    "en": "The next rocket launch anywhere in the world: a countdown to lift-off, the rocket, its mission, who launches it, from where, and whether it is GO. Browse on through the launches after it; two minutes after the last key it returns to the next one. The countdown runs on the PC's clock; when a launch time is only known to the hour or the day, no seconds are shown."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→",
+      "下一次發射"
+    ],
+    [
+      "INS＋←",
+      "上一次發射"
+    ],
+    [
+      "INS＋1 / 2",
+      "下一次／上一次發射"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一次發射"
+    ],
+    [
+      "F10",
+      "備用：上一次發射"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10 與 F12。按住可快速翻頁。發射資料來自 The Space Devs 的 Launch Library 2（ll.thespacedevs.com，免費、免金鑰），每 30 分鐘更新一次；免費版有查詢次數限制，斷線或被限制時保留上次的資料。發射時間常會延後，請以官方公告為準。放在輪播裡時，可設定在已確認的發射前最後 60 秒把這頁叫到前面。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Hold to browse quickly. Launch data: Launch Library 2 by The Space Devs (ll.thespacedevs.com, free, no key), fetched every 30 minutes; the free service limits requests, and the last data stays when it says no or the PC is offline. Launch times often slip; the launch provider has the final word. Inside the Carousel the page can come to the front for the last 60 seconds before a confirmed lift-off. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": true,

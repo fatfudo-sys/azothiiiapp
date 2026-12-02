@@ -14,6 +14,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+DOWN": "F9", "INS+UP": "F10", "INS+RIGHT": "F9", "INS+LEFT": "F10",
+            "INS+3": "F11", "INS+ENTER": "F11", "INS+BACKSPACE": None}      # used when it runs on its own
 URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=%d"
 DEFAULT_GAMES = [[730, "CS2"], [570, "Dota 2"], [578080, "PUBG"], [1172470, "Apex Legends"],
                  [252490, "Rust"], [271590, "GTA V"]]
@@ -170,7 +172,8 @@ class App:
         return self.view(data, err, time.time())
 
 ACCENT = SYS_CYAN
-HINT = "F9/F10 GAME  F11 LIST"
+def hint(what="LIST"):
+    return "%s GAME  %s %s" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS), what)
 
 def trend(chg, unknown):
     """Green for up, red for down, the given gray when the change is not known."""
@@ -243,7 +246,7 @@ def render(s):
                         LABEL if sel else LABEL2, weight)
             rsmooth(cv, count, R - 3, y + 2, 8, ACCENT if count != "--" else GRAY2, 0.16)
         if s["hint"]:
-            footer(cv, "F9/F10 MOVE  F11 ONE")
+            footer(cv, hint("ONE"))
         elif s["pages"] > 1:
             page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
         else:
@@ -254,7 +257,7 @@ def render(s):
     draw_smooth(cv, short(s["name"], room, size, 0.17), L, 10 - size, size, ACCENT, 0.17)
     rsmooth(cv, s["pos"], R, 2, 8, LABEL2, 0.14)
     if s["wait"]:
-        waiting(cv, s["err"], "STEAM PLAYERS IN GAME", HINT)
+        waiting(cv, s["err"], "STEAM PLAYERS IN GAME", hint())
         return cv
     big_number(cv, s["count"])
     change_pill(cv, s["chg"], "OLD" if s["old"] else "SINCE START" if s["chg"] is not None else "PLAYERS NOW",
@@ -264,7 +267,7 @@ def render(s):
     else:
         csmooth(cv, "TREND AFTER THE NEXT POLL", 59, 7, GRAY2)
     if s["hint"]:
-        footer(cv, HINT)
+        footer(cv, hint())
     else:
         draw_smooth(cv, "LOW " + s["lo"], L, 77, 7, GRAY1)
         rsmooth(cv, "HIGH " + s["hi"], R, 77, 7, GRAY1)

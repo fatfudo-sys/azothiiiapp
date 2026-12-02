@@ -7,17 +7,54 @@
   },
   "category": "tools",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "上一首、播放／暫停、下一首，任何播放器都能用",
+    "en": "Previous, play / pause and next for whatever is playing"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "螢幕上三個按鈕：上一首、播放／暫停、下一首。按下時送出 Windows 標準的媒體鍵，所以 Spotify、瀏覽器、Windows 媒體控制等會回應媒體鍵的播放器都能控制；按下的按鈕會亮起，下方顯示剛才的動作。",
+    "en": "Three buttons on the screen: previous track, play / pause, next track. A press sends the ordinary Windows media key, so it works with any player that listens to those keys (Spotify, browsers, the Windows media overlay). The pressed button lights up and the line below names the action."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋Enter",
+      "播放／暫停"
+    ],
+    [
+      "INS＋←",
+      "上一首"
+    ],
+    [
+      "INS＋→／INS＋Backspace",
+      "下一首"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "上一首／播放暫停／下一首"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：上一首"
+    ],
+    [
+      "F10",
+      "備用：播放／暫停"
+    ],
+    [
+      "F11",
+      "備用：下一首"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。這個 App 無法得知正在播放什麼，所以不顯示歌名或音量。按鍵是用 Windows 的 keybd_event 送出媒體鍵（VK_MEDIA_PREV_TRACK／PLAY_PAUSE／NEXT_TRACK）；這部分只在 Windows 上運作，是依照 Windows 官方文件撰寫的。不讀取任何資料，也不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The app cannot know what is playing, so it shows no track title and no volume. The keys are sent with Windows keybd_event (VK_MEDIA_PREV_TRACK / PLAY_PAUSE / NEXT_TRACK). That part works on Windows only and was written against Windows documentation. Nothing is read and nothing leaves this PC. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": false,

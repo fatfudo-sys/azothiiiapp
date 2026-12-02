@@ -14,13 +14,18 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
 URL = "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=10&mode=list"
 POLL_S, ALERT_S, BACK_S = 1800, 60, 120
 LEAD_S, AFTER_S = 120, 900                               # after lift-off a launch leads, then stays listed, this long
 ACCENT = SYS_ORANGE
 WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
-HINT = "F9 NEXT  F10 BACK"
+
+def hint_text():
+    """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later)."""
+    return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
+
 # long words in place names, shortened so that a launch site fits one line
 SHORT = (("PEOPLE'S REPUBLIC OF CHINA", "CHINA"), ("RUSSIAN FEDERATION", "RUSSIA"), ("UNITED STATES OF AMERICA", "USA"),
          ("SATELLITE LAUNCH CENTER", "SLC"), ("SPACE LAUNCH COMPLEX", "SLC"), ("SPACE LAUNCH SITE", "SLS"),
@@ -212,7 +217,7 @@ def render(s):
     xr = chip(cv, s["status"], R, 54) - 4 if s["status"] else R
     draw_smooth(cv, clip(s["who"], xr - L, 7), L, 56, 7, LABEL2, 0.15)
     draw_smooth(cv, s["where"], L, 67, 7, LABEL2, 0.15)
-    footer(cv, HINT if s["hint"] else s["date"], GRAY1 if s["hint"] else GRAY2)
+    footer(cv, hint_text() if s["hint"] else s["date"], GRAY1 if s["hint"] else GRAY2)
     return cv
 
 # a real answer (trimmed to the fields that are read), plus entries that test the parser
@@ -362,7 +367,7 @@ def sim():
     check("everything has flown: empty, old", (v["n"], v["old"], v["err"], attention(v)), (0, True, True, False))
     e.on_key("F9"); e.on_key("F10"); e.on_key("F11")
     check("keys on an empty list do no harm", e.sel, None)
-    check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
+    check("the hint fits", smooth_width(hint_text(), 7) <= R - L + 1, True)
     one = previews()[0][1]
     shots = [x[1] for x in previews()] + [v, a.view(None, 0.0, ""), a.view(None, 0.0, "HTTPError"), dict(one, hint=True),
                                           dict(one, status="", who="W" * 40, rocket="R" * 60, mission="M" * 60, old=True),

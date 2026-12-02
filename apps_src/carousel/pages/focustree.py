@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+T": "F10", "INS+DEL": "F11"}    # T: session time, DEL (twice): give up
 LENGTHS = (15, 25, 45, 60)
 ALERT_S, CONFIRM_S, LATE_S, ROW = 60, 5, 120, 8   # LATE_S: a session that ended longer ago finishes without a call
 
@@ -175,7 +176,7 @@ def render(s):
             csmooth(cv, cap, 48, 7, LABEL2, 0.15, x + 28)
             csmooth(cv, "%d" % v, 59, 10, ACCENT if v else GRAY2, 0.17, x + 28)
         if s["hint"]:
-            footer(cv, "F9 PLANT  F10 LENGTH")
+            footer(cv, "%s PLANT  %s TIME" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)))
         return cv
     dead = view == "dead"
     draw_tree(cv, 50, 68, 4 if dead and s["stage"] > 4 else s["stage"], dead)
@@ -185,9 +186,9 @@ def render(s):
         bar(cv, rx - 26, 42, 52, 5, s["pct"] / 100.0, ACCENT, tuple(v // 5 for v in ACCENT))
         csmooth(cv, "GROWING", 53, 7, LABEL2, 0.15, rx)
         if s["armed"]:
-            footer(cv, "GIVE UP? F11 AGAIN", SYS_ORANGE)
+            footer(cv, "GIVE UP? %s AGAIN" % ins_label("F11", INS_KEYS), SYS_ORANGE)
         elif s["hint"]:
-            footer(cv, "F11 TWICE: GIVE UP")
+            footer(cv, ins_label("F11", INS_KEYS) + " TWICE: GIVE UP")
         else:
             footer(cv, "STAY FOCUSED", GRAY2)
     elif dead:

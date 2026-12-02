@@ -11,6 +11,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F10", "INS+LEFT": "F9", "INS+RIGHT": "F11"}
 # key -> (button, virtual-key code, what the footer says)
 ACTIONS = {"F9": (0, 0xB1, "PREVIOUS TRACK"), "F10": (1, 0xB3, "PLAY / PAUSE"), "F11": (2, 0xB0, "NEXT TRACK")}
 LIT_S, NOTE_S = 1.5, 4.0       # how long the pressed button stays lit, and how long the footer names the action
@@ -76,7 +77,7 @@ def render(s):
         x, lit = X0 + 1 + i * 40, s["lit"] == i
         cv.rrect(x, 15, 37, 43, 6, (ACCENT if s["ok"] else SYS_ORANGE) if lit else GRAY6)
         icon(cv, i, x + 18, 36, BLACK if lit else LABEL)
-        csmooth(cv, name, 63, 7, LABEL if lit else LABEL2, 0.16, x + 18)
+        csmooth(cv, ins_label(name, INS_KEYS), 63, 7, LABEL if lit else LABEL2, 0.16, x + 18)
     if s["note"] < 0:
         for i, name in enumerate(("PREV", "PLAY", "NEXT")):
             csmooth(cv, name, 77, 7, GRAY2, 0.15, X0 + 19 + i * 40)

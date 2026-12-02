@@ -15,6 +15,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: collections, datetime
 KEYS = {0x78: "F9", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS+3": "F11", "INS+BACKSPACE": "F11"}       # on its own; INS+3 first so the hint fits
 CONFIRM_S, KEEP = 5, 8
 TAPS = [0, 0]                  # [keys, typing characters] since the start: two counters, written only by the hook
 
@@ -179,9 +180,9 @@ def render(s):
                 cv.rrect(bx, y1 - h, 12, h, 3, ACCENT if i == 6 else GRAY2)
             csmooth(cv, c, 67, 7, LABEL if i == 6 else LABEL2, 0.16, bx + 6)
     if s["armed"]:
-        footer(cv, "RESET TODAY? F11", SYS_ORANGE)
+        footer(cv, "RESET TODAY? " + ins_label("F11", INS_KEYS), SYS_ORANGE)
     elif s["hint"]:
-        footer(cv, "F9 WEEK  F11 RESET" if s["view"] == 0 else "F9 TODAY  F11 RESET")
+        footer(cv, "%s %s %s RESET" % (ins_label("F9", INS_KEYS), "WEEK" if s["view"] == 0 else "DAY", ins_label("F11", INS_KEYS)))
     elif s["view"] == 0:
         footer(cv, "NO TEXT IS RECORDED", GRAY2)
     return cv

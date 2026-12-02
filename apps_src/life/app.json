@@ -7,17 +7,54 @@
   },
   "category": "pets",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "康威生命遊戲在鍵盤螢幕上自己演化",
+    "en": "Conway's Game of Life, evolving on its own on the keyboard screen"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "59 × 43 格的生命遊戲，邊界上下左右相連，每秒演化一代：有兩或三個鄰居的細胞存活，空格剛好有三個鄰居就誕生，新生的細胞顏色較亮。盤面死光、靜止不動或只是不斷重複一陣子後，會自動重新開始。可選五種開局：隨機、滑翔機、R-五格骨牌、橡實、脈衝星，以及六種配色。",
+    "en": "A 59 x 43 grid that wraps round at the edges, one generation per second. A cell with two or three neighbours lives on, an empty cell with exactly three comes alive, and cells just born are drawn brighter. When the board dies out, stands still or only repeats itself for a while, a fresh start is seeded. Five start patterns (random, gliders, R-pentomino, acorn, pulsars) and six colour themes."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋Enter",
+      "暫停／繼續"
+    ],
+    [
+      "INS＋→",
+      "下一種開局並重新開始"
+    ],
+    [
+      "INS＋↓／INS＋Backspace",
+      "換配色"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "下一種開局／暫停／換配色"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一種開局"
+    ],
+    [
+      "F10",
+      "備用：暫停／繼續"
+    ],
+    [
+      "F11",
+      "備用：換配色"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。開局與配色會存檔。全部在電腦上計算，不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The start pattern and the colour theme are saved. Everything is worked out on the PC; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": false,

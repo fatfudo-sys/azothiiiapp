@@ -183,7 +183,7 @@ def render(s):
     if s["vel"] is not None:
         rsmooth(cv, "%d %s" % (s["vel"], "MPH" if unit == "MI" else "KM/H"), R, 67, 7, LABEL2, 0.15)
     if s["hint"]:
-        footer(cv, "F9 KM / MILES")
+        footer(cv, ins_label("F9") + " KM / MILES")
     elif s["old"]:
         footer(cv, age_text(s["old"]), SYS_ORANGE)
     return cv

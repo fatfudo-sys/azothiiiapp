@@ -7,20 +7,45 @@
   },
   "category": "system",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "網路通不通、斷了多久、今天斷了幾次",
+    "en": "Is the internet up, for how long, and how often it dropped today"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "以綠色 ONLINE 或紅色 OFFLINE 顯示目前能否連上網路、維持了多久，今天斷線幾次、總共斷了多久、最近一次從何時開始，以及最近 30 分鐘的連線狀態條。每 10 秒嘗試連線到 1.1.1.1，失敗時改試 8.8.8.8，連續兩輪失敗才算斷線。斷線與恢復連線時會出現整頁的提示，按鍵即可關閉。",
+    "en": "Is the internet reachable? ONLINE in green or OFFLINE in red, for how long, how many outages there were today and how long they lasted together, when the last one began, and a strip of the last 30 minutes. Every 10 seconds it tries to connect to 1.1.1.1, then 8.8.8.8; two failed rounds in a row count as offline. When the connection drops or comes back a full-screen notice appears; a key press dismisses it."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS",
+      "關閉斷線／恢復提示"
+    ],
+    [
+      "INS＋Enter／INS＋Backspace",
+      "關閉提示"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "關閉提示"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：關閉提示"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。檢查方式是對 1.1.1.1 和 8.8.8.8 的 443 埠開啟 TCP 連線（各等 2 秒）後立即關閉，不送出任何資料。只在這個 App 執行期間計算斷線次數；當日統計會存檔，隔天重新計算。放在輪播裡時，斷線與恢復連線時可把這頁叫到前面一分鐘。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The check opens a TCP connection to port 443 of 1.1.1.1 and 8.8.8.8 (2 seconds each) and closes it at once; nothing is sent. Outages are counted only while the app runs; the day's figures are saved and start again the next day. Inside the Carousel the page can come to the front for a minute when the connection drops and when it is back. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
-  "network": false,
+  "network": true,
   "preview": {
     "mode": "dir",
     "ext": "png",

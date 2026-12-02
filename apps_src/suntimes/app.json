@@ -7,17 +7,54 @@
   },
   "category": "weather",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "日出、日落、日照長度，還有太陽現在在哪裡",
+    "en": "Sunrise, sunset, daylight and where the sun is now"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "顯示一座城市的日出、日落時間和日照長度，倒數到下一次日落或日出，並用一道弧線標出太陽（夜裡是月亮符號）現在的位置。極圈內的地方會顯示 NO SUNSET／NO SUNRISE，並倒數還有幾天太陽才會落下或再升起。內建 28 座城市，可切換 12／24 小時制。",
+    "en": "Sunrise, sunset and hours of daylight for a city, a countdown to the next sunset or sunrise, and an arc that shows where the sun (or, at night, the moon symbol) is now. Places inside the polar circles show NO SUNSET or NO SUNRISE and count the days until the sun sets or returns. 28 built-in cities; 12 or 24 hour clock."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→",
+      "下一座城市"
+    ],
+    [
+      "INS＋←",
+      "上一座城市"
+    ],
+    [
+      "INS＋Enter／INS＋3",
+      "12／24 小時制"
+    ],
+    [
+      "INS＋1／INS＋2",
+      "下一座／上一座城市"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一座城市"
+    ],
+    [
+      "F10",
+      "備用：上一座城市"
+    ],
+    [
+      "F11",
+      "備用：12／24 小時制"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋←／→ 可連續切換城市。全部在本機用 NOAA 日出方程式計算，誤差約幾分鐘，不連網。所有時間都以這台電腦的時區顯示（LOCAL TIME），遠方城市也一樣。第一次開啟時，會選經度最符合電腦時區的城市。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Left/Right to step through the cities. Everything is computed on this PC with the NOAA sunrise equation, good to a few minutes; no network. All times are in this PC's own time zone (LOCAL TIME), also for cities far away. The first city is the one whose longitude fits this PC's time zone best. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
   },
   "version": "1.0.0",
   "network": false,

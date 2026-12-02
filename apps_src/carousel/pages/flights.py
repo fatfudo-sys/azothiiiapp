@@ -17,11 +17,11 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78,)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+U": "F10", "INS+C": "F11"}    # U: units, C: city
 POLL_S, GAP_S, GEO_MAX_AGE, KEEP = 300, 20, 7 * 86400, 12   # GAP_S: never two requests closer together than this
 BOX_DEG = 1.0                                               # the box asked for reaches this far north and south
 URL = "https://opensky-network.org/api/states/all?lamin=%.2f&lomin=%.2f&lamax=%.2f&lomax=%.2f"
 ACCENT = SYS_BLUE
-HINT = "F9> F10 UNIT F11 CITY"
 CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
           ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
           ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
@@ -237,6 +237,11 @@ def dial(cv, cx, cy, r, track):
     cv.polyline([tail, tip], 1.6, ACCENT)
     cv.polyline([left, tip, right], 1.6, ACCENT)
 
+def hint_text():
+    """The keys, short: the first chord in full, the others as +key ("INS> +U UNIT +C CITY", "INS+1> +2 UNIT +3 CITY")."""
+    nxt, unit, city = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+    return "%s> %s UNIT %s CITY" % (nxt, unit[3:] if unit[:4] == "INS+" else unit, city[3:] if city[:4] == "INS+" else city)
+
 def note_of(err):
     return "QUOTA USED UP" if err == "RateLimited" else clip("NO DATA: " + err.upper(), R - L, 7)
 
@@ -247,7 +252,7 @@ def render(s):
         place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
         csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
         csmooth(cv, note_of(s["err"]) if s["err"] else "LOADING", 52, 7, SYS_ORANGE if s["err"] else LABEL2)
-        footer(cv, HINT if s["hint"] else "OPENSKY NETWORK", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, hint_text() if s["hint"] else "OPENSKY NETWORK", GRAY1 if s["hint"] else GRAY2)
         return cv
     warn = s["old"] or s["err"]
     header(cv, "FLIGHTS", ACCENT, "OLD" if s["old"] else "%d/%d" % (s["i"], s["count"]) if s["n"] else "",
@@ -257,7 +262,7 @@ def render(s):
         csmooth(cv, "CLEAR SKY", 24, 12, LABEL, 0.16)
         csmooth(cv, "NO AIRCRAFT NEAR", 44, 7, LABEL2)
         csmooth(cv, clip(s["name"], R - L, 8, 0.16), 55, 8, ACCENT, 0.16)
-        footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] else "OPENSKY NETWORK",
+        footer(cv, hint_text() if s["hint"] else note_of(s["err"]) if s["err"] else "OPENSKY NETWORK",
                GRAY1 if s["hint"] else SYS_ORANGE if s["err"] else GRAY2)
         return cv
     size = fit_size(s["call"], R - L - 26, (16, 14, 12, 10), 0.17)
@@ -273,7 +278,7 @@ def render(s):
         rsmooth(cv, val, R, y + 8 - size, size, LABEL, 0.16)
         if k == 0 and s["climb"]:                            # climbing or descending: a small triangle before the altitude
             rsmooth(cv, chr(0x25B2) if s["climb"] > 0 else chr(0x25BC), R - smooth_width(val, 8, 0.16) - 3, y, 8, ACCENT, 0.16)
-    footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] and not s["old"] else over,
+    footer(cv, hint_text() if s["hint"] else note_of(s["err"]) if s["err"] and not s["old"] else over,
            GRAY1 if s["hint"] else SYS_ORANGE if s["err"] and not s["old"] else GRAY2)
     return cv
 
@@ -368,7 +373,7 @@ def sim():
     check("countries", (land("Kingdom of the Netherlands"), land("Türkiye"), land(None), land(7), d["planes"][2]["country"],
                         all(clip(v, R - L - 23, 7, 0.16) == v for v in LANDS.values())),
           ("NETHERLANDS", "TURKIYE", "", "", "NETHERLANDS", True))
-    check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
+    check("the hint fits", smooth_width(hint_text(), 7) <= R - L + 1, True)
     # the screen
     a, c = _app()
     v = a.view(None, 0.0, "URLError")

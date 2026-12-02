@@ -1,8 +1,8 @@
 """ROG AZOTH II network info.
 
 This PC's name, its address on the local network, the gateway (router) and the adapter in use, and on request
-the public address the internet sees. The public address is private information: it stays hidden as TAP F11 and
-is not even asked for until F11 is pressed; it is never saved.
+the public address the internet sees. The public address is private information: it stays hidden (TAP INS) and
+is not even asked for until that key (F11) is pressed; it is never saved.
 Keys (only these are swallowed, normal typing is untouched):
   F11 show / hide the public address   F12 quit
 Local values come from this PC (socket, iphlpapi GetAdaptersInfo), read every 30 seconds. The public address
@@ -15,6 +15,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F11"}
 URL = "https://api.ipify.org?format=json"
 POLL_S, LOCAL_S = 1800, 30.0
 KINDS = {6: "ETHERNET", 71: "WI-FI", 23: "PPP", 243: "MOBILE", 244: "MOBILE"}     # IP_ADAPTER_INFO.Type
@@ -163,7 +164,8 @@ class App:
         with self.lock:
             d = self.local
         d = d or dict(name="", ip="", gateway="", adapter="", kind="")
-        pub = "TAP F11" if not self.shown else public if public else "NO ANSWER" if err else "ASKING"
+        tap = "TAP " + ins_label("F11", INS_KEYS)                # the key as it is pressed here
+        pub = tap if not self.shown else public if public else "NO ANSWER" if err else "ASKING"
         return dict(wait=self.local is None, name=clean(d["name"]), ip=d["ip"], gateway=d["gateway"],
                     adapter=clean(d["adapter"]), kind=d["kind"], public=pub, shown=self.shown,
                     hint=self.mono() < self.hint_until)
@@ -191,7 +193,7 @@ def render(s):
         size = fit_size(value, room, (9, 8, 7), 0.15)
         rsmooth(cv, short(value, room, size, 0.15), R, y + (9 - size) // 2, size, col if value != "--" else GRAY2, 0.15)
     if s["hint"]:
-        footer(cv, "F11 HIDE PUBLIC IP" if s["shown"] else "F11 SHOW PUBLIC IP")
+        footer(cv, ins_label("F11", INS_KEYS) + (" HIDE PUBLIC IP" if s["shown"] else " SHOW PUBLIC IP"))
     elif s["adapter"]:
         footer(cv, short(s["adapter"], R - L, 7, 0.15))
     return cv
@@ -255,16 +257,17 @@ def sim():
             pass
     check("clean", [clean(v) for v in ("Intel(R) Wi-Fi 6 AX200 160MHz", "Realtek® USB GbE [#2]", None)],
           ["INTEL WI-FI 6 AX200 160MHZ", "REALTEK USB GBE #2", ""])
+    tap = "TAP " + ins_label("F11", INS_KEYS)
     asked = []
     a = App(persist=False, reader=lambda: HOME, mono=lambda: 0.0, fetch=lambda: asked.append(1) or "203.0.113.47")
     s = a.snapshot()
-    check("before the first reading", (s["wait"], s["public"], s["ip"]), (True, "TAP F11", ""))
+    check("before the first reading", (s["wait"], s["public"], s["ip"]), (True, tap, ""))
     render(s)
     a.tick()
     s = a.snapshot()
     check("local values", (s["name"], s["ip"], s["gateway"], s["adapter"], s["kind"], s["public"], s["shown"]),
-          ("DESKTOP-7K2M9QF", "192.168.1.23", "192.168.1.1", "INTEL WI-FI 6 AX200 160MHZ", "WI-FI", "TAP F11", False))
-    check("hidden even when the address is known", a.view("203.0.113.47", "")["public"], "TAP F11")
+          ("DESKTOP-7K2M9QF", "192.168.1.23", "192.168.1.1", "INTEL WI-FI 6 AX200 160MHZ", "WI-FI", tap, False))
+    check("hidden even when the address is known", a.view("203.0.113.47", "")["public"], tap)
     render(s)
     a.on_key("F11")
     check("F11 shows", [a.view(p, e)["public"] for p, e in ((None, ""), (None, "URLError"), ("203.0.113.47", ""),
@@ -274,7 +277,7 @@ def sim():
     for p, e in ((None, ""), (None, "URLError"), ("203.0.113.47", ""), ("2001:DB8:85A3:8D3:1319:8A2E:370:7348", "")):
         render(a.view(p, e))
     a.on_key("F11")
-    check("F11 hides again", a.snapshot()["public"], "TAP F11")
+    check("F11 hides again", a.snapshot()["public"], tap)
     def boom():
         raise OSError("no")
     b = App(persist=False, reader=boom, mono=lambda: 0.0)

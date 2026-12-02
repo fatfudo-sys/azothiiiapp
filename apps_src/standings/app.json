@@ -7,17 +7,54 @@
   },
   "category": "info",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "NBA、NFL、MLB、NHL 與歐洲足球聯賽的即時排名",
+    "en": "League tables for NBA, NFL, MLB, NHL and European football"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "一次顯示一個聯賽的排名，每頁五隊：名次、球隊縮寫和戰績。NBA、NFL、MLB 顯示勝敗與勝率，NHL 顯示勝-敗-延長賽敗與積分，英超、西甲和歐冠顯示出賽數與積分。分東西區或分組的聯賽會依序顯示，上方標出區名。",
+    "en": "One league's table at a time, five teams a page: rank, team abbreviation and record. NBA, NFL and MLB show wins-losses and win percentage, the NHL wins-losses-overtime losses and points, and the Premier League, La Liga and the Champions League games played and points. Leagues with conferences or groups show one after the other, named at the top."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→",
+      "下一頁"
+    ],
+    [
+      "INS＋←",
+      "上一頁"
+    ],
+    [
+      "INS＋Enter／INS＋3",
+      "下一個聯賽"
+    ],
+    [
+      "INS＋1／INS＋2",
+      "下一頁／上一頁"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一頁"
+    ],
+    [
+      "F10",
+      "備用：上一頁"
+    ],
+    [
+      "F11",
+      "備用：下一個聯賽"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋←／→ 可連續翻頁。資料來自 ESPN 公開的排名資料（site.api.espn.com），屬非官方來源、不保證可用，每小時更新一次；斷線時保留上次的資料並標示 OLD。只有文字，沒有隊徽或聯賽標誌；與 ESPN 及各聯賽無關。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Left/Right to flip pages quickly. Data: ESPN's public standings (site.api.espn.com), an unofficial source without any guarantee, read once an hour; when offline the last table stays and is marked OLD. Text only, no logos or league artwork; not affiliated with ESPN or the leagues. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
   },
   "version": "1.0.0",
   "network": true,

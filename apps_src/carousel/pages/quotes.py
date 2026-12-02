@@ -11,6 +11,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
 BACK_S = 120                   # browsing ends by itself after this many seconds without a key
 COLS, ROWS, MAX_LEN = 19, 5, 95
 
@@ -319,7 +320,10 @@ def render(s):
     proverb = s["author"] == "PROVERB"
     csmooth(cv, s["author"], by, 7, LABEL2 if proverb else ACCENT, 0.16)
     if s["hint"]:
-        footer(cv, "F9> F10< F11 TODAY")
+        nxt, back, today = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+        options = ("%s> %s< %s TODAY" % (nxt, back, today), "%s> %s< %s NOW" % (nxt, back, today),
+                   "%s> %s TODAY" % (nxt, today))
+        footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
     elif s["off"]:
         footer(cv, when(s["off"]), GRAY1)
     return cv

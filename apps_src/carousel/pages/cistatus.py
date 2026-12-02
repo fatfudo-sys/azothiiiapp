@@ -16,6 +16,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+DOWN": "F11"}
 API = "https://api.github.com/repos/%s/actions/runs?per_page=1"
 DEFAULT = ["python/cpython", "microsoft/vscode", "rust-lang/rust"]
 MAX_REPOS = 5                                  # 5 repositories every 10 minutes = 30 of the 60 requests an hour
@@ -237,6 +238,11 @@ def message(cv, title, color, lines):
     for i, (text, col) in enumerate(lines):
         csmooth(cv, clip(text, R - L + 1, 7), 48 + i * 11, 7, col)
 
+def move_hint(what):
+    """The keys that move between repositories: INS+1/2 PICK inside the carousel, else the next key alone (INS NEXT)."""
+    nxt, back = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)
+    return nxt + "/" + back[4:] + " PICK" if nxt[:4] == back[:4] == "INS+" else nxt + " " + what
+
 def render(s):
     cv = Canvas()
     if s["board"]:                                 # every repository on its own rounded card, with its dot
@@ -250,9 +256,9 @@ def render(s):
             fitted(cv, name, L + 13, y + 2, R - L - 21 - smooth_width(word, 7, 0.16), (8, 7), LABEL if sel else LABEL2,
                    0.17 if sel else 0.15)
         if s["hint"]:
-            footer(cv, "F9/F10 MOVE  F11 ONE")
+            footer(cv, "%s  %s ONE" % (move_hint("NEXT"), ins_label("F11", INS_KEYS)))
         return cv
-    hint = "F9/F10 NEXT  F11 LIST"
+    hint = "%s  %s LIST" % (move_hint("NEXT"), ins_label("F11", INS_KEYS))
     if s["alert"]:                                 # the minute of attention: red fills the page
         cv.rrect(X0, 0, X1 - X0 + 1, H, 8, SYS_RED)
         csmooth(cv, "CI FAILED", 8, 15, BLACK, 0.18)

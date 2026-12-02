@@ -13,6 +13,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F10", "INS+ENTER": "F10", "INS+RIGHT": "F9"}   # used when it runs on its own
 LABELS = ("WORK", "STUDY", "CODE", "MEETING", "EMAIL", "DESIGN", "WRITING", "CALLS", "ADMIN", "READING")
 SLOTS, CONFIRM_S = 4, 5
 DAY_MAX = 25 * 3600.0          # the longest local day (the clocks go back an hour)
@@ -155,11 +156,11 @@ def render(s):
         draw_smooth(cv, s["labels"][k], L + 11, y + 2, 7, col, 0.16)
         rsmooth(cv, fmt(s["times"][k]), R - 4, y + 2, 7, col, 0.16)
     if s["armed"]:
-        footer(cv, "RESET TODAY? F11", SYS_ORANGE)
+        footer(cv, "RESET TODAY? " + ins_label("F11", INS_KEYS), SYS_ORANGE)
     elif s["hint"] == 1:
-        footer(cv, "F9 NEXT  F10 STOP" if on else "F9 NEXT  F10 START")
+        footer(cv, "%s NEXT  %s %s" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS), "STOP" if on else "START"))
     elif s["hint"]:
-        footer(cv, "F11 RESET TODAY" if on or t else "F11 NEXT LABEL")
+        footer(cv, ins_label("F11", INS_KEYS) + (" RESET TODAY" if on or t else " NEXT LABEL"))
     else:
         past = not s["total"] and s["yday"] > 0                # nothing yet today: show what yesterday came to
         footer(cv, "%s %s" % ("YESTERDAY" if past else "TOTAL", fmt(s["yday"] if past else s["total"])),

@@ -161,7 +161,7 @@ def render(s):
         csmooth(cv, "INTERNET", 10, 9, BLACK, 0.19)
         csmooth(cv, "IS BACK" if on else "IS DOWN", 28, 20, BLACK, 0.19)
         csmooth(cv, "ONLINE AGAIN" if on else "SINCE " + s["last"], 57, 8, BLACK, 0.18)
-        csmooth(cv, "ANY KEY: OK", 73, 7, BLACK, 0.17)
+        csmooth(cv, ins_label("F9") + ": OK", 73, 7, BLACK, 0.17)      # F10 and F11 do it too
         return cv
     header(cv, "INTERNET", col if not wait else SYS_GREEN, "")
     size = fit_size(word, R - L - 16, (20, 18, 16), 0.18)

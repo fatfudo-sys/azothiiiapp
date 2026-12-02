@@ -10,6 +10,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+F": "F10", "INS+L": "F11"}      # F: one more fish, L: light
 MAX_FISH, FEED_S = 6, 12
 # where fish may be: inside the glass, below the title line (y 0..10) and above the gravel
 XMIN, XMAX, YMIN, YMAX = X0 + 2, X1 - 1, 12, 76
@@ -146,7 +147,7 @@ def render(s):
     cv = Canvas()
     t, lit = s["t"], s["light"]
     tone = (lambda c: c) if lit else night
-    if s["hint"]: right, ink = "F9 FEED", LABEL2
+    if s["hint"]: right, ink = ins_label("F9", INS_KEYS) + " FEED", LABEL2
     elif s["feeding"]: right, ink = "FEEDING", SYS_ORANGE
     else: right, ink = "%d FISH" % len(s["fish"]), LABEL2
     header(cv, "FISH TANK", SYS_CYAN if lit else SYS_INDIGO, right, ink)
@@ -181,8 +182,9 @@ def render(s):
         cv.pset(x, y, tone(SAND[c]))
     round_off(cv, X0, TANK_Y, X1 - X0 + 1, H - TANK_Y, TANK_R)
     if s["hint"]:                                              # the other keys on a dark capsule over the gravel
-        cv.rrect(X0 + 5, 74, X1 - X0 - 9, 11, 5.5, BLACK, 0.88)
-        footer(cv, "F10 +1 FISH  F11 %s" % ("NIGHT" if lit else "LIGHT"), LABEL)
+        cv.rrect(X0 + 1, 74, X1 - X0 - 1, 11, 5.5, BLACK, 0.88)
+        footer(cv, "%s FISH  %s %s" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS), "NIGHT" if lit else "LIGHT"),
+               LABEL)
     return cv
 
 class FakeClock:

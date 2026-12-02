@@ -7,17 +7,54 @@
   },
   "category": "weather",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "今天的月相、亮面比例，以及離滿月和新月還有幾天",
+    "en": "Today's moon, how much of it is lit, and the next full and new moon"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "畫出今天的月亮與亮面，顯示月相名稱、月面被照亮的比例，以及距離下一次滿月和新月的天數。可以往後看未來最多 99 天的月相，兩分鐘沒按鍵會回到今天；也可切換北半球或南半球的視角（亮面左右相反）。",
+    "en": "The moon as it looks today: a disc with its lit part, the name of the phase, how much of the disc is lit, and the days until the next full moon and the next new moon. Look up to 99 days ahead (the view returns to today after two minutes), and switch between the northern and southern hemisphere view, which mirrors the lit side."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→",
+      "往後看一天"
+    ],
+    [
+      "INS＋←",
+      "回到今天"
+    ],
+    [
+      "INS＋↑",
+      "北半球／南半球視角"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "南北半球／往後一天／回到今天"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：北半球／南半球"
+    ],
+    [
+      "F10",
+      "備用：往後看一天"
+    ],
+    [
+      "F11",
+      "備用：回到今天"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。按住 INS＋→ 可快速往後看。月相是在電腦上以朔望月的平均長度推算，不需要網路；滿月、新月的時刻最多可能差約半天。南北半球設定會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Right to go faster. Worked out on the PC from the average length of a lunar month, so no network is needed; the moment of a full or new moon can be off by up to about half a day. The hemisphere is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": false,

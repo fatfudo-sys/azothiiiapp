@@ -14,6 +14,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x78: "F9", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F11", "INS+DEL": "F9"}    # a plain INS only shows or hides the preview; clearing needs INS+DEL twice
 POLL_S, CONFIRM_S = 0.5, 5
 CAP = 2000000                  # characters read at most; a longer text is shown as "2M+"
 HEAD = 600                     # the preview only ever looks at this much of the start of the text
@@ -208,7 +209,7 @@ def render(s):
         cv.rrect(X0 + 1, 42, X1 - X0 - 1, 32, 5, GRAY6)
         if not s["preview"]:
             csmooth(cv, "PREVIEW OFF", 48, 8, GRAY1, 0.16)
-            csmooth(cv, "F11 SHOWS 2 LINES", 61, 7, GRAY2, 0.15)
+            csmooth(cv, ins_label("F11", INS_KEYS) + " SHOWS 2 LINES", 61, 7, GRAY2, 0.15)
         elif s["secret"]:
             csmooth(cv, "HIDDEN", 48, 8, SYS_ORANGE, 0.17)
             csmooth(cv, "LOOKS LIKE A SECRET", 61, 7, LABEL2, 0.15)
@@ -222,11 +223,11 @@ def render(s):
         csmooth(cv, big, 26, 20, GRAY1 if kind in ("empty", "na") else LABEL, 0.17)
         csmooth(cv, small, 56, 7, LABEL2, 0.15)
     if s["armed"]:
-        footer(cv, "CLEAR IT? F9 AGAIN", SYS_ORANGE)
+        footer(cv, "CLEAR? %s AGAIN" % ins_label("F9", INS_KEYS), SYS_ORANGE)
     elif s["note"]:
         footer(cv, s["note"], LABEL2)
     elif s["hint"]:
-        footer(cv, "F9 CLEAR  F11 PREVIEW")
+        footer(cv, "%s VIEW  %s CLEAR" % (ins_label("F11", INS_KEYS), ins_label("F9", INS_KEYS)))
     elif kind == "text":
         footer(cv, "NOTHING IS SAVED", GRAY2)
     return cv

@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+DOWN": "F11", "INS+ENTER": "F11"}
 URL = "https://date.nager.at/api/v3/NextPublicHolidays/%s"
 POLL_S = 12 * 3600
 ACCENT = SYS_PINK
@@ -168,7 +169,14 @@ class App:
         data, at, err, _ = self.poller.get()
         return self.view(data, at, err)
 
-HINT = "F9> F10< F11 COUNTRY"
+def fit_hint(*options):
+    """The first of the hints that fits the footer line (the last one if none does)."""
+    return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
+
+def hint_text():
+    """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later)."""
+    nxt, back, land = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+    return fit_hint("%s> %s< %s COUNTRY" % (nxt, back, land), "%s> %s COUNTRY" % (nxt, land))
 
 def render(s):
     cv = Canvas()
@@ -178,7 +186,7 @@ def render(s):
         csmooth(cv, land, 32, fit_size(land, R - L, (12, 10, 8)), LABEL)
         note = clip("NO DATA: " + s["err"].upper(), R - L, 7) if s["err"] else "LOADING"
         csmooth(cv, note, 52, 7, SYS_ORANGE if s["err"] else LABEL2)
-        footer(cv, HINT if s["hint"] else "DATE.NAGER.AT", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, hint_text() if s["hint"] else "DATE.NAGER.AT", GRAY1 if s["hint"] else GRAY2)
         return cv
     warn = s["old"] or s["err"]
     right = "OLD" if s["old"] else "%s %d/%d" % (s["cc"], s["i"], s["n"]) if s["n"] else s["cc"]
@@ -186,7 +194,7 @@ def render(s):
     if not s["n"]:                                       # a country the service has nothing for
         csmooth(cv, "NO HOLIDAYS", 26, 11, LABEL)
         csmooth(cv, "LISTED FOR " + s["cc"], 44, 8, LABEL2)
-        footer(cv, HINT if s["hint"] else "F11 NEXT COUNTRY")
+        footer(cv, hint_text() if s["hint"] else ins_label("F11", INS_KEYS) + " NEXT COUNTRY")
         return cv
     size, lines, _ = fit_block(s["name"], BOX_W, BOX_H, TYPE, 0.16)
     pitch = pitch_of(size)
@@ -203,7 +211,7 @@ def render(s):
     else:
         csmooth(cv, left, 60, 11, ACCENT, 0.17)
     if s["hint"]:
-        footer(cv, HINT)
+        footer(cv, hint_text())
     elif s["left"] > 0 or s["part"]:
         footer(cv, "IN PARTS OF " + s["cc"] if s["part"] else s["land"], GRAY1 if s["part"] else GRAY2)
     return cv
@@ -277,7 +285,7 @@ def sim():
           all(valid_code(c) == c and clean(n) == n for c, n in COUNTRIES) and len(set(CODES)) == len(CODES), True)
     check("left_text", [left_text(n) for n in (-1, 0, 1, 2, 23, 365)],
           ["TODAY", "TODAY", "TOMORROW", "IN 2 DAYS", "IN 23 DAYS", "IN 365 DAYS"])
-    check("the hint fits the line", smooth_width(HINT, 7) <= R - L + 1, True)
+    check("the hint fits the line", smooth_width(hint_text(), 7) <= R - L + 1, True)
     a, c = _app()
     v = a.view(None, 0.0, "URLError")
     check("nothing yet", (v["wait"], v["err"], v["cc"], v["land"]), (True, "URLError", "US", "UNITED STATES"))

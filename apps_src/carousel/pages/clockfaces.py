@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime, math
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+H": "F10", "INS+C": "F11"}      # H: 12/24 hour, C: colour
 FACES = ("FLIP", "BINARY", "ANALOG", "BARS")
 TICKING = (False, True, False, True)                     # faces that show seconds
 WDAYS = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
@@ -73,8 +74,9 @@ def title_colour(main, mark):
 def top_line(cv, s, title, colour, right=""):
     """The page's top line; while the key hint shows, the first two keys stand there and the third at the bottom."""
     if s["hint"]:
-        header(cv, "F9 FACE", LABEL2, "F10 12/24H")
-        footer(cv, "F11 COLOUR")
+        draw_smooth(cv, ins_label("F9", INS_KEYS) + " FACE", L, 2, 7, LABEL2, 0.15)     # small: INS+1 is wider than F9
+        rsmooth(cv, ins_label("F10", INS_KEYS) + " 12/24", R, 2, 7, LABEL2, 0.15)
+        footer(cv, ins_label("F11", INS_KEYS) + " COLOUR")
     else:
         header(cv, title, colour, right, colour)
 
@@ -140,7 +142,7 @@ def draw_analog(cv, s, main, mark):
     mid = 119                                            # the column beside the dial
     if s["hint"]:
         for i, (key, what) in enumerate((("F9", "FACE"), ("F10", "12/24H"), ("F11", "COLOUR"))):
-            csmooth(cv, key, 6 + i * 27, 7, LABEL2, 0.15, mid)
+            csmooth(cv, ins_label(key, INS_KEYS), 6 + i * 27, 7, LABEL2, 0.15, mid)
             csmooth(cv, what, 16 + i * 27, 7, LABEL, 0.15, mid)
         return
     hour, ampm = clock_hour(s["h"], s["h24"])

@@ -15,6 +15,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+DOWN": "F11", "INS+ENTER": "F11"}
 URL = "https://site.api.espn.com/apis/site/v2/sports/%s/%s/scoreboard"
 LEAGUES = [("NBA", "basketball", "nba"), ("NFL", "football", "nfl"), ("MLB", "baseball", "mlb"), ("NHL", "hockey", "nhl"),
            ("EPL", "soccer", "eng.1"), ("LA LIGA", "soccer", "esp.1"), ("UCL", "soccer", "uefa.champions")]
@@ -179,7 +180,13 @@ class App:
         return self.view(data, err, self.now(), self.mono())
 
 ACCENT = SYS_ORANGE
-HINT = "F9 NEXT  F11 LEAGUE"                   # F10 (previous) does not fit the line
+
+def hint_text():
+    """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later).
+    The longest that fits the line: with the key for the previous game if there is room."""
+    nxt, back, league = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+    options = ("%s> %s< %s LEAGUE" % (nxt, back, league), "%s NEXT  %s LEAGUE" % (nxt, league), "%s> %s LEAGUE" % (nxt, league))
+    return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
 
 def clip(s, width, size, weight=0.15):
     """The text cut at the right until it fits the width."""
@@ -206,7 +213,7 @@ def middle(cv, s, cx, y, width, sizes, color, weight=0.15):
 
 def render(s):
     cv = Canvas()
-    hint = HINT
+    hint = hint_text()
     if s["wait"]:
         header(cv, s["league"], ACCENT)
         if s["err"]:

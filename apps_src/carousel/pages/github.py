@@ -15,6 +15,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
 API = "https://api.github.com/repos/%s"
 DEFAULT = ["python/cpython", "microsoft/vscode", "torvalds/linux"]
 MAX_REPOS = 8                                  # 8 repositories every 30 minutes = 16 of the 60 requests an hour
@@ -179,7 +180,8 @@ class App:
         return self.view(self.feed.get(), self.now(), self.mono())
 
 ACCENT = SYS_PURPLE
-HINT = "F9 NEXT  F10 BACK"
+def hint_text():
+    return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
 
 def clip(s, width, size, weight=0.15):
     """The text cut at the right until it fits the width."""
@@ -220,7 +222,7 @@ def render(s):
         else:
             message(cv, "LOADING", LABEL2, [("API.GITHUB.COM", GRAY2)])
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, hint_text())
         return cv
     if s["old"]:
         cv.rect(R - 40, 0, 41, 12, BLACK)
@@ -239,7 +241,7 @@ def render(s):
         x = L + i * 40
         draw_smooth(cv, cap, x, 53, 7, GRAY1)
         fitted(cv, val, x, 63, 37, (9, 8, 7), LABEL, 0.16)
-    footer(cv, HINT if s["hint"] else s["pushed"] or "API.GITHUB.COM", GRAY1 if s["hint"] else LABEL2)
+    footer(cv, hint_text() if s["hint"] else s["pushed"] or "API.GITHUB.COM", GRAY1 if s["hint"] else LABEL2)
     return cv
 
 # the documented shape of an answer (trimmed); api.github.com fields that the page does not read are left out

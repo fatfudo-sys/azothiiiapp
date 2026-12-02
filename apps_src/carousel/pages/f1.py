@@ -14,6 +14,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10"}
 HOST = "https://api.jolpi.ca/ergast/f1/current/"
 PATHS = ("next.json", "driverstandings.json", "constructorstandings.json")
 POLL_S, ROWS = 3600, 5
@@ -204,7 +205,10 @@ def message(cv, title, color, lines):
 
 def render(s):
     cv = Canvas()
-    hint = "F9 VIEW  F10 PAGE" if s["view"] else "F9 VIEW  F10 SESSION"
+    view = ins_label("F9", INS_KEYS) + " VIEW"
+    hint = "%s  %s %s" % (view, ins_label("F10", INS_KEYS), "PAGE" if s["view"] else "SESSION")
+    if smooth_width(hint, 7) > R - L + 1:          # INS+1/2 inside the carousel
+        hint = hint.replace("SESSION", "NEXT")
     if s["wait"]:
         header(cv, TITLES[s["view"]], ACCENT)
         if s["err"]:
@@ -212,7 +216,7 @@ def render(s):
         else:
             message(cv, "LOADING", LABEL2, [("API.JOLPI.CA", GRAY2)])
         if s["hint"]:
-            footer(cv, "F9 VIEW")
+            footer(cv, view)
         return cv
     if s["view"]:                                  # a championship table: five rows on rounded cards
         right = "OLD" if s["old"] else "%d/%d" % (s["page"], s["pages"])
@@ -234,9 +238,9 @@ def render(s):
     if s["off"]:
         header(cv, "F1", ACCENT, "OLD" if s["old"] else "", SYS_ORANGE)
         message(cv, "OFF SEASON", LABEL, [("NO RACE ON THE CALENDAR", LABEL2)] +
-                ([("F9: FINAL %s STANDINGS" % s["season"], GRAY2)] if s["season"] else []))
+                ([("%s: %s STANDINGS" % (ins_label("F9", INS_KEYS), s["season"]), GRAY2)] if s["season"] else []))
         if s["hint"]:
-            footer(cv, "F9 VIEW")
+            footer(cv, view)
         return cv
     right = "OLD" if s["old"] else "ROUND %s" % s["round"] if s["round"] else ""
     header(cv, "F1", ACCENT, right, SYS_ORANGE if s["old"] else LABEL2)

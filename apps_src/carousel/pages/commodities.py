@@ -14,6 +14,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+DOWN": "F11", "INS+ENTER": "F11"}
 # name, Yahoo symbol, what one price is for, short name for the board
 ITEMS = [("GOLD", "GC=F", "$/OZ", "GOLD"), ("SILVER", "SI=F", "$/OZ", "SILVER"), ("WTI OIL", "CL=F", "$/BBL", "WTI"),
          ("BRENT", "BZ=F", "$/BBL", "BRENT"), ("NAT GAS", "NG=F", "$/MMBTU", "GAS"), ("COPPER", "HG=F", "$/LB", "COPPER")]
@@ -215,14 +216,14 @@ def render(s):
             rsmooth(cv, price, R - 39, y + 2, 8, LABEL if sel else LABEL2, 0.15)
             rsmooth(cv, pct(chg), R - 3, y + 3, 7, trend(chg, GRAY2), 0.16)
         if s["hint"]:
-            footer(cv, "F9 OPEN  F10 NEXT")
+            footer(cv, "%s NEXT  %s OPEN" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS)))
         elif s["state"]:
             footer(cv, s["state"] + (" - YAHOO FINANCE" if s["state"] != "OLD" else " DATA"),
                    GRAY2 if s["state"] == "LOADING" else SYS_ORANGE)
         else:
             footer(cv, "YAHOO FINANCE", GRAY2)
         return cv
-    hint = "F9/F10 MOVE  F11 BOARD"
+    hint = "%s NEXT  %s LIST" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS))
     header(cv, s["name"], ACCENT, s["unit"])
     if s["wait"]:
         waiting(cv, s["err"], "YAHOO FINANCE", hint)

@@ -14,6 +14,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime, math
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+ENTER": "F11",
+            "INS+BACKSPACE": None}                                           # used when it runs on its own
 CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
           ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
           ("REYKJAVIK", 64.15, -21.94), ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41),
@@ -205,7 +207,8 @@ def render(s):
     if s["next"]:
         size = fit_size(s["next"], R - L + 1, (8, 7))
         csmooth(cv, s["next"], 65, size, DUSK if s["next"].startswith("SUNSET") else SUN, 0.15)
-    footer(cv, "F9> F10< F11 12/24H" if s["hint"] else "LOCAL TIME", GRAY1 if s["hint"] else GRAY2)
+    keys = "%s CITY %s 12/24H" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
+    footer(cv, keys if s["hint"] else "LOCAL TIME", GRAY1 if s["hint"] else GRAY2)
     return cv
 
 def utc(y, mo, d, h=0, mi=0):

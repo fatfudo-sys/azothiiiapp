@@ -7,17 +7,34 @@
   },
   "category": "info",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "國際太空站此刻在地球上空哪裡",
+    "en": "Where the International Space Station is right now"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "一張小世界地圖標出國際太空站的位置，連同過去 10 分鐘飛過的軌跡和接下來約 45 分鐘的路徑；下方是經緯度、目前在陸地或海洋上空、高度與速度，頂端顯示太空站正在陽光下還是地球的陰影裡。高度與速度可切換公里或英里。",
+    "en": "A small world map with the station as a dot, the path it flew in the last ten minutes and the path of the next three quarters of an hour. Below it latitude and longitude, whether it is over land or ocean, altitude and speed; the top line says whether the station is in sunlight or in the Earth's shadow. Kilometres or miles."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "切換公里／英里"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：切換公里／英里"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9 與 F12。位置來自 wheretheiss.at（免費、免金鑰，不會送出任何關於你的資料），每 20 秒讀取一次；資料過久沒更新會標示幾分鐘前。軌跡是在電腦上依太空站軌道（傾角 51.6 度、約 93 分鐘繞一圈）推算的，是準確的示意而不是精確到公里的預報。海岸線取自 Natural Earth（公有領域），每像素約 3 度。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. Position from wheretheiss.at (free, no key; nothing about you is sent), read every 20 seconds; an old position says how many minutes old it is. The path is worked out on the PC from the station's orbit (tilted 51.6 degrees, one round in about 93 minutes): a good sketch, not a prediction to the kilometre. Coastlines: Natural Earth (public domain), about 3 degrees per pixel. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": true,

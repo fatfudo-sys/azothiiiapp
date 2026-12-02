@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+SPACE": "F11",
+            "INS+ENTER": "F11", "INS+BACKSPACE": None}                     # used when it runs on its own
 FEED = "https://feeds.bbci.co.uk/news/world/rss.xml"
 POLL_S, ROTATE_S, MAX_ITEMS = 900, 15, 20
 ACCENT = SYS_RED
@@ -166,7 +168,8 @@ class App:
         data, at, err, ver = self.poller.get()
         return self.view(data, at, err, ver)
 
-HINT = "F9> F10< F11 PAUSE"
+def hint():
+    return "%s NEXT  %s PAUSE" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
 
 def render(s):
     cv = Canvas()
@@ -186,7 +189,7 @@ def render(s):
         csmooth(cv, ln, y, size, LABEL, 0.15)
         y += pitch
     if s["hint"]:
-        footer(cv, HINT)
+        footer(cv, hint())
     else:
         foot = "  ".join(x for x in (s["age"], "PAUSED" if s["paused"] else "") if x)
         footer(cv, foot, SYS_ORANGE if s["paused"] else GRAY1)
@@ -258,7 +261,7 @@ def sim():
     check("clean()", [clean(x) for x in ("Zürich — “quoted”; 50% [live]", None, 12, "日本 a\tb\nc", "a|b ~ c")],
           ["ZURICH - 'QUOTED', 50% (LIVE)", "", "", "A B C", "A/B C"])
     check("clip()", (clip("NO DATA: " + "X" * 40, 60, 7)[:10], smooth_width(clip("W" * 40, 60, 7), 7) <= 60, clip("", 9, 7),
-                     smooth_width(HINT, 7) <= R - L + 1), ("NO DATA: X", True, "", True))
+                     smooth_width(hint(), 7) <= R - L + 1), ("NO DATA: X", True, "", True))
     check("age()", [age(x) for x in (0, 59, 60, 3599, 3600, 86399, 86400, 200000)],
           ["JUST NOW", "JUST NOW", "1M AGO", "59M AGO", "1H AGO", "23H AGO", "1D AGO", "2D AGO"])
     size, lines, whole = fit_block("SHORT ONE", BOX_W, BOX_H, TYPE)

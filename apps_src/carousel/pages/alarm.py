@@ -14,6 +14,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x79, 0x7A)
+INS_KEYS = {"INS": "F9", "INS+UP": "F10", "INS+DOWN": "F11"}
 RULES = ("EVERY DAY", "WEEKDAYS", "WEEKENDS", "ONCE")
 FIELDS = ("HOUR", "MINUTE", "ON/OFF", "REPEAT")
 WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
@@ -164,7 +165,7 @@ def render(s):
         csmooth(cv, "ALARM %d" % (i + 1), 6, 10, fg, 0.17)
         csmooth(cv, "%02d:%02d" % (hh, mm), 22, 30, big, 0.17)
         csmooth(cv, RULES[rule], 59, 8, fg, 0.16)
-        footer(cv, "F9-F11 STOP", sub)
+        footer(cv, ins_label("F9", INS_KEYS) + " STOP", sub)
         return cv
     c, rows, nxt = s["cursor"], s["rows"], s["nxt"]
     sel, field = divmod(c - 1, 4) if c else (-1, -1)
@@ -199,9 +200,11 @@ def render(s):
             cv.rrect(R - 19, y + 1, 17, ROW_H - 2, 5.5, ACCENT)
         switch(cv, R - 18, y + 2, on)
     if c:
-        footer(cv, "F9 NEXT  F10 +  F11 -")
+        up, dn = ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS)
+        both = up + "/" + dn[4:] if up[:4] == dn[:4] == "INS+" else up + "/" + dn
+        footer(cv, "%s NEXT  %s +/-" % (ins_label("F9", INS_KEYS), both))
     elif s["hint"]:
-        footer(cv, "F9 SET ALARMS")
+        footer(cv, ins_label("F9", INS_KEYS) + " SET ALARMS")
     else:
         footer(cv, "%s %02d %s" % (WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]), GRAY2)
     return cv

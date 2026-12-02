@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+DEL": "F10", "INS+RIGHT": "F11"}
 WILT_DAYS, LOSE_DAYS = 2, 5    # dry days until it wilts; dry days that cost one stage (again every five days)
 CONFIRM_S, RAIN_S, NOTE_S = 5, 3, 3
 TOP = 7                        # the last stage
@@ -41,6 +42,11 @@ def clean(d, today):
         return dict(stage=0 if planted <= 0 else stage, pot=pot, planted=today, watered=today - 1, seen=today)
     watered = max(planted - 1, min(today, d["watered"]))
     return dict(stage=stage, pot=pot, planted=planted, watered=watered, seen=max(watered, min(today, d["seen"])))
+
+def yes_text():
+    """The answer to NEW SEED?: the key for F10 as it is pressed here, short enough for the text column."""
+    yes = ins_label("F10", INS_KEYS) + " = YES"
+    return yes if smooth_width(yes, 7) <= R - TX + 1 else yes.replace(" = ", " ")
 
 class App:
     def __init__(self, today=datetime.date.today, clock=time.monotonic, persist=True):
@@ -94,7 +100,7 @@ class App:
         dry = t - s["watered"]
         wilt = dry >= WILT_DAYS and s["stage"] > 0
         if now < self.confirm_until:
-            status, tone = ("NEW SEED?", "F10 = YES"), "ask"
+            status, tone = ("NEW SEED?", yes_text()), "ask"
         elif now < self.note_until:
             status, tone = ("ENOUGH", "FOR TODAY"), "ok"
         elif dry <= 0:
@@ -225,8 +231,9 @@ def render(s):
         ink = tone if i == 0 or s["tone"] in ("ok", "ask") else LABEL2
         draw_smooth(cv, text, TX, 40 + i * 9, fit_size(text, R - TX + 1, (8, 7) if i == 0 else (7,)), ink, 0.15)
     if s["hint"]:
-        for i, line in enumerate(("F9 WATER", "F10 NEW", "F11 POT")):
-            draw_smooth(cv, line, TX, 59 + i * 9, 7, GRAY1, 0.15)
+        for i, (key, word) in enumerate((("F9", " WATER"), ("F10", " NEW"), ("F11", " POT"))):
+            line = ins_label(key, INS_KEYS) + word                 # a line a little too wide moves left a pixel or two
+            draw_smooth(cv, line, min(TX, R + 1 - smooth_width(line, 7, 0.15)), 59 + i * 9, 7, GRAY1, 0.15)
     else:                                                      # how much water is left: one drop goes each dry day
         for i in range(LOSE_DAYS):
             x, c = TX + 4.0 + i * 11.5, SYS_BLUE if i < s["drops"] else GRAY5
@@ -324,7 +331,7 @@ def sim():
     a, day, c = grown(4)
     a.on_key("F10")
     s = a.snapshot()
-    check("F10 asks first", (s["confirm"], s["status"], s["stage"]), (True, ("NEW SEED?", "F10 = YES"), 4))
+    check("F10 asks first", (s["confirm"], s["status"], s["stage"]), (True, ("NEW SEED?", yes_text()), 4))
     c.t += CONFIRM_S + 0.5
     check("the question times out", (a.snapshot()["confirm"], a.snapshot()["stage"]), (False, 4))
     a.on_key("F10"); c.t += 2; a.on_key("F11")

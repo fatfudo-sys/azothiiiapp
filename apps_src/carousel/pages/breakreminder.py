@@ -16,6 +16,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+T": "F10", "INS+L": "F11"}      # T: work time, L: later (snooze)
 WORKS = (20, 25, 30, 45, 50, 60)
 SNOOZE_S, ALERT_S = 300, 60    # F11 puts the break off this long; the page asks for attention at most this long
 ACTIVE_S, AWAY_S, GAP_S = 60, 180, 30   # input within 60 s = active; 180 s without = away; a longer tick = PC slept
@@ -203,7 +204,8 @@ def render(s):
         csmooth(cv, "%d" % left if s["brk"] < 60 else "%d:%02d" % divmod(left, 60), 26, 28, ink if s["alert"] else LABEL,
                 0.16)
         csmooth(cv, "RELAX YOUR EYES" if eyes else "STAND UP AND STRETCH", 60, 7, ink if s["alert"] else LABEL2, 0.16)
-        csmooth(cv, "F9 SKIP  F11 SNOOZE", 73, 7, ink if s["alert"] else GRAY1, 0.16)
+        keys = "%s SKIP  %s LATER" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
+        csmooth(cv, keys, 73, 7, ink if s["alert"] else GRAY1, 0.16)
         return cv
     header(cv, "BREAK", ACCENT, "20-20-20" if eyes else "%d MIN" % s["work"])
     cx, cy = 51, 43
@@ -217,7 +219,7 @@ def render(s):
     csmooth(cv, "TODAY", 50, 7, LABEL2, 0.16, rx)
     csmooth(cv, "AWAY" if s["away"] else "ACTIVE", 63, 7, GRAY2 if s["away"] else SYS_GREEN, 0.16, rx)
     if s["hint"]:
-        footer(cv, "F9 BREAK  F10 LENGTH")
+        footer(cv, "%s BREAK  %s TIME" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)))
     else:
         footer(cv, "THEN LOOK AWAY 20 S" if eyes else "THEN A %s BREAK" % brk_text(s["brk"]), GRAY2)
     return cv

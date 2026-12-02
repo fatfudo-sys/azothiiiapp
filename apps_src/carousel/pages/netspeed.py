@@ -11,6 +11,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: collections
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+BACKSPACE": "F10"}
 HISTORY = 60                                             # one sample a second
 IF_LOOPBACK, IF_TUNNEL, OPER_UP = 24, 131, 1             # MIB_IF_ROW2.Type and .OperStatus values
 FLAG_HARDWARE, FLAG_FILTER = 1, 2                        # bits of InterfaceAndOperStatusFlags
@@ -198,7 +199,10 @@ def render(s):
     rate_row(cv, 32, "UP", s["up"], s["bits"], False, UP_C)
     chart(cv, s["hist"])
     if s["hint"]:
-        footer(cv, "F9 BITS  F10 RESET" if not s["bits"] else "F9 BYTES  F10 RESET")
+        unit, reset = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)
+        options = ("%s %s  %s RESET" % (unit, "BYTES" if s["bits"] else "BITS", reset), "%s UNIT  %s RESET" % (unit, reset),
+                   "%s UNIT %s RESET" % (unit, reset))                # the last may use the whole safe area
+        footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
     else:
         csmooth(cv, "▼ " + s["total"][0], 77, 7, GRAY1, 0.15, L + 29)
         csmooth(cv, "▲ " + s["total"][1], 77, 7, GRAY1, 0.15, R - 28)

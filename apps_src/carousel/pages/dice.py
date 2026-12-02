@@ -10,6 +10,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+LEFT": "F11"}
 MODES = ("1 DIE", "2 DICE", "3 DICE", "D20", "COIN", "1-100")
 COIN, KEEP = 4, 5
 
@@ -113,9 +114,11 @@ def render(s):
             cv.rrect(x, 62, 22, 12, 4, GRAY4 if i == 0 else GRAY6)
             csmooth(cv, v, 65, 7, LABEL if i == 0 else LABEL2, 0.16, x + 11)
     else:
-        csmooth(cv, "F9 TO FLIP" if m == COIN else "F9 TO ROLL", 64, 8, LABEL2, 0.15)
+        csmooth(cv, "%s TO %s" % (ins_label("F9", INS_KEYS), "FLIP" if m == COIN else "ROLL"), 64, 8, LABEL2, 0.15)
     if s["hint"]:
-        footer(cv, "F9 FLIP  F10/F11 MODE" if m == COIN else "F9 ROLL  F10/F11 MODE")
+        nxt, prev = ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS)      # INS+</> or INS+2/3
+        mode = "INS+" + "/".join(sorted((nxt[4:], prev[4:]))) if nxt[:4] == prev[:4] == "INS+" else nxt + "/" + prev
+        footer(cv, "%s %s  %s DIE" % (ins_label("F9", INS_KEYS), "FLIP" if m == COIN else "ROLL", mode))
     else:
         footer(cv, s["stat"], LABEL2)
     return cv

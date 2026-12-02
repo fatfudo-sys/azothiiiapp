@@ -159,7 +159,7 @@ def render(s):
         csmooth(cv, hm(s["mins"]), 15, 28, LABEL if on else GRAY1, 0.16)
         card(cv, X0 + 1, 57, "FIRST", s["first"])
         card(cv, X0 + 61, 57, "AVERAGE", hm(s["avg"]) if s["avg"] else "-:--")
-        footer(cv, "F9 WEEK" if s["hint"] else "HOURS AT THE PC TODAY", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, ins_label("F9") + " WEEK" if s["hint"] else "HOURS AT THE PC TODAY", GRAY1 if s["hint"] else GRAY2)
         return cv
     header(cv, "SCREEN TIME", ACCENT, "7 DAYS")
     draw_smooth(cv, "AVG " + hm(s["avg"]), L, 14, 8, LABEL, 0.16)
@@ -174,7 +174,7 @@ def render(s):
             cv.rrect(bx, y1 - h, 12, h, 3, ACCENT if i == 6 else GRAY2)
         csmooth(cv, c, 67, 7, LABEL if i == 6 else LABEL2, 0.16, bx + 6)
     if s["hint"]:
-        footer(cv, "F9 TODAY")
+        footer(cv, ins_label("F9") + " TODAY")
     return cv
 
 class Fake:

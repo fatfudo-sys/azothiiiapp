@@ -13,6 +13,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS+2": "F10", "INS+BACKSPACE": "F10", "INS+3": "F11", "INS+ENTER": "F11"}   # on its own
 STEPS = (0, 30, 45, 60, 90, 120)               # minutes without a glass before the reminder; 0 = off
 GOAL_MIN, GOAL_MAX, TOP = 4, 12, 99
 QUIET_END, QUIET_START = 7 * 3600, 22 * 3600   # seconds of the day: reminders only from 07:00 to 22:00
@@ -140,9 +141,9 @@ def render(s):
     glasses(cv, n, goal, 46, SYS_GREEN if done else ACCENT, GRAY5)
     csmooth(cv, last_text(s["ago"]), 63, 7, LABEL2, 0.15)
     if s["hint"] == 1:
-        footer(cv, "F9 GLASS  F10 UNDO" if n else "F9 GLASS  F10 GOAL")
+        footer(cv, "%s GLASS %s %s" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS), "UNDO" if n else "GOAL"))
     elif s["hint"]:
-        footer(cv, "F11 REMINDER TIME")
+        footer(cv, ins_label("F11", INS_KEYS) + " REMINDER TIME")
     elif s["status"] == "wait":
         footer(cv, "REMINDER IN %d MIN" % s["wait"], GRAY2)
     else:

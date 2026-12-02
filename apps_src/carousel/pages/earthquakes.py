@@ -14,6 +14,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: re, unicodedata
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+M": "F11"}    # M: smallest magnitude
 REPEAT = ()
 URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
 POLL_S = 300
@@ -182,7 +183,7 @@ def render(s):
         csmooth(cv, "NONE", 22, 16, LABEL, 0.17)
         csmooth(cv, "OF %s IN 24 HOURS" % mag_label(s["minmag"]), 46, 8, LABEL2)
         if s["hint"]:
-            footer(cv, "F11 MAGNITUDE")
+            footer(cv, ins_label("F11", INS_KEYS) + " MAGNITUDE")
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         return cv
@@ -211,7 +212,9 @@ def render(s):
     if alert:
         return cv
     if s["hint"]:
-        footer(cv, "F9/F10 LIST  F11 MAG")
+        older, newer = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)
+        walk = older + "/" + newer[4:] + " LIST" if older[:4] == newer[:4] == "INS+" else older + " OLDER"
+        footer(cv, "%s  %s MAG" % (walk, ins_label("F11", INS_KEYS)))
     elif s["old"]:
         footer(cv, age_text(s["old"]), SYS_ORANGE)
     else:

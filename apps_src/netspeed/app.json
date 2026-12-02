@@ -7,17 +7,46 @@
   },
   "category": "system",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "即時上傳與下載速度，加上一分鐘的曲線",
+    "en": "Download and upload speed right now, with a one-minute chart"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "以大字顯示這台電腦目前的下載與上傳速度，下方是兩者最近一分鐘的曲線，以及開始執行後累計的傳輸量。可切換以位元組（KB/S、MB/S）或位元（KBPS、MBPS）顯示，累計量可隨時歸零。",
+    "en": "How fast this PC is downloading and uploading right now, in large print, with a one-minute chart of both and the amount moved since it started. Bytes (KB/S, MB/S) or bits (KBPS, MBPS), and the totals can be reset at any time."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "位元組／位元"
+    ],
+    [
+      "INS＋Backspace／INS＋Enter",
+      "累計量歸零"
+    ],
+    [
+      "INS＋2",
+      "累計量歸零"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：位元組／位元"
+    ],
+    [
+      "F10",
+      "備用：累計量歸零"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10 與 F12。每秒讀取一次實體網路卡的位元組計數，來自 Windows（iphlpapi 的 GetIfTable2）；這部分只在 Windows 上運作，是依照 Windows 官方文件撰寫的。不安裝任何東西，也不連網，所以顯示的是整台電腦所有程式的流量。單位設定會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. The byte counters of the real network adapters are read once a second from Windows (iphlpapi GetIfTable2). That part works on Windows only and was written against Windows documentation. Nothing is installed and nothing leaves this PC; the figures are the traffic of every program on it. The unit is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": false,

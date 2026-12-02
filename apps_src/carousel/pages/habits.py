@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F10", "INS+DOWN": "F9", "INS+L": "F11"}    # INS ticks; L: change the label
 LABELS = ("EXERCISE", "READ", "WATER", "SLEEP 8H", "MEDITATE", "WALK", "STUDY", "NO SUGAR", "STRETCH", "JOURNAL",
           "VITAMINS", "PRACTICE", "NO PHONE", "EARLY UP", "TIDY UP", "COOK", "FLOSS", "LANGUAGE", "MUSIC",
           "DRAW")                                              # eight characters at most
@@ -136,7 +137,10 @@ def render(s):
                 cv.dot(cx, y + 6.5, 1.7, GRAY3 if sel else GRAY4)
     n = len(s["rows"])
     if s["hint"]:
-        footer(cv, "F9 NEXT  F10 TICK" if s["hint"] == 1 else "F11 CHANGE LABEL")
+        if s["hint"] == 1:
+            footer(cv, "%s TICK  %s NEXT" % (ins_label("F10", INS_KEYS), ins_label("F9", INS_KEYS)))
+        else:
+            footer(cv, ins_label("F11", INS_KEYS) + " CHANGE LABEL")
     elif s["done"] == n:
         footer(cv, "ALL %d DONE TODAY" % n, ACCENT)
     else:

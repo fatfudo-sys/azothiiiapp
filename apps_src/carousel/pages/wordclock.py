@@ -11,6 +11,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = ()
+INS_KEYS = {"INS+RIGHT": "F10"}                          # used when it runs on its own
 HOURS = ("TWELVE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN")
 STEPS = ("", "FIVE PAST", "TEN PAST", "QUARTER PAST", "TWENTY PAST", "TWENTY FIVE PAST", "HALF PAST",
          "TWENTY FIVE TO", "TWENTY TO", "QUARTER TO", "TEN TO", "FIVE TO")
@@ -84,7 +85,7 @@ def render(s):
     # the room for the words, the gap between lines and where the dots go depend on the style
     top, bottom, gap, dots_y = (12, 63, 4, 69) if digits else (13, 71, 6, 78)
     if s["hint"]:
-        csmooth(cv, "F9 STYLE  F10 THEME", 2, 7, LABEL2, 0.15)
+        csmooth(cv, "%s LOOK %s THEME" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)), 2, 7, LABEL2, 0.15)
     else:
         csmooth(cv, "IT IS", 2, 8, LABEL2, 0.15)
     size = word_size(lines, digits)

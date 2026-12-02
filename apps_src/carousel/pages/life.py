@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F10", "INS+RIGHT": "F9", "INS+DOWN": "F11"}
 GW, GH, CELL = 59, 43, 2       # 59 x 43 cells of 2 x 2 pixels: 118 x 86, the safe area
 MASK = (1 << GW) - 1
 MAX_CATCH = 4                  # after a pause (PC asleep, busy) do at most this many generations at once
@@ -145,6 +146,10 @@ THEMES = (("GREEN", (30, 150, 62), SYS_GREEN), ("AMBER", (190, 112, 8), SYS_YELL
           ("ICE", (8, 100, 200), SYS_CYAN), ("PINK", (190, 40, 96), (255, 130, 160)),
           ("MONO", GRAY2, LABEL), ("SUNSET", None, None))
 
+def fit_hint(*options):
+    """The first of the hints that fits the line (the last one if none does)."""
+    return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
+
 def sunset(y):
     """The colour of row y in the SUNSET theme: yellow at the top through red to purple at the bottom."""
     stops = (SYS_YELLOW, SYS_RED, SYS_PURPLE)
@@ -172,8 +177,10 @@ def render(s):
         cv.rrect(X0, 0, X1 - X0 + 1, 12, 5, BLACK, 0.82)
         header(cv, s["name"], accent, tag, ink)
         cv.rrect(X0, 64, X1 - X0 + 1, H - 64, 5, BLACK, 0.82)
-        csmooth(cv, "F9 NEXT   F10 %s" % ("RUN" if s["paused"] else "PAUSE"), 67, 7, GRAY1, 0.15)
-        footer(cv, "F11 COLOUR: " + name)
+        run, nxt, col = (ins_label(k, INS_KEYS) for k in ("F10", "F9", "F11"))
+        act = "RUN" if s["paused"] else "PAUSE"
+        csmooth(cv, fit_hint("%s %s  %s NEXT" % (run, act, nxt), "%s %s  %s NEW" % (run, act, nxt)), 67, 7, GRAY1, 0.15)
+        footer(cv, fit_hint("%s COLOUR: %s" % (col, name), "%s %s" % (col, name)))
     else:                                                      # otherwise only a small counter in the corner
         w = int(smooth_width(tag, 7, 0.15)) + 9
         cv.rrect(X1 - w, H - 12, w, 11, 5.5, BLACK, 0.82)

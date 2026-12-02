@@ -13,6 +13,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime, math
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x79,)
+INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F11", "INS+UP": "F9"}
 SYNODIC = 29.530588853                                   # average days from one new moon to the next
 EPOCH = datetime.datetime(2000, 1, 6, 18, 14)            # a new moon (UTC)
 NAMES = ("NEW MOON", "WAXING CRESCENT", "FIRST QUARTER", "WAXING GIBBOUS",
@@ -132,7 +133,10 @@ def render(s):
         draw_smooth(cv, label, L, 57 + i * 10, 7, LABEL2, 0.15)
         rsmooth(cv, in_days(n), R, 57 + i * 10, 7, LABEL if n else ACCENT, 0.17)
     if s["hint"]:
-        footer(cv, "F10 +1 DAY  F11 NOW" if away else "F9 N/S  F10 +1 DAY")
+        day, now, side = (ins_label(k, INS_KEYS) for k in ("F10", "F11", "F9"))
+        options = ("%s NEXT DAY  %s NOW" % (day, now), "%s DAY>  %s NOW" % (day, now)) if away else \
+                  ("%s NEXT DAY  %s N/S" % (day, side), "%s DAY>  %s N/S" % (day, side))
+        footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
     else:
         footer(cv, ("SOUTHERN" if s["south"] else "NORTHERN") + " HEMISPHERE", GRAY2)
     return cv

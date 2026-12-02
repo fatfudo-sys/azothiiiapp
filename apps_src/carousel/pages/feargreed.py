@@ -83,7 +83,6 @@ class App:
         return self.view(data, at, err, time.time())
 
 ACCENT = SYS_ORANGE
-HINT = "F9 GAUGE / CHART"
 
 def colour(v):
     """Red at 0 through orange and yellow to green at 100."""
@@ -146,7 +145,7 @@ def render(s):
     if s["wait"]:
         header(cv, "FEAR & GREED", ACCENT)
         waiting(cv, s["err"])
-        footer(cv, HINT if s["hint"] else "")
+        footer(cv, ins_label("F9") + " GAUGE / CHART" if s["hint"] else "")
         return cv
     col = colour(s["value"])
     tag = "OLD" if s["old"] else ""
@@ -172,7 +171,7 @@ def render(s):
         draw_smooth(cv, s["word"], L, 72 - size, size, col, 0.17)
         spark(cv, s["hist"], 92, R - 3, 51, 58, GRAY1, 1.3, s["lo"], s["hi"])
     if s["hint"]:
-        footer(cv, HINT)
+        footer(cv, ins_label("F9") + " GAUGE / CHART")
     else:
         footer(cv, "ALTERNATIVE.ME", GRAY2)
     return cv

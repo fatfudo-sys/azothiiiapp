@@ -15,6 +15,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: itertools, re
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F9", "INS+3": "F11", "INS+SPACE": "F11",
+            "INS+ENTER": "F11", "INS+BACKSPACE": None}                     # used when it runs on its own
 FX, FW, FH = X0, X1 - X0 + 1, H        # where a picture goes: the safe area, so the strips beside it stay black
 EXTS = (".png", ".bmp")
 FITS = ("fill", "fit")
@@ -425,7 +427,7 @@ def icon(cv, x, y, c):
 
 def render(s):
     cv = Canvas()
-    keys = "F9< F10> F11 %s" % ("GO ON" if s["paused"] else "PAUSE")
+    keys = "%s NEXT %s %s" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS), "GO ON" if s["paused"] else "PAUSE")
     if s["frame"] is None:                                     # no picture: say where pictures go
         wait = s["state"] == "wait"
         header(cv, "SLIDESHOW", ACCENT, "READING" if wait else "")

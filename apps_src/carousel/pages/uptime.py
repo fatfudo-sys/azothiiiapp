@@ -12,6 +12,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x79: "F10"}
 REPEAT = ()
+INS_KEYS = {"INS+2": "F10", "INS+BACKSPACE": "F10", "INS+ENTER": None}   # on its own; INS+2 first: the hint fits
 SAVE_EVERY_S = 600                                           # a growing record is written this often at most
 WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
@@ -114,7 +115,7 @@ def fit_parts(pieces, room, sizes):
 
 def render(s):
     cv = Canvas()
-    header(cv, "UPTIME", ACCENT, "F10 NEW RECORD" if s["hint"] else "")
+    header(cv, "UPTIME", ACCENT, ins_label("F10", INS_KEYS) + " CLEAR" if s["hint"] else "")
     if s["up"] is None:
         csmooth(cv, "--", 18, 20, GRAY2, 0.17)
         csmooth(cv, "CANNOT READ UPTIME", 44, 7, LABEL2, 0.15)

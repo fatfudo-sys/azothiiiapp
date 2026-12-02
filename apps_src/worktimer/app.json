@@ -7,17 +7,50 @@
   },
   "category": "focus",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "四個專案各自計時，看今天每件事花了多久",
+    "en": "Time four projects and see where today went"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "四個專案（WORK、STUDY、CODE 等，10 種標籤可選），顯示今天各花了多少時間，一次只有一個在計時，開始一個就會停下原本的那個。沒在計時時，底部顯示今天的總和（今天還沒開始則顯示昨天）。時間在午夜歸零，跨過午夜的時間會分到兩天。",
+    "en": "Four projects (WORK, STUDY, CODE ... ten labels to pick from) and how long you have worked on each today. One runs at a time: starting one stops the one that was running. The bottom line shows today's total (or yesterday's, before anything ran today). The times start again at midnight, and time that runs past midnight is split between the two days."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋Enter／INS＋2",
+      "開始／停止目前選的專案"
+    ],
+    [
+      "INS＋→／INS＋1",
+      "選下一個專案"
+    ],
+    [
+      "INS＋Backspace／INS＋3",
+      "清除今天的時間（5 秒內按兩次）；停止且今天沒時間的專案：換下一個標籤"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：選下一個專案"
+    ],
+    [
+      "F10",
+      "備用：開始／停止"
+    ],
+    [
+      "F11",
+      "備用：清除時間／換標籤"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。計時中的專案在 App 關閉時也會繼續算，下次開啟會補上。資料存在本機 azoth_worktimer_save.json，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. A project left running keeps counting while the app is closed and is caught up at the next start. Data stays on this PC in azoth_worktimer_save.json; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
   },
   "version": "1.0.0",
   "network": false,

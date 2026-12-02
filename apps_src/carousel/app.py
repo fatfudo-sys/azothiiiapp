@@ -8980,6 +8980,7 @@ def _page_airquality():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F11"}
     POLL_S, GEO_MAX_AGE = 1800, 7 * 86400
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
@@ -9112,7 +9113,7 @@ def _page_airquality():
                 csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
             else:
                 csmooth(cv, "LOADING", 52, 8, LABEL2)
-            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
             return cv
         bands, full = SCALES[s["scale"]]
         header(cv, "AIR", ACCENT, short(s["name"], R - L - 26))
@@ -9140,7 +9141,7 @@ def _page_airquality():
             draw_smooth(cv, label, x0, y, 7, LABEL2, 0.15)
             rsmooth(cv, "--" if v is None else str(v), x1, y, 7, LABEL if v is not None else GRAY2, 0.17)
         if s["hint"]:
-            footer(cv, "F9 US/EU  F11 CITY")
+            footer(cv, "%s US/EU  %s CITY" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         else:

@@ -16,6 +16,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS+2": "F10", "INS+RIGHT": "F11"}          # used when it runs on its own
 POLL_S, GEO_MAX_AGE = 900, 7 * 86400
 BACK, POINTS = 2, 25                           # hours shown before the current one; points on the curve (24 hours)
 CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
@@ -211,10 +212,11 @@ def render(s):
             csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
         else:
             csmooth(cv, "LOADING", 52, 8, LABEL2)
-        footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
         return cv
     unit = "%" if s["mode"] == 2 else "\u00b0"
-    header(cv, title, accent, "F11 CITY" if s["hint"] else short(s["name"], R - L - smooth_width(title, 8, 0.17) - 6),
+    right = ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else short(s["name"], R - L - smooth_width(title, 8, 0.17) - 6)
+    header(cv, title, accent, right,
            GRAY1 if s["hint"] else LABEL2)
     draw_smooth(cv, "NOW", L, 15, 7, LABEL2, 0.15)
     now_text = "%d%s" % (s["cur"], unit)
@@ -256,7 +258,7 @@ def render(s):
         w = smooth_width(label, 7, 0.15)
         draw_smooth(cv, label, max(L, min(R - w + 1, L + x - w // 2)), 69, 7, GRAY2, 0.15)
     if s["hint"]:                              # the third key is named in the top line, where the city is
-        footer(cv, "F9 VIEW  F10 C/F")
+        footer(cv, "%s VIEW  %s C/F" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)))
     elif s["old"]:
         footer(cv, age_text(s["old"]), SYS_ORANGE)
     return cv

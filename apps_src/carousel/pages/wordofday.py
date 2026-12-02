@@ -11,6 +11,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+ENTER": "F11",
+            "INS+BACKSPACE": None}                                           # used when it runs on its own
 BACK_S = 120                   # browsing ends by itself after this many seconds without a key
 COLS, MAX_DEF = 19, 54         # a definition is at most 54 characters and wraps to three lines of 19
 POS = {"N": "NOUN", "V": "VERB", "A": "ADJECTIVE"}
@@ -328,7 +330,7 @@ def render(s):
     for i, ln in enumerate(lines[:3]):
         csmooth(cv, ln, y + i * pitch, size, LABEL, 0.15)
     if s["hint"]:
-        footer(cv, "F9> F10< F11 TODAY")
+        footer(cv, "%s NEXT %s TODAY" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
     else:
         footer(cv, s["date"] if today else when(s["off"]), GRAY2 if today else SYS_CYAN)
     return cv

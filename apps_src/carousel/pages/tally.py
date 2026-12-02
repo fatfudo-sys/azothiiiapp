@@ -9,6 +9,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x79, 0x7A)
+INS_KEYS = {"INS": "F10", "INS+UP": "F10", "INS+DOWN": "F11", "INS+RIGHT": "F9", "INS+ENTER": "F9"}
+# INS_KEYS is used when it runs on its own: INS counts, INS+DOWN (or INS+BACKSPACE) takes one off
 LABELS = ("COUNT", "COFFEE", "WATER", "WINS", "LAPS", "REPS", "BUGS", "CALLS", "PAGES", "GOALS", "TEA", "TASKS",
           "STEPS", "ITEMS", "POINTS", "VISITS", "SALES", "ERRORS")      # six characters at most: three share a row
 SLOTS, TOP = 4, 99999
@@ -81,7 +83,8 @@ BIG = (32, 28, 26)                                             # sizes for the b
 
 def render(s):
     cv = Canvas()
-    header(cv, s["label"], SLOT_COL[s["sel"]], "F9 NEXT" if s["hint"] else "%d/%d" % (s["sel"] + 1, SLOTS))
+    right = ins_label("F9", INS_KEYS) + " NEXT" if s["hint"] else "%d/%d" % (s["sel"] + 1, SLOTS)
+    header(cv, s["label"], SLOT_COL[s["sel"]], right)
     num = str(s["count"])
     size = fit_size(num, R - L + 1, BIG, 0.16)
     csmooth(cv, num, 13 + (32 - size) // 2, size, LABEL, 0.16)
@@ -91,7 +94,7 @@ def render(s):
         csmooth(cv, label, 52, 7, SLOT_COL[slot], 0.16, x + 19.5)
         csmooth(cv, str(count), 62, 9, LABEL, 0.16, x + 19.5)
     if s["hint"]:
-        footer(cv, "F10 +   F11 -" if s["count"] else "F10 +   F11 LABEL")
+        footer(cv, "%s +   %s %s" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS), "-" if s["count"] else "LABEL"))
     else:
         footer(cv, "TOTAL %d" % s["total"], LABEL2)
     return cv

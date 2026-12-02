@@ -152,7 +152,7 @@ def render(s):
             rsmooth(cv, "%d%%" % d["pct"], 101, y + 1, 8, col, 0.16)
             rsmooth(cv, d["short"], R, y + 1, 8, LABEL2, 0.14)
     if s["hint"] and s["pages"] > 1:
-        footer(cv, "F9 NEXT PAGE")
+        footer(cv, ins_label("F9") + " NEXT PAGE")
     elif s["count"] > 2:
         footer(cv, "%s FREE OF %s" % (s["free"], s["size"]))
     return cv

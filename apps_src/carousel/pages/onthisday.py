@@ -13,6 +13,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # uses: net
 KEYS = {0x78: "F9", 0x79: "F10"}
 REPEAT = (0x78, 0x79)
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
 URL = "https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/%02d/%02d"
 POLL_S, ROTATE_S, KEEP = 86400, 20, 8
 ACCENT = SYS_YELLOW
@@ -191,7 +192,8 @@ def render(s):
     for ln in lines:
         draw_smooth(cv, ln, L, y, size, LABEL, 0.15)
         y += pitch
-    footer(cv, "F9 NEXT  F10 BACK" if s["hint"] else s["ago"], GRAY1)
+    hint = "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
+    footer(cv, hint if s["hint"] else s["ago"], GRAY1)
     return cv
 
 # part of a real answer for 2 December (each event trimmed to the fields that are read), plus entries that test the parser

@@ -7,17 +7,34 @@
   },
   "category": "system",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "這台電腦已經連續開機多久了",
+    "en": "How long this PC has been running"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "以大字顯示電腦從開機到現在的時間（天、時、分），下方是開機的日期時間、這個 App 執行了多久，以及看過最長的開機紀錄（會存檔）。打破紀錄時，紀錄欄會亮起。",
+    "en": "How long this PC has been running since it started, in large print (days, hours, minutes), with the day and time it started, how long the app has been running, and the longest uptime it has ever seen (kept in its save file). The record lights up while it is being broken."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS＋Backspace／INS＋2",
+      "清除最長紀錄（不需確認）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F10",
+      "備用：清除最長紀錄"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F10、F12 執行時會被攔截。時間取自 Windows（kernel32 GetTickCount64）；這項讀數只在 Windows 上有，是依照 Windows 官方文件撰寫的，睡眠時間也算在內；開啟 Windows「快速啟動」時，關機再開機不會歸零，只有「重新啟動」會。資料不會離開這台電腦，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F10 and F12 are swallowed while it runs. The time comes from Windows (kernel32 GetTickCount64). This reading exists only on Windows and was written against the Windows documentation; it counts sleep as running, and with Windows' \"fast startup\" a shut-down does not restart the count: only Restart does. Nothing leaves this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
   },
   "version": "1.0.0",
   "network": false,

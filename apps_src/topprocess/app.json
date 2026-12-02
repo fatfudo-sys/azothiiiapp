@@ -7,17 +7,34 @@
   },
   "category": "system",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "現在是哪個程式在吃 CPU 或記憶體？",
+    "en": "Which programs are using the CPU or memory right now"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "列出目前使用最多處理器時間或最多記憶體的四個程式：名稱、數值和一條小長條。同一個程式的多個處理程序（例如瀏覽器）會合併計算。CPU 用量以兩秒為區間，換算成全部邏輯處理器的比例，所以 100% 代表整台電腦滿載；右上角是整體用量或處理程序數。",
+    "en": "The four programs using the most processor time, or the most memory, right now: name, value and a small bar. Processes of the same program (a browser's many) are added together. Processor use is measured over two seconds as a share of all logical processors, so 100 % means the whole PC; the top line shows the total or the number of processes."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "切換 CPU／記憶體"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：切換 CPU／記憶體"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F12 執行時會被攔截。數字取自 Windows（kernel32 的處理程序清單、GetProcessTimes、K32GetProcessMemoryInfo）；這項讀數只在 Windows 上有，是依照 Windows 官方文件撰寫的，Windows 不允許一般程式查看的系統處理程序會被略過，所以總數可能比工作管理員少。記憶體是各程式的工作集。資料不會離開這台電腦，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. The numbers come from Windows (the kernel32 process list, GetProcessTimes, K32GetProcessMemoryInfo). This reading exists only on Windows and was written against the Windows documentation; system processes that Windows does not let an ordinary program look at are left out, so totals can be lower than in Task Manager. Memory is each program's working set. Nothing leaves this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
   },
   "version": "1.0.0",
   "network": false,

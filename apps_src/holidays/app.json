@@ -7,17 +7,54 @@
   },
   "category": "time",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "下一個國定假日還有幾天，21 個國家可選",
+    "en": "How many days to the next public holiday, in 21 countries"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "顯示所選國家的下一個國定假日：名稱、日期與星期，以及還有幾天；當天會以醒目的 TODAY 標示。可以往後翻看未來 12 個月內的假日，只在部分地區放假的節日會註明 IN PARTS OF。內建美國、英國、加拿大、澳洲、日本、韓國、中國、香港、新加坡、德國、法國等 21 個國家。",
+    "en": "The next public holiday of the country you pick: its name, date and weekday, and how many days are left; on the day itself a bright TODAY. Browse on through the holidays of the coming twelve months; one kept only in some regions is marked IN PARTS OF. Twenty-one countries are built in, among them the US, UK, Canada, Australia, Japan, Korea, China, Hong Kong, Singapore, Germany and France."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→",
+      "下一個假日"
+    ],
+    [
+      "INS＋←",
+      "上一個假日"
+    ],
+    [
+      "INS＋↓／INS＋Enter",
+      "下一個國家"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "下一個假日／上一個假日／下一個國家"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個假日"
+    ],
+    [
+      "F10",
+      "備用：上一個假日"
+    ],
+    [
+      "F11",
+      "備用：下一個國家"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。按住 INS＋→／← 可快速翻頁。假日資料來自 Nager.Date（date.nager.at，免費、免金鑰，只送出國家代碼），每 12 小時更新一次；斷線時保留上次的資料，太舊會標示 OLD。假日名稱以英文顯示，畫面上無法顯示的字元會略去。選擇的國家會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Right or Left to browse quickly. Holidays from Nager.Date (date.nager.at, free, no key; only the country code is sent), refreshed every 12 hours; offline, the last data stays and is marked OLD when it gets old. Names are in English, and characters the screen cannot draw are left out. The chosen country is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": true,

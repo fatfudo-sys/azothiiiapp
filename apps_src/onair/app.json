@@ -7,17 +7,54 @@
   },
   "category": "tools",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "ON AIR、會議中、專注中：給經過你座位的人看的狀態燈牌",
+    "en": "ON AIR, IN A MEETING, FOCUS: a status sign for passers-by"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "在鍵盤螢幕上掛一塊狀態燈牌給經過座位的人看：ON AIR、IN A MEETING、FOCUS、FREE，或附倒數的 BACK SOON。頂端顯示這個狀態從幾點開始。狀態由你手動設定，重新開啟後會記得原本的狀態。",
+    "en": "A status sign for the people walking past your desk: ON AIR, IN A MEETING, FOCUS, FREE, or BACK SOON with a countdown. The top line shows since when it has been showing. You set it by hand, and it remembers the state across restarts."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS",
+      "下一個狀態"
+    ],
+    [
+      "INS＋Enter",
+      "BACK SOON，每按一次加 5 分鐘（最多 3 小時）"
+    ],
+    [
+      "INS＋Backspace",
+      "回到 FREE"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "下一個狀態／BACK SOON＋5 分鐘／FREE"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個狀態"
+    ],
+    [
+      "F10",
+      "備用：BACK SOON＋5 分鐘"
+    ],
+    [
+      "F11",
+      "備用：回到 FREE"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。燈牌刻意設計成手動：不會偵測麥克風、攝影機或行事曆。狀態與開始時間會存檔；不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The sign is manual on purpose: it does not look at the microphone, the camera or the calendar. The state and its start time are saved; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
   },
   "version": "1.0.0",
   "network": false,

@@ -17,6 +17,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: urllib.parse, urllib.request, urllib.error
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+INS_KEYS = {"INS": "F9", "INS+DOWN": "F9", "INS+UP": "F10", "INS+RIGHT": "F9", "INS+LEFT": "F10",
+            "INS+3": "F11", "INS+ENTER": "F11", "INS+BACKSPACE": None}      # used when it runs on its own
 DEFAULT_SITES = ["https://example.com", "https://www.wikipedia.org"]
 MAX_SITES, ROWS, KEEP = 10, 5, 30                 # sites kept; rows per list page; results kept per site
 TIMEOUT, MIN_EVERY, MAX_EVERY = 8, 30, 3600
@@ -291,7 +293,7 @@ def render(s):
         rsmooth(cv, s["ms"], R, 53, 8, LABEL, 0.16)
         draw_smooth(cv, s["since"] or "FIRST CHECK COMING", L, 65, 7, GRAY1)
         if s["hint"]:
-            footer(cv, "F9/F10 SITE  F11 LIST")
+            footer(cv, "%s SITE  %s LIST" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
         else:
             footer(cv, "LAST %d CHECKS   %s" % (KEEP, s["pos"]), GRAY2)
         return cv
@@ -305,7 +307,7 @@ def render(s):
         fitted(cv, host, L + 12, y + 10, R - L - 19 - wt, (8, 7), LABEL if sel else LABEL2, weight)
         rsmooth(cv, text, R - 3, y + 3, 7, COLOURS[kind] if kind != "up" else LABEL if sel else LABEL2, 0.16)
     if s["hint"]:
-        footer(cv, "F9/F10 SITE  F11 DETAIL")
+        footer(cv, "%s SITE %s DETAIL" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
     elif s["pages"] > 1:
         page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
     else:
