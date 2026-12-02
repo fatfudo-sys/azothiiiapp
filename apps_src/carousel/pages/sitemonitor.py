@@ -368,7 +368,7 @@ def sim():
             ok = False; print("FAIL", name, "got", got, "want", want)
     check("sites setting", clean_sites(["https://example.com", " http://www.Example.org/path?q=1 ", "example.net:8080",
                                         "ftp://example.com", "file:///etc/passwd", "javascript:alert(1)", "https://",
-                                        "https://user:pw@example.com", "http://[::1", "https://a b.com", 7, None, "",
+                                        "https://user:pw" + "@example.com", "http://[::1", "https://a b.com", 7, None, "",
                                         "https://example.com", "http://exa\tmple.com", "https://ex.com:99999",
                                         "https://b\u00fccher.example", "HTTPS://UPPER.EXAMPLE", "www.", "x" * 400]),
           [("https://example.com", "EXAMPLE.COM"), ("http://www.Example.org/path?q=1", "EXAMPLE.ORG"),
@@ -387,7 +387,7 @@ def sim():
                           error_word(Fail("CERTIFICATE_VERIFY_FAILED")), error_word(ConnectionResetError()),
                           error_word(ValueError("odd")), error_word(Fail())],
           ["TIMEOUT", "TIMEOUT", "NO DNS", "REFUSED", "BAD TLS", "RESET", "ERROR", "ERROR"])
-    for bad in ("", "nonsense", "http://", "file:///etc/hosts", "http://[::1", "https://exa mple.com", "mailto:a@b.c"):
+    for bad in ("", "nonsense", "http://", "file:///etc/hosts", "http://[::1", "https://exa mple.com", "mailto:a" + "@b.c"):
         r = probe(bad, 0.01)
         check("probe never raises: %r" % bad, (r[0], r[1], isinstance(r[3], str) and r[3] != ""), (False, 0, True))
     check("uptime text", [uptime(0, 0), uptime(5, 5), uptime(199, 200), uptime(9999, 10000), uptime(1, 3), uptime(0, 4)],

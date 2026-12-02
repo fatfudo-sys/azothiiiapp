@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T09:13:32Z",
+ "updated": "2026-12-02T09:27:16Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -97,15 +97,15 @@
     "zh": "只攔截 F6–F12，其他按鍵照常運作。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
     "en": "Only F6-F12 are swallowed. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
    },
-   "version": "1.2.0",
+   "version": "1.3.0",
    "network": true,
-   "file": "apps/carousel/1.2.0/app.py",
-   "sha256": "b48b2ffe34935ffc3b506df6c48c2b85a5b653bbc5bb3de6afbac066b2fc3a7e",
-   "size": 707566,
+   "file": "apps/carousel/1.3.0/app.py",
+   "sha256": "1cfddb6785f89aa0254bfd63ff01dd844bb92fd883d745761713248519c9e271",
+   "size": 922841,
    "shots": [
-    "apps/carousel/1.2.0/shot1.png",
-    "apps/carousel/1.2.0/shot2.png",
-    "apps/carousel/1.2.0/shot3.png"
+    "apps/carousel/1.3.0/shot1.png",
+    "apps/carousel/1.3.0/shot2.png",
+    "apps/carousel/1.3.0/shot3.png"
    ],
    "pages": [
     {
@@ -116,7 +116,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.2.0/page_clock.png"
+     "shot": "apps/carousel/1.3.0/page_clock.png"
     },
     {
      "id": "calendar",
@@ -126,7 +126,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.2.0/page_calendar.png"
+     "shot": "apps/carousel/1.3.0/page_calendar.png"
     },
     {
      "id": "weathernow",
@@ -136,7 +136,7 @@
      },
      "group": "weather",
      "default": true,
-     "shot": "apps/carousel/1.2.0/page_weathernow.png"
+     "shot": "apps/carousel/1.3.0/page_weathernow.png"
     },
     {
      "id": "sysmon",
@@ -151,7 +151,7 @@
       "en": "CPU at 90 % or more for ten seconds",
       "on": false
      },
-     "shot": "apps/carousel/1.2.0/page_sysmon.png"
+     "shot": "apps/carousel/1.3.0/page_sysmon.png"
     },
     {
      "id": "timer",
@@ -166,7 +166,7 @@
       "en": "The timer ends",
       "on": true
      },
-     "shot": "apps/carousel/1.2.0/page_timer.png"
+     "shot": "apps/carousel/1.3.0/page_timer.png"
     },
     {
      "id": "countdown",
@@ -181,7 +181,7 @@
       "en": "A countdown reaches zero",
       "on": true
      },
-     "shot": "apps/carousel/1.2.0/page_countdown.png"
+     "shot": "apps/carousel/1.3.0/page_countdown.png"
     },
     {
      "id": "crypto",
@@ -191,7 +191,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_crypto.png"
+     "shot": "apps/carousel/1.3.0/page_crypto.png"
     },
     {
      "id": "market",
@@ -201,7 +201,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_market.png"
+     "shot": "apps/carousel/1.3.0/page_market.png"
     },
     {
      "id": "fx",
@@ -211,7 +211,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_fx.png"
+     "shot": "apps/carousel/1.3.0/page_fx.png"
     },
     {
      "id": "clockfaces",
@@ -221,7 +221,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_clockfaces.png"
+     "shot": "apps/carousel/1.3.0/page_clockfaces.png"
     },
     {
      "id": "wordclock",
@@ -231,7 +231,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_wordclock.png"
+     "shot": "apps/carousel/1.3.0/page_wordclock.png"
     },
     {
      "id": "alarm",
@@ -246,7 +246,7 @@
       "en": "An alarm rings (for up to 60 seconds, or until F9-F11 is pressed)",
       "on": true
      },
-     "shot": "apps/carousel/1.2.0/page_alarm.png"
+     "shot": "apps/carousel/1.3.0/page_alarm.png"
     },
     {
      "id": "moonphase",
@@ -256,7 +256,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_moonphase.png"
+     "shot": "apps/carousel/1.3.0/page_moonphase.png"
     },
     {
      "id": "suntimes",
@@ -266,7 +266,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_suntimes.png"
+     "shot": "apps/carousel/1.3.0/page_suntimes.png"
     },
     {
      "id": "worktimer",
@@ -276,7 +276,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_worktimer.png"
+     "shot": "apps/carousel/1.3.0/page_worktimer.png"
     },
     {
      "id": "habits",
@@ -286,7 +286,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_habits.png"
+     "shot": "apps/carousel/1.3.0/page_habits.png"
     },
     {
      "id": "water",
@@ -301,7 +301,7 @@
       "en": "No glass of water for longer than the set interval (07:00-22:00, goal not reached)",
       "on": true
      },
-     "shot": "apps/carousel/1.2.0/page_water.png"
+     "shot": "apps/carousel/1.3.0/page_water.png"
     },
     {
      "id": "tally",
@@ -311,7 +311,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_tally.png"
+     "shot": "apps/carousel/1.3.0/page_tally.png"
     },
     {
      "id": "dice",
@@ -321,7 +321,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_dice.png"
+     "shot": "apps/carousel/1.3.0/page_dice.png"
     },
     {
      "id": "messageboard",
@@ -331,7 +331,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_messageboard.png"
+     "shot": "apps/carousel/1.3.0/page_messageboard.png"
     },
     {
      "id": "quotes",
@@ -341,7 +341,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_quotes.png"
+     "shot": "apps/carousel/1.3.0/page_quotes.png"
     },
     {
      "id": "wordofday",
@@ -351,7 +351,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_wordofday.png"
+     "shot": "apps/carousel/1.3.0/page_wordofday.png"
     },
     {
      "id": "slideshow",
@@ -361,7 +361,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_slideshow.png"
+     "shot": "apps/carousel/1.3.0/page_slideshow.png"
     },
     {
      "id": "fishtank",
@@ -371,7 +371,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_fishtank.png"
+     "shot": "apps/carousel/1.3.0/page_fishtank.png"
     },
     {
      "id": "plant",
@@ -381,7 +381,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_plant.png"
+     "shot": "apps/carousel/1.3.0/page_plant.png"
     },
     {
      "id": "life",
@@ -391,7 +391,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_life.png"
+     "shot": "apps/carousel/1.3.0/page_life.png"
     },
     {
      "id": "rain",
@@ -406,7 +406,7 @@
       "en": "It is dry now and rain starts within 15 minutes",
       "on": true
      },
-     "shot": "apps/carousel/1.2.0/page_rain.png"
+     "shot": "apps/carousel/1.3.0/page_rain.png"
     },
     {
      "id": "tempgraph",
@@ -416,7 +416,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_tempgraph.png"
+     "shot": "apps/carousel/1.3.0/page_tempgraph.png"
     },
     {
      "id": "airquality",
@@ -426,7 +426,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_airquality.png"
+     "shot": "apps/carousel/1.3.0/page_airquality.png"
     },
     {
      "id": "uv",
@@ -436,7 +436,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_uv.png"
+     "shot": "apps/carousel/1.3.0/page_uv.png"
     },
     {
      "id": "earthquakes",
@@ -451,7 +451,7 @@
       "en": "A new earthquake of magnitude 6 or more is reported",
       "on": true
      },
-     "shot": "apps/carousel/1.2.0/page_earthquakes.png"
+     "shot": "apps/carousel/1.3.0/page_earthquakes.png"
     },
     {
      "id": "worldnews",
@@ -461,7 +461,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_worldnews.png"
+     "shot": "apps/carousel/1.3.0/page_worldnews.png"
     },
     {
      "id": "onthisday",
@@ -471,7 +471,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_onthisday.png"
+     "shot": "apps/carousel/1.3.0/page_onthisday.png"
     },
     {
      "id": "holidays",
@@ -481,7 +481,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_holidays.png"
+     "shot": "apps/carousel/1.3.0/page_holidays.png"
     },
     {
      "id": "iss",
@@ -491,7 +491,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_iss.png"
+     "shot": "apps/carousel/1.3.0/page_iss.png"
     },
     {
      "id": "launches",
@@ -506,7 +506,7 @@
       "en": "The last 60 seconds before a confirmed rocket launch",
       "on": false
      },
-     "shot": "apps/carousel/1.2.0/page_launches.png"
+     "shot": "apps/carousel/1.3.0/page_launches.png"
     },
     {
      "id": "flights",
@@ -516,7 +516,117 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.2.0/page_flights.png"
+     "shot": "apps/carousel/1.3.0/page_flights.png"
+    },
+    {
+     "id": "commodities",
+     "name": {
+      "zh": "原物料行情",
+      "en": "Commodities"
+     },
+     "group": "finance",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_commodities.png"
+    },
+    {
+     "id": "feargreed",
+     "name": {
+      "zh": "加密貨幣恐懼貪婪指數",
+      "en": "Crypto Fear & Greed"
+     },
+     "group": "finance",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_feargreed.png"
+    },
+    {
+     "id": "livescores",
+     "name": {
+      "zh": "即時比分",
+      "en": "Live Scores"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_livescores.png"
+    },
+    {
+     "id": "standings",
+     "name": {
+      "zh": "聯賽排名",
+      "en": "League Standings"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_standings.png"
+    },
+    {
+     "id": "f1",
+     "name": {
+      "zh": "F1 賽程與積分",
+      "en": "Formula 1"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_f1.png"
+    },
+    {
+     "id": "steam",
+     "name": {
+      "zh": "Steam 線上人數",
+      "en": "Steam Players"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_steam.png"
+    },
+    {
+     "id": "github",
+     "name": {
+      "zh": "GitHub 星數",
+      "en": "GitHub Stars"
+     },
+     "group": "dev",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_github.png"
+    },
+    {
+     "id": "cistatus",
+     "name": {
+      "zh": "CI 狀態",
+      "en": "CI Status"
+     },
+     "group": "dev",
+     "default": false,
+     "alert": {
+      "zh": "專案最新的 GitHub Actions 執行由成功變為失敗",
+      "en": "A repository's latest GitHub Actions run goes from passing to failing",
+      "on": true
+     },
+     "shot": "apps/carousel/1.3.0/page_cistatus.png"
+    },
+    {
+     "id": "packages",
+     "name": {
+      "zh": "套件下載量",
+      "en": "Package Downloads"
+     },
+     "group": "dev",
+     "default": false,
+     "shot": "apps/carousel/1.3.0/page_packages.png"
+    },
+    {
+     "id": "sitemonitor",
+     "name": {
+      "zh": "網站監測",
+      "en": "Site Monitor"
+     },
+     "group": "dev",
+     "default": false,
+     "alert": {
+      "zh": "原本正常的網站連續兩次檢查失敗",
+      "en": "A site that was up fails two checks in a row",
+      "on": true
+     },
+     "shot": "apps/carousel/1.3.0/page_sitemonitor.png"
     }
    ]
   },

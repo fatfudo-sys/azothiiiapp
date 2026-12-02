@@ -180,8 +180,8 @@ def short(text, room, size, weight):
 
 def render(s):
     cv = Canvas()
-    header(cv, "NETWORK", ACCENT, s["kind"] if s["ip"] else "" if s["wait"] else "NO NETWORK")
-    rows = (("NAME", s["name"], LABEL), ("IP", s["ip"], LABEL), ("ROUTER", s["gateway"], LABEL),
+    header(cv, "NETWORK", ACCENT, s["kind"] if s["ip"] else "" if s["wait"] else "OFFLINE")
+    rows = (("PC", s["name"], LABEL), ("IP", s["ip"], LABEL), ("ROUTER", s["gateway"], LABEL),
             ("PUBLIC", s["public"], LABEL if "." in s["public"] or ":" in s["public"] else GRAY1))
     for i, (name, value, col) in enumerate(rows):
         y = 15 + i * 15
@@ -219,7 +219,8 @@ def sim():
         if got != want:
             ok = False; print("FAIL", name, "got", got, "want", want)
     if ctypes.sizeof(ctypes.c_void_p) == 8:
-        check("64-bit layouts", (ctypes.sizeof(IP_ADDR_STRING), ctypes.sizeof(IP_ADAPTER_INFO), IP_ADAPTER_INFO.Description.offset,
+        check("64-bit layouts", (ctypes.sizeof(IP_ADDR_STRING), ctypes.sizeof(IP_ADAPTER_INFO),
+                                 IP_ADAPTER_INFO.Description.offset,
                                  IP_ADAPTER_INFO.Type.offset, IP_ADAPTER_INFO.IpAddressList.offset,
                                  IP_ADAPTER_INFO.GatewayList.offset), (48, 704, 272, 420, 440, 488))
     else:
@@ -229,7 +230,8 @@ def sim():
     one.Next, one.Description, one.Type = ctypes.addressof(two), b"Hyper-V Virtual Ethernet Adapter", 6
     one.IpAddressList.IpAddress, one.GatewayList.IpAddress = b"172.20.0.1", b"0.0.0.0"
     two.Description, two.Type = b"Intel(R) Wi-Fi 6 AX200 160MHz", 71
-    two.IpAddressList.IpAddress, two.IpAddressList.Next, extra.IpAddress = b"169.254.1.1", ctypes.addressof(extra), b"192.168.1.23"
+    two.IpAddressList.IpAddress, two.IpAddressList.Next = b"169.254.1.1", ctypes.addressof(extra)
+    extra.IpAddress = b"192.168.1.23"
     two.GatewayList.IpAddress = b"192.168.1.1"
     check("address list", (_addresses(two.IpAddressList), _addresses(one.GatewayList)), (["169.254.1.1", "192.168.1.23"], []))
     ads = [dict(name="HYPER-V", kind="ETHERNET", ips=["172.20.0.1"], gateway=""),
