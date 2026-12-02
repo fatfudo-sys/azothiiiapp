@@ -76,23 +76,24 @@ class App:
                     others=[(j, LABELS[self.labels[j]], self.counts[j]) for j in order],
                     hint=self.mono() < self.hint_until)
 
-SLOT_COL = (CYAN, GREEN, AMBER, (255, 130, 170))               # one colour per counter, so it can be followed
+SLOT_COL = (SYS_CYAN, SYS_GREEN, SYS_ORANGE, SYS_PINK)        # one colour per counter, so it can be followed
+BIG = (32, 28, 26)                                             # sizes for the big number: five digits need the last
 
 def render(s):
     cv = Canvas()
-    draw_text(cv, s["label"], L, 2, 2, SLOT_COL[s["sel"]])
-    rtext(cv, "%d/%d" % (s["sel"] + 1, SLOTS), R, 2, 1, GRAY)
+    header(cv, s["label"], SLOT_COL[s["sel"]], "F9 NEXT" if s["hint"] else "%d/%d" % (s["sel"] + 1, SLOTS))
     num = str(s["count"])
-    draw_big(cv, num, CX - big_width(num, 6) // 2, 19, 6, WHITE)
-    cv.rect(X0, 52, X1 - X0 + 1, 1, DIM)
-    for k, (slot, label, count) in enumerate(s["others"]):
-        cx = X0 + 19 + k * 40
-        ctext(cv, label, 56, 1, SLOT_COL[slot], cx)
-        ctext(cv, str(count), 66, 1, WHITE, cx)
+    size = fit_size(num, R - L + 1, BIG, 0.16)
+    csmooth(cv, num, 13 + (32 - size) // 2, size, LABEL, 0.16)
+    for k, (slot, label, count) in enumerate(s["others"]):     # the other counters, each on a small card
+        x = X0 + k * 40
+        cv.rrect(x, 49, 39, 25, 5, GRAY6)
+        csmooth(cv, label, 52, 7, SLOT_COL[slot], 0.16, x + 19.5)
+        csmooth(cv, str(count), 62, 9, LABEL, 0.16, x + 19.5)
     if s["hint"]:
-        ctext(cv, "F9 NEXT F10+ F11-" if s["count"] else "F9> F10+ F11 LABEL", 77, 1, GRAY)
+        footer(cv, "F10 +   F11 -" if s["count"] else "F10 +   F11 LABEL")
     else:
-        ctext(cv, "TOTAL %d" % s["total"], 77, 1, GRAY)
+        footer(cv, "TOTAL %d" % s["total"], LABEL2)
     return cv
 
 class FakeClock:
@@ -159,7 +160,8 @@ def sim():
     a.counts[0] = TOP - 1
     press("F10", 3, gap=0.03)
     check("capped", a.counts[0], TOP)
-    check("five digits fit the screen", big_width(str(TOP), 6) <= R - L, True)
+    top = str(TOP)
+    check("five digits fit the screen", smooth_width(top, fit_size(top, R - L + 1, BIG, 0.16), 0.16) <= R - L + 1, True)
     check("the labels fit their column", [x for x in LABELS if len(x) > 6 or LABELS.count(x) > 1], [])
     render(a.snapshot())
     b = App(c, persist=False, saved=json.loads(json.dumps(a.state())))

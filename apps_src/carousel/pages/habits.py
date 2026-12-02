@@ -106,39 +106,41 @@ class App:
         return dict(rows=self.rows, cur=self.cur, done=sum(r[1] for r in self.rows),
                     hint=0 if left <= 0 else 2 if left <= 2.5 or self.hint_key == "F11" else 1)
 
-TICK = ("       ", "     X ", "    X  ", " X X   ", "  X    ", "       ", "       ")
-OPEN, PENDING = (70, 70, 80), (150, 115, 35)
+ACCENT = SYS_GREEN
+ROW_H = 13                                                     # five rows, one pixel apart
 
 def render(s):
     cv = Canvas()
     for k, (label, done, run, week) in enumerate(s["rows"]):
-        y = 3 + k * 14
+        y = 2 + k * (ROW_H + 1)
         sel = k == s["cur"]
         if sel:
-            cv.rect(X0, y - 2, 2, 11, CYAN)
-        if done:
-            cv.rect(24, y, 7, 7, GREEN)
-            cv.sprite(TICK, 24, y, {"X": BLACK})
+            cv.rrect(X0, y, X1 - X0 + 1, ROW_H, 5, GRAY5)
+        if done:                                               # a filled circle with a check mark, or an empty ring
+            cv.dot(L + 5.5, y + 6.5, 4.5, ACCENT)
+            cv.polyline([(L + 3.3, y + 6.6), (L + 4.9, y + 8.2), (L + 7.8, y + 4.8)], 1.4, BLACK)
         else:
-            cv.frame(24, y, 7, 7, WHITE if sel else GRAY)
-        draw_text(cv, label, 34, y, 1, WHITE if sel else GRAY)
+            cv.ring(L + 5.5, y + 6.5, 3.8, 1.3, LABEL2 if sel else GRAY2)
         txt = "%dD" % run if run < 100 else str(min(run, 999))
-        rtext(cv, txt, 101, y, 1, AMBER if run and done else PENDING if run else DIM)   # dimmer: today still open
+        rsmooth(cv, txt, 105, y + 3, 7, ACCENT if run and done else LABEL2 if run else GRAY3, 0.16)   # dimmer: today open
+        room = 105 - smooth_width(txt, 7, 0.16) - 3 - (L + 13)
+        size = fit_size(label, room, (8, 7))
+        draw_smooth(cv, label, L + 13, y + (ROW_H - size + 1) // 2, size, LABEL if sel else LABEL2, 0.15)
         for i, on in enumerate(week):
-            x = 105 + i * 5
+            cx = 110.5 + i * 4.5
             if on:
-                cv.rect(x, y + 1, 4, 5, GREEN)
+                cv.dot(cx, y + 6.5, 1.7, ACCENT)
             elif i == 6:
-                cv.frame(x, y + 1, 4, 5, OPEN)                 # today, not ticked yet
+                cv.ring(cx, y + 6.5, 1.3, 0.9, GRAY1)          # today, not ticked yet
             else:
-                cv.rect(x, y + 1, 4, 5, DIM)
+                cv.dot(cx, y + 6.5, 1.7, GRAY3 if sel else GRAY4)
     n = len(s["rows"])
     if s["hint"]:
-        ctext(cv, "F9 NEXT  F10 TICK" if s["hint"] == 1 else "F11 CHANGE LABEL", 76, 1, GRAY)
+        footer(cv, "F9 NEXT  F10 TICK" if s["hint"] == 1 else "F11 CHANGE LABEL")
     elif s["done"] == n:
-        ctext(cv, "ALL %d DONE TODAY" % n, 76, 1, GREEN)
+        footer(cv, "ALL %d DONE TODAY" % n, ACCENT)
     else:
-        ctext(cv, "%d/%d DONE TODAY" % (s["done"], n), 76, 1, GRAY)
+        footer(cv, "%d/%d DONE TODAY" % (s["done"], n), LABEL2)
     return cv
 
 class FakeDay:

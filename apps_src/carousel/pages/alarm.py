@@ -130,65 +130,80 @@ def attention(s):
     """Inside the carousel: come to the front while an alarm rings."""
     return bool(s.get("ringing"))
 
-ACCENT, FAINT = (255, 70, 96), (86, 86, 98)
+ACCENT = SYS_ORANGE
+ROW_Y, ROW_H = 34, 13                                    # the first alarm card and its height; one pixel between cards
 
-def cell(cv, text, x, y, colour, picked):
-    """One value of an alarm row; the one being set is shown on an amber block."""
+def switch(cv, x, y, on):
+    """A switch 15 x 9 pixels: green with the knob on the right when on, gray with the knob on the left when off."""
+    cv.rrect(x, y, 15, 9, 4.5, SYS_GREEN if on else GRAY4)
+    cv.dot(x + (10.5 if on else 4.5), y + 4.5, 3.0, LABEL if on else GRAY1)
+
+def cell(cv, text, x, y, size, colour, picked):
+    """One value of an alarm row; the one being set stands on a pill in the accent. Returns the x where it ends."""
+    w = smooth_width(text, size, 0.16)
     if picked:
-        cv.rect(x - 1, y - 1, text_width(text, 1) + 2, 9, AMBER)
-    draw_text(cv, text, x, y, 1, BLACK if picked else colour)
+        cv.rrect(x - 2, y - 2, w + 4, size + 4, 3, ACCENT)
+    draw_smooth(cv, text, x, y, size, BLACK if picked else colour, 0.16)
+    return x + w
+
+def big_time(cv, hh, mm, x, y, size, hour_c, min_c, colon_c):
+    """HH:MM in large digits with a colour for each part; returns the x where it ends."""
+    for text, colour in (("%02d" % hh, hour_c), (":", colon_c), ("%02d" % mm, min_c)):
+        draw_smooth(cv, text, x, y, size, colour, 0.16)
+        x += smooth_width(text, size, 0.16) + max(1, int(size * 0.12 + 0.5))
+    return x
 
 def render(s):
     cv = Canvas()
-    if s["ringing"]:
+    if s["ringing"]:                                     # the whole safe area in the accent, every other second
         i, hh, mm, rule = s["ring"]
-        fg, big, sub = ACCENT, WHITE, GRAY
+        fg, big, sub = ACCENT, LABEL, GRAY1
         if s["flash"]:
-            cv.rect(X0, 0, X1 - X0 + 1, H, ACCENT)
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
             fg = big = sub = BLACK
-        ctext(cv, "ALARM %d" % (i + 1), 4, 2, fg)
-        t = "%02d:%02d" % (hh, mm)
-        draw_big(cv, t, CX - big_width(t, 6) // 2, 23, 6, big)
-        ctext(cv, RULES[rule], 59, 1, fg)
-        ctext(cv, "F9-F11 STOP", 75, 1, sub)
+        csmooth(cv, "ALARM %d" % (i + 1), 6, 10, fg, 0.17)
+        csmooth(cv, "%02d:%02d" % (hh, mm), 22, 30, big, 0.17)
+        csmooth(cv, RULES[rule], 59, 8, fg, 0.16)
+        footer(cv, "F9-F11 STOP", sub)
         return cv
     c, rows, nxt = s["cursor"], s["rows"], s["nxt"]
     sel, field = divmod(c - 1, 4) if c else (-1, -1)
-    draw_text(cv, "SET ALARM %d" % (sel + 1) if c else "NEXT ALARM" if nxt else "ALARM", L, 2, 1, AMBER if c else ACCENT)
-    rtext(cv, "%02d:%02d" % (s["hh"], s["mm"]), R, 2, 1, WHITE)
+    header(cv, "SET ALARM %d" % (sel + 1) if c else "NEXT ALARM" if nxt else "ALARM", ACCENT,
+           "%02d:%02d" % (s["hh"], s["mm"]))
     show = sel if c else nxt[0] if nxt else -1           # the big time: the alarm being set, or the next to ring
-    x = L + 74
     if show < 0:
-        draw_big(cv, "--:--", L, 13, 4, FAINT)
-        draw_text(cv, "ALL OFF", x, 20, 1, GRAY)
+        x = L + smooth_width("--:--", 18, 0.16) + 8
+        draw_smooth(cv, "--:--", L, 13, 18, GRAY3, 0.16)
+        draw_smooth(cv, "ALL OFF", x, 18, 8, LABEL2, 0.15)
     else:
-        draw_big(cv, "%02d" % rows[show][0], L, 13, 4, AMBER if field == 0 else WHITE)
-        draw_big(cv, ":", L + 32, 13, 4, GRAY)
-        draw_big(cv, "%02d" % rows[show][1], L + 40, 13, 4, AMBER if field == 1 else WHITE)
+        x = big_time(cv, rows[show][0], rows[show][1], L, 13, 18, ACCENT if field == 0 else LABEL,
+                     ACCENT if field == 1 else LABEL, GRAY1) + 4
         if c:
-            draw_text(cv, FIELDS[field], x, 14, 1, AMBER)
-            draw_text(cv, "ON" if rows[sel][2] else "OFF", x, 25, 1, GREEN if rows[sel][2] else GRAY)
+            draw_smooth(cv, FIELDS[field], x, 13, 8, ACCENT, 0.17)
+            draw_smooth(cv, "ON" if rows[sel][2] else "OFF", x, 24, 8, SYS_GREEN if rows[sel][2] else GRAY2, 0.16)
         else:
-            draw_text(cv, "IN", x, 14, 1, GRAY)
-            draw_text(cv, until(nxt[1]), x, 25, 1, WHITE)
-    cv.rect(X0, 37, X1 - X0 + 1, 1, DIM)
-    for i, (hh, mm, on, rule) in enumerate(rows):
-        y = 42 + i * 11
+            left = until(nxt[1])
+            draw_smooth(cv, "IN", x, 13, 7, LABEL2, 0.15)
+            draw_smooth(cv, left, x, 23, fit_size(left, R - x + 1, (9, 8, 7), 0.16), LABEL, 0.16)
+    for i, (hh, mm, on, rule) in enumerate(rows):        # each alarm on its own card: time, repeat rule, switch
+        y = ROW_Y + i * (ROW_H + 1)
         mine = i == sel
         first = bool(nxt) and nxt[0] == i and not c
-        draw_text(cv, str(i + 1), L, y, 1, AMBER if mine else ACCENT if first else GRAY if on else FAINT)
-        cell(cv, "%02d" % hh, L + 9, y, WHITE if on else FAINT, mine and field == 0)
-        draw_text(cv, ":", L + 19, y, 1, GRAY if on else FAINT)      # set close: the colon is one pixel wide
-        cell(cv, "%02d" % mm, L + 24, y, WHITE if on else FAINT, mine and field == 1)
-        cell(cv, RULES[rule], L + 39, y, GRAY if on else FAINT, mine and field == 3)
-        state = "ON" if on else "OFF"
-        cell(cv, state, R - text_width(state, 1) + 1, y, GREEN if on else FAINT, mine and field == 2)
+        cv.rrect(X0 + 1, y, X1 - X0 - 1, ROW_H, 5, GRAY5 if mine else GRAY6)
+        ink = ACCENT if first else LABEL if on else GRAY2
+        x = cell(cv, "%02d" % hh, L + 3, y + 3, 8, ink, mine and field == 0) + 2
+        draw_smooth(cv, ":", x, y + 3, 8, GRAY1 if on else GRAY2, 0.16)
+        x = cell(cv, "%02d" % mm, x + 4, y + 3, 8, ink, mine and field == 1)
+        cell(cv, RULES[rule], x + 5, y + 3, 7, LABEL2 if on else GRAY3, mine and field == 3)
+        if mine and field == 2:
+            cv.rrect(R - 19, y + 1, 17, ROW_H - 2, 5.5, ACCENT)
+        switch(cv, R - 18, y + 2, on)
     if c:
-        ctext(cv, "F9 NEXT F10+ F11-", 77, 1, GRAY)
+        footer(cv, "F9 NEXT  F10 +  F11 -")
     elif s["hint"]:
-        ctext(cv, "F9 SET ALARMS", 77, 1, GRAY)
+        footer(cv, "F9 SET ALARMS")
     else:
-        ctext(cv, "%s %02d %s" % (WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]), 77, 1, GRAY)
+        footer(cv, "%s %02d %s" % (WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]), GRAY2)
     return cv
 
 class FakeTime:

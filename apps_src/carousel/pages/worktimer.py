@@ -132,7 +132,7 @@ class App:
                     yday=int(self.yday), armed=self.armed == self.sel and now < self.armed_until,
                     hint=0 if left <= 0 else 2 if left <= 2.5 or self.hint_key == "F11" else 1)
 
-ACCENT, IDLE = (150, 170, 255), (185, 185, 190)
+ACCENT = SYS_BLUE
 
 def fmt(secs):
     h, r = divmod(secs, 3600)
@@ -142,28 +142,28 @@ def render(s):
     cv = Canvas()
     i = s["sel"]
     on, t = s["run"] == i, s["times"][i]
-    draw_text(cv, s["labels"][i], L, 2, 1, ACCENT)
-    rtext(cv, "RUN" if on else "STOPPED", R, 2, 1, GREEN if on else GRAY)
-    big = fmt(t)
-    draw_big(cv, big, CX - big_width(big, 4) // 2, 12, 4, WHITE if on else IDLE)
-    for k in range(SLOTS):
-        y = 37 + k * 9
-        col = GREEN if s["run"] == k else WHITE if k == i else GRAY
+    header(cv, s["labels"][i], ACCENT, "RUN" if on else "STOPPED", SYS_GREEN if on else LABEL2)
+    csmooth(cv, fmt(t), 12, 16, LABEL if on else GRAY1, 0.16)
+    for k in range(SLOTS):                                     # every project on its own card; green is the one running
+        y = 31 + k * 11
+        live = s["run"] == k
+        cv.rrect(X0 + 1, y, X1 - X0 - 1, 10, 4, GRAY5 if k == i else GRAY6)
         if k == i:
-            draw_text(cv, ">", L, y, 1, ACCENT)
-        draw_text(cv, s["labels"][k], L + 8, y, 1, col)
-        rtext(cv, fmt(s["times"][k]), R, y, 1, col)
-    cv.rect(X0, 73, X1 - X0 + 1, 1, DIM)
+            cv.rframe(X0 + 1, y, X1 - X0 - 1, 10, 4, ACCENT, 1.0)
+        cv.dot(L + 5.5, y + 5, 2.0, SYS_GREEN if live else GRAY3)
+        col = SYS_GREEN if live else LABEL if k == i else LABEL2
+        draw_smooth(cv, s["labels"][k], L + 11, y + 2, 7, col, 0.16)
+        rsmooth(cv, fmt(s["times"][k]), R - 4, y + 2, 7, col, 0.16)
     if s["armed"]:
-        ctext(cv, "RESET TODAY? F11", 77, 1, AMBER)
+        footer(cv, "RESET TODAY? F11", SYS_ORANGE)
     elif s["hint"] == 1:
-        ctext(cv, "F9 NEXT  F10 STOP" if on else "F9 NEXT  F10 START", 77, 1, GRAY)
+        footer(cv, "F9 NEXT  F10 STOP" if on else "F9 NEXT  F10 START")
     elif s["hint"]:
-        ctext(cv, "F11 RESET TODAY" if on or t else "F11 NEXT LABEL", 77, 1, GRAY)
+        footer(cv, "F11 RESET TODAY" if on or t else "F11 NEXT LABEL")
     else:
         past = not s["total"] and s["yday"] > 0                # nothing yet today: show what yesterday came to
-        draw_text(cv, "YESTERDAY" if past else "TOTAL", L + (0 if past else 8), 77, 1, GRAY)
-        rtext(cv, fmt(s["yday"] if past else s["total"]), R, 77, 1, GRAY if past else WHITE)
+        footer(cv, "%s %s" % ("YESTERDAY" if past else "TOTAL", fmt(s["yday"] if past else s["total"])),
+               GRAY2 if past else LABEL2)
     return cv
 
 class FakeTime:

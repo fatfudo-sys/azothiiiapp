@@ -17,7 +17,7 @@ TICKING = (False, True, False, True)                     # faces that show secon
 WDAYS = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
 # colour themes: (digits, hands, lit dots and bars; the second colour for AM/PM, weekday and the hour hand)
-THEMES = ((WHITE, (255, 70, 96)), (AMBER, WHITE), (CYAN, WHITE), (GREEN, AMBER), ((255, 130, 190), WHITE))
+THEMES = ((LABEL, SYS_PINK), (SYS_ORANGE, LABEL), (SYS_CYAN, LABEL), (SYS_GREEN, SYS_YELLOW), (SYS_PINK, LABEL))
 
 def clock_hour(h, h24):
     """The hour to show and its AM/PM mark ("" on a 24 hour clock)."""
@@ -66,110 +66,101 @@ class App:
                     s=t.second if TICKING[face] else 0,          # a face without seconds changes once a minute
                     wd=t.weekday(), day=t.day, month=t.month, year=t.year, hint=self.mono() < self.hint_until)
 
-CARD_TOP, CARD_LOW = (52, 52, 62), (40, 40, 48)
-BAND_Y = 63                                              # the key hint covers the screen from here down
+def title_colour(main, mark):
+    """The colour of the top line: the theme's colour, never plain white."""
+    return mark if mark != LABEL else main
 
-def hint_band(cv):
-    cv.rect(X0, BAND_Y, X1 - X0 + 1, H - BAND_Y, BLACK)
-    cv.rect(X0, BAND_Y, X1 - X0 + 1, 1, DIM)
-    ctext(cv, "F9 FACE  F10 12/24H", BAND_Y + 4, 1, GRAY)
-    ctext(cv, "F11 COLOUR", BAND_Y + 14, 1, GRAY)
+def top_line(cv, s, title, colour, right=""):
+    """The page's top line; while the key hint shows, the first two keys stand there and the third at the bottom."""
+    if s["hint"]:
+        header(cv, "F9 FACE", LABEL2, "F10 12/24H")
+        footer(cv, "F11 COLOUR")
+    else:
+        header(cv, title, colour, right, colour)
 
 def date_line(s):
     return "%s %02d %s" % (WDAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1])
 
+def long_date(s):
+    return "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"])
+
 def draw_flip(cv, s, main, mark):
     hour, ampm = clock_hour(s["h"], s["h24"])
     digits = ("%02d" if s["h24"] else "%2d") % hour + "%02d" % s["m"]
-    date = "%02d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"])
-    if ampm:
-        draw_text(cv, date, L, 3, 1, GRAY)
-        rtext(cv, ampm, R, 3, 1, mark)
-    else:
-        ctext(cv, date, 3, 1, GRAY)
-    y = 14
+    top_line(cv, s, WDAYS[s["wd"]], title_colour(main, mark), ampm)
+    y, h = 14, 58
     for i, ch in enumerate(digits):
-        x = 24 + i * 27 + (7 if i > 1 else 0)
-        cv.rect(x, y, 25, 22, CARD_TOP)
-        cv.rect(x, y + 22, 25, 22, CARD_LOW)
-        for px, py in ((x, y), (x + 24, y), (x, y + 43), (x + 24, y + 43)):
-            cv.pset(px, py, BLACK)                       # rounded corners
+        x = X0 + i * 29 + (5 if i > 1 else 0)
+        cv.rrect(x, y, 27, h, 6, GRAY5)                  # the upper leaf a little lighter than the lower one
+        cv.rrect(x, y + h // 2, 27, h // 2, 6, GRAY6)
+        cv.rect(x, y + h // 2, 27, 6, GRAY6)
         if ch != " ":
-            draw_big(cv, ch, x + 4, y + 7, 6, main)
-        cv.rect(x, y + 21, 25, 1, BLACK)                 # the fold across the middle of the card
-    for dy in (13, 28):
-        cv.rect(79, y + dy, 3, 3, GRAY)
-    if s["hint"]:
-        hint_band(cv)
-    else:
-        ctext(cv, WDAYS[s["wd"]], 66, 2, mark)
+            csmooth(cv, ch, y + 13, 32, main, 0.16, x + 14)
+        cv.rect(x, y + h // 2 - 1, 27, 1, BLACK)         # the fold across the middle of the card
+    for dy in (20, 38):
+        cv.dot(80.5, y + dy, 1.8, GRAY1)
+    if not s["hint"]:
+        footer(cv, long_date(s), LABEL2)
 
 def draw_binary(cv, s, main, mark):
     hour, ampm = clock_hour(s["h"], s["h24"])
-    draw_text(cv, date_line(s), L, 2, 1, GRAY)
-    rtext(cv, ampm or "24H", R, 2, 1, mark if ampm else GRAY)
+    top_line(cv, s, date_line(s), title_colour(main, mark), ampm or "24H")
     for r, weight in enumerate("8421"):
-        draw_text(cv, weight, L, 14 + r * 13, 1, GRAY)
+        draw_smooth(cv, weight, L, 15 + r * 12, 7, GRAY2, 0.15)
     for g, (n, label) in enumerate(((hour, "HR"), (s["m"], "MIN"), (s["s"], "SEC"))):
         for d, bits in enumerate(bcd(n)):
-            cx = 44 + g * 37 + d * 14
+            cx = 44.5 + g * 37 + d * 14
             most = 9 if d else (2 if g == 0 else 5)      # the largest digit this column ever shows
             for r, bit in enumerate(bits):
                 if (8, 4, 2, 1)[r] <= most:
-                    cv.disc(cx, 17 + r * 13, 4, main if bit else DIM)
-            draw_text(cv, str(divmod(n, 10)[d]), cx - 2, 65, 1, WHITE)
-        ctext(cv, label, 76, 1, GRAY, 51 + g * 37)
-    if s["hint"]:
-        hint_band(cv)
+                    cv.dot(cx, 18.5 + r * 12, 4.5, main if bit else GRAY5)
+            csmooth(cv, str(divmod(n, 10)[d]), 63, 8, LABEL, 0.16, cx)
+        if not s["hint"]:
+            csmooth(cv, label, 77, 7, GRAY1, 0.15, 51.5 + g * 37)
+
+def spoke(cx, cy, deg, r0, r1):
+    """The two ends of a line pointing away from the centre, deg clockwise from 12 o'clock."""
+    a = math.radians(deg)
+    return [(cx + r0 * math.sin(a), cy - r0 * math.cos(a)), (cx + r1 * math.sin(a), cy - r1 * math.cos(a))]
 
 def draw_analog(cv, s, main, mark):
-    cx, cy, r = 61, 43, 38
-    for deg in range(360):
-        cv.pset(*hand_tip(cx, cy, deg, r), DIM)
+    cx, cy, r = 59, 43, 36
+    cv.ring(cx + 0.5, cy + 0.5, r - 0.5, 1.5, GRAY5)
     for k in range(12):
         big = k % 3 == 0
-        x0, y0 = hand_tip(cx, cy, k * 30, r - (8 if big else 5))
-        x1, y1 = hand_tip(cx, cy, k * 30, r - 2)
-        cv.line(x0, y0, x1, y1, WHITE if big else GRAY)
+        cv.polyline(spoke(cx + 0.5, cy + 0.5, k * 30, r - (9 if big else 6), r - 4), 1.6 if big else 1.2,
+                    LABEL if big else GRAY2)
     ha, ma = hand_angles(s["h"], s["m"])
-    mx, my = hand_tip(cx, cy, ma, 31)
-    for ox, oy in ((0, 0), (1, 0), (0, 1)):
-        cv.line(cx + ox, cy + oy, mx + ox, my + oy, main)
-    hx, hy = hand_tip(cx, cy, ha, 20)
-    for ox, oy in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1)):
-        cv.line(cx + ox, cy + oy, hx + ox, hy + oy, mark)
-    cv.disc(cx, cy, 2, main)
-    mid = 120                                            # the column beside the dial
+    hx, hy = hand_tip(cx, cy, ha, 19)
+    cv.polyline([(cx + 0.5, cy + 0.5), (hx + 0.5, hy + 0.5)], 3.6, mark)
+    mx, my = hand_tip(cx, cy, ma, 29)
+    cv.polyline([(cx + 0.5, cy + 0.5), (mx + 0.5, my + 0.5)], 2.4, main)
+    cv.dot(cx + 0.5, cy + 0.5, 3.2, main)
+    cv.dot(cx + 0.5, cy + 0.5, 1.2, BLACK)
+    mid = 119                                            # the column beside the dial
     if s["hint"]:
-        for i, (key, what) in enumerate((("F9", "FACE"), ("F10", "12/24"), ("F11", "COLOUR"))):
-            draw_text(cv, key, 103, 8 + i * 26, 1, GRAY)
-            draw_text(cv, what, 103, 17 + i * 26, 1, WHITE)
+        for i, (key, what) in enumerate((("F9", "FACE"), ("F10", "12/24H"), ("F11", "COLOUR"))):
+            csmooth(cv, key, 6 + i * 27, 7, LABEL2, 0.15, mid)
+            csmooth(cv, what, 16 + i * 27, 7, LABEL, 0.15, mid)
         return
     hour, ampm = clock_hour(s["h"], s["h24"])
-    ctext(cv, WDAYS[s["wd"]][:3], 5, 2, mark, mid)
-    day = "%02d" % s["day"]
-    draw_big(cv, day, mid - big_width(day, 4) // 2, 24, 4, WHITE)
-    ctext(cv, MONTHS[s["month"] - 1], 49, 2, GRAY, mid)
-    ctext(cv, ("%02d:%02d" if s["h24"] else "%d:%02d") % (hour, s["m"]), 68, 1, main, mid)
-    ctext(cv, ampm, 77, 1, mark, mid)
+    csmooth(cv, WDAYS[s["wd"]][:3], 5, 8, title_colour(main, mark), 0.17, mid)
+    csmooth(cv, "%02d" % s["day"], 19, 20, LABEL, 0.16, mid)
+    csmooth(cv, MONTHS[s["month"] - 1], 44, 8, LABEL2, 0.15, mid)
+    csmooth(cv, ("%02d:%02d" if s["h24"] else "%d:%02d") % (hour, s["m"]), 61, 9, main, 0.16, mid)
+    csmooth(cv, ampm, 74, 7, title_colour(main, mark), 0.17, mid)
 
 def draw_bars(cv, s, main, mark):
     hour, ampm = clock_hour(s["h"], s["h24"])
-    t = ("%02d" if s["h24"] else "%d") % hour + ":%02d:%02d" % (s["m"], s["s"])
-    w = big_width(t, 3)
-    x = CX - (w + (15 if ampm else 0)) // 2
-    draw_big(cv, t, x, 4, 3, WHITE)
-    draw_text(cv, ampm, x + w + 4, 4, 1, mark)
+    top_line(cv, s, WDAYS[s["wd"]], title_colour(main, mark), ampm)
+    csmooth(cv, ("%02d" if s["h24"] else "%d") % hour + ":%02d:%02d" % (s["m"], s["s"]), 14, 16, LABEL, 0.16)
     for i, (label, f) in enumerate(zip(("DAY", "HOUR", "MIN"), fractions(s["h"], s["m"], s["s"]))):
-        y = 26 + i * 14
-        draw_text(cv, label, L, y, 1, GRAY)
-        cv.rect(50, y, 60, 7, DIM)
-        cv.rect(50, y, int(60 * f), 7, main)
-        rtext(cv, "%d%%" % int(f * 100), R, y, 1, WHITE)
-    if s["hint"]:
-        hint_band(cv)
-    else:
-        ctext(cv, "%s %d" % (date_line(s), s["year"]), 73, 1, GRAY)
+        y = 37 + i * 13
+        draw_smooth(cv, label, L, y, 7, LABEL2, 0.15)
+        bar(cv, L + 28, y + 1, 58, 5, f, main)
+        rsmooth(cv, "%d%%" % int(f * 100), R, y, 7, LABEL, 0.16)
+    if not s["hint"]:
+        footer(cv, long_date(s), LABEL2)
 
 def render(s):
     cv = Canvas()

@@ -88,22 +88,25 @@ class App:
                     day=local.day, month=local.month, ahead=self.ahead, south=self.s["south"],
                     hint=now < self.hint_until)
 
-MOON, SHADE, MARE = (226, 222, 198), (30, 32, 44), (182, 180, 164)
+ACCENT, MOON, SHADE, MARE = SYS_PURPLE, (236, 230, 204), GRAY5, (188, 184, 166)
 SPOTS = ((-8, -7, 5), (5, -11, 3), (8, 1, 4), (-3, 8, 4), (-12, 4, 2), (9, 12, 2))     # dark patches: dx, dy, radius
+SUB = (-0.375, -0.125, 0.125, 0.375)                     # where a pixel is sampled across the shadow line
 
 def draw_moon(cv, cx, cy, r, p, south):
+    """A smooth disc: the dark side first, then the lit part pixel by pixel, soft at the rim and at the shadow line."""
+    cv.dot(cx + 0.5, cy + 0.5, r + 0.5, SHADE)
     turn = -1 if south else 1                            # from the south the whole disc is seen upside down
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            if dx * dx + dy * dy > r * r + r:
+    for dy in range(-r - 1, r + 2):
+        for dx in range(-r - 1, r + 2):
+            rim = min(1.0, r + 1.0 - math.sqrt(dx * dx + dy * dy))
+            if rim <= 0:
                 continue
-            if not lit(p, dx, dy, r, south):
-                c = SHADE
-            elif any((dx * turn - a) ** 2 + (dy * turn - b) ** 2 <= q * q for a, b, q in SPOTS):
-                c = MARE
-            else:
-                c = MOON
-            cv.pset(cx + dx, cy + dy, c)
+            share = sum(lit(p, dx + o, dy, r, south) for o in SUB) / float(len(SUB))
+            if share <= 0:
+                continue
+            dark = max(0.0, min(1.0, max(q + 0.5 - math.sqrt((dx * turn - a) ** 2 + (dy * turn - b) ** 2)
+                                         for a, b, q in SPOTS)))
+            cv.blend(cx + dx, cy + dy, tuple(int(m + (d - m) * dark) for m, d in zip(MOON, MARE)), rim * share)
 
 def in_days(n):
     return "TODAY" if n == 0 else "1 DAY" if n == 1 else "%d DAYS" % n
@@ -111,23 +114,27 @@ def in_days(n):
 def render(s):
     cv = Canvas()
     away = s["ahead"] > 0
-    draw_text(cv, "%s %02d %s" % (WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]), L, 2, 1, AMBER if away else GRAY)
-    rtext(cv, "+" + in_days(s["ahead"]) if away else "TODAY", R, 2, 1, AMBER if away else GRAY)
-    draw_moon(cv, L + 21, 31, 20, s["p"] / 100.0, s["south"])
-    draw_text(cv, "S" if s["south"] else "N", L, 45, 1, GRAY)
+    tint = SYS_ORANGE if away else ACCENT                # another day than today is marked in orange
+    date = "%s %02d %s" % (WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1])
+    ahead = "+" + in_days(s["ahead"])
+    if smooth_width(date, 8, 0.17) + smooth_width(ahead, 8, 0.14) > R - L - 5:
+        ahead = "+%dD" % s["ahead"]                      # two digits: the short form leaves room for the date
+    header(cv, date, tint, ahead if away else "TODAY", tint if away else LABEL2)
+    draw_moon(cv, L + 21, 33, 20, s["p"] / 100.0, s["south"])
+    draw_smooth(cv, "S" if s["south"] else "N", L, 47, 7, GRAY2, 0.15)
     x = L + 48
     for i, word in enumerate(NAMES[s["name"]].split()):
-        draw_text(cv, word, x, 12 + i * 10, 1, MOON)
+        draw_smooth(cv, word, x, 13 + i * 10, fit_size(word, R - x + 1, (8, 7)), LABEL2, 0.15)
     num = str(s["lit"])
-    draw_big(cv, num, x, 33, 4, WHITE)
-    draw_text(cv, "%", x + big_width(num, 4) + 4, 39, 2, GRAY)
+    draw_smooth(cv, num, x, 35, 18, LABEL, 0.16)
+    draw_smooth(cv, "%", x + smooth_width(num, 18, 0.16) + 3, 44, 9, LABEL2, 0.16)
     for i, (label, n) in enumerate((("FULL MOON", s["full"]), ("NEW MOON", s["new"]))):
-        draw_text(cv, label, L, 57 + i * 10, 1, GRAY)
-        rtext(cv, in_days(n), R, 57 + i * 10, 1, WHITE if n else AMBER)
+        draw_smooth(cv, label, L, 57 + i * 10, 7, LABEL2, 0.15)
+        rsmooth(cv, in_days(n), R, 57 + i * 10, 7, LABEL if n else ACCENT, 0.17)
     if s["hint"]:
-        ctext(cv, "F10 +1 DAY  F11 NOW" if away else "F9 N/S  F10 +1 DAY", 77, 1, GRAY)
+        footer(cv, "F10 +1 DAY  F11 NOW" if away else "F9 N/S  F10 +1 DAY")
     else:
-        ctext(cv, ("SOUTHERN" if s["south"] else "NORTHERN") + " HEMISPHERE", 77, 1, DIM)
+        footer(cv, ("SOUTHERN" if s["south"] else "NORTHERN") + " HEMISPHERE", GRAY2)
     return cv
 
 class FakeTime:

@@ -16,10 +16,10 @@ STEPS = ("", "FIVE PAST", "TEN PAST", "QUARTER PAST", "TWENTY PAST", "TWENTY FIV
          "TWENTY FIVE TO", "TWENTY TO", "QUARTER TO", "TEN TO", "FIVE TO")
 WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
-COLS = 9                                                 # characters that fit on one line at double size
+COLS = 9                                                 # the most characters on one line
 # colour themes: the words, the hour word and lit dots
-THEMES = ((WHITE, AMBER), (AMBER, WHITE), (CYAN, WHITE), (GREEN, WHITE), ((255, 110, 130), WHITE),
-          ((150, 150, 160), (255, 110, 130)))
+THEMES = ((LABEL, SYS_YELLOW), (SYS_YELLOW, LABEL), (SYS_CYAN, LABEL), (SYS_GREEN, LABEL), (SYS_PINK, LABEL),
+          (GRAY1, SYS_PINK))
 
 def words(h, m):
     """The time in words (without IT IS), and the minutes left over after the five-minute step (0..4)."""
@@ -64,6 +64,17 @@ class App:
         return dict(h=t.hour, m=t.minute, wd=t.weekday(), day=t.day, month=t.month, style=self.s["style"],
                     theme=self.s["theme"], hint=self.mono() < self.hint_until)
 
+WEIGHT = 0.16
+
+def word_size(lines, digits=False):
+    """One size for all lines: the largest at which the widest line fits between the margins and the lines fit the
+    room of the style (less of it when the digits and the date stand below)."""
+    if len(lines) > 2:
+        sizes = (14, 13, 12, 11, 10) if digits else (15, 14, 13, 12, 11, 10)
+    else:
+        sizes = (20, 18, 16, 14, 12)
+    return min(fit_size(" ".join(w for w, _ in line), R - L + 1, sizes, WEIGHT) for line in lines)
+
 def render(s):
     cv = Canvas()
     main, mark = THEMES[s["theme"]]
@@ -71,23 +82,25 @@ def render(s):
     extra = s["m"] % 5
     digits = s["style"] == 1
     # the room for the words, the gap between lines and where the dots go depend on the style
-    top, bottom, gap, dots_y = (11, 61, 3, 65) if digits else (13, 70, 5, 75)
+    top, bottom, gap, dots_y = (12, 63, 4, 69) if digits else (13, 71, 6, 78)
     if s["hint"]:
-        ctext(cv, "F9 STYLE  F10 THEME", 2, 1, GRAY)
+        csmooth(cv, "F9 STYLE  F10 THEME", 2, 7, LABEL2, 0.15)
     else:
-        ctext(cv, "IT IS", 2, 1, GRAY)
-    y = top + (bottom - top - (len(lines) * 14 + (len(lines) - 1) * gap)) // 2
+        csmooth(cv, "IT IS", 2, 8, LABEL2, 0.15)
+    size = word_size(lines, digits)
+    if len(lines) > 2:
+        gap = min(gap, (bottom - top - 3 * size) // 2)
+    y = top + (bottom - top - (len(lines) * size + (len(lines) - 1) * gap)) // 2
     for line in lines:
-        x = CX - text_width(" ".join(w for w, _ in line), 2) // 2
+        x = CX - smooth_width(" ".join(w for w, _ in line), size, WEIGHT) / 2.0
         for w, is_hour in line:
-            draw_text(cv, w, x, y, 2, mark if is_hour else main)
-            x += (len(w) + 1) * 12
-        y += 14 + gap
+            draw_smooth(cv, w, x, y, size, mark if is_hour else main, WEIGHT)
+            x += smooth_width(w + " I", size, WEIGHT) - smooth_width("I", size, WEIGHT)
+        y += size + gap
     for i in range(4):                                   # four places, lit from the left
-        cv.rect(CX - 16 + i * 9, dots_y, 4, 4, mark if i < extra else DIM)
+        cv.dot(CX - 13.5 + i * 9, dots_y + 0.5, 2.2, mark if i < extra else GRAY4)
     if digits:
-        ctext(cv, "%02d:%02d  %s %02d %s" % (s["h"], s["m"], WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]),
-              76, 1, GRAY)
+        footer(cv, "%02d:%02d  %s %02d %s" % (s["h"], s["m"], WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]), LABEL2)
     return cv
 
 class FakeTime:
@@ -138,14 +151,16 @@ def sim():
     check("afternoon uses the same twelve words", [words(15, 15)[0], words(19, 50)[0]],
           ["QUARTER PAST THREE", "TEN TO EIGHT"])
     # the layout: every minute of the day fits in at most three lines of nine characters, nothing is lost
-    most, longest, lost = 0, 0, 0
+    most, longest, lost, wide = 0, 0, 0, 0
     for h in range(24):
         for m in range(60):
             lines = layout(h, m)
             texts = [" ".join(w for w, _ in ln) for ln in lines]
             most, longest = max(most, len(lines)), max(longest, max(len(t) for t in texts))
             lost += " ".join(texts) != words(h, m)[0] or sum(mark for ln in lines for _, mark in ln) != 1
-    check("fits the screen", (most, longest <= COLS, text_width("X" * COLS, 2) <= R - L + 1, lost), (3, True, True, 0))
+            for style in (False, True):                  # drawn at the size picked for them, every line fits
+                wide = max(wide, max(smooth_width(t, word_size(lines, style), WEIGHT) for t in texts))
+    check("fits the screen", (most, longest <= COLS, wide <= R - L + 1, lost), (3, True, True, 0))
     def plain(h, m):
         return [" ".join(w for w, _ in ln) for ln in layout(h, m)]
     def hour(h, m):

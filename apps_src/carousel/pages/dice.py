@@ -59,63 +59,65 @@ class App:
         hist = ["HT"[1 - v] if m == COIN else str(v) for v in self.hist[m]]
         return dict(mode=m, vals=self.vals[m], hist=hist, n=n, stat=stat, hint=self.mono() < self.hint_until)
 
-ACCENT, FACE, EDGE, RUBY, SILVER = (190, 140, 255), (28, 30, 40), (215, 215, 225), (255, 70, 70), (190, 200, 215)
+ACCENT, GOLD, SILVER = SYS_PURPLE, SYS_YELLOW, (200, 206, 218)
 SPOTS = {1: ((1, 1),), 2: ((0, 0), (2, 2)), 3: ((0, 0), (1, 1), (2, 2)), 4: ((0, 0), (2, 0), (0, 2), (2, 2)),
          5: ((0, 0), (2, 0), (1, 1), (0, 2), (2, 2)), 6: ((0, 0), (2, 0), (0, 1), (2, 1), (0, 2), (2, 2))}
 
 def die(cv, x, y, sz, n):
-    """A die face sz pixels square (sz odd) with n pips: a dark face with a bright rim, so that no large bright block
+    """A die face sz pixels square with n pips: a dark rounded face with a light rim, so that no large bright block
     stays on the screen. 1 and 4 are red, as on the dice used in Taiwan. n = 0 draws an empty, dim face."""
-    rim = EDGE if n else DIM
-    cv.rect(x + 2, y, sz - 4, sz, rim); cv.rect(x, y + 2, sz, sz - 4, rim); cv.rect(x + 1, y + 1, sz - 2, sz - 2, rim)
-    cv.rect(x + 3, y + 2, sz - 6, sz - 4, FACE); cv.rect(x + 2, y + 3, sz - 4, sz - 6, FACE)
-    off, r = (sz + 2) // 4, max(2, sz // 11)
-    pos = (off, sz // 2, sz - 1 - off)
+    cv.rrect(x, y, sz, sz, sz * 0.22, GRAY6)
+    cv.rframe(x, y, sz, sz, sz * 0.22, GRAY1 if n else GRAY4, 1.5)
+    off, r = sz * 0.26, sz * 0.07 + 0.3
+    pos = (off, sz / 2.0, sz - off)
     for px, py in SPOTS.get(n, ()):
-        cv.disc(x + pos[px], y + pos[py], r + (n == 1), RUBY if n in (1, 4) else WHITE)
+        cv.dot(x + pos[px], y + pos[py], r * (1.5 if n == 1 else 1), SYS_RED if n in (1, 4) else LABEL)
 
 def coin(cv, cx, cy, side):
     """A coin: 1 heads (gold), 0 tails (silver), None not flipped yet."""
-    col = DIM if side is None else AMBER if side else SILVER
-    cv.disc(cx, cy, 20, col)
-    cv.disc(cx, cy, 17, tuple(c // 6 for c in col))
-    draw_text(cv, "?" if side is None else "TH"[side], cx - 7, cy - 10, 3, col)
+    col = GRAY3 if side is None else GOLD if side else SILVER
+    cv.dot(cx, cy, 21, tuple(c // 5 for c in col))
+    cv.ring(cx, cy, 19.5, 2.5, col)
+    csmooth(cv, "?" if side is None else "TH"[side], int(cy) - 9, 18, col, 0.17, cx)
 
 def render(s):
     cv = Canvas()
     m, vals = s["mode"], s["vals"]
-    draw_text(cv, MODES[m], L, 2, 1, ACCENT)
-    if s["n"]:
-        rtext(cv, "#%d" % s["n"], R, 2, 1, GRAY)               # the number of the roll: it shows that F9 did something
+    header(cv, MODES[m], ACCENT, "#%d" % s["n"] if s["n"] else "")    # the number of the roll shows that F9 did something
     if m == 0:
-        die(cv, CX - 22, 12, 45, vals[0] if vals else 0)
+        die(cv, CX - 23, 13, 46, vals[0] if vals else 0)
     elif m <= 2:
         gap = 10 if m == 1 else 6
-        x = CX - ((m + 1) * 29 + m * gap) // 2
+        x = CX - ((m + 1) * 30 + m * gap) // 2
         for i in range(m + 1):
-            die(cv, x + i * (29 + gap), 12, 29, vals[i] if vals else 0)
+            die(cv, x + i * (30 + gap), 13, 30, vals[i] if vals else 0)
         if vals:
-            ctext(cv, "SUM %d" % sum(vals), 46, 2, WHITE)
+            total = str(sum(vals))
+            x = CX - (smooth_width("SUM", 8, 0.15) + 5 + smooth_width(total, 13, 0.16)) // 2
+            draw_smooth(cv, "SUM", x, 51, 8, LABEL2, 0.15)
+            draw_smooth(cv, total, x + smooth_width("SUM", 8, 0.15) + 5, 46, 13, LABEL, 0.16)
     elif m == COIN:
-        coin(cv, 50, 34, vals[0] if vals else None)
+        coin(cv, L + 24.5, 36.5, vals[0] if vals else None)
         if vals:
-            draw_text(cv, "HEADS" if vals[0] else "TAILS", 78, 27, 2, AMBER if vals[0] else SILVER)
+            word = "HEADS" if vals[0] else "TAILS"
+            size = fit_size(word, R - L - 55, (14, 12, 10), 0.16)
+            draw_smooth(cv, word, L + 56, 37 - size // 2, size, GOLD if vals[0] else SILVER, 0.16)
     else:
         txt = str(vals[0]) if vals else "--"
         top = 20 if m == 3 else 100
-        col = DIM if not vals else GREEN if vals[0] == top else RED if vals[0] == 1 else WHITE
-        draw_big(cv, txt, CX - big_width(txt, 8) // 2, 14, 8, col)
-    if s["hist"]:
-        rest = " ".join(s["hist"][1:])
-        x = CX - text_width(" ".join(s["hist"]), 1) // 2
-        draw_text(cv, s["hist"][0], x, 66, 1, WHITE)           # the newest first, then the older ones
-        draw_text(cv, rest, x + (len(s["hist"][0]) + 1) * 6, 66, 1, GRAY)
+        col = GRAY3 if not vals else SYS_GREEN if vals[0] == top else SYS_RED if vals[0] == 1 else LABEL
+        csmooth(cv, txt, 17, 38, col, 0.16)
+    if s["hist"]:                                              # the newest first and brightest, each on a small card
+        for i, v in enumerate(s["hist"]):
+            x = L + i * 23 + (0 if i < 3 else 1)
+            cv.rrect(x, 62, 22, 12, 4, GRAY4 if i == 0 else GRAY6)
+            csmooth(cv, v, 65, 7, LABEL if i == 0 else LABEL2, 0.16, x + 11)
     else:
-        ctext(cv, "F9 TO FLIP" if m == COIN else "F9 TO ROLL", 66, 1, GRAY)
+        csmooth(cv, "F9 TO FLIP" if m == COIN else "F9 TO ROLL", 64, 8, LABEL2, 0.15)
     if s["hint"]:
-        ctext(cv, "F9 FLIP F10/11 MODE" if m == COIN else "F9 ROLL F10/11 MODE", 77, 1, GRAY)
+        footer(cv, "F9 FLIP  F10/F11 MODE" if m == COIN else "F9 ROLL  F10/F11 MODE")
     else:
-        ctext(cv, s["stat"], 77, 1, GRAY)
+        footer(cv, s["stat"], LABEL2)
     return cv
 
 class FakeClock:
