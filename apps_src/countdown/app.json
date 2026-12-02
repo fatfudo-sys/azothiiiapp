@@ -51,7 +51,7 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。20 秒沒有按鍵會自動離開設定。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. Setting ends by itself after 20 seconds without a key. The beep comes from the PC's speakers."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": false,
   "preview": {
     "mode": "dir",

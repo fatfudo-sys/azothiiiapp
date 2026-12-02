@@ -51,7 +51,7 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料來自 Yahoo Finance 的圖表資料，這不是官方提供的服務，沒有任何保證：報價可能延遲，也可能哪天無法使用。不構成投資建議。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Data comes from Yahoo Finance chart data, an unofficial source without any guarantee: quotes can be delayed and it may stop working. Not investment advice."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": true,
   "preview": {
     "mode": "dir",

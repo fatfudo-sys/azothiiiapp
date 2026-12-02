@@ -35,7 +35,7 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。沒有溫度和風扇轉速：Windows 在不另外安裝驅動的情況下不提供這些數值。CPU 百分比在某些處理器上會比工作管理員略低。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. No temperatures or fan speeds: Windows does not offer those without extra drivers. On some processors the CPU percentage reads slightly lower than Task Manager."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": false,
   "preview": {
     "mode": "dir",

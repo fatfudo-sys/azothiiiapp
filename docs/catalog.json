@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T14:16:49Z",
+ "updated": "2026-12-02T14:54:18Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -25,35 +25,51 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1",
      "發牌；牌局中要牌"
     ],
     [
-     "F10",
+     "INS＋Enter／INS＋2／INS＋空白鍵",
      "停牌"
     ],
     [
-     "F11",
+     "INS＋Backspace／INS＋3",
      "牌局中加倍；兩局之間切換賭注 10／20／50／100"
     ],
     [
-     "F12",
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：發牌；牌局中要牌"
+    ],
+    [
+     "F10",
+     "備用：停牌"
+    ],
+    [
+     "F11",
+     "備用：牌局中加倍；兩局之間切換賭注 10／20／50／100"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截 F9–F12，方向鍵、Enter 和字母鍵都照常運作，不需要暫停。和 Ctrl、Alt 一起按的組合鍵不會被攔截。不提供分牌和保險。籌碼只是遊戲點數，與真錢無關。",
     "en": "Only F9-F12 are swallowed; the arrow keys, Enter and letters keep working, so there is no pause. Keys pressed with Ctrl or Alt are never swallowed. There is no split or insurance. The chips are play points, not money."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/blackjack/1.0.0/app.py",
-   "sha256": "cafae1722d193479817098daebf52052157daf30dc44ce9e4f568f9b74c01195",
-   "size": 48222,
+   "file": "apps/blackjack/1.1.0/app.py",
+   "sha256": "c18e214f407a848288d00fd35b49af93c2133253d20248e05de9445cffa71636",
+   "size": 53932,
    "shots": [
-    "apps/blackjack/1.0.0/shot1.png",
-    "apps/blackjack/1.0.0/shot2.png",
-    "apps/blackjack/1.0.0/shot3.png"
+    "apps/blackjack/1.1.0/shot1.png",
+    "apps/blackjack/1.1.0/shot2.png",
+    "apps/blackjack/1.1.0/shot3.png"
    ]
   },
   {
@@ -73,39 +89,59 @@
    },
    "keys": [
     [
+     "INS／INS＋1",
+     "暫停／選關選單：把方向鍵還給其他程式；選單中再按一次開始"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "重來這一關（選單中：下一關）"
+    ],
+    [
+     "INS＋Backspace／INS＋2",
+     "悔一步（選單中：上一關）"
+    ],
+    [
+     "INS＋方向鍵",
+     "走動／推箱子"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "走動／推箱子"
     ],
     [
      "F9",
-     "暫停／選關選單：把方向鍵還給其他程式；選單中再按一次開始"
+     "備用：暫停／選關選單：把方向鍵還給其他程式；選單中再按一次開始"
     ],
     [
      "F10",
-     "悔一步（選單中：上一關）"
+     "備用：悔一步（選單中：上一關）"
     ],
     [
      "F11",
-     "重來這一關（選單中：下一關）"
+     "備用：重來這一關（選單中：下一關）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只有在玩關卡時才會攔截方向鍵；暫停／選關選單和過關畫面中方向鍵會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。關卡是本程式原創（由反向推箱產生器做出再挑選），每一關都經內建求解器驗證可以解開。",
     "en": "The arrows are swallowed only while a level is being played; in the pause / level menu and after clearing a level they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The levels are original (made with a reverse-play generator and hand-picked), and the built-in solver proves every one solvable."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/boxpusher/1.0.0/app.py",
-   "sha256": "8ccaea48359552778796bb0e8ec4e1b94824133cee67702cbe334f182ae0a0fc",
-   "size": 47286,
+   "file": "apps/boxpusher/1.1.0/app.py",
+   "sha256": "af6e7e5ff52843f685b194769c6afcd1b9531e6d8ba22c183a30d973f3fea1fd",
+   "size": 52986,
    "shots": [
-    "apps/boxpusher/1.0.0/shot1.png",
-    "apps/boxpusher/1.0.0/shot2.png",
-    "apps/boxpusher/1.0.0/shot3.png"
+    "apps/boxpusher/1.1.0/shot1.png",
+    "apps/boxpusher/1.1.0/shot2.png",
+    "apps/boxpusher/1.1.0/shot3.png"
    ]
   },
   {
@@ -125,8 +161,28 @@
    },
    "keys": [
     [
-     "F9",
+     "INS",
      "開始／結束輸入（輸入時才會攔截下列按鍵）"
+    ],
+    [
+     "INS＋0–9",
+     "輸入時：輸入算式（數字鍵盤或上排，* % ( ) 用 Shift）"
+    ],
+    [
+     "INS＋Enter",
+     "輸入時：算出結果"
+    ],
+    [
+     "INS＋Backspace",
+     "輸入時：刪除一個字元"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：開始／結束輸入（輸入時才會攔截下列按鍵）"
     ],
     [
      "0–9 . + - * / % ( )",
@@ -146,22 +202,22 @@
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "平常只攔截 F9 和 F12，打字完全不受影響。按 F9 進入輸入後，數字、運算符號、小數點、Enter、Backspace 和 Esc 會被攔截，其他程式收不到；再按 F9、在空白時按 Esc，或兩分鐘沒有按鍵，就會自動把按鍵還回去。百分比的規則和一般計算機相同：50% 是 0.5，200 + 10% 是 220。結果以 10 位有效數字顯示。最近兩筆結果會存檔。",
     "en": "Normally only F9 and F12 are swallowed and typing is untouched. After F9, digits, operators, the decimal point, Enter, Backspace and Esc are swallowed until you press F9 again, press Esc on an empty display, or leave it for two minutes. Percent works like a pocket calculator: 50% is 0.5 and 200 + 10% is 220. Results show 10 significant digits. The last two results are saved."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/calculator/1.0.0/app.py",
-   "sha256": "5fa9f7bad91947cfeec43ffa32c00cd6407d95ce4afa74711fabbc476cdac3a4",
-   "size": 47979,
+   "file": "apps/calculator/1.1.0/app.py",
+   "sha256": "c49dff5d81e13b71fa4d253967164531a5fcb708b14e74cacf8aab970bd36ae7",
+   "size": 53807,
    "shots": [
-    "apps/calculator/1.0.0/shot1.png",
-    "apps/calculator/1.0.0/shot2.png",
-    "apps/calculator/1.0.0/shot3.png"
+    "apps/calculator/1.1.0/shot1.png",
+    "apps/calculator/1.1.0/shot2.png",
+    "apps/calculator/1.1.0/shot3.png"
    ]
   },
   {
@@ -181,35 +237,51 @@
    },
    "keys": [
     [
-     "F9",
-     "上個月（按住可連續翻）"
-    ],
-    [
-     "F10",
+     "INS／INS＋2／INS＋→",
      "下個月（按住可連續翻）"
     ],
     [
-     "F11",
+     "INS＋Enter／INS＋3",
      "回到今天；已在本月時切換週一／週日開始"
     ],
     [
-     "F12",
+     "INS＋1／INS＋←",
+     "上個月（按住可連續翻）"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：上個月（按住可連續翻）"
+    ],
+    [
+     "F10",
+     "備用：下個月（按住可連續翻）"
+    ],
+    [
+     "F11",
+     "備用：回到今天；已在本月時切換週一／週日開始"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。",
     "en": "Only F9-F12 are swallowed; every other key works as usual."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": false,
-   "file": "apps/calendar/1.1.0/app.py",
-   "sha256": "7b1a79309d0662d5f1f7cd59776aab0238206d7fcaf356050178d8c9ef2f49f4",
-   "size": 38478,
+   "file": "apps/calendar/1.2.0/app.py",
+   "sha256": "994ca497df72ca8ef4dc22774d4e8af441b464aeed8975ce009485ada828f2a5",
+   "size": 44205,
    "shots": [
-    "apps/calendar/1.1.0/shot1.png",
-    "apps/calendar/1.1.0/shot2.png",
-    "apps/calendar/1.1.0/shot3.png"
+    "apps/calendar/1.2.0/shot1.png",
+    "apps/calendar/1.2.0/shot2.png",
+    "apps/calendar/1.2.0/shot3.png"
    ]
   },
   {
@@ -229,39 +301,55 @@
    },
    "keys": [
     [
-     "F6",
-     "釘住目前頁面／恢復輪播"
-    ],
-    [
-     "F7",
-     "上一頁"
-    ],
-    [
-     "F8",
+     "INS",
      "下一頁"
     ],
     [
+     "INS＋← / →",
+     "上一頁／下一頁"
+    ],
+    [
+     "INS＋↑",
+     "釘住目前頁面／恢復輪播"
+    ],
+    [
+     "INS＋Enter",
+     "目前頁面的主要動作（等同 F9）"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "交給目前頁面（等同 F9 / F10 / F11）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F6 / F7 / F8",
+     "備用：釘住、上一頁、下一頁"
+    ],
+    [
      "F9–F11",
-     "交給目前顯示的頁面（各頁功能不同）"
+     "備用：交給目前頁面"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "只攔截 F6–F12，其他按鍵照常運作。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
-    "en": "Only F6-F12 are swallowed. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
+    "zh": "按住 INS 時才會攔截方向鍵、Enter 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F6–F12 仍可使用。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
+    "en": "Arrow keys, Enter and digits are taken only while INS is held; Ctrl, Shift or Alt+INS (copy, paste) are left alone. F6-F12 still work. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
    },
-   "version": "1.5.0",
+   "version": "1.6.0",
    "network": true,
-   "file": "apps/carousel/1.5.0/app.py",
-   "sha256": "c5bb6cb9570e62a586d227ddc2748799c884d161b66c9c6ba7477b7e0443451e",
-   "size": 1137656,
+   "file": "apps/carousel/1.6.0/app.py",
+   "sha256": "a5940edc81b3a5e336417bb8d26e2802e7e1339a75b6a3666d1823eae10227c4",
+   "size": 1145242,
    "shots": [
-    "apps/carousel/1.5.0/shot1.png",
-    "apps/carousel/1.5.0/shot2.png",
-    "apps/carousel/1.5.0/shot3.png"
+    "apps/carousel/1.6.0/shot1.png",
+    "apps/carousel/1.6.0/shot2.png",
+    "apps/carousel/1.6.0/shot3.png"
    ],
    "pages": [
     {
@@ -272,7 +360,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.5.0/page_clock.png"
+     "shot": "apps/carousel/1.6.0/page_clock.png"
     },
     {
      "id": "calendar",
@@ -282,7 +370,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.5.0/page_calendar.png"
+     "shot": "apps/carousel/1.6.0/page_calendar.png"
     },
     {
      "id": "weathernow",
@@ -292,7 +380,7 @@
      },
      "group": "weather",
      "default": true,
-     "shot": "apps/carousel/1.5.0/page_weathernow.png"
+     "shot": "apps/carousel/1.6.0/page_weathernow.png"
     },
     {
      "id": "sysmon",
@@ -307,7 +395,7 @@
       "en": "CPU at 90 % or more for ten seconds",
       "on": false
      },
-     "shot": "apps/carousel/1.5.0/page_sysmon.png"
+     "shot": "apps/carousel/1.6.0/page_sysmon.png"
     },
     {
      "id": "timer",
@@ -322,7 +410,7 @@
       "en": "The timer ends",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_timer.png"
+     "shot": "apps/carousel/1.6.0/page_timer.png"
     },
     {
      "id": "countdown",
@@ -337,7 +425,7 @@
       "en": "A countdown reaches zero",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_countdown.png"
+     "shot": "apps/carousel/1.6.0/page_countdown.png"
     },
     {
      "id": "crypto",
@@ -347,7 +435,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_crypto.png"
+     "shot": "apps/carousel/1.6.0/page_crypto.png"
     },
     {
      "id": "market",
@@ -357,7 +445,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_market.png"
+     "shot": "apps/carousel/1.6.0/page_market.png"
     },
     {
      "id": "fx",
@@ -367,7 +455,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_fx.png"
+     "shot": "apps/carousel/1.6.0/page_fx.png"
     },
     {
      "id": "clockfaces",
@@ -377,7 +465,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_clockfaces.png"
+     "shot": "apps/carousel/1.6.0/page_clockfaces.png"
     },
     {
      "id": "wordclock",
@@ -387,7 +475,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_wordclock.png"
+     "shot": "apps/carousel/1.6.0/page_wordclock.png"
     },
     {
      "id": "alarm",
@@ -402,7 +490,7 @@
       "en": "An alarm rings (for up to 60 seconds, or until F9-F11 is pressed)",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_alarm.png"
+     "shot": "apps/carousel/1.6.0/page_alarm.png"
     },
     {
      "id": "moonphase",
@@ -412,7 +500,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_moonphase.png"
+     "shot": "apps/carousel/1.6.0/page_moonphase.png"
     },
     {
      "id": "suntimes",
@@ -422,7 +510,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_suntimes.png"
+     "shot": "apps/carousel/1.6.0/page_suntimes.png"
     },
     {
      "id": "worktimer",
@@ -432,7 +520,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_worktimer.png"
+     "shot": "apps/carousel/1.6.0/page_worktimer.png"
     },
     {
      "id": "habits",
@@ -442,7 +530,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_habits.png"
+     "shot": "apps/carousel/1.6.0/page_habits.png"
     },
     {
      "id": "water",
@@ -457,7 +545,7 @@
       "en": "No glass of water for longer than the set interval (07:00-22:00, goal not reached)",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_water.png"
+     "shot": "apps/carousel/1.6.0/page_water.png"
     },
     {
      "id": "tally",
@@ -467,7 +555,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_tally.png"
+     "shot": "apps/carousel/1.6.0/page_tally.png"
     },
     {
      "id": "dice",
@@ -477,7 +565,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_dice.png"
+     "shot": "apps/carousel/1.6.0/page_dice.png"
     },
     {
      "id": "messageboard",
@@ -487,7 +575,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_messageboard.png"
+     "shot": "apps/carousel/1.6.0/page_messageboard.png"
     },
     {
      "id": "quotes",
@@ -497,7 +585,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_quotes.png"
+     "shot": "apps/carousel/1.6.0/page_quotes.png"
     },
     {
      "id": "wordofday",
@@ -507,7 +595,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_wordofday.png"
+     "shot": "apps/carousel/1.6.0/page_wordofday.png"
     },
     {
      "id": "slideshow",
@@ -517,7 +605,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_slideshow.png"
+     "shot": "apps/carousel/1.6.0/page_slideshow.png"
     },
     {
      "id": "fishtank",
@@ -527,7 +615,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_fishtank.png"
+     "shot": "apps/carousel/1.6.0/page_fishtank.png"
     },
     {
      "id": "plant",
@@ -537,7 +625,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_plant.png"
+     "shot": "apps/carousel/1.6.0/page_plant.png"
     },
     {
      "id": "life",
@@ -547,7 +635,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_life.png"
+     "shot": "apps/carousel/1.6.0/page_life.png"
     },
     {
      "id": "rain",
@@ -562,7 +650,7 @@
       "en": "It is dry now and rain starts within 15 minutes",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_rain.png"
+     "shot": "apps/carousel/1.6.0/page_rain.png"
     },
     {
      "id": "tempgraph",
@@ -572,7 +660,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_tempgraph.png"
+     "shot": "apps/carousel/1.6.0/page_tempgraph.png"
     },
     {
      "id": "airquality",
@@ -582,7 +670,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_airquality.png"
+     "shot": "apps/carousel/1.6.0/page_airquality.png"
     },
     {
      "id": "uv",
@@ -592,7 +680,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_uv.png"
+     "shot": "apps/carousel/1.6.0/page_uv.png"
     },
     {
      "id": "earthquakes",
@@ -607,7 +695,7 @@
       "en": "A new earthquake of magnitude 6 or more is reported",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_earthquakes.png"
+     "shot": "apps/carousel/1.6.0/page_earthquakes.png"
     },
     {
      "id": "worldnews",
@@ -617,7 +705,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_worldnews.png"
+     "shot": "apps/carousel/1.6.0/page_worldnews.png"
     },
     {
      "id": "onthisday",
@@ -627,7 +715,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_onthisday.png"
+     "shot": "apps/carousel/1.6.0/page_onthisday.png"
     },
     {
      "id": "holidays",
@@ -637,7 +725,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_holidays.png"
+     "shot": "apps/carousel/1.6.0/page_holidays.png"
     },
     {
      "id": "iss",
@@ -647,7 +735,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_iss.png"
+     "shot": "apps/carousel/1.6.0/page_iss.png"
     },
     {
      "id": "launches",
@@ -662,7 +750,7 @@
       "en": "The last 60 seconds before a confirmed rocket launch",
       "on": false
      },
-     "shot": "apps/carousel/1.5.0/page_launches.png"
+     "shot": "apps/carousel/1.6.0/page_launches.png"
     },
     {
      "id": "flights",
@@ -672,7 +760,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_flights.png"
+     "shot": "apps/carousel/1.6.0/page_flights.png"
     },
     {
      "id": "commodities",
@@ -682,7 +770,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_commodities.png"
+     "shot": "apps/carousel/1.6.0/page_commodities.png"
     },
     {
      "id": "feargreed",
@@ -692,7 +780,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_feargreed.png"
+     "shot": "apps/carousel/1.6.0/page_feargreed.png"
     },
     {
      "id": "livescores",
@@ -702,7 +790,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_livescores.png"
+     "shot": "apps/carousel/1.6.0/page_livescores.png"
     },
     {
      "id": "standings",
@@ -712,7 +800,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_standings.png"
+     "shot": "apps/carousel/1.6.0/page_standings.png"
     },
     {
      "id": "f1",
@@ -722,7 +810,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_f1.png"
+     "shot": "apps/carousel/1.6.0/page_f1.png"
     },
     {
      "id": "steam",
@@ -732,7 +820,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_steam.png"
+     "shot": "apps/carousel/1.6.0/page_steam.png"
     },
     {
      "id": "github",
@@ -742,7 +830,7 @@
      },
      "group": "dev",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_github.png"
+     "shot": "apps/carousel/1.6.0/page_github.png"
     },
     {
      "id": "cistatus",
@@ -757,7 +845,7 @@
       "en": "A repository's latest GitHub Actions run goes from passing to failing",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_cistatus.png"
+     "shot": "apps/carousel/1.6.0/page_cistatus.png"
     },
     {
      "id": "packages",
@@ -767,7 +855,7 @@
      },
      "group": "dev",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_packages.png"
+     "shot": "apps/carousel/1.6.0/page_packages.png"
     },
     {
      "id": "sitemonitor",
@@ -782,7 +870,7 @@
       "en": "A site that was up fails two checks in a row",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_sitemonitor.png"
+     "shot": "apps/carousel/1.6.0/page_sitemonitor.png"
     },
     {
      "id": "netspeed",
@@ -792,7 +880,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_netspeed.png"
+     "shot": "apps/carousel/1.6.0/page_netspeed.png"
     },
     {
      "id": "ping",
@@ -802,7 +890,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_ping.png"
+     "shot": "apps/carousel/1.6.0/page_ping.png"
     },
     {
      "id": "online",
@@ -817,7 +905,7 @@
       "en": "The internet drops or comes back",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_online.png"
+     "shot": "apps/carousel/1.6.0/page_online.png"
     },
     {
      "id": "netinfo",
@@ -827,7 +915,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_netinfo.png"
+     "shot": "apps/carousel/1.6.0/page_netinfo.png"
     },
     {
      "id": "diskspace",
@@ -837,7 +925,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_diskspace.png"
+     "shot": "apps/carousel/1.6.0/page_diskspace.png"
     },
     {
      "id": "topprocess",
@@ -847,7 +935,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_topprocess.png"
+     "shot": "apps/carousel/1.6.0/page_topprocess.png"
     },
     {
      "id": "battery",
@@ -862,7 +950,7 @@
       "en": "The charge falls to 20% and to 10% while on battery",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_battery.png"
+     "shot": "apps/carousel/1.6.0/page_battery.png"
     },
     {
      "id": "uptime",
@@ -872,7 +960,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_uptime.png"
+     "shot": "apps/carousel/1.6.0/page_uptime.png"
     },
     {
      "id": "breakreminder",
@@ -887,7 +975,7 @@
       "en": "A break is due (for up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_breakreminder.png"
+     "shot": "apps/carousel/1.6.0/page_breakreminder.png"
     },
     {
      "id": "focustree",
@@ -902,7 +990,7 @@
       "en": "A focus session completes (for up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.5.0/page_focustree.png"
+     "shot": "apps/carousel/1.6.0/page_focustree.png"
     },
     {
      "id": "screentime",
@@ -912,7 +1000,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_screentime.png"
+     "shot": "apps/carousel/1.6.0/page_screentime.png"
     },
     {
      "id": "typingstats",
@@ -922,7 +1010,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_typingstats.png"
+     "shot": "apps/carousel/1.6.0/page_typingstats.png"
     },
     {
      "id": "onair",
@@ -932,7 +1020,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_onair.png"
+     "shot": "apps/carousel/1.6.0/page_onair.png"
     },
     {
      "id": "mediaremote",
@@ -942,7 +1030,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_mediaremote.png"
+     "shot": "apps/carousel/1.6.0/page_mediaremote.png"
     },
     {
      "id": "clipboard",
@@ -952,7 +1040,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.5.0/page_clipboard.png"
+     "shot": "apps/carousel/1.6.0/page_clipboard.png"
     }
    ]
   },
@@ -968,42 +1056,64 @@
     "en": "Pat, feed, rub the belly and scratch the chin"
    },
    "intro": {
-    "zh": "一隻像素貓住在鍵盤螢幕上，上方顯示心情值（0–100），右下是飽食度。按鍵後螢幕會出現一隻手在對應位置，3 秒後回到平常的樣子。心情會慢慢下降，餓了掉更快；超過 2 分鐘沒理牠，或心情太低，貓就會生氣、哈氣，要多摸幾次才哄得好。摸肚子有風險，心情不好時可能被咬。離開太久再回來，貓會是不高興的。"
+    "zh": "一隻像素貓住在鍵盤螢幕上，上方顯示心情值（0–100）和目前的表情，下方是飽食度。每次互動螢幕上會出現一隻手在對應位置，3 秒後回到平常的樣子。心情會慢慢下降，餓了掉更快；超過 2 分鐘沒理牠，或心情太低，貓就會生氣、哈氣，要多摸幾次才哄得好。摸肚子有風險，心情不好時可能被咬。離開太久再回來，貓會是不高興的。",
+    "en": "A pixel cat lives on the keyboard screen. The top line shows its mood (0-100) and its current face, the bottom line how full it is. Every touch shows a hand at the spot for three seconds. Mood drops slowly, faster when the cat is hungry; ignore it for two minutes, or let its mood get very low, and it turns angry and hisses until several friendly touches calm it down. A belly rub is risky: an unhappy cat may bite. Leave it alone for long and it is grumpy when you come back."
    },
    "keys": [
     [
-     "F9",
+     "INS",
      "摸頭"
     ],
     [
-     "F10",
+     "INS＋2",
      "給吃（太飽會拒絕）"
     ],
     [
-     "F11",
+     "INS＋3",
      "摸肚（可能被咬）"
     ],
     [
-     "F12",
+     "INS＋4",
      "摸下巴"
     ],
     [
-     "Ctrl+Alt+Q",
+     "INS＋1",
+     "摸頭"
+    ],
+    [
+     "INS＋↑ / ← / ↓ / →",
+     "摸頭／給吃／摸肚／摸下巴"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：摸頭／給吃／摸肚"
+    ],
+    [
+     "F8",
+     "備用：摸下巴"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "F9–F12 執行時會被攔截。心情與飽食度會存檔。"
+    "zh": "只有按住 INS 時才會攔截後面的數字鍵與方向鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。摸下巴從 F12 改到 F8（F12 現在是離開）。心情與飽食度會存檔，更新後沿用原本的存檔，貓咪的心情不會重來。",
+    "en": "Digits and arrow keys are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. Chin scratch moved from F12 to F8 (F12 now quits). Mood and food are saved, and the save file of the earlier version is read as it is."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/cat/1.0.0/app.py",
-   "sha256": "26b39bdd5478ae03cb5312dda137a2a5a4a967fee7aab24086446761fee3a329",
-   "size": 24887,
+   "file": "apps/cat/2.0.0/app.py",
+   "sha256": "c083458d695d88e7b3ff8860255bb9263d058fb41cd3c300785e182cc60b1a1d",
+   "size": 59612,
    "shots": [
-    "apps/cat/1.0.0/shot1.png",
-    "apps/cat/1.0.0/shot2.png",
-    "apps/cat/1.0.0/shot3.png"
+    "apps/cat/2.0.0/shot1.png",
+    "apps/cat/2.0.0/shot2.png",
+    "apps/cat/2.0.0/shot3.png"
    ]
   },
   {
@@ -1023,6 +1133,30 @@
    },
    "keys": [
     [
+     "INS／INS＋1",
+     "暫停：把方向鍵和 Enter 還給其他程式，再按一次繼續"
+    ],
+    [
+     "INS＋Enter／INS＋空白鍵",
+     "選子／走棋（再按一次選中的棋子可取消）"
+    ],
+    [
+     "INS＋2",
+     "下一題"
+    ],
+    [
+     "INS＋3",
+     "顯示正確走法（連勝歸零）"
+    ],
+    [
+     "INS＋方向鍵",
+     "移動游標"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "移動游標"
     ],
@@ -1032,34 +1166,34 @@
     ],
     [
      "F9",
-     "暫停：把方向鍵和 Enter 還給其他程式，再按一次繼續"
+     "備用：暫停：把方向鍵和 Enter 還給其他程式，再按一次繼續"
     ],
     [
      "F10",
-     "下一題"
+     "備用：下一題"
     ],
     [
      "F11",
-     "顯示正確走法（連勝歸零）"
+     "備用：顯示正確走法（連勝歸零）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只有在解題中才會攔截方向鍵和 Enter；暫停時和解完一題後會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。兵走到底線會自動升變為后。題目是本程式原創：以搜尋程式在少量棋子的局面中找出殺棋題並挑選，每一題都由內建的走法產生器驗證（走法合法、最後是將死，兩步殺則對方每一種應法都會被將死）。不需要網路。",
     "en": "The arrows and Enter are swallowed only while a puzzle is being played; while paused and after a puzzle is solved they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. A pawn reaching the last rank becomes a queen. The puzzles are original: found by a search over small piece sets and hand-picked; each is verified by the built-in move generator (legal moves, mate at the end, and in mate-in-2 every defence loses). No network needed."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/chesspuzzle/1.0.0/app.py",
-   "sha256": "e54df0325b2862510843d146829bb8294d518d47ce4f95937e74d9c5122277bb",
-   "size": 55160,
+   "file": "apps/chesspuzzle/1.1.0/app.py",
+   "sha256": "2b24857bf0e50a0d689db781bc46ba5f37d89b1981b2b6dca0d827f8e70653aa",
+   "size": 60852,
    "shots": [
-    "apps/chesspuzzle/1.0.0/shot1.png",
-    "apps/chesspuzzle/1.0.0/shot2.png",
-    "apps/chesspuzzle/1.0.0/shot3.png"
+    "apps/chesspuzzle/1.1.0/shot1.png",
+    "apps/chesspuzzle/1.1.0/shot2.png",
+    "apps/chesspuzzle/1.1.0/shot3.png"
    ]
   },
   {
@@ -1074,30 +1208,44 @@
     "en": "Every key you press feeds the chicken"
    },
    "intro": {
-    "zh": "小雞住在鍵盤螢幕上。你每按一個鍵就會掉一顆飼料，小雞會走過去吃，吃 6 顆就生一顆蛋（左上蛋數）。右上是食物量，會慢慢減少；超過一分鐘沒打字，小雞就會睡著。蛋數和食物量會存檔，下次開啟小雞還在。"
+    "zh": "小雞住在鍵盤螢幕上。你每按一個鍵就會掉一顆飼料，小雞會走過去吃，吃 6 顆就生一顆蛋（左上蛋數，下方顯示還差幾顆）。按 INS 可以一次撒一把飼料。右上是食物量，會慢慢減少；超過一分鐘沒打字，小雞就會睡著。蛋數和食物量會存檔，下次開啟小雞還在。",
+    "en": "A chicken lives on the keyboard screen. Every key you press drops a grain of feed; the chicken walks over and eats it, and every sixth grain it lays an egg (the count at the top left, and how many grains are still needed at the bottom). INS throws a whole handful. The food level at the top right slowly drops; with no typing for a minute the chicken falls asleep. Eggs and food are saved, so the chicken is still there next time."
    },
    "keys": [
     [
      "任何鍵",
-     "餵飼料"
+     "掉一顆飼料（不攔截，照常打字）"
     ],
     [
-     "Ctrl+Alt+Q",
+     "INS",
+     "撒一把飼料"
+    ],
+    [
+     "INS＋1 / INS＋Space",
+     "撒一把飼料"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "不會攔截任何按鍵。螢幕更新較慢，所以小雞是一小段一小段移動。"
+    "zh": "一般按鍵只會被計數，不會被攔截。只有 INS 組合鍵和 F12 會被攔截；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。螢幕更新較慢，所以小雞是一小段一小段移動。更新後沿用原本的存檔，蛋數不會歸零。",
+    "en": "Ordinary key presses are only counted, never swallowed. Only INS chords and F12 are taken; Ctrl, Shift or Alt+INS (copy, paste) are left alone. The screen refreshes slowly, so the chicken moves in small hops. The save file of the earlier version is read as it is, so your eggs are kept."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/chicken/1.0.0/app.py",
-   "sha256": "946c322158208fd8195379538c4c39abcd2f018e28e90b93a663d9512fa8284e",
-   "size": 14631,
+   "file": "apps/chicken/2.0.0/app.py",
+   "sha256": "9601cba4e5016e0c722044f172cc2266c73b8b49fa4c530b50fb9a4fce995527",
+   "size": 53104,
    "shots": [
-    "apps/chicken/1.0.0/shot1.png",
-    "apps/chicken/1.0.0/shot2.png",
-    "apps/chicken/1.0.0/shot3.png"
+    "apps/chicken/2.0.0/shot1.png",
+    "apps/chicken/2.0.0/shot2.png",
+    "apps/chicken/2.0.0/shot3.png"
    ]
   },
   {
@@ -1117,35 +1265,51 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1",
      "切換版面（世界／大字）"
     ],
     [
-     "F10",
+     "INS＋Enter／INS＋2／INS＋→",
      "換第一個城市（大字版面：12／24 小時）"
     ],
     [
-     "F11",
+     "INS＋Backspace／INS＋3／INS＋↓",
      "換第二個城市"
     ],
     [
-     "F12",
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：切換版面（世界／大字）"
+    ],
+    [
+     "F10",
+     "備用：換第一個城市（大字版面：12／24 小時）"
+    ],
+    [
+     "F11",
+     "備用：換第二個城市"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。",
     "en": "Only F9-F12 are swallowed; every other key works as usual."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": false,
-   "file": "apps/clock/1.1.0/app.py",
-   "sha256": "84819928556e323d1d6eb3bcae408797deef68b60ddd69a469962e46d923ba04",
-   "size": 46972,
+   "file": "apps/clock/1.2.0/app.py",
+   "sha256": "0f2003905c8c98bcdec23d645cd2cf91dfeebc20044adc4708e4dc128144f35c",
+   "size": 52677,
    "shots": [
-    "apps/clock/1.1.0/shot1.png",
-    "apps/clock/1.1.0/shot2.png",
-    "apps/clock/1.1.0/shot3.png"
+    "apps/clock/1.2.0/shot1.png",
+    "apps/clock/1.2.0/shot2.png",
+    "apps/clock/1.2.0/shot3.png"
    ]
   },
   {
@@ -1165,35 +1329,51 @@
    },
    "keys": [
     [
-     "F9",
-     "依序切換：檢視 → 名稱 → 年 → 月 → 日 → 時 → 分"
-    ],
-    [
-     "F10",
+     "INS／INS＋2／INS＋→／INS＋↑",
      "檢視時：下一組；設定時：數值加（可按住）"
     ],
     [
-     "F11",
+     "INS＋Enter／INS＋1",
+     "依序切換：檢視 → 名稱 → 年 → 月 → 日 → 時 → 分"
+    ],
+    [
+     "INS＋3／INS＋←／INS＋↓",
      "檢視時：上一組；設定時：數值減（可按住）"
     ],
     [
-     "F12",
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：依序切換：檢視 → 名稱 → 年 → 月 → 日 → 時 → 分"
+    ],
+    [
+     "F10",
+     "備用：檢視時：下一組；設定時：數值加（可按住）"
+    ],
+    [
+     "F11",
+     "備用：檢視時：上一組；設定時：數值減（可按住）"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。20 秒沒有按鍵會自動離開設定。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. Setting ends by itself after 20 seconds without a key. The beep comes from the PC's speakers."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": false,
-   "file": "apps/countdown/1.1.0/app.py",
-   "sha256": "f17f624e7e2e6a50793b583d443faa32928d6692fe91da790473c705c4a424c2",
-   "size": 41684,
+   "file": "apps/countdown/1.2.0/app.py",
+   "sha256": "edcdf401cc71cfbc5b5b9129b84274dd374815fcce2b61dc2fcbf9216f447d75",
+   "size": 47477,
    "shots": [
-    "apps/countdown/1.1.0/shot1.png",
-    "apps/countdown/1.1.0/shot2.png",
-    "apps/countdown/1.1.0/shot3.png"
+    "apps/countdown/1.2.0/shot1.png",
+    "apps/countdown/1.2.0/shot2.png",
+    "apps/countdown/1.2.0/shot3.png"
    ]
   },
   {
@@ -1213,35 +1393,51 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1／INS＋→",
      "下一種幣"
     ],
     [
-     "F10",
-     "上一種幣"
-    ],
-    [
-     "F11",
+     "INS＋Enter／INS＋3",
      "切換計價貨幣（USD／EUR／GBP／JPY）"
     ],
     [
-     "F12",
+     "INS＋2／INS＋←",
+     "上一種幣"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：下一種幣"
+    ],
+    [
+     "F10",
+     "備用：上一種幣"
+    ],
+    [
+     "F11",
+     "備用：切換計價貨幣（USD／EUR／GBP／JPY）"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": true,
-   "file": "apps/crypto/1.1.0/app.py",
-   "sha256": "4a5779b6842204175ad0839583e62bd61209568a3c669eaa8185edfc3636c723",
-   "size": 45126,
+   "file": "apps/crypto/1.2.0/app.py",
+   "sha256": "6beeaa5515fcebb283e903afd4a8f6fab9793854008cf298a880eed2d267db90",
+   "size": 50848,
    "shots": [
-    "apps/crypto/1.1.0/shot1.png",
-    "apps/crypto/1.1.0/shot2.png",
-    "apps/crypto/1.1.0/shot3.png"
+    "apps/crypto/1.2.0/shot1.png",
+    "apps/crypto/1.2.0/shot2.png",
+    "apps/crypto/1.2.0/shot3.png"
    ]
   },
   {
@@ -1261,20 +1457,40 @@
    },
    "keys": [
     [
-     "F8",
+     "INS",
      "輸入金額（輸入時才會攔截數字鍵）；再按一次確認"
     ],
     [
-     "F9",
+     "INS＋Enter",
+     "輸入時：確認金額"
+    ],
+    [
+     "INS＋Backspace",
+     "輸入時：刪除一個字"
+    ],
+    [
+     "INS＋←",
      "下一個「從」貨幣"
     ],
     [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F8",
+     "備用：輸入金額（輸入時才會攔截數字鍵）；再按一次確認"
+    ],
+    [
+     "F9",
+     "備用：下一個「從」貨幣"
+    ],
+    [
      "F10",
-     "下一個「換成」貨幣"
+     "備用：下一個「換成」貨幣"
     ],
     [
      "F11",
-     "對調兩種貨幣"
+     "備用：對調兩種貨幣"
     ],
     [
      "0–9 .",
@@ -1294,22 +1510,22 @@
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "平常只攔截 F8–F12，打字完全不受影響。按 F8 輸入金額時，數字、小數點、Backspace、Enter 和 Esc 會被攔截；按 Enter、Esc、F8 或一分鐘沒有按鍵就會把按鍵還回去。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），每個工作日約歐洲中部時間 16:00 更新一次，不是即時交易報價；連不上時改用 open.er-api.com（Rates By Exchange Rate API）。歐洲央行的資料不含新台幣。可選貨幣：USD、EUR、JPY、GBP、CNY、HKD、KRW、SGD、AUD、CAD、CHF、NZD、SEK、INR、THB、MXN、BRL。",
     "en": "Normally only F8-F12 are swallowed and typing is untouched. While you type an amount after F8, digits, the decimal point, Backspace, Enter and Esc are swallowed; Enter, Esc, F8 or a minute without a key gives them back. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated once per working day around 16:00 CET, not a live trading feed; if that cannot be reached, open.er-api.com (Rates By Exchange Rate API) is used. The ECB data has no TWD. Currencies: USD, EUR, JPY, GBP, CNY, HKD, KRW, SGD, AUD, CAD, CHF, NZD, SEK, INR, THB, MXN, BRL."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": true,
-   "file": "apps/currencycalc/1.0.0/app.py",
-   "sha256": "d44002f71c97526cc24a34d2afb36f90fa1bd0cf1e162712bcad86b5a6eb34f3",
-   "size": 51337,
+   "file": "apps/currencycalc/1.1.0/app.py",
+   "sha256": "307c70dabbcfcca88ba608cc94ca2bc9a19f5dacf25ea274098efd2814a602be",
+   "size": 57134,
    "shots": [
-    "apps/currencycalc/1.0.0/shot1.png",
-    "apps/currencycalc/1.0.0/shot2.png",
-    "apps/currencycalc/1.0.0/shot3.png"
+    "apps/currencycalc/1.1.0/shot1.png",
+    "apps/currencycalc/1.1.0/shot2.png",
+    "apps/currencycalc/1.1.0/shot3.png"
    ]
   },
   {
@@ -1324,30 +1540,56 @@
     "en": "Jump the cacti, dodge the birds"
    },
    "intro": {
-    "zh": "像 Chrome 的恐龍遊戲，但因為螢幕一秒只更新約兩次，所以是回合制：每次更新世界前進一步，你隨時按跳，下一步就起跳。跳一次在空中停 4 步。仙人掌只在地面時會撞到，翼龍在空中，所以遇到翼龍要待在地面。分數到 40 以後速度加倍。"
+    "zh": "像 Chrome 的恐龍遊戲，但因為螢幕一秒只更新約兩次，所以是回合制：每次更新世界前進一步，你隨時按跳，下一步就起跳。跳一次在空中停 4 步。仙人掌只在地面時會撞到，翼龍在空中，所以遇到翼龍要待在地面。分數到 40 以後速度加倍。最高分會存檔。",
+    "en": "Like the Chrome dino game, but step based because the screen refreshes only about twice a second: every refresh the world moves one step, and a jump pressed at any time starts on the next step. A jump keeps the dino in the air for four steps. Cacti hit only on the ground and birds only in the air, so stay down for birds. From a score of 40 the world moves twice as fast. The best score is saved."
    },
    "keys": [
     [
+     "INS",
+     "跳躍／開始／重新開始"
+    ],
+    [
+     "INS＋Enter 或 INS＋2",
+     "暫停／繼續"
+    ],
+    [
+     "INS＋Space、INS＋↑、INS＋1",
+     "跳躍"
+    ],
+    [
      "Space 或 ↑",
-     "跳躍 / 結束後重新開始"
+     "遊戲進行中：跳躍"
     ],
     [
      "Esc",
+     "遊戲進行中：離開"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9 / F10",
+     "備用：跳躍／暫停"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "執行時 Space 與 ↑ 會被攔截。"
+    "zh": "只有遊戲進行中才會攔截 Space、↑ 和 Esc；開始前、暫停時和撞到後（1.5 秒後）這些鍵都會還給其他程式，用 INS 開始或繼續。INS 組合鍵隨時可用，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。遊戲步調和舊版相同。",
+    "en": "Space, Up and Esc are swallowed only while a game runs; before the start, while paused and from 1.5 seconds after a crash they reach other programs, and INS starts or resumes. INS chords always work; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. The pace is the same as in the earlier version."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/dino/1.0.0/app.py",
-   "sha256": "104c1ad2ac1d3db5ea621cd0521a2c1a2e42185b463d66f3dd492b13c812976e",
-   "size": 15097,
+   "file": "apps/dino/2.0.0/app.py",
+   "sha256": "8fca05dea7ebb0626fb47e015af34f3930a119135b9b5f9c4c5dc86e526f659a",
+   "size": 52100,
    "shots": [
-    "apps/dino/1.0.0/shot1.png",
-    "apps/dino/1.0.0/shot2.png",
-    "apps/dino/1.0.0/shot3.png"
+    "apps/dino/2.0.0/shot1.png",
+    "apps/dino/2.0.0/shot2.png",
+    "apps/dino/2.0.0/shot3.png"
    ]
   },
   {
@@ -1367,35 +1609,51 @@
    },
    "keys": [
     [
-     "F9",
-     "下一個基準貨幣"
-    ],
-    [
-     "F10",
+     "INS／INS＋2／INS＋→",
      "下一頁"
     ],
     [
-     "F11",
+     "INS＋Enter／INS＋3",
      "依序打開本頁各組的走勢圖，最後回到看板"
     ],
     [
-     "F12",
+     "INS＋1／INS＋↑",
+     "下一個基準貨幣"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個基準貨幣"
+    ],
+    [
+     "F10",
+     "備用：下一頁"
+    ],
+    [
+     "F11",
+     "備用：依序打開本頁各組的走勢圖，最後回到看板"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），約在歐洲中部時間 16:00 更新。連不上時改用 open.er-api.com 的最新匯率（Rates By Exchange Rate API），此時沒有漲跌與走勢。歐洲央行的資料不含新台幣。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated around 16:00 CET. If that cannot be reached, the latest rates come from open.er-api.com (Rates By Exchange Rate API), without change or history."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": true,
-   "file": "apps/fx/1.1.0/app.py",
-   "sha256": "151b0d7af4ff8b858d56cd4c39494b272ad9dd61a4192de7f969d54f34de28df",
-   "size": 48251,
+   "file": "apps/fx/1.2.0/app.py",
+   "sha256": "8fda6db83d211dbe609abcf02431886b9b2c061a15b9d71574fc2dbab4dcb4e6",
+   "size": 53991,
    "shots": [
-    "apps/fx/1.1.0/shot1.png",
-    "apps/fx/1.1.0/shot2.png",
-    "apps/fx/1.1.0/shot3.png"
+    "apps/fx/1.2.0/shot1.png",
+    "apps/fx/1.2.0/shot2.png",
+    "apps/fx/1.2.0/shot3.png"
    ]
   },
   {
@@ -1415,39 +1673,55 @@
    },
    "keys": [
     [
+     "INS／INS＋2",
+     "暫停：把字母鍵還給其他程式，再按一次繼續"
+    ],
+    [
+     "INS＋Enter／INS＋1",
+     "下一個單字（猜到一半放棄算輸）"
+    ],
+    [
+     "INS＋3",
+     "切換類別（全部／單一類別）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "A–Z",
      "猜字母"
     ],
     [
      "F9",
-     "下一個單字（猜到一半放棄算輸）"
+     "備用：下一個單字（猜到一半放棄算輸）"
     ],
     [
      "F10",
-     "暫停：把字母鍵還給其他程式，再按一次繼續"
+     "備用：暫停：把字母鍵還給其他程式，再按一次繼續"
     ],
     [
      "F11",
-     "切換類別（全部／單一類別）"
+     "備用：切換類別（全部／單一類別）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只有在猜字中才會攔截 A–Z；暫停時、以及一題結束後字母鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。單字清單為本程式自行整理的常見英文單字，不需要網路。",
     "en": "A-Z are swallowed only while a word is being guessed; while paused and after a round ends the letters go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The word list is a hand-made list of common English words; no network needed."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/hangman/1.0.0/app.py",
-   "sha256": "ef9c2a81e7d825c1162e6bad85c80a6cb22b359bf49075bfa62503fc95dfa196",
-   "size": 44999,
+   "file": "apps/hangman/1.1.0/app.py",
+   "sha256": "8936921ddc61eb392b5a2fd0fe651f0d166eda18195e6d98e3244f0142c0d648",
+   "size": 50632,
    "shots": [
-    "apps/hangman/1.0.0/shot1.png",
-    "apps/hangman/1.0.0/shot2.png",
-    "apps/hangman/1.0.0/shot3.png"
+    "apps/hangman/1.1.0/shot1.png",
+    "apps/hangman/1.1.0/shot2.png",
+    "apps/hangman/1.1.0/shot3.png"
    ]
   },
   {
@@ -1467,35 +1741,51 @@
    },
    "keys": [
     [
-     "F9",
-     "切換要購買的升級項目"
-    ],
-    [
-     "F10",
+     "INS／INS＋2／INS＋空白鍵",
      "挖礦"
     ],
     [
-     "F11",
+     "INS＋Enter／INS＋3",
      "購買目前顯示的升級"
     ],
     [
-     "F12",
+     "INS＋1／INS＋→",
+     "切換要購買的升級項目"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：切換要購買的升級項目"
+    ],
+    [
+     "F10",
+     "備用：挖礦"
+    ],
+    [
+     "F11",
+     "備用：購買目前顯示的升級"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只使用 F9–F11（F12 離開），不攔截任何字母、數字或方向鍵，所以玩的時候打字完全不受影響。離線收益依上次存檔時間計算，最多 8 小時；電腦時間被調回去時不會給收益。進度約每 30 秒以及每次購買時存檔。",
     "en": "Only F9-F11 are used (F12 quits): no letters, digits or arrows are swallowed, so typing elsewhere is never blocked. Offline earnings are worked out from the last save time and capped at 8 hours; a clock set backwards earns nothing. Progress is saved about every 30 seconds and on every purchase."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/idleminer/1.0.0/app.py",
-   "sha256": "ddc47e1bab4a7e9424b4497744e43678c5cc2032404e715cfe9c8cc4ca9ab7c7",
-   "size": 42615,
+   "file": "apps/idleminer/1.1.0/app.py",
+   "sha256": "d6aaa30ca3aa5b3f54ac32ee604fb1b0dfd09970e647af3709a72a4ef4bc11b7",
+   "size": 48324,
    "shots": [
-    "apps/idleminer/1.0.0/shot1.png",
-    "apps/idleminer/1.0.0/shot2.png",
-    "apps/idleminer/1.0.0/shot3.png"
+    "apps/idleminer/1.1.0/shot1.png",
+    "apps/idleminer/1.1.0/shot2.png",
+    "apps/idleminer/1.1.0/shot3.png"
    ]
   },
   {
@@ -1510,26 +1800,44 @@
     "en": "Show the keys you press on the keyboard screen"
    },
    "intro": {
-    "zh": "大字顯示目前按住的鍵（例如 CTRL+C），放開後會把最後一個組合暗暗留著，因為螢幕一秒只更新約兩次，快速點按否則會漏看。小字是最近的按鍵紀錄，角落是累計按鍵數。適合錄影、直播或教學。"
+    "zh": "用大大的鍵帽顯示目前按住的鍵（例如 CTRL + C），放開後會把最後一個組合暗暗留著，因為螢幕一秒只更新約兩次，快速點按否則會漏看。下方是最近幾個按鍵，右上角是累計按鍵數。「快捷鍵」模式只顯示組合鍵與功能鍵，一般打字（字母、數字、標點、空白）不會出現在畫面上。適合錄影、直播或教學。",
+    "en": "Big keycaps show the keys held right now (e.g. CTRL + C); when you let go the last combination stays up, dimmed, because the screen refreshes only about twice a second and quick taps would be missed otherwise. Below are the last few keys, in the corner the number of keys pressed. SHORTCUTS mode shows only combinations and special keys, never plain typing (letters, digits, punctuation, space). Made for recordings, streams and lessons."
    },
    "keys": [
     [
-     "Ctrl+Alt+Q",
+     "INS",
+     "切換大字檢視／含最近按鍵"
+    ],
+    [
+     "INS+Enter",
+     "切換全部按鍵／只顯示快捷鍵"
+    ],
+    [
+     "INS+Backspace",
+     "清除最近按鍵和累計數"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "F12",
      "離開"
     ]
    ],
    "notes": {
-    "zh": "不會攔截任何按鍵，所有鍵照常運作。"
+    "zh": "打字完全不會被攔截：程式只「看」按鍵，不會吃掉任何一般按鍵；只有按住 INS 時後面那個鍵、以及 F12（離開）會被攔截。隱私：不記錄、不儲存你按了哪些鍵——按鍵名稱只留最近幾個在記憶體中供畫面顯示，累計數只是一個數字，唯一寫入硬碟的是顯示模式，資料不會離開這台電腦。",
+    "en": "Typing is never swallowed: the app only watches keys. Only the key pressed while INS is held, and F12 (quit), are taken. Privacy: the app never records or saves which keys you press. Key names are kept in memory only for the screen (the last few), the count is just a number, and the only thing written to disk is the display mode. Nothing leaves this PC."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/keys/1.0.0/app.py",
-   "sha256": "f6b77e45e68693455f545888fb1719afcfe4e951aa1291c4832834b037ca521a",
-   "size": 12701,
+   "file": "apps/keys/2.0.0/app.py",
+   "sha256": "142f9828c1f7e066dbeb49b94b87c98e0095e6ee70ad0055c213719bc4238d58",
+   "size": 51811,
    "shots": [
-    "apps/keys/1.0.0/shot1.png",
-    "apps/keys/1.0.0/shot2.png",
-    "apps/keys/1.0.0/shot3.png"
+    "apps/keys/2.0.0/shot1.png",
+    "apps/keys/2.0.0/shot2.png",
+    "apps/keys/2.0.0/shot3.png"
    ]
   },
   {
@@ -1549,35 +1857,51 @@
    },
    "keys": [
     [
-     "F9",
-     "籃子往左"
-    ],
-    [
-     "F10",
-     "籃子往右"
-    ],
-    [
-     "F11",
+     "INS／INS＋Enter／INS＋3",
      "開始／暫停／繼續；結束後開新局"
     ],
     [
-     "F12",
+     "INS＋1／INS＋←",
+     "籃子往左"
+    ],
+    [
+     "INS＋2／INS＋→",
+     "籃子往右"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：籃子往左"
+    ],
+    [
+     "F10",
+     "備用：籃子往右"
+    ],
+    [
+     "F11",
+     "備用：開始／暫停／繼續；結束後開新局"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截 F9–F12，其他按鍵（包括打字）照常運作，可以一邊打字一邊玩。畫面文字為英文。",
     "en": "Only F9-F12 are swallowed; every other key, including normal typing, works as usual, so you can play while you type."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/lcdcatch/1.0.0/app.py",
-   "sha256": "8805ce1600e0f0f2c52f604968a5aadee3a2fe788ee6cea5522d55449337e360",
-   "size": 44023,
+   "file": "apps/lcdcatch/1.1.0/app.py",
+   "sha256": "1232514ab5fbc1c789cb73dfe06717acb983142cfffca50ca418ada38b3f4706",
+   "size": 49750,
    "shots": [
-    "apps/lcdcatch/1.0.0/shot1.png",
-    "apps/lcdcatch/1.0.0/shot2.png",
-    "apps/lcdcatch/1.0.0/shot3.png"
+    "apps/lcdcatch/1.1.0/shot1.png",
+    "apps/lcdcatch/1.1.0/shot2.png",
+    "apps/lcdcatch/1.1.0/shot3.png"
    ]
   },
   {
@@ -1597,35 +1921,51 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1／INS＋→",
      "下一個標的"
     ],
     [
-     "F10",
-     "上一個標的"
-    ],
-    [
-     "F11",
+     "INS＋Enter／INS＋3",
      "切換單一檢視／清單"
     ],
     [
-     "F12",
+     "INS＋2／INS＋←",
+     "上一個標的"
+    ],
+    [
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個標的"
+    ],
+    [
+     "F10",
+     "備用：上一個標的"
+    ],
+    [
+     "F11",
+     "備用：切換單一檢視／清單"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料來自 Yahoo Finance 的圖表資料，這不是官方提供的服務，沒有任何保證：報價可能延遲，也可能哪天無法使用。不構成投資建議。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Data comes from Yahoo Finance chart data, an unofficial source without any guarantee: quotes can be delayed and it may stop working. Not investment advice."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": true,
-   "file": "apps/market/1.1.0/app.py",
-   "sha256": "e2af5ee66ee8a628bcd8bd3defcbc868ff2a50d4054d20506d934116117d1306",
-   "size": 48562,
+   "file": "apps/market/1.2.0/app.py",
+   "sha256": "6edf032e0ab7bc1bc61ed189f42b66926d4934cd0815268518e8c7bbf9fa948b",
+   "size": 54282,
    "shots": [
-    "apps/market/1.1.0/shot1.png",
-    "apps/market/1.1.0/shot2.png",
-    "apps/market/1.1.0/shot3.png"
+    "apps/market/1.2.0/shot1.png",
+    "apps/market/1.2.0/shot2.png",
+    "apps/market/1.2.0/shot3.png"
    ]
   },
   {
@@ -1645,6 +1985,30 @@
    },
    "keys": [
     [
+     "INS／INS＋1",
+     "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
+    ],
+    [
+     "INS＋Enter／INS＋空白鍵",
+     "翻牌；完成後開新局"
+    ],
+    [
+     "INS＋Backspace／INS＋3",
+     "切換排法 3x4／4x4／4x6（開新局）"
+    ],
+    [
+     "INS＋2",
+     "開新局"
+    ],
+    [
+     "INS＋方向鍵",
+     "移動游標（遊戲進行中才攔截）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "移動游標（遊戲進行中才攔截）"
     ],
@@ -1654,34 +2018,34 @@
     ],
     [
      "F9",
-     "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
+     "備用：暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
     ],
     [
      "F10",
-     "開新局"
+     "備用：開新局"
     ],
     [
      "F11",
-     "切換排法 3x4／4x4／4x6（開新局）"
+     "備用：切換排法 3x4／4x4／4x6（開新局）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "遊戲進行中會攔截方向鍵和 Enter，其他程式收不到；按 F9 暫停即可正常打字，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。",
     "en": "While a game is active the arrow keys and Enter are swallowed and do not reach other programs; press F9 to pause and type normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/memory/1.0.0/app.py",
-   "sha256": "1c5f6a9affdc9402dd46c96dd75c24d63f8497603f7bfe70122471486d7f372c",
-   "size": 45406,
+   "file": "apps/memory/1.1.0/app.py",
+   "sha256": "77e74d29ba4c8673abe0213a1a0a0320fd58312cf1bd33660bbb8dca9b593dfb",
+   "size": 51124,
    "shots": [
-    "apps/memory/1.0.0/shot1.png",
-    "apps/memory/1.0.0/shot2.png",
-    "apps/memory/1.0.0/shot3.png"
+    "apps/memory/1.1.0/shot1.png",
+    "apps/memory/1.1.0/shot2.png",
+    "apps/memory/1.1.0/shot3.png"
    ]
   },
   {
@@ -1701,39 +2065,59 @@
    },
    "keys": [
     [
+     "INS／INS＋1",
+     "暫停／繼續：暫停時方向鍵還給其他程式"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "開新局（連按兩次確認）"
+    ],
+    [
+     "INS＋Backspace／INS＋2",
+     "退回上一步（一次）"
+    ],
+    [
+     "INS＋方向鍵",
+     "滑動方塊（遊戲進行中才攔截）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "滑動方塊（遊戲進行中才攔截）"
     ],
     [
      "F9",
-     "暫停／繼續：暫停時方向鍵還給其他程式"
+     "備用：暫停／繼續：暫停時方向鍵還給其他程式"
     ],
     [
      "F10",
-     "退回上一步（一次）"
+     "備用：退回上一步（一次）"
     ],
     [
      "F11",
-     "開新局（連按兩次確認）"
+     "備用：開新局（連按兩次確認）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "遊戲進行中會攔截方向鍵，其他程式收不到；按 F9 暫停即可正常使用方向鍵，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。Enter 和字母鍵完全不攔截。",
     "en": "While a game is active the arrow keys are swallowed and do not reach other programs; press F9 to pause and use them normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. Enter and the letter keys are never swallowed."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/merge/1.0.0/app.py",
-   "sha256": "6d73e0b16ff621695f646f84de42706fd2d884da98886cc0d172ebc071401a2d",
-   "size": 44135,
+   "file": "apps/merge/1.1.0/app.py",
+   "sha256": "caf53c2c5e7f2d8239c56e7a6487f6d4b6eeeb2a3ae8abe583a0138055f87720",
+   "size": 49825,
    "shots": [
-    "apps/merge/1.0.0/shot1.png",
-    "apps/merge/1.0.0/shot2.png",
-    "apps/merge/1.0.0/shot3.png"
+    "apps/merge/1.1.0/shot1.png",
+    "apps/merge/1.1.0/shot2.png",
+    "apps/merge/1.1.0/shot3.png"
    ]
   },
   {
@@ -1753,6 +2137,30 @@
    },
    "keys": [
     [
+     "INS／INS＋1",
+     "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
+    ],
+    [
+     "INS＋Enter",
+     "翻開格子；遊戲結束後開新局"
+    ],
+    [
+     "INS＋Backspace／INS＋3",
+     "切換難度（簡單／普通／困難）並開新局"
+    ],
+    [
+     "INS＋2／INS＋空白鍵",
+     "插旗／拔旗"
+    ],
+    [
+     "INS＋方向鍵",
+     "移動游標（遊戲進行中才攔截）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "移動游標（遊戲進行中才攔截）"
     ],
@@ -1762,34 +2170,34 @@
     ],
     [
      "F9",
-     "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
+     "備用：暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
     ],
     [
      "F10",
-     "插旗／拔旗"
+     "備用：插旗／拔旗"
     ],
     [
      "F11",
-     "切換難度（簡單／普通／困難）並開新局"
+     "備用：切換難度（簡單／普通／困難）並開新局"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "遊戲進行中會攔截方向鍵和 Enter，其他程式收不到；按 F9 暫停即可正常打字，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每秒更新兩次，所以計時以秒為單位。",
     "en": "While a game is active the arrow keys and Enter are swallowed and do not reach other programs; press F9 to pause and type normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about twice a second, so the clock counts whole seconds."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/mines/1.0.0/app.py",
-   "sha256": "c7aaaa1f7b8f09a4af66f2f80412a89ca1e9d6c12d1fda623bf3b12e25ede2d2",
-   "size": 47687,
+   "file": "apps/mines/1.1.0/app.py",
+   "sha256": "b9c626f452a707c18c0a45dfb813cf3fe98002e3054d4eeb757e8650d889d1b2",
+   "size": 53410,
    "shots": [
-    "apps/mines/1.0.0/shot1.png",
-    "apps/mines/1.0.0/shot2.png",
-    "apps/mines/1.0.0/shot3.png"
+    "apps/mines/1.1.0/shot1.png",
+    "apps/mines/1.1.0/shot2.png",
+    "apps/mines/1.1.0/shot3.png"
    ]
   },
   {
@@ -1804,24 +2212,56 @@
     "en": "Taiwan headlines, one at a time"
    },
    "intro": {
-    "zh": "每 8 秒換一則頭條，每 5 分鐘更新一次，共 15 則。中文使用 Windows 內建的微軟正黑體繪製，所以可以直接顯示繁體中文。左上顯示第幾則，右上顯示更新時間，底下是新聞來源。"
+    "zh": "每 8 秒換一則頭條，每 5 分鐘更新一次，共 15 則。標題最多四行，太長會以「…」結尾；中文使用 Windows 內建的微軟正黑體（反鋸齒）繪製，所以可以直接顯示繁體中文。上方顯示第幾則和更新時間，底下是新聞來源。按一下 INS 跳到下一則，INS+← 回上一則，INS+Enter 暫停輪播。",
+    "en": "A new headline every 8 seconds, 15 headlines, refreshed every 5 minutes. Up to four lines, longer ones end with an ellipsis. Chinese is drawn with the Windows font Microsoft JhengHei (anti-aliased), so Traditional Chinese shows as is. On top: which headline and the time of the update; below: the news source. Tap INS for the next headline, INS+Left for the previous one, INS+Enter to pause."
    },
    "keys": [
     [
-     "Ctrl+Alt+Q",
+     "INS",
+     "下一則"
+    ],
+    [
+     "INS+→／INS+←",
+     "下一則／上一則（按住可快速瀏覽）"
+    ],
+    [
+     "INS+Enter／INS+Space",
+     "暫停／繼續輪播"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "下一則（備用）"
+    ],
+    [
+     "F10",
+     "上一則（備用）"
+    ],
+    [
+     "F11",
+     "暫停／繼續（備用）"
+    ],
+    [
+     "F12",
      "離開"
     ]
    ],
    "notes": {
-    "zh": "不會攔截任何按鍵。需要網路。"
+    "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。標題來自 Google 新聞台灣版 RSS（news.google.com，免金鑰），版權屬各新聞來源。中文字需要 Windows 的字型；沒有時只會顯示標題中的英文與數字。商店截圖中的標題是範例，使用文泉驛正黑字型繪製。",
+    "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. Headlines from the Google News Taiwan RSS feed (news.google.com, no key); they belong to their sources. Chinese needs the Windows font; without it only the Latin letters and digits of a headline are shown. The store screenshots use sample headlines drawn with WenQuanYi Zen Hei."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": true,
-   "file": "apps/news/1.0.0/app.py",
-   "sha256": "2c94746f3accbcb3189eaf057b4151dbfb126d7d5c9e5977676c99c399c8500c",
-   "size": 11331,
+   "file": "apps/news/2.0.0/app.py",
+   "sha256": "2d2022c59dfe538df55e2d49d1930a7c9bef02ad3b324102b83aa4117b6634d5",
+   "size": 69059,
    "shots": [
-    "apps/news/1.0.0/shot1.png"
+    "apps/news/2.0.0/shot1.png",
+    "apps/news/2.0.0/shot2.png",
+    "apps/news/2.0.0/shot3.png"
    ]
   },
   {
@@ -1836,54 +2276,68 @@
     "en": "Raise Omni into a super gamer"
    },
    "intro": {
-    "zh": "用 360 天把 Omni 養成電競高手（FPS、LoL，或挑戰打敗 Faker）。你打的每個字都會給 Omni 行動力、金錢和體力，夠了他會自己決定訓練、打工、休息或社交。打出有情緒的單字（LOVE、HATE、MONEY、PIZZA、GG…）Omni 會換表情，目前有 120 多種。途中有考試、劇情、隨機事件，以及與 RAZER、LOGITECH、STEELSERIES…直到 FAKER 的 10 場對戰（每回合猛按鍵加戰力），最後依數值與關鍵事件進入 10 種結局之一。遊戲時間只在 Omni 行動時才前進，沒有現實時間限制。"
+    "zh": "用 360 天把 Omni 養成電競高手（FPS、LoL，或挑戰打敗 Faker）。你在任何程式裡打的每個字都會給 Omni 行動力、金錢和體力（只計數，不會擋住你打字），夠了他會自己決定訓練、打工、休息或社交，也可以按 INS＋1–4 直接指定。打出有情緒的單字（LOVE、HATE、MONEY、PIZZA、GG…）Omni 會換表情，目前有 120 多種；想專心跟他說話可按 INS＋Enter 進入對話模式。途中有考試、劇情、隨機事件，以及與 RAZER、LOGITECH、STEELSERIES…直到 FAKER 的 10 場對戰（每回合 6 秒內打越多字戰力越高），最後依數值與關鍵事件進入 10 種結局之一。遊戲時間只在 Omni 行動時才前進，沒有現實時間限制。",
+    "en": "Raise Omni into an esports star in 360 days (FPS, LoL, or beat Faker). Every key you type in any program gives Omni action points, money and stamina (only counted, typing is never blocked); with enough he decides to train, work, rest or socialise, or you pick with INS+1-4. Words with feelings (LOVE, HATE, MONEY, PIZZA, GG...) change his face, 120+ of them; INS+Enter opens a talk mode to type to him directly. Exams, story days, random events and 10 matches against gaming brands up to FAKER (type fast during each 6-second round), then one of 10 endings. Game time only moves when Omni acts."
    },
    "keys": [
     [
-     "1 / 2 / 3",
-     "新遊戲：FPS / LoL / 打敗 Faker"
+     "INS",
+     "主要動作：標題畫面開始／繼續，遊戲中立刻決定，結局畫面回到標題"
     ],
     [
-     "C",
-     "繼續存檔"
+     "INS＋1 / 2 / 3 / 4",
+     "遊戲中指定訓練／打工／休息／社交；標題畫面新遊戲 FPS／LoL／打敗 Faker"
     ],
     [
-     "F1–F4",
-     "指定訓練 / 打工 / 休息 / 社交"
+     "INS＋← / →",
+     "遊戲中切換畫面（Omni／數值／下一場）；標題畫面選擇"
     ],
     [
-     "Enter",
-     "立刻決定"
+     "INS＋Enter",
+     "對話模式：字母、數字、空白、Backspace 只給 Omni，Enter 或 Esc 結束"
     ],
     [
-     "Space",
-     "戳 Omni"
+     "INS＋Space",
+     "戳 Omni（隨機表情）"
     ],
     [
-     "Backspace",
-     "摸摸頭"
+     "INS＋Backspace",
+     "摸摸頭（壓力 -2）"
+    ],
+    [
+     "INS＋P",
+     "暫停／繼續（Omni 不看你打字）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：同 INS"
+    ],
+    [
+     "F10 / F11",
+     "備用：同 INS＋← / →"
     ],
     [
      "F12",
-     "暫停（可去別的視窗打字）"
-    ],
-    [
-     "Esc",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "執行時字母與數字會被攔截，按 F12 暫停才能在別處打字。進度會存檔。"
+    "zh": "平常不攔截任何字母、數字或 F1–F4：Omni 只會「看」你在其他程式打的字來計數與辨認單字，打的內容不會顯示也不會存檔。只有按住 INS 時才攔截組合鍵，以及在對話模式中攔截字母、數字、空白、Backspace、Enter、Esc（一分鐘沒按鍵會自動結束）。對戰每回合 6 秒是真實時間。進度存在 azoth_omni_save.json，與 1.x 版相同，可直接接續舊存檔。F9–F12 仍可使用。",
+    "en": "Letters, digits and F1-F4 are no longer taken: Omni only watches what you type in other programs to count keys and spot words; the text is never shown or saved. Keys are taken only while INS is held, and in talk mode (letters, digits, Space, Backspace, Enter, Esc; it ends by itself after a minute without a key). Match rounds last 6 real seconds. Progress is kept in azoth_omni_save.json, the same file as version 1.x, so old saves continue. F9-F12 still work."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/omni/1.0.0/app.py",
-   "sha256": "49cc287fa874bb947328bd45b5d1d037e0a58a1ffa8f43b75d228569bf5e6680",
-   "size": 54786,
+   "file": "apps/omni/2.0.0/app.py",
+   "sha256": "f955d742592acce99eba9b0c329bdb9449326434f9f1ba78e41440fd4fef9d0b",
+   "size": 100626,
    "shots": [
-    "apps/omni/1.0.0/shot1.png",
-    "apps/omni/1.0.0/shot2.png",
-    "apps/omni/1.0.0/shot3.png"
+    "apps/omni/2.0.0/shot1.png",
+    "apps/omni/2.0.0/shot2.png",
+    "apps/omni/2.0.0/shot3.png"
    ]
   },
   {
@@ -1898,20 +2352,37 @@
     "en": "25 min focus, 5 min break, long break every 4th"
    },
    "intro": {
-    "zh": "大字倒數剩餘時間，下面有進度條和 4 顆番茄，每完成一個專注就亮一顆。階段結束會嗶三聲並閃爍螢幕 4 秒，然後自動進入下一個階段。只攔截 F9 到 F12，其他鍵照常打字，可以邊工作邊用。"
+    "zh": "大字倒數剩餘時間，下面有進度條和 4 顆番茄，每完成一個專注就亮一顆。階段結束會嗶三聲並閃爍螢幕 4 秒，然後自動進入下一個階段。程式一啟動就開始計時。按一下 INS 暫停／繼續；重置後再按一次重置可切換時長組合（25/5/15、50/10/20、30/5/20、15/3/10），選擇會被記住。",
+    "en": "A big countdown with a progress bar and four tomatoes, one lit for each finished focus. When a phase ends it beeps three times, the screen flashes for 4 seconds and the next phase starts by itself. The timer starts as soon as the app starts. Tap INS to pause or resume; after a reset, reset again to switch between length presets (25/5/15, 50/10/20, 30/5/20, 15/3/10), which are remembered."
    },
    "keys": [
     [
-     "F9",
-     "暫停 / 繼續"
+     "INS",
+     "開始／暫停"
     ],
     [
-     "F10",
+     "INS+→",
      "跳過目前階段"
     ],
     [
+     "INS+Backspace",
+     "重置；已重置時再按一次：切換時長組合"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "開始／暫停（備用）"
+    ],
+    [
+     "F10",
+     "跳過目前階段（備用）"
+    ],
+    [
      "F11",
-     "重置"
+     "重置／切換時長組合（備用）"
     ],
     [
      "F12",
@@ -1919,17 +2390,18 @@
     ]
    ],
    "notes": {
-    "zh": "啟動時加參數可改時長，例如 --focus 50 --short 10 --long 20。"
+    "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。重置後計時器會停在 25:00 等你按 INS 開始（舊版重置後會直接開始）。時長組合存在程式的資料資料夾裡；舊版的 --focus/--short/--long 參數已由組合取代，因為商店啟動程式時不帶參數。",
+    "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. After a reset the timer waits at the full focus time until you tap INS (the first version started again at once). The length preset is saved in the app's data folder; it replaces the old --focus/--short/--long options, because the store starts apps without arguments."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/pomodoro/1.0.0/app.py",
-   "sha256": "1467d115a19790ddd368977ce91994ed37836d6ecb57d9bdd854ff9f638c6068",
-   "size": 16454,
+   "file": "apps/pomodoro/2.0.0/app.py",
+   "sha256": "ad82aea75f6cf75c4309dd4e679473ea22b233586cd401caa3c4ad8e5bdc487d",
+   "size": 48273,
    "shots": [
-    "apps/pomodoro/1.0.0/shot1.png",
-    "apps/pomodoro/1.0.0/shot2.png",
-    "apps/pomodoro/1.0.0/shot3.png"
+    "apps/pomodoro/2.0.0/shot1.png",
+    "apps/pomodoro/2.0.0/shot2.png",
+    "apps/pomodoro/2.0.0/shot3.png"
    ]
   },
   {
@@ -1944,34 +2416,60 @@
     "en": "Steer left and right, auto-fire"
    },
    "intro": {
-    "zh": "你的飛機會自動連續射擊，用方向鍵左右移動，擊落從上面掉下來的敵機。擊落越多分數越高、敵機越快。被撞到或讓敵機漏掉都會扣血，3 條命用完遊戲結束。螢幕一秒更新約兩次，所以遊戲是一步一步走的。"
+    "zh": "你的飛機會自動連續射擊，左右移動擊落從上面掉下來的敵機，按 INS 可以多補一發。擊落越多分數越高、敵機越快。被撞到或讓敵機漏掉都會扣血，3 條命用完遊戲結束。螢幕一秒更新約兩次，所以遊戲是一步一步走的。最高分會存檔。",
+    "en": "Your ship fires on its own; steer left and right to shoot down the ships falling from the top, and press INS for an extra shot. The more you hit, the higher the score and the faster they come. A ship that rams you or gets past costs a life; after three the game is over. The screen refreshes about twice a second, so the game moves step by step. The best score is saved."
    },
    "keys": [
     [
+     "INS",
+     "開始／多射一發"
+    ],
+    [
+     "INS＋← / →",
+     "左右移動（按住持續移動）"
+    ],
+    [
+     "INS＋Enter 或 INS＋2",
+     "暫停／繼續"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "← / → 或 A / D",
-     "左右移動"
+     "遊戲進行中：左右移動"
     ],
     [
      "Space",
-     "遊戲結束後重新開始"
+     "遊戲進行中：多射一發"
     ],
     [
      "Esc",
-     "離開"
+     "遊戲進行中：離開"
+    ],
+    [
+     "F9 / F10",
+     "備用：開始或射擊／暫停"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "不需要網路。"
+    "zh": "只有遊戲進行中才會攔截方向鍵、A、D、Space 和 Esc；開始前、暫停時和遊戲結束後（1.5 秒後）這些鍵都會還給其他程式。遊戲結束後改用 INS 重新開始（原本是 Space）。INS 組合鍵隨時可用，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。遊戲步調和舊版相同。",
+    "en": "Arrow keys, A, D, Space and Esc are swallowed only while a game runs; before the start, while paused and from 1.5 seconds after a game they reach other programs. After a game, INS starts the next one (it used to be Space). INS chords always work; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. The pace is the same as in the earlier version."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/shooter/1.0.0/app.py",
-   "sha256": "a6f7ddc8121533edfcc48c0d80b97a260505ccc07460e1ac4e7bfe2f61e96b54",
-   "size": 12414,
+   "file": "apps/shooter/2.0.0/app.py",
+   "sha256": "0d8d76c96d11ada85194d3ba5e486519f1502a6fee7f73a27550fb261c7041af",
+   "size": 52207,
    "shots": [
-    "apps/shooter/1.0.0/shot1.png",
-    "apps/shooter/1.0.0/shot2.png",
-    "apps/shooter/1.0.0/shot3.png"
+    "apps/shooter/2.0.0/shot1.png",
+    "apps/shooter/2.0.0/shot2.png",
+    "apps/shooter/2.0.0/shot3.png"
    ]
   },
   {
@@ -1991,39 +2489,59 @@
    },
    "keys": [
     [
+     "INS／INS＋1",
+     "開始／暫停；結束後再玩一局"
+    ],
+    [
+     "INS＋Enter／INS＋2",
+     "切換速度 1–4"
+    ],
+    [
+     "INS＋Backspace／INS＋3",
+     "切換牆壁／穿越模式（重新開始）"
+    ],
+    [
+     "INS＋方向鍵",
+     "轉彎（蛇在移動時才攔截）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "轉彎（蛇在移動時才攔截）"
     ],
     [
      "F9",
-     "開始／暫停；結束後再玩一局"
+     "備用：開始／暫停；結束後再玩一局"
     ],
     [
      "F10",
-     "切換速度 1–4"
+     "備用：切換速度 1–4"
     ],
     [
      "F11",
-     "切換牆壁／穿越模式（重新開始）"
+     "備用：切換牆壁／穿越模式（重新開始）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只有蛇在移動時才攔截方向鍵；暫停、準備中或遊戲結束時方向鍵會照常送到其他程式。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每 0.55 秒更新一次，所以設計成一步一步走，不需要反應神經。",
     "en": "The arrow keys are swallowed only while the snake is moving; when paused, ready or over they reach other programs as usual. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about every 0.55 s, so the snake moves in calm steps rather than needing quick reflexes."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/snake/1.0.0/app.py",
-   "sha256": "3a782365b7772eafc0178fd1d37c1ed4a0ca6555133fa9c704d96c6c5a95dc89",
-   "size": 46511,
+   "file": "apps/snake/1.1.0/app.py",
+   "sha256": "26a9d9a77b97a62f1135fa751070d4556742c8da2b981896c67db7e52d53d093",
+   "size": 52189,
    "shots": [
-    "apps/snake/1.0.0/shot1.png",
-    "apps/snake/1.0.0/shot2.png",
-    "apps/snake/1.0.0/shot3.png"
+    "apps/snake/1.1.0/shot1.png",
+    "apps/snake/1.1.0/shot2.png",
+    "apps/snake/1.1.0/shot3.png"
    ]
   },
   {
@@ -2038,28 +2556,56 @@
     "en": "TAIEX, 0050 and ASUS 2357 live prices with K-line"
    },
    "intro": {
-    "zh": "直接在鍵盤螢幕看台股。顯示成交價、漲跌幅、買賣價（ASK / BID）、成交量，以及 15 分鐘 K 線圖。台股慣例：紅漲綠跌。資料來自證交所即時報價與 Yahoo Finance，只會送出股票代號。僅供參考，不是投資建議。"
+    "zh": "直接在鍵盤螢幕看台股。顯示成交價、漲跌與漲跌幅、委賣價／委買價（ASK / BID）、成交量（張），以及 15 分鐘 K 線圖（虛線是昨收價，最新一根跟著即時價格）。台股慣例：紅漲綠跌。按一下 INS 切換 0050 → 華碩 2357 → 加權指數，選擇會被記住。資料來自證交所即時報價與 Yahoo Finance，只會送出股票代號。僅供參考，不是投資建議。",
+    "en": "Taiwan stocks on the keyboard screen: price, change, best ask / bid, volume in lots and a 15-minute K-line chart (the dotted line is the previous close; the newest candle follows the live price). Taiwan colours: red up, green down. Tap INS to switch 0050 -> ASUS 2357 -> TAIEX; the choice is remembered. Data from the TWSE real-time feed and Yahoo Finance; only the ticker symbol is sent. Informational only, not investment advice."
    },
    "keys": [
     [
-     "F12",
-     "切換 0050 → 華碩 2357 → 加權指數"
+     "INS",
+     "下一檔（0050 → 華碩 2357 → 加權指數）"
     ],
     [
-     "Ctrl+Alt+Q",
+     "INS+→／INS+←",
+     "下一檔／上一檔"
+    ],
+    [
+     "INS+Backspace",
+     "回到 0050"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "下一檔（備用）"
+    ],
+    [
+     "F10",
+     "上一檔（備用）"
+    ],
+    [
+     "F11",
+     "回到 0050（備用）"
+    ],
+    [
+     "F12",
      "離開"
     ]
    ],
    "notes": {
-    "zh": "執行時 F12 會被程式攔截，不會打進其他視窗。"
+    "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12（舊版用 F12 切換，現在 F12 是離開）。開盤時間每 5 秒向證交所取一次報價、每 60 秒向 Yahoo 取 K 線；收盤後放慢到每分鐘與每 10 分鐘。證交所沒回應時改用 Yahoo 的價格（畫面左下顯示 YAHOO，沒有委買委賣）。Yahoo Finance 不是官方服務，沒有任何保證。國定假日無法判斷，休市日仍會以收盤後的速度更新。不構成投資建議。",
+    "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed (the first version switched with F12, which now quits). While the market is open the TWSE quote is fetched every 5 s and the Yahoo candles every 60 s; when it is shut, every minute and every 10 minutes. When TWSE does not answer, Yahoo's price is shown (YAHOO bottom left, no bid / ask). Yahoo Finance is unofficial and comes without any guarantee. Holidays are not known, so on those days it refreshes at the after-hours pace. Not investment advice."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": true,
-   "file": "apps/stock/1.0.0/app.py",
-   "sha256": "a4342a5af110fabd07bda2373b71a471e91e953b9362acf7ab482eb05ae0bf9e",
-   "size": 15142,
+   "file": "apps/stock/2.0.0/app.py",
+   "sha256": "1d909f892573d5ca56f2cfd3c3c0ada7f6bb3bf1830b73bcbf426ca9c4fd2ebd",
+   "size": 60187,
    "shots": [
-    "apps/stock/1.0.0/shot1.png"
+    "apps/stock/2.0.0/shot1.png",
+    "apps/stock/2.0.0/shot2.png",
+    "apps/stock/2.0.0/shot3.png"
    ]
   },
   {
@@ -2079,6 +2625,34 @@
    },
    "keys": [
     [
+     "INS",
+     "暫停選單：把方向鍵和數字鍵還給其他程式；選單中再按一次回到遊戲"
+    ],
+    [
+     "INS＋Enter",
+     "檢查衝突（選單中：切換難度）"
+    ],
+    [
+     "INS＋Backspace",
+     "清除格子"
+    ],
+    [
+     "INS＋0–9",
+     "填入數字（數字鍵或九宮格鍵盤）"
+    ],
+    [
+     "INS＋N",
+     "新題目（打開選單，再按 F11 開始）"
+    ],
+    [
+     "INS＋方向鍵",
+     "移動游標"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "方向鍵",
      "移動游標"
     ],
@@ -2092,34 +2666,34 @@
     ],
     [
      "F9",
-     "暫停選單：把方向鍵和數字鍵還給其他程式；選單中再按一次回到遊戲"
+     "備用：暫停選單：把方向鍵和數字鍵還給其他程式；選單中再按一次回到遊戲"
     ],
     [
      "F10",
-     "檢查衝突（選單中：切換難度）"
+     "備用：檢查衝突（選單中：切換難度）"
     ],
     [
      "F11",
-     "新題目（打開選單，再按 F11 開始）"
+     "備用：新題目（打開選單，再按 F11 開始）"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只有在解題中才會攔截方向鍵、數字鍵、九宮格數字和 Backspace；暫停選單、解完之後這些鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。暫停時計時會停止。題庫由回溯法產生器製作，全部經過程式驗證只有唯一解。",
     "en": "Arrows, digits (also on the number pad) and Backspace are swallowed only while a puzzle is being played; in the pause menu and after solving they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The clock stops while paused. The puzzles were made by a backtracking generator and each is verified to have exactly one solution."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/sudoku/1.0.0/app.py",
-   "sha256": "47dd1d0f32058d5a8b28712af424c53b975717f6db84eeca501502e1cd7eb398",
-   "size": 53300,
+   "file": "apps/sudoku/1.1.0/app.py",
+   "sha256": "3cba956c53bccf3addc5155b01a251a11cce9596c2451052e9fec392e256af87",
+   "size": 59528,
    "shots": [
-    "apps/sudoku/1.0.0/shot1.png",
-    "apps/sudoku/1.0.0/shot2.png",
-    "apps/sudoku/1.0.0/shot3.png"
+    "apps/sudoku/1.1.0/shot1.png",
+    "apps/sudoku/1.1.0/shot2.png",
+    "apps/sudoku/1.1.0/shot3.png"
    ]
   },
   {
@@ -2139,27 +2713,35 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1",
      "切換總覽／大字 CPU"
     ],
     [
-     "F12",
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：切換總覽／大字 CPU"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。沒有溫度和風扇轉速：Windows 在不另外安裝驅動的情況下不提供這些數值。CPU 百分比在某些處理器上會比工作管理員略低。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. No temperatures or fan speeds: Windows does not offer those without extra drivers. On some processors the CPU percentage reads slightly lower than Task Manager."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": false,
-   "file": "apps/sysmon/1.1.0/app.py",
-   "sha256": "ba42fc834f39daa677b43cc5146edc91904901f0aa53029d961ab2389c7c03f3",
-   "size": 43836,
+   "file": "apps/sysmon/1.2.0/app.py",
+   "sha256": "540dfd6359665260ecb78fecdfd2a19a49cc2b2161ef7d7d8b220df082f69c24",
+   "size": 49423,
    "shots": [
-    "apps/sysmon/1.1.0/shot1.png",
-    "apps/sysmon/1.1.0/shot2.png",
-    "apps/sysmon/1.1.0/shot3.png"
+    "apps/sysmon/1.2.0/shot1.png",
+    "apps/sysmon/1.2.0/shot2.png",
+    "apps/sysmon/1.2.0/shot3.png"
    ]
   },
   {
@@ -2179,35 +2761,51 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1",
      "開始／暫停"
     ],
     [
-     "F10",
+     "INS＋Enter／INS＋2／INS＋↑",
      "碼錶：記錄分段；計時器：加 1 分鐘（可按住）"
     ],
     [
-     "F11",
+     "INS＋Backspace／INS＋3",
      "重設；已重設時切換碼錶／計時器"
     ],
     [
-     "F12",
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：開始／暫停"
+    ],
+    [
+     "F10",
+     "備用：碼錶：記錄分段；計時器：加 1 分鐘（可按住）"
+    ],
+    [
+     "F11",
+     "備用：重設；已重設時切換碼錶／計時器"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. The beep comes from the PC's speakers."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": false,
-   "file": "apps/timer/1.1.0/app.py",
-   "sha256": "83b77e678ed654e228e090d8210e655d92480338b1f09e1ca64df64e0cc6c92c",
-   "size": 39708,
+   "file": "apps/timer/1.2.0/app.py",
+   "sha256": "3daf9728d3382f87e8515326e23ca034c04d4d8c312e0bed0cd25451803277c9",
+   "size": 45464,
    "shots": [
-    "apps/timer/1.1.0/shot1.png",
-    "apps/timer/1.1.0/shot2.png",
-    "apps/timer/1.1.0/shot3.png"
+    "apps/timer/1.2.0/shot1.png",
+    "apps/timer/1.2.0/shot2.png",
+    "apps/timer/1.2.0/shot3.png"
    ]
   },
   {
@@ -2227,16 +2825,32 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1／INS＋↓",
      "下一個項目（最後是「+ NEW」）"
     ],
     [
-     "F10",
+     "INS＋Enter／INS＋2",
      "完成／取消完成；在「+ NEW」上：開始輸入新項目"
     ],
     [
-     "F11",
+     "INS＋Backspace／INS＋3",
      "刪除（連按兩下）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個項目（最後是「+ NEW」）"
+    ],
+    [
+     "F10",
+     "備用：完成／取消完成；在「+ NEW」上：開始輸入新項目"
+    ],
+    [
+     "F11",
+     "備用：刪除（連按兩下）"
     ],
     [
      "A–Z、0–9、空白、- . ,",
@@ -2256,22 +2870,22 @@
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "平常只攔截 F9–F12，打字完全不受影響。只有在「輸入新項目」時才會攔截字母、數字、空白、Backspace、Enter 和 Esc；按 Enter 或 Esc 就結束輸入，一分鐘沒有按鍵也會自動結束。清單存在 App 資料夾裡的 todo.txt：一行一項，已完成的項目前面加「x 」。可以用任何文字編輯器修改，幾秒內就會更新到螢幕上。螢幕只能顯示英文大寫字母、數字和部分符號，中文等其他字元不會顯示。",
     "en": "Normally only F9-F12 are swallowed and typing is untouched. Only while you type a new item are letters, digits, space, Backspace, Enter and Esc swallowed; Enter or Esc ends it, and it also ends by itself after a minute without a key. The list is todo.txt in the app's data folder: one item per line, \"x \" in front of an item that is done. Edit it with any text editor and the screen follows within seconds. The screen shows upper-case letters, digits and a few symbols only; other characters are skipped."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/todo/1.0.0/app.py",
-   "sha256": "7c8aaa6d5f4cb3c79045670c047322d607b9e4c7430ae13d4d67a423639f80bc",
-   "size": 45315,
+   "file": "apps/todo/1.1.0/app.py",
+   "sha256": "97ddde1ccd93f0e89b4619ae146dda4f24b8cf2732aab9e5fd0f4d4c9a344e09",
+   "size": 51020,
    "shots": [
-    "apps/todo/1.0.0/shot1.png",
-    "apps/todo/1.0.0/shot2.png",
-    "apps/todo/1.0.0/shot3.png"
+    "apps/todo/1.1.0/shot1.png",
+    "apps/todo/1.1.0/shot2.png",
+    "apps/todo/1.1.0/shot3.png"
    ]
   },
   {
@@ -2286,34 +2900,60 @@
     "en": "Type the word before the bar runs out"
    },
    "intro": {
-    "zh": "鍵盤螢幕出現一個英文單字，在時間條跑完之前打完它。沒有「遊戲結束」，超時就跳過下一個。即時顯示分數、KPS（每秒按鍵數）、最高 KPS 和準確率。"
+    "zh": "鍵盤螢幕出現一個英文單字，在時間條跑完之前打完它。沒有「遊戲結束」，超時就跳過下一個。即時顯示分數、KPS（每秒按鍵數）、本回合最高 KPS 和準確率，歷來最高 KPS 會存檔。按 INS 開始，再按一次暫停，暫停時鍵盤完全還給其他程式。",
+    "en": "A word appears on the keyboard screen: type it before the time bar runs out. There is no game over; a word that runs out of time is skipped. Score, KPS (keys per second), the round's best KPS and accuracy are shown live, and your best KPS ever is saved. INS starts a round and pauses it; while paused the keyboard belongs to other programs again."
    },
    "keys": [
     [
+     "INS",
+     "開始／暫停／繼續"
+    ],
+    [
+     "INS＋Enter 或 INS＋2",
+     "新的一回合（分數與 KPS 歸零）"
+    ],
+    [
+     "INS＋1",
+     "開始／暫停／繼續"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "A–Z",
-     "打單字"
+     "回合進行中：打單字"
     ],
     [
      "Space",
-     "開始 / 重置分數與 KPS"
+     "回合進行中：新的一回合"
     ],
     [
      "Esc",
-     "離開"
+     "回合進行中：離開"
+    ],
+    [
+     "F9 / F10",
+     "備用：開始或暫停／新的一回合"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
-    "zh": "執行時字母鍵會被攔截，不會打進其他視窗；Ctrl / Alt 組合鍵照常運作。"
+    "zh": "只有回合進行中才會攔截 A–Z、Space 和 Esc，不會打進其他視窗；開始前、暫停時，或 30 秒沒有按鍵自動暫停後，所有按鍵照常打字。開始改用 INS（原本是 Space）。Ctrl / Alt 組合鍵照常運作；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。螢幕更新約慢半秒，每個單字的時限已包含這段延遲。",
+    "en": "A-Z, Space and Esc are swallowed only while a round runs; before the start, while paused, or after 30 seconds without a key (it pauses itself) every key types as usual. A round now starts with INS (it used to be Space). Ctrl / Alt shortcuts always work, and Ctrl, Shift or Alt+INS (copy, paste) are left alone. The screen lags about half a second, which every word's time limit includes."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": false,
-   "file": "apps/typing/1.0.0/app.py",
-   "sha256": "7d670576866705e3058b3fc38127d7a9636a6dab0f82b5b6e11b1db34b63043a",
-   "size": 16157,
+   "file": "apps/typing/2.0.0/app.py",
+   "sha256": "4ae75d085543dd777cc2070cd4a5536b24e83abb6d8b40c31436bffc9d8a7620",
+   "size": 52298,
    "shots": [
-    "apps/typing/1.0.0/shot1.png",
-    "apps/typing/1.0.0/shot2.png",
-    "apps/typing/1.0.0/shot3.png"
+    "apps/typing/2.0.0/shot1.png",
+    "apps/typing/2.0.0/shot2.png",
+    "apps/typing/2.0.0/shot3.png"
    ]
   },
   {
@@ -2324,28 +2964,60 @@
    },
    "category": "weather",
    "tagline": {
-    "zh": "台北未來 7 天：氣溫、天氣圖示、降雨機率",
-    "en": "7-day forecast for Taipei"
+    "zh": "台北（及台灣各縣市）未來 7 天：氣溫、天氣圖示、降雨機率",
+    "en": "7-day forecast for Taipei and other Taiwan cities"
    },
    "intro": {
-    "zh": "每一天一欄，今天排在最左邊：星期、天氣圖示、最高與最低溫（攝氏）和降雨機率。上方顯示城市、目前氣溫和最後更新時間。資料來自 Open-Meteo（免金鑰，只送出城市座標），每 10 分鐘更新。"
+    "zh": "每一天一欄，今天排在最左邊並以卡片標示：星期、天氣圖示、最高與最低溫（攝氏）和降雨機率。上方顯示城市、目前氣溫和資料時間。預設台北，按一下 INS 可依序切換 16 個台灣縣市，選擇會被記住。資料來自 Open-Meteo（免金鑰，只送出城市座標），每 10 分鐘更新；斷線時保留上一次的資料並標示 OLD。",
+    "en": "One column per day, today first on a card: weekday, weather icon, high and low temperature (Celsius) and chance of rain. The top line shows the city, the current temperature and the time of the data. Taipei by default; tap INS to step through 16 Taiwan cities, and the choice is remembered. Data from Open-Meteo (no key; only the city's coordinates are sent), refreshed every 10 minutes; when offline the last data stays and is marked OLD."
    },
    "keys": [
     [
-     "Ctrl+Alt+Q",
+     "INS",
+     "下一個城市"
+    ],
+    [
+     "INS+→／INS+←",
+     "下一個／上一個城市"
+    ],
+    [
+     "INS+Backspace",
+     "回到台北"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "下一個城市（備用）"
+    ],
+    [
+     "F10",
+     "上一個城市（備用）"
+    ],
+    [
+     "F11",
+     "回到台北（備用）"
+    ],
+    [
+     "F12",
      "離開"
     ]
    ],
    "notes": {
-    "zh": "預設台北。啟動時可用 --city、--lat、--lon 改城市。不會攔截任何按鍵。"
+    "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。畫面文字為英文（城市名稱為英文拼音）。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標）。舊版的 --city/--lat/--lon 參數已由城市清單取代，因為商店啟動程式時不帶參數。",
+    "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. Screen text is in English. Weather data by Open-Meteo.com (free, no key; only coordinates are sent). The old --city/--lat/--lon options are replaced by the city list, because the store starts apps without arguments."
    },
-   "version": "1.0.0",
+   "version": "2.0.0",
    "network": true,
-   "file": "apps/weather/1.0.0/app.py",
-   "sha256": "146bc5e2a6e2adbec4cf050419181681680d1e506f57c9a975b1a7850676ab31",
-   "size": 11987,
+   "file": "apps/weather/2.0.0/app.py",
+   "sha256": "c215849f901ac8bf8abc3ce0bc68ed7fd795ad90a3818e6c68641f919367fb0b",
+   "size": 52073,
    "shots": [
-    "apps/weather/1.0.0/shot1.png"
+    "apps/weather/2.0.0/shot1.png",
+    "apps/weather/2.0.0/shot2.png",
+    "apps/weather/2.0.0/shot3.png"
    ]
   },
   {
@@ -2365,35 +3037,51 @@
    },
    "keys": [
     [
-     "F9",
+     "INS／INS＋1",
      "切換 NOW／WEEK"
     ],
     [
-     "F10",
+     "INS＋Enter／INS＋2",
      "攝氏／華氏"
     ],
     [
-     "F11",
+     "INS＋3／INS＋→",
      "下一個地點（AUTO 自動，之後是內建城市）"
     ],
     [
-     "F12",
+     "INS＋Esc",
      "離開"
+    ],
+    [
+     "F9",
+     "備用：切換 NOW／WEEK"
+    ],
+    [
+     "F10",
+     "備用：攝氏／華氏"
+    ],
+    [
+     "F11",
+     "備用：下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "F12",
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標）。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Weather data by Open-Meteo.com (free, no key; only coordinates are sent). Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": true,
-   "file": "apps/weathernow/1.1.0/app.py",
-   "sha256": "fb762ec004fe76ad69d4e3d2b97d319925404cec7e6f25879e1eb5c227910bc3",
-   "size": 49153,
+   "file": "apps/weathernow/1.2.0/app.py",
+   "sha256": "f699b738bbac10b06865e3d5b44cc4e1689968abdc2128dfde1a04a646ee4901",
+   "size": 54841,
    "shots": [
-    "apps/weathernow/1.1.0/shot1.png",
-    "apps/weathernow/1.1.0/shot2.png",
-    "apps/weathernow/1.1.0/shot3.png"
+    "apps/weathernow/1.2.0/shot1.png",
+    "apps/weathernow/1.2.0/shot2.png",
+    "apps/weathernow/1.2.0/shot3.png"
    ]
   },
   {
@@ -2413,6 +3101,18 @@
    },
    "keys": [
     [
+     "INS／INS＋2",
+     "暫停：把字母鍵還給其他程式，再按一次繼續"
+    ],
+    [
+     "INS＋Enter／INS＋1",
+     "開始新的練習題（每日題完成後）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
      "A–Z",
      "輸入字母"
     ],
@@ -2426,30 +3126,30 @@
     ],
     [
      "F9",
-     "開始新的練習題（每日題完成後）"
+     "備用：開始新的練習題（每日題完成後）"
     ],
     [
      "F10",
-     "暫停：把字母鍵還給其他程式，再按一次繼續"
+     "備用：暫停：把字母鍵還給其他程式，再按一次繼續"
     ],
     [
      "F12",
-     "離開"
+     "備用：離開"
     ]
    ],
    "notes": {
     "zh": "執行時 A–Z、Enter、Backspace 會被攔截，其他程式收不到；要打字請按 F10 暫停或 F12 離開。和 Ctrl、Alt 一起按的組合鍵不會被攔截。只接受英文單字，不檢查拼字。",
     "en": "While it runs, A-Z, Enter and Backspace are swallowed and do not reach other programs; press F10 to pause or F12 to quit when you need to type. Keys pressed with Ctrl or Alt are never swallowed. Guesses are not spell-checked."
    },
-   "version": "1.1.0",
+   "version": "1.2.0",
    "network": false,
-   "file": "apps/wordlock/1.1.0/app.py",
-   "sha256": "6aa93d870e329172aaa10ec944ac7080ce13da1fa92dc2287d576ba195774d64",
-   "size": 47188,
+   "file": "apps/wordlock/1.2.0/app.py",
+   "sha256": "f779466e8882ff04994c3b510d816aabaf30db845b7b716de9befeb36eec0d8e",
+   "size": 52812,
    "shots": [
-    "apps/wordlock/1.1.0/shot1.png",
-    "apps/wordlock/1.1.0/shot2.png",
-    "apps/wordlock/1.1.0/shot3.png"
+    "apps/wordlock/1.2.0/shot1.png",
+    "apps/wordlock/1.2.0/shot2.png",
+    "apps/wordlock/1.2.0/shot3.png"
    ]
   }
  ]

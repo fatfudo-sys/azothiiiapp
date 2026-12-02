@@ -51,7 +51,7 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），約在歐洲中部時間 16:00 更新。連不上時改用 open.er-api.com 的最新匯率（Rates By Exchange Rate API），此時沒有漲跌與走勢。歐洲央行的資料不含新台幣。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated around 16:00 CET. If that cannot be reached, the latest rates come from open.er-api.com (Rates By Exchange Rate API), without change or history."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": true,
   "preview": {
     "mode": "dir",

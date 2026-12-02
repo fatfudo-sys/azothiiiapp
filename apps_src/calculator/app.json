@@ -63,7 +63,7 @@
     "zh": "平常只攔截 F9 和 F12，打字完全不受影響。按 F9 進入輸入後，數字、運算符號、小數點、Enter、Backspace 和 Esc 會被攔截，其他程式收不到；再按 F9、在空白時按 Esc，或兩分鐘沒有按鍵，就會自動把按鍵還回去。百分比的規則和一般計算機相同：50% 是 0.5，200 + 10% 是 220。結果以 10 位有效數字顯示。最近兩筆結果會存檔。",
     "en": "Normally only F9 and F12 are swallowed and typing is untouched. After F9, digits, operators, the decimal point, Enter, Backspace and Esc are swallowed until you press F9 again, press Esc on an empty display, or leave it for two minutes. Percent works like a pocket calculator: 50% is 0.5 and 200 + 10% is 220. Results show 10 significant digits. The last two results are saved."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

@@ -51,7 +51,7 @@
     "zh": "只使用 F9–F11（F12 離開），不攔截任何字母、數字或方向鍵，所以玩的時候打字完全不受影響。離線收益依上次存檔時間計算，最多 8 小時；電腦時間被調回去時不會給收益。進度約每 30 秒以及每次購買時存檔。",
     "en": "Only F9-F11 are used (F12 quits): no letters, digits or arrows are swallowed, so typing elsewhere is never blocked. Offline earnings are worked out from the last save time and capped at 8 hours; a clock set backwards earns nothing. Progress is saved about every 30 seconds and on every purchase."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

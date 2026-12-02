@@ -59,7 +59,7 @@
     "zh": "只有蛇在移動時才攔截方向鍵；暫停、準備中或遊戲結束時方向鍵會照常送到其他程式。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每 0.55 秒更新一次，所以設計成一步一步走，不需要反應神經。",
     "en": "The arrow keys are swallowed only while the snake is moving; when paused, ready or over they reach other programs as usual. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about every 0.55 s, so the snake moves in calm steps rather than needing quick reflexes."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

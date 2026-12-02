@@ -59,7 +59,7 @@
     "zh": "只有在玩關卡時才會攔截方向鍵；暫停／選關選單和過關畫面中方向鍵會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。關卡是本程式原創（由反向推箱產生器做出再挑選），每一關都經內建求解器驗證可以解開。",
     "en": "The arrows are swallowed only while a level is being played; in the pause / level menu and after clearing a level they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The levels are original (made with a reverse-play generator and hand-picked), and the built-in solver proves every one solvable."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

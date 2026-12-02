@@ -264,13 +264,13 @@ def render(s):
     if s["typing"]:
         footer(cv, "ENTER OK  ESC CANCEL")
     elif s["hint"]:
-        footer(cv, "INS+< > CUR  INS+\u25b2 SWAP")
+        footer(cv, "INS+< >  INS+UP SWAP")
     else:
         if s["wait"]:
             draw_smooth(cv, "ECB RATES", L, 77, 7, GRAY2)
         else:                                               # where the rates come from, and their date
             draw_smooth(cv, s["src"] + " " + s["date"], L, 77, 7, SYS_ORANGE if s["old"] else GRAY2)
-        rsmooth(cv, "INS AMOUNT", R, 77, 7, GRAY2)
+        rsmooth(cv, "INS TYPE", R, 77, 7, GRAY2)
     return cv
 
 SAMPLE = {"amount": 1.0, "base": "EUR", "date": "2026-12-01",

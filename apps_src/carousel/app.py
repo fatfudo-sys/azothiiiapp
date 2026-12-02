@@ -494,6 +494,8 @@ def _page_clock():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+DOWN": "F11"}
 
     # display name, Windows time-zone id, standard UTC offset (minutes), daylight-saving rule used by the built-in fallback
     CITIES = [
@@ -676,7 +678,7 @@ def _page_clock():
         cv = Canvas()
         if s["layout"] == 0:                                      # WORLD: date, time, two cities
             if s["hint"]:
-                header(cv, "F9 VIEW", LABEL2, "F10/F11 CITY")
+                header(cv, "INS VIEW", LABEL2, "INS+> CITY")
             else:
                 header(cv, "%s %d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), ACCENT, "W%02d" % s["week"])
             big_time(cv, s, 14, (30, 28, 26))
@@ -695,7 +697,7 @@ def _page_clock():
         else:                                                     # BIG: time and the full date
             big_time(cv, s, 6, (32, 30, 28, 26))
             if s["hint"]:
-                csmooth(cv, "F9 VIEW  F10 12/24H", 48, 7, LABEL2, 0.15)
+                csmooth(cv, "INS VIEW  INS+> 12/24H", 48, 7, LABEL2, 0.15)
             else:
                 csmooth(cv, DAYS[s["wd"]], 45, 12, ACCENT, 0.17)
             csmooth(cv, "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"]), 63, 8, LABEL2, 0.14)
@@ -777,6 +779,8 @@ def _page_calendar():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F9", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     MONTHS = ("JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER",
               "NOVEMBER", "DECEMBER")
     COL = 17                       # 7 columns x 17 px = the 119 px safe area
@@ -818,7 +822,7 @@ def _page_calendar():
 
     ACCENT = SYS_RED
     WEEKEND = tuple((v * 2 + 255) // 3 for v in ACCENT)             # the accent, softened: Saturdays and Sundays
-    HINT = "F9<  F10>  F11 TODAY"
+    HINT = "INS+< >  INS+3 TODAY"
     TOP, ROW = 22, 10                                              # first row of day numbers, row height
 
     def _centred(cv, txt, x, y, size, color, weight=0.15):
@@ -915,6 +919,8 @@ def _page_weathernow():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F11", "INS+ENTER": "F10", "INS+BACKSPACE": None}
     POLL_S, GEO_MAX_AGE = 900, 7 * 86400
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
@@ -1084,7 +1090,7 @@ def _page_weathernow():
             return cv
         if s["page"] == 0:                                         # NOW
             if s["hint"]:
-                header(cv, "F9 WEEK", LABEL2, "F10 C/F  F11 CITY")
+                header(cv, "INS WEEK", LABEL2, "INS+> CITY")
             else:
                 header(cv, s["name"][:13], SYS_CYAN, "OLD" if s["old"] else s["at"],
                        SYS_ORANGE if s["old"] or s["err"] else LABEL2)
@@ -1111,7 +1117,7 @@ def _page_weathernow():
                 if pop >= 30:
                     csmooth(cv, str(pop), 60, 7, SYS_CYAN, 0.15, x)
             if s["hint"]:
-                footer(cv, "F9 NOW  F10 C/F  F11 CITY")
+                footer(cv, "INS NOW  INS+ENTER C/F")
             else:
                 draw_smooth(cv, s["name"][:13], L, 75, 8, SYS_CYAN, 0.17)
                 rsmooth(cv, "\u00b0" + s["unit"], R, 75, 8, LABEL2, 0.15)
@@ -1187,6 +1193,8 @@ def _page_sysmon():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9"}
     HISTORY = 58                                                 # CPU samples kept: one per second, drawn 2 px wide
 
     # fixed-width types, so the layouts are the same wherever this file is checked
@@ -1341,7 +1349,7 @@ def _page_sysmon():
                 draw_smooth(cv, name, L + 64, y, 7, col, 0.17)
                 draw_smooth(cv, "--" if v is None else "%d%%" % v, L + 64, y + 9, 10, LABEL if v is not None else GRAY2, 0.16)
             if s["hint"]:
-                draw_smooth(cv, "F9 BIG CPU", L, 67, 7, LABEL2, 0.15)
+                draw_smooth(cv, "INS BIG CPU", L, 67, 7, LABEL2, 0.15)
             else:
                 draw_smooth(cv, "UP " + (s["up"] or "--"), L, 67, 7, LABEL2, 0.15)
                 if s["bat"] is not None:
@@ -1350,7 +1358,7 @@ def _page_sysmon():
                             SYS_RED if low else LABEL2, 0.15)
             history(cv, s["hist"], 77, 9)
         else:                                                      # one big ring for the CPU
-            header(cv, "CPU", CPU_C, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
+            header(cv, "CPU", CPU_C, "INS OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
             col = GRAY2 if s["cpu"] is None else load_col(s["cpu"])
             cv.ring(CX, 43, 27, 6, dim(col) if s["cpu"] is not None else GRAY5)
             if s["cpu"]:
@@ -1434,6 +1442,8 @@ def _page_timer():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79,)
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+ENTER": "F10", "INS+UP": "F10", "INS+BACKSPACE": "F11"}
 
     class App:
         def __init__(self, clock=time.monotonic, persist=True):
@@ -1525,14 +1535,15 @@ def _page_timer():
                 cv.rrect(X0 + 1, y, X1 - X0 - 1, 14, 5, GRAY6)
                 draw_smooth(cv, "LAP %d" % (n + i + 1), L + 3, y + 3, 8, LABEL2, 0.15)
                 rsmooth(cv, fmt(lap), R - 3, y + 2, 9, LABEL, 0.16)
-            hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP  F10 LAP" if s["running"] else "F9 GO  F11 RESET"
+            hint = "INS GO  INS+BKSP MODE" if s["ready"] else "INS STOP  INS+UP LAP" if s["running"] else \
+                "INS GO  INS+BKSP RESET"
         else:
             big_time(cv, "+" + t if s.get("done") else t, 12, 34, fg, sub)
             bar(cv, L, 50, R - L + 1, 6, s["frac"], col, BLACK if s["flash"] else tuple(v // 5 for v in col))
             draw_smooth(cv, "OF " + fmt(s["total"]), L, 61, 8, sub, 0.15)
             rsmooth(cv, "%d%%" % int(s["frac"] * 100), R, 61, 8, sub, 0.15)
-            hint = "F9 GO  F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
-                "F9 STOP  F10 +1 MIN" if s["running"] else "F9 GO  F11 RESET"
+            hint = "INS GO  INS+UP +1 MIN" if s["ready"] else "INS+BKSP RESET" if s.get("done") else \
+                "INS STOP  INS+UP +1 MIN" if s["running"] else "INS GO  INS+BKSP RESET"
         footer(cv, hint, sub if s["flash"] else GRAY2 if s["running"] else GRAY1)
         return cv
 
@@ -1596,6 +1607,9 @@ def _page_countdown():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79, 0x7A)
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F11", "INS+UP": "F10", "INS+DOWN": "F11", "INS+ENTER": "F9",
+                "INS+BACKSPACE": None}
     LABELS = ("EVENT", "NEW YEAR", "BIRTHDAY", "HOLIDAY", "TRIP", "DEADLINE", "LAUNCH", "EXAM", "WEDDING", "PARTY",
               "PAYDAY", "GAME DAY", "MOVE", "MEETING", "CONCERT", "WEEKEND", "RELEASE", "VISIT")
     FIELDS = ("", "LABEL", "YEAR", "MONTH", "DAY", "HOUR", "MINUTE")
@@ -1703,7 +1717,7 @@ def _page_countdown():
             field(cv, "%02d" % s["hh"], x, 54, 54, c == 5)
             field(cv, "%02d" % s["mi"], x + 63, 54, 54, c == 6)
             cv.dot(CX + 0.5, 60, 1.2, LABEL2); cv.dot(CX + 0.5, 65, 1.2, LABEL2)
-            footer(cv, "F9 NEXT  F10 +  F11 -")
+            footer(cv, "INS+1 NEXT  INS+UP/DN")
             return cv
         fg, sub = LABEL, LABEL2
         acc = PAST if s["past"] and not s["due"] else ACCENT       # the alert keeps the page's colour while it lasts
@@ -1723,7 +1737,7 @@ def _page_countdown():
             pair = smooth_width("00", size, 0.17)                  # each unit sits under its two digits
             for name, cx in zip(s["unit"].split("  "), (x + pair / 2.0, x + smooth_width(s["big"], size, 0.17) - pair / 2.0)):
                 csmooth(cv, name, 56, 8, acc, 0.17, cx)
-        footer(cv, "F9 SET  F10/F11 NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
+        footer(cv, "INS+1 SET  INS NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
         return cv
 
     def previews():
@@ -1787,6 +1801,8 @@ def _page_crypto():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     COINS = [("BTC", "bitcoin"), ("ETH", "ethereum"), ("SOL", "solana"), ("XRP", "ripple"), ("BNB", "binancecoin"),
              ("DOGE", "dogecoin"), ("ADA", "cardano"), ("TRX", "tron"), ("LTC", "litecoin"), ("DOT", "polkadot")]
     FIATS = ("usd", "eur", "gbp", "jpy")
@@ -1878,7 +1894,7 @@ def _page_crypto():
             return self.view(data, at, err, time.time())
 
     ACCENT = SYS_ORANGE
-    HINT = "F9/F10 COIN  F11 CUR"
+    HINT = "INS+< > COIN  INS+3 CUR"
 
     def trend(chg, unknown):
         """Green for up, red for down, the given gray when the change is not known."""
@@ -2018,6 +2034,8 @@ def _page_market():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     SYMBOLS = [("S&P 500", "^GSPC"), ("NASDAQ", "^IXIC"), ("DOW", "^DJI"), ("NIKKEI", "^N225"), ("FTSE 100", "^FTSE"),
                ("DAX", "^GDAXI"), ("HANG SENG", "^HSI"), ("AAPL", "AAPL"), ("MSFT", "MSFT"), ("NVDA", "NVDA"),
                ("GOOGL", "GOOGL"), ("AMZN", "AMZN"), ("META", "META"), ("TSLA", "TSLA"), ("GOLD", "GC=F"),
@@ -2213,11 +2231,11 @@ def _page_market():
                 size = fit_size(pct(chg), R - L - 9 - smooth_width(name, 8, weight), (8, 7), 0.16)
                 rsmooth(cv, pct(chg), R - 3, y + 10 - size, size, trend(chg, GRAY2), 0.16)
             if s["hint"]:
-                footer(cv, "F9/F10 MOVE  F11 ONE")
+                footer(cv, "INS+< > MOVE  INS+3 ONE")
             else:
                 page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
             return cv
-        hint = "F9/F10 NEXT  F11 LIST"
+        hint = "INS+< > NEXT  INS+3 LIST"
         header(cv, s["name"], ACCENT)
         if s["wait"]:
             waiting(cv, s["err"], "YAHOO FINANCE", hint)
@@ -2312,6 +2330,8 @@ def _page_fx():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+UP": "F9", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     BASES = ("USD", "EUR", "GBP", "JPY", "CNY", "AUD", "CAD", "CHF")
     QUOTES = ("EUR", "USD", "GBP", "JPY", "CNY", "AUD", "CAD", "CHF", "HKD", "SGD", "KRW", "INR", "MXN", "BRL", "SEK", "NZD")
     ROWS, POLL_S, DAYS_BACK = 5, 3600, 40
@@ -2470,10 +2490,10 @@ def _page_fx():
         cv = Canvas()
         if s["wait"]:
             header(cv, "1 %s =" % s["base"], ACCENT)
-            waiting(cv, s["err"], "ECB RATES", "F9 BASE  F10 PAGE")
+            waiting(cv, s["err"], "ECB RATES", "INS+1 BASE  INS PAGE")
             return cv
         # while the key hint shows, its first part takes the place of the date
-        right, right_col = ("F9 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
+        right, right_col = ("INS+1 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
         if s["chart"]:                                             # one pair: rate, change since the day before, chart
             header(cv, s["pair"], ACCENT, right, right_col)
             big_number(cv, s["rate"])
@@ -2483,7 +2503,7 @@ def _page_fx():
             else:
                 csmooth(cv, "NO HISTORY", 59, 7, GRAY2)
             if s["hint"]:
-                footer(cv, "F10 PAGE  F11 NEXT")
+                footer(cv, "INS PAGE  INS+3 NEXT")
             else:
                 draw_smooth(cv, s["src"], L, 77, 7, GRAY2)
                 if s["days"] >= 2:
@@ -2500,7 +2520,7 @@ def _page_fx():
             size = fit_size(rate, xr - L - 6 - smooth_width(q, 8, 0.16), (8, 7), 0.16)
             rsmooth(cv, rate, xr, y + 10 - size, size, LABEL, 0.16)
         if s["hint"]:
-            footer(cv, "F10 PAGE  F11 CHART")
+            footer(cv, "INS PAGE  INS+3 CHART")
         else:
             draw_smooth(cv, s["src"] + " %CHG" if s["src"] == "ECB" else s["src"], L, 77, 7, GRAY2)
             page_dots(cv, s["page"], s["pages"], R - 1.5 - 6 * (s["pages"] - 1), 80.5)
@@ -20591,16 +20611,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

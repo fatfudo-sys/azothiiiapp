@@ -59,7 +59,7 @@
     "zh": "遊戲進行中會攔截方向鍵，其他程式收不到；按 F9 暫停即可正常使用方向鍵，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。Enter 和字母鍵完全不攔截。",
     "en": "While a game is active the arrow keys are swallowed and do not reach other programs; press F9 to pause and use them normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. Enter and the letter keys are never swallowed."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

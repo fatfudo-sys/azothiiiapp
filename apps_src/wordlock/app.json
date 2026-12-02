@@ -55,7 +55,7 @@
     "zh": "執行時 A–Z、Enter、Backspace 會被攔截，其他程式收不到；要打字請按 F10 暫停或 F12 離開。和 Ctrl、Alt 一起按的組合鍵不會被攔截。只接受英文單字，不檢查拼字。",
     "en": "While it runs, A-Z, Enter and Backspace are swallowed and do not reach other programs; press F10 to pause or F12 to quit when you need to type. Keys pressed with Ctrl or Alt are never swallowed. Guesses are not spell-checked."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": false,
   "preview": {
     "mode": "dir",

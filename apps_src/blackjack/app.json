@@ -51,7 +51,7 @@
     "zh": "只攔截 F9–F12，方向鍵、Enter 和字母鍵都照常運作，不需要暫停。和 Ctrl、Alt 一起按的組合鍵不會被攔截。不提供分牌和保險。籌碼只是遊戲點數，與真錢無關。",
     "en": "Only F9-F12 are swallowed; the arrow keys, Enter and letters keep working, so there is no pause. Keys pressed with Ctrl or Alt are never swallowed. There is no split or insurance. The chips are play points, not money."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

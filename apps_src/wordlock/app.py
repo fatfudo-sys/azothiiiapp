@@ -615,7 +615,7 @@ def render(s):
             draw_smooth(cv, name, PX, 20 + i * 26, 7, LABEL2, 0.15)
             size = fit_size(v, R - PX + 1, (12, 10, 9, 8, 7), 0.16)
             draw_smooth(cv, v, PX, 30 + i * 26, size, LABEL, 0.16)
-        rsmooth(cv, "INS+1 MORE", R, 77, 7, GRAY1, 0.15)
+        rsmooth(cv, "INS+1 NEW", R, 77, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "TRY %d/%d" % (len(s["rows"]) + 1, TRIES), PX, 14, 8, LABEL, 0.15)
         known = dict(s["letters"])

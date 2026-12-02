@@ -534,15 +534,15 @@ def render(s):
             cv.rrect(X0 + 1, y, X1 - X0 - 1, 14, 5, GRAY6)
             draw_smooth(cv, "LAP %d" % (n + i + 1), L + 3, y + 3, 8, LABEL2, 0.15)
             rsmooth(cv, fmt(lap), R - 3, y + 2, 9, LABEL, 0.16)
-        hint = "INS GO  INS+BKSP MODE" if s["ready"] else "INS STOP  INS+\u25b2 LAP" if s["running"] else \
+        hint = "INS GO  INS+BKSP MODE" if s["ready"] else "INS STOP  INS+UP LAP" if s["running"] else \
             "INS GO  INS+BKSP RESET"
     else:
         big_time(cv, "+" + t if s.get("done") else t, 12, 34, fg, sub)
         bar(cv, L, 50, R - L + 1, 6, s["frac"], col, BLACK if s["flash"] else tuple(v // 5 for v in col))
         draw_smooth(cv, "OF " + fmt(s["total"]), L, 61, 8, sub, 0.15)
         rsmooth(cv, "%d%%" % int(s["frac"] * 100), R, 61, 8, sub, 0.15)
-        hint = "INS GO  INS+\u25b2 +1 MIN" if s["ready"] else "INS+BKSP RESET" if s.get("done") else \
-            "INS STOP  INS+\u25b2 +1 MIN" if s["running"] else "INS GO  INS+BKSP RESET"
+        hint = "INS GO  INS+UP +1 MIN" if s["ready"] else "INS+BKSP RESET" if s.get("done") else \
+            "INS STOP  INS+UP +1 MIN" if s["running"] else "INS GO  INS+BKSP RESET"
     footer(cv, hint, sub if s["flash"] else GRAY2 if s["running"] else GRAY1)
     return cv
 

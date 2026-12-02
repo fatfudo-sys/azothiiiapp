@@ -626,7 +626,7 @@ def render(s):
     cv = Canvas()
     if s["layout"] == 0:                                      # WORLD: date, time, two cities
         if s["hint"]:
-            header(cv, "INS VIEW", LABEL2, "INS+>\u25bc CITY")
+            header(cv, "INS VIEW", LABEL2, "INS+> CITY")
         else:
             header(cv, "%s %d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), ACCENT, "W%02d" % s["week"])
         big_time(cv, s, 14, (30, 28, 26))

@@ -55,7 +55,7 @@
     "zh": "只有在猜字中才會攔截 A–Z；暫停時、以及一題結束後字母鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。單字清單為本程式自行整理的常見英文單字，不需要網路。",
     "en": "A-Z are swallowed only while a word is being guessed; while paused and after a round ends the letters go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The word list is a hand-made list of common English words; no network needed."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

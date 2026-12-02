@@ -51,7 +51,7 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": true,
   "preview": {
     "mode": "dir",

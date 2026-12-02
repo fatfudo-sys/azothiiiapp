@@ -51,7 +51,7 @@
     "zh": "只攔截 F9–F12，其他按鍵（包括打字）照常運作，可以一邊打字一邊玩。畫面文字為英文。",
     "en": "Only F9-F12 are swallowed; every other key, including normal typing, works as usual, so you can play while you type."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

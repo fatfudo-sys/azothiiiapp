@@ -604,8 +604,8 @@ def render(s):
         if s["food"] and body[0][1] == ROWS // 2 and s["food"][1] < ROWS // 2:
             lower = True
         top = BY + ROWS * PITCH - 24 if lower else BY + 1
-        cv.rrect(CX - 56, top, 112, 23, 6, BLACK, 0.9)
-        cv.rframe(CX - 56, top, 112, 23, 6, GRAY3)
+        cv.rrect(CX - 58, top, 116, 23, 6, BLACK, 0.9)
+        cv.rframe(CX - 58, top, 116, 23, 6, GRAY3)
         csmooth(cv, t1[0], top + 3, 8, t1[1], 0.17)
         csmooth(cv, t2, top + 13, 7, LABEL2, 0.15)
     if s["state"] == "run" and not s["paused"]:

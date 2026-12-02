@@ -67,7 +67,7 @@
     "zh": "只有在解題中才會攔截方向鍵和 Enter；暫停時和解完一題後會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。兵走到底線會自動升變為后。題目是本程式原創：以搜尋程式在少量棋子的局面中找出殺棋題並挑選，每一題都由內建的走法產生器驗證（走法合法、最後是將死，兩步殺則對方每一種應法都會被將死）。不需要網路。",
     "en": "The arrows and Enter are swallowed only while a puzzle is being played; while paused and after a puzzle is solved they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. A pawn reaching the last rank becomes a queen. The puzzles are original: found by a search over small piece sets and hand-picked; each is verified by the built-in move generator (legal moves, mate at the end, and in mate-in-2 every defence loses). No network needed."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

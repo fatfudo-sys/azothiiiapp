@@ -67,7 +67,7 @@
     "zh": "平常只攔截 F9–F12，打字完全不受影響。只有在「輸入新項目」時才會攔截字母、數字、空白、Backspace、Enter 和 Esc；按 Enter 或 Esc 就結束輸入，一分鐘沒有按鍵也會自動結束。清單存在 App 資料夾裡的 todo.txt：一行一項，已完成的項目前面加「x 」。可以用任何文字編輯器修改，幾秒內就會更新到螢幕上。螢幕只能顯示英文大寫字母、數字和部分符號，中文等其他字元不會顯示。",
     "en": "Normally only F9-F12 are swallowed and typing is untouched. Only while you type a new item are letters, digits, space, Backspace, Enter and Esc swallowed; Enter or Esc ends it, and it also ends by itself after a minute without a key. The list is todo.txt in the app's data folder: one item per line, \"x \" in front of an item that is done. Edit it with any text editor and the screen follows within seconds. The screen shows upper-case letters, digits and a few symbols only; other characters are skipped."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

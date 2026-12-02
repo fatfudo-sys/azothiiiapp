@@ -75,7 +75,7 @@
     "zh": "平常只攔截 F8–F12，打字完全不受影響。按 F8 輸入金額時，數字、小數點、Backspace、Enter 和 Esc 會被攔截；按 Enter、Esc、F8 或一分鐘沒有按鍵就會把按鍵還回去。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），每個工作日約歐洲中部時間 16:00 更新一次，不是即時交易報價；連不上時改用 open.er-api.com（Rates By Exchange Rate API）。歐洲央行的資料不含新台幣。可選貨幣：USD、EUR、JPY、GBP、CNY、HKD、KRW、SGD、AUD、CAD、CHF、NZD、SEK、INR、THB、MXN、BRL。",
     "en": "Normally only F8-F12 are swallowed and typing is untouched. While you type an amount after F8, digits, the decimal point, Backspace, Enter and Esc are swallowed; Enter, Esc, F8 or a minute without a key gives them back. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated once per working day around 16:00 CET, not a live trading feed; if that cannot be reached, open.er-api.com (Rates By Exchange Rate API) is used. The ECB data has no TWD. Currencies: USD, EUR, JPY, GBP, CNY, HKD, KRW, SGD, AUD, CAD, CHF, NZD, SEK, INR, THB, MXN, BRL."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": true,
   "preview": {
     "mode": "dir",

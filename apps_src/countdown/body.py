@@ -124,7 +124,7 @@ def render(s):
         field(cv, "%02d" % s["hh"], x, 54, 54, c == 5)
         field(cv, "%02d" % s["mi"], x + 63, 54, 54, c == 6)
         cv.dot(CX + 0.5, 60, 1.2, LABEL2); cv.dot(CX + 0.5, 65, 1.2, LABEL2)
-        footer(cv, "INS+1 NEXT  INS+\u25b2/\u25bc +/-")
+        footer(cv, "INS+1 NEXT  INS+UP/DN")
         return cv
     fg, sub = LABEL, LABEL2
     acc = PAST if s["past"] and not s["due"] else ACCENT       # the alert keeps the page's colour while it lasts

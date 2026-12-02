@@ -51,7 +51,7 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標）。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Weather data by Open-Meteo.com (free, no key; only coordinates are sent). Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address."
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "network": true,
   "preview": {
     "mode": "dir",

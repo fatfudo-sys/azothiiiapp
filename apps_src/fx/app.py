@@ -642,10 +642,10 @@ def render(s):
     cv = Canvas()
     if s["wait"]:
         header(cv, "1 %s =" % s["base"], ACCENT)
-        waiting(cv, s["err"], "ECB RATES", "INS+\u25b2 BASE  INS PAGE")
+        waiting(cv, s["err"], "ECB RATES", "INS+1 BASE  INS PAGE")
         return cv
     # while the key hint shows, its first part takes the place of the date
-    right, right_col = ("INS+\u25b2 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
+    right, right_col = ("INS+1 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
     if s["chart"]:                                             # one pair: rate, change since the day before, chart
         header(cv, s["pair"], ACCENT, right, right_col)
         big_number(cv, s["rate"])
