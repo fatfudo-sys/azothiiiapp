@@ -656,7 +656,12 @@ class App:
         return self.view(data, at, err, ver)
 
 def hint():
-    return "%s NEXT  %s PAUSE" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
+    """The key hint, shortened until it fits the line (inside the carousel the chords are wider)."""
+    a, b = ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)
+    for h in ("%s NEXT  %s PAUSE" % (a, b), "%s NEXT %s PAUSE" % (a, b), "%s NEXT %s STOP" % (a, b), "%s NEXT" % a):
+        if smooth_width(h, 7) <= R - L + 1:
+            return h
+    return a
 
 def render(s):
     cv = Canvas()

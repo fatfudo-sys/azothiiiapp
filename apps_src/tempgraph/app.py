@@ -407,6 +407,10 @@ def bar(cv, x, y, w, h, frac, color, track=GRAY5):
     if fill > 0:
         cv.rrect(x, y, max(fill, h), h, h / 2.0, color)
 
+# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
+INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
+               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
+
 def ins_label(key, own=None):
     """How to press one of the app's keys (e.g. "F9") with INS, for on-screen hints: "INS", "INS+>", "INS+BKSP" ...
     Inside the carousel a page's F9/F10/F11 are reached with INS+1/2/3; on its own, the app's INS_KEYS (pass it as
@@ -873,10 +877,6 @@ INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER
 INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
 INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
-# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
-INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
-               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
-
 def ins_table(keys, own=None):
     """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
     names = set(dict.values(keys))

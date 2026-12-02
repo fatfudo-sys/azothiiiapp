@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T15:24:04Z",
+ "updated": "2026-12-02T15:40:04Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -8,6 +8,182 @@
   "size": 24997
  },
  "apps": [
+  {
+   "id": "airquality",
+   "name": {
+    "zh": "空氣品質",
+    "en": "Air Quality"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "所在城市的空氣品質指數與四種污染物",
+    "en": "The air quality index where you are, with four pollutants"
+   },
+   "intro": {
+    "zh": "圓環顯示空氣品質指數與等級（GOOD 到 HAZARDOUS，顏色隨等級變化），下方列出 PM2.5、PM10、臭氧和二氧化氮的濃度（微克／立方公尺）。可切換美國 AQI（0–500）或歐洲 AQI。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 個城市。每 30 分鐘更新一次，斷線時保留上一次的資料並標示更新時間。",
+    "en": "A ring shows the air quality index and its band (GOOD to HAZARDOUS, coloured to match), with fine particles PM2.5 and PM10, ozone and nitrogen dioxide in micrograms per cubic metre below it. Switch between the US AQI (0-500) and the European AQI. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities. Refreshes every 30 minutes; when offline the last data stays and shows how old it is."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換美國 AQI／歐洲 AQI"
+    ],
+    [
+     "INS＋→／INS＋3",
+     "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換美國／歐洲 AQI"
+    ],
+    [
+     "F11",
+     "備用：下一個地點"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F11、F12。空氣品質資料來自 Open-Meteo.com 的 CAMS 模式（免費、免金鑰，只送出座標）；這是約 11 公里（歐洲以外約 45 公里）網格的模式推估，不是你家街上的感測器。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F11 and F12 are swallowed while it runs. Air quality data by Open-Meteo.com from CAMS models (free, no key; only coordinates are sent). It is a model for an area of about 11 km (45 km outside Europe), not a sensor on your street. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/airquality/1.0.0/app.py",
+   "sha256": "1278507e45a713f8f8625c07315b576d74ac3e3bf3f07c40810bbfa7a5bc0e63",
+   "size": 53644,
+   "shots": [
+    "apps/airquality/1.0.0/shot1.png",
+    "apps/airquality/1.0.0/shot2.png",
+    "apps/airquality/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "alarm",
+   "name": {
+    "zh": "鬧鐘",
+    "en": "Alarm"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "三組鬧鐘，可設每天、平日、週末或單次",
+    "en": "Three alarms: every day, weekdays, weekends or once"
+   },
+   "intro": {
+    "zh": "畫面顯示現在時間、下一個會響的鬧鐘和距離現在多久，以及三組鬧鐘各自的時間、開關與重複規則（EVERY DAY、WEEKDAYS、WEEKENDS、ONCE）。時間到時整個畫面閃爍、電腦每隔幾秒嗶一聲，最多一分鐘，按一下鍵就停。單次（ONCE）鬧鐘響過後會自動關閉。設定時逐一選取時、分、開關與重複規則，20 秒沒按鍵就自動結束設定。",
+    "en": "Shows the time now, the alarm that rings next with how long until then, and the three alarms with their time, on/off switch and repeat rule (EVERY DAY, WEEKDAYS, WEEKENDS, ONCE). When an alarm's minute arrives the screen flashes and the PC beeps every few seconds, for one minute at most or until you press a key. A ONCE alarm switches itself off when it rings. Setting steps through hour, minute, on/off and repeat for each alarm, and ends by itself after 20 seconds without a key."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "設定：依序選下一個欄位（看完三組回到主畫面）"
+    ],
+    [
+     "INS＋↑／INS＋2",
+     "目前欄位的值加一（可按住連續調整）"
+    ],
+    [
+     "INS＋↓／INS＋3",
+     "目前欄位的值減一（可按住連續調整）"
+    ],
+    [
+     "INS（響鈴時）",
+     "停止鈴聲"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個欄位"
+    ],
+    [
+     "F10",
+     "備用：值加一"
+    ],
+    [
+     "F11",
+     "備用：值減一"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。只有這個程式在執行、電腦沒有睡眠時鬧鐘才會響；聲音用電腦的嗶聲（winsound），音量跟著系統。響鈴時按 INS 或 F9–F11 任一鍵即停止。鬧鐘設定會存檔，與輪播看板裡的鬧鐘頁各自獨立。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，鬧鐘響起時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Alarms ring only while this app runs and the PC is awake; the sound is the PC's beep (winsound) at the system volume. INS or any of F9-F11 stops a ringing alarm. The alarms are saved, separately from the alarm page in the Carousel. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when an alarm rings)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/alarm/1.0.0/app.py",
+   "sha256": "ed0336a64b989c57e727ec317dcb8de8769b19a3d4c536b62181fb9773f3791f",
+   "size": 59352,
+   "shots": [
+    "apps/alarm/1.0.0/shot1.png",
+    "apps/alarm/1.0.0/shot2.png",
+    "apps/alarm/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "battery",
+   "name": {
+    "zh": "電池",
+    "en": "Battery"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "筆電電量、充電狀態與剩餘時間",
+    "en": "Battery charge, charging state and time left"
+   },
+   "intro": {
+    "zh": "大字顯示電池電量，旁邊是一顆隨電量填滿的電池圖示，充電時出現閃電。下方顯示 Windows 估計的剩餘時間，以及目前使用電源或電池。電量用電池降到 20% 和 10% 時，整個畫面變成低電量警告一分鐘，按一下鍵或接上電源即解除。桌上型電腦沒有電池時會直接說明。",
+    "en": "The charge of this PC's battery in large print beside a battery that fills with it, with a bolt while it charges. Below it the time left as Windows estimates it, and whether the PC runs on mains or on the battery. When the charge falls to 20 % and again to 10 % on battery, the whole screen turns into a low-battery warning for a minute; a key or plugging in ends it. A desktop PC without a battery says so."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "關閉低電量警告"
+    ],
+    [
+     "INS＋Enter／INS＋Backspace",
+     "關閉低電量警告"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：關閉低電量警告"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。數值每 5 秒向 Windows 讀取一次（kernel32 GetSystemPowerStatus），沒有任何資料離開這台電腦。這部分是依 Windows 官方文件撰寫，無法在沒有實機的情況下完整測試；剩餘時間是 Windows 的估計，剛拔掉電源時可能要等一下才會出現。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，低電量時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The numbers are read from Windows every 5 seconds (kernel32 GetSystemPowerStatus); nothing leaves this PC. That part was written against the Windows documentation and could not be fully tested without the hardware. The time left is Windows' own estimate and may take a while to appear after unplugging. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front on low battery)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/battery/1.0.0/app.py",
+   "sha256": "18292a7057e19d65ec5bd3e70de580dd9863adc2c61f139e438bf9fb4959d593",
+   "size": 50816,
+   "shots": [
+    "apps/battery/1.0.0/shot1.png",
+    "apps/battery/1.0.0/shot2.png",
+    "apps/battery/1.0.0/shot3.png"
+   ]
+  },
   {
    "id": "blackjack",
    "name": {
@@ -142,6 +318,70 @@
     "apps/boxpusher/1.1.0/shot1.png",
     "apps/boxpusher/1.1.0/shot2.png",
     "apps/boxpusher/1.1.0/shot3.png"
+   ]
+  },
+  {
+   "id": "breakreminder",
+   "name": {
+    "zh": "休息提醒",
+    "en": "Break Reminder"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "用電腦 50 分鐘就提醒你起來休息，或用 20-20-20 護眼",
+    "en": "A break after 50 minutes at the PC, or the 20-20-20 eye rule"
+   },
+   "intro": {
+    "zh": "計算你實際在電腦前活動的時間，累積 50 分鐘後整個畫面顯示 TAKE A BREAK 和五分鐘倒數。把工作長度設成 20 分鐘就變成 20-20-20 護眼規則：每 20 分鐘看遠方 20 秒。圓環顯示離下次休息還有多久，並記錄今天休息了幾次。離開電腦 3 分鐘以上（或一整段休息時間）沒有任何輸入，就當作你自己休息過了，圓環重新開始。",
+    "en": "Counts the time you are active at the PC and, after 50 minutes of it, fills the screen with TAKE A BREAK and a five-minute countdown. Set the work length to 20 minutes and it becomes the 20-20-20 eye rule: every 20 minutes look at something far away for 20 seconds. A ring shows how close the next break is, and breaks taken today are counted. Three minutes (or a whole break length) without any input count as a break you took by yourself: the ring starts again."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "立刻開始休息／休息中則跳過"
+    ],
+    [
+     "INS＋T／INS＋2",
+     "工作長度 20／25／30／45／50／60 分鐘"
+    ],
+    [
+     "INS＋L／INS＋3",
+     "休息延後 5 分鐘"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：開始休息／跳過"
+    ],
+    [
+     "F10",
+     "備用：工作長度"
+    ],
+    [
+     "F11",
+     "備用：延後 5 分鐘"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。「活動中」是向 Windows 讀取距離上次鍵盤或滑鼠輸入的時間（GetLastInputInfo），這部分依 Windows 官方文件撰寫；讀不到時改用它看到的按鍵次數（只記錄「有按鍵」，從不記錄按了哪個鍵），再不行就一直計時。休息長度（break_min，1–30 分鐘，預設 5）可在存檔中修改。跳過的休息不列入次數。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，該休息時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. \"Active\" is read from Windows as the time since the last key or mouse input (GetLastInputInfo), written against the Windows documentation. Where that cannot be read it goes by the key presses it sees (only THAT a key was pressed, never which one), else it counts all the time. The break length (break_min, 1-30 minutes, default 5) can be changed in the save file. A skipped break is not counted. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when a break is due)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/breakreminder/1.0.0/app.py",
+   "sha256": "e6d9260de7164fdab230855ff51a9f87cd8e23b77fcce3c5d33ab7a3f18b7e6e",
+   "size": 56985,
+   "shots": [
+    "apps/breakreminder/1.0.0/shot1.png",
+    "apps/breakreminder/1.0.0/shot2.png",
+    "apps/breakreminder/1.0.0/shot3.png"
    ]
   },
   {
@@ -341,15 +581,15 @@
     "zh": "按住 INS 時才會攔截方向鍵、Enter 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F6–F12 仍可使用。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
     "en": "Arrow keys, Enter and digits are taken only while INS is held; Ctrl, Shift or Alt+INS (copy, paste) are left alone. F6-F12 still work. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
    },
-   "version": "1.7.0",
+   "version": "1.8.0",
    "network": true,
-   "file": "apps/carousel/1.7.0/app.py",
-   "sha256": "3cb2a3b093c381a0604a79538206ca0391e1ba45f2733d1d4a4ea55b385a87e2",
-   "size": 1250394,
+   "file": "apps/carousel/1.8.0/app.py",
+   "sha256": "8b6ff49c81323324bd8f01786fe2e10f8e109874de34d83e3354b53da03ae8bb",
+   "size": 1264766,
    "shots": [
-    "apps/carousel/1.7.0/shot1.png",
-    "apps/carousel/1.7.0/shot2.png",
-    "apps/carousel/1.7.0/shot3.png"
+    "apps/carousel/1.8.0/shot1.png",
+    "apps/carousel/1.8.0/shot2.png",
+    "apps/carousel/1.8.0/shot3.png"
    ],
    "pages": [
     {
@@ -360,7 +600,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.7.0/page_clock.png"
+     "shot": "apps/carousel/1.8.0/page_clock.png"
     },
     {
      "id": "calendar",
@@ -370,7 +610,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.7.0/page_calendar.png"
+     "shot": "apps/carousel/1.8.0/page_calendar.png"
     },
     {
      "id": "weathernow",
@@ -380,7 +620,7 @@
      },
      "group": "weather",
      "default": true,
-     "shot": "apps/carousel/1.7.0/page_weathernow.png"
+     "shot": "apps/carousel/1.8.0/page_weathernow.png"
     },
     {
      "id": "sysmon",
@@ -395,7 +635,7 @@
       "en": "CPU at 90 % or more for ten seconds",
       "on": false
      },
-     "shot": "apps/carousel/1.7.0/page_sysmon.png"
+     "shot": "apps/carousel/1.8.0/page_sysmon.png"
     },
     {
      "id": "timer",
@@ -410,7 +650,7 @@
       "en": "The timer ends",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_timer.png"
+     "shot": "apps/carousel/1.8.0/page_timer.png"
     },
     {
      "id": "countdown",
@@ -425,7 +665,7 @@
       "en": "A countdown reaches zero",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_countdown.png"
+     "shot": "apps/carousel/1.8.0/page_countdown.png"
     },
     {
      "id": "crypto",
@@ -435,7 +675,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_crypto.png"
+     "shot": "apps/carousel/1.8.0/page_crypto.png"
     },
     {
      "id": "market",
@@ -445,7 +685,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_market.png"
+     "shot": "apps/carousel/1.8.0/page_market.png"
     },
     {
      "id": "fx",
@@ -455,7 +695,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_fx.png"
+     "shot": "apps/carousel/1.8.0/page_fx.png"
     },
     {
      "id": "clockfaces",
@@ -465,7 +705,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_clockfaces.png"
+     "shot": "apps/carousel/1.8.0/page_clockfaces.png"
     },
     {
      "id": "wordclock",
@@ -475,7 +715,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_wordclock.png"
+     "shot": "apps/carousel/1.8.0/page_wordclock.png"
     },
     {
      "id": "alarm",
@@ -486,11 +726,11 @@
      "group": "time",
      "default": false,
      "alert": {
-      "zh": "鬧鐘響起時（最長 60 秒，或按 F9–F11 任一鍵停止）",
-      "en": "An alarm rings (for up to 60 seconds, or until F9-F11 is pressed)",
+      "zh": "鬧鐘響起時（最長 60 秒，或按 INS＋1／2／3 停止）",
+      "en": "An alarm rings (for up to 60 seconds, or until INS+1/2/3 is pressed)",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_alarm.png"
+     "shot": "apps/carousel/1.8.0/page_alarm.png"
     },
     {
      "id": "moonphase",
@@ -500,7 +740,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_moonphase.png"
+     "shot": "apps/carousel/1.8.0/page_moonphase.png"
     },
     {
      "id": "suntimes",
@@ -510,7 +750,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_suntimes.png"
+     "shot": "apps/carousel/1.8.0/page_suntimes.png"
     },
     {
      "id": "worktimer",
@@ -520,7 +760,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_worktimer.png"
+     "shot": "apps/carousel/1.8.0/page_worktimer.png"
     },
     {
      "id": "habits",
@@ -530,7 +770,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_habits.png"
+     "shot": "apps/carousel/1.8.0/page_habits.png"
     },
     {
      "id": "water",
@@ -545,7 +785,7 @@
       "en": "No glass of water for longer than the set interval (07:00-22:00, goal not reached)",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_water.png"
+     "shot": "apps/carousel/1.8.0/page_water.png"
     },
     {
      "id": "tally",
@@ -555,7 +795,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_tally.png"
+     "shot": "apps/carousel/1.8.0/page_tally.png"
     },
     {
      "id": "dice",
@@ -565,7 +805,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_dice.png"
+     "shot": "apps/carousel/1.8.0/page_dice.png"
     },
     {
      "id": "messageboard",
@@ -575,7 +815,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_messageboard.png"
+     "shot": "apps/carousel/1.8.0/page_messageboard.png"
     },
     {
      "id": "quotes",
@@ -585,7 +825,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_quotes.png"
+     "shot": "apps/carousel/1.8.0/page_quotes.png"
     },
     {
      "id": "wordofday",
@@ -595,7 +835,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_wordofday.png"
+     "shot": "apps/carousel/1.8.0/page_wordofday.png"
     },
     {
      "id": "slideshow",
@@ -605,7 +845,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_slideshow.png"
+     "shot": "apps/carousel/1.8.0/page_slideshow.png"
     },
     {
      "id": "fishtank",
@@ -615,7 +855,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_fishtank.png"
+     "shot": "apps/carousel/1.8.0/page_fishtank.png"
     },
     {
      "id": "plant",
@@ -625,7 +865,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_plant.png"
+     "shot": "apps/carousel/1.8.0/page_plant.png"
     },
     {
      "id": "life",
@@ -635,7 +875,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_life.png"
+     "shot": "apps/carousel/1.8.0/page_life.png"
     },
     {
      "id": "rain",
@@ -650,7 +890,7 @@
       "en": "It is dry now and rain starts within 15 minutes",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_rain.png"
+     "shot": "apps/carousel/1.8.0/page_rain.png"
     },
     {
      "id": "tempgraph",
@@ -660,7 +900,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_tempgraph.png"
+     "shot": "apps/carousel/1.8.0/page_tempgraph.png"
     },
     {
      "id": "airquality",
@@ -670,7 +910,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_airquality.png"
+     "shot": "apps/carousel/1.8.0/page_airquality.png"
     },
     {
      "id": "uv",
@@ -680,7 +920,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_uv.png"
+     "shot": "apps/carousel/1.8.0/page_uv.png"
     },
     {
      "id": "earthquakes",
@@ -695,7 +935,7 @@
       "en": "A new earthquake of magnitude 6 or more is reported",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_earthquakes.png"
+     "shot": "apps/carousel/1.8.0/page_earthquakes.png"
     },
     {
      "id": "worldnews",
@@ -705,7 +945,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_worldnews.png"
+     "shot": "apps/carousel/1.8.0/page_worldnews.png"
     },
     {
      "id": "onthisday",
@@ -715,7 +955,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_onthisday.png"
+     "shot": "apps/carousel/1.8.0/page_onthisday.png"
     },
     {
      "id": "holidays",
@@ -725,7 +965,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_holidays.png"
+     "shot": "apps/carousel/1.8.0/page_holidays.png"
     },
     {
      "id": "iss",
@@ -735,7 +975,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_iss.png"
+     "shot": "apps/carousel/1.8.0/page_iss.png"
     },
     {
      "id": "launches",
@@ -750,7 +990,7 @@
       "en": "The last 60 seconds before a confirmed rocket launch",
       "on": false
      },
-     "shot": "apps/carousel/1.7.0/page_launches.png"
+     "shot": "apps/carousel/1.8.0/page_launches.png"
     },
     {
      "id": "flights",
@@ -760,7 +1000,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_flights.png"
+     "shot": "apps/carousel/1.8.0/page_flights.png"
     },
     {
      "id": "commodities",
@@ -770,7 +1010,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_commodities.png"
+     "shot": "apps/carousel/1.8.0/page_commodities.png"
     },
     {
      "id": "feargreed",
@@ -780,7 +1020,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_feargreed.png"
+     "shot": "apps/carousel/1.8.0/page_feargreed.png"
     },
     {
      "id": "livescores",
@@ -790,7 +1030,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_livescores.png"
+     "shot": "apps/carousel/1.8.0/page_livescores.png"
     },
     {
      "id": "standings",
@@ -800,7 +1040,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_standings.png"
+     "shot": "apps/carousel/1.8.0/page_standings.png"
     },
     {
      "id": "f1",
@@ -810,7 +1050,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_f1.png"
+     "shot": "apps/carousel/1.8.0/page_f1.png"
     },
     {
      "id": "steam",
@@ -820,7 +1060,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_steam.png"
+     "shot": "apps/carousel/1.8.0/page_steam.png"
     },
     {
      "id": "github",
@@ -830,7 +1070,7 @@
      },
      "group": "dev",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_github.png"
+     "shot": "apps/carousel/1.8.0/page_github.png"
     },
     {
      "id": "cistatus",
@@ -845,7 +1085,7 @@
       "en": "A repository's latest GitHub Actions run goes from passing to failing",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_cistatus.png"
+     "shot": "apps/carousel/1.8.0/page_cistatus.png"
     },
     {
      "id": "packages",
@@ -855,7 +1095,7 @@
      },
      "group": "dev",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_packages.png"
+     "shot": "apps/carousel/1.8.0/page_packages.png"
     },
     {
      "id": "sitemonitor",
@@ -870,7 +1110,7 @@
       "en": "A site that was up fails two checks in a row",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_sitemonitor.png"
+     "shot": "apps/carousel/1.8.0/page_sitemonitor.png"
     },
     {
      "id": "netspeed",
@@ -880,7 +1120,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_netspeed.png"
+     "shot": "apps/carousel/1.8.0/page_netspeed.png"
     },
     {
      "id": "ping",
@@ -890,7 +1130,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_ping.png"
+     "shot": "apps/carousel/1.8.0/page_ping.png"
     },
     {
      "id": "online",
@@ -905,7 +1145,7 @@
       "en": "The internet drops or comes back",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_online.png"
+     "shot": "apps/carousel/1.8.0/page_online.png"
     },
     {
      "id": "netinfo",
@@ -915,7 +1155,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_netinfo.png"
+     "shot": "apps/carousel/1.8.0/page_netinfo.png"
     },
     {
      "id": "diskspace",
@@ -925,7 +1165,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_diskspace.png"
+     "shot": "apps/carousel/1.8.0/page_diskspace.png"
     },
     {
      "id": "topprocess",
@@ -935,7 +1175,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_topprocess.png"
+     "shot": "apps/carousel/1.8.0/page_topprocess.png"
     },
     {
      "id": "battery",
@@ -950,7 +1190,7 @@
       "en": "The charge falls to 20% and to 10% while on battery",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_battery.png"
+     "shot": "apps/carousel/1.8.0/page_battery.png"
     },
     {
      "id": "uptime",
@@ -960,7 +1200,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_uptime.png"
+     "shot": "apps/carousel/1.8.0/page_uptime.png"
     },
     {
      "id": "breakreminder",
@@ -975,7 +1215,7 @@
       "en": "A break is due (for up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_breakreminder.png"
+     "shot": "apps/carousel/1.8.0/page_breakreminder.png"
     },
     {
      "id": "focustree",
@@ -990,7 +1230,7 @@
       "en": "A focus session completes (for up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_focustree.png"
+     "shot": "apps/carousel/1.8.0/page_focustree.png"
     },
     {
      "id": "screentime",
@@ -1000,7 +1240,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_screentime.png"
+     "shot": "apps/carousel/1.8.0/page_screentime.png"
     },
     {
      "id": "typingstats",
@@ -1010,7 +1250,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_typingstats.png"
+     "shot": "apps/carousel/1.8.0/page_typingstats.png"
     },
     {
      "id": "onair",
@@ -1020,7 +1260,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_onair.png"
+     "shot": "apps/carousel/1.8.0/page_onair.png"
     },
     {
      "id": "mediaremote",
@@ -1030,7 +1270,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_mediaremote.png"
+     "shot": "apps/carousel/1.8.0/page_mediaremote.png"
     },
     {
      "id": "clipboard",
@@ -1040,7 +1280,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.7.0/page_clipboard.png"
+     "shot": "apps/carousel/1.8.0/page_clipboard.png"
     },
     {
      "id": "sprout",
@@ -1055,7 +1295,7 @@
       "en": "No glass for longer than the reminder interval (07:00-22:00, up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_sprout.png"
+     "shot": "apps/carousel/1.8.0/page_sprout.png"
     },
     {
      "id": "deskyoga",
@@ -1070,7 +1310,7 @@
       "en": "Time to move after the set keyboard time (50 minutes by default; up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.7.0/page_deskyoga.png"
+     "shot": "apps/carousel/1.8.0/page_deskyoga.png"
     }
    ]
   },
@@ -1279,6 +1519,126 @@
    ]
   },
   {
+   "id": "cistatus",
+   "name": {
+    "zh": "CI 狀態",
+    "en": "CI Status"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "幾個公開專案最新一次 GitHub Actions 是否通過",
+    "en": "Did the latest GitHub Actions run of a few repositories pass?"
+   },
+   "intro": {
+    "zh": "一次一個專案：大字顯示 PASSING、FAILING、RUNNING 或 NO RUNS 與對應顏色的圓點，下面是工作流程名稱、分支、執行編號和多久前更新。另一個畫面把所有專案連同圓點列成清單。預設追蹤 python/cpython、microsoft/vscode 和 rust-lang/rust，可在存檔的 repos 設定改成你自己的公開專案（最多五個，格式 owner/name）。原本通過的專案變成失敗時，畫面會整片變紅一分鐘。",
+    "en": "One repository per screen: PASSING, FAILING, RUNNING or NO RUNS in large print with a coloured dot, the workflow, its branch, the run number and how long ago it was updated. A second view lists all repositories with their dots. It starts with python/cpython, microsoft/vscode and rust-lang/rust; put your own public repositories in the repos setting of the save file (at most five, owner/name). When a repository that passed now fails, the screen turns red for a minute."
+   },
+   "keys": [
+    [
+     "INS／INS＋→／INS＋1",
+     "下一個專案"
+    ],
+    [
+     "INS＋←／INS＋2",
+     "上一個專案"
+    ],
+    [
+     "INS＋↓／INS＋3",
+     "切換單一專案／清單"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個專案"
+    ],
+    [
+     "F10",
+     "備用：上一個專案"
+    ],
+    [
+     "F11",
+     "備用：單一／清單"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自公開的 GitHub REST API（api.github.com 的 actions/runs），不用金鑰，只能讀公開專案。GitHub 對每個網路位址每小時只允許 60 次這類請求，所以每個專案最多每 10 分鐘讀一次；被限流時會顯示 RATE LIMITED 並等待。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，專案由通過變失敗時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: the public GitHub REST API (actions/runs on api.github.com) without a key, so public repositories only. GitHub allows 60 such requests an hour per address, so each repository is read at most every 10 minutes, and the page shows RATE LIMITED and waits when GitHub says so. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when a repository starts failing)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/cistatus/1.0.0/app.py",
+   "sha256": "ce2c6e9fafbe7a2bf85b5bbbb9ef1f1baf73004d616ad44ff68b445f43748e7d",
+   "size": 66315,
+   "shots": [
+    "apps/cistatus/1.0.0/shot1.png",
+    "apps/cistatus/1.0.0/shot2.png",
+    "apps/cistatus/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "clipboard",
+   "name": {
+    "zh": "剪貼簿",
+    "en": "Clipboard"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "剪貼簿裡現在是什麼：字數、詞數、行數",
+    "en": "What is on the clipboard: characters, words and lines"
+   },
+   "intro": {
+    "zh": "剪貼簿是文字時顯示字元數、單字數和行數；是其他東西時只顯示 IMAGE、FILES 或 EMPTY。可以打開預覽看文字的前兩行。也能清空剪貼簿：按兩次確認（5 秒內），避免誤按。",
+    "en": "For text on the clipboard it shows the number of characters, words and lines; for anything else just IMAGE, FILES or EMPTY. A preview of the first two lines of the text can be switched on. It can also clear the clipboard, after a second press within five seconds so a slip does no harm."
+   },
+   "keys": [
+    [
+     "INS／INS＋3",
+     "預覽開／關"
+    ],
+    [
+     "INS＋Del／INS＋1",
+     "清空剪貼簿（5 秒內再按一次確認）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：清空剪貼簿（按兩次）"
+    ],
+    [
+     "F11",
+     "備用：預覽開／關"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F11、F12。隱私：每次啟動時預覽都是關閉的，只顯示數字。內容不會寫入硬碟，也不會離開這台電腦；文字數完就丟掉，只有清理過的兩行預覽留在記憶體。看起來像密碼或金鑰的字串（沒有空白、12 個字元以上、字母混合數字或符號）即使開了預覽也會遮住。剪貼簿透過 Windows（user32）讀取，只在內容有變動時才讀，這部分依 Windows 官方文件撰寫。Ctrl、Shift＋INS（複製、貼上）照常運作。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F11 and F12 are swallowed while it runs. Privacy: the preview is off every time the app starts and only counts are shown. Nothing is written to disk and nothing leaves this PC; the text is dropped as soon as it has been counted, and only the two cleaned preview lines stay in memory. Anything that looks like a password or key (no spaces, 12 or more characters, letters mixed with digits or symbols) is masked even with the preview on. The clipboard is read through Windows (user32), only when it has changed; that part was written against the Windows documentation. Ctrl or Shift+INS (copy, paste) work as usual. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/clipboard/1.0.0/app.py",
+   "sha256": "e04290cc1dde12c680146bdc2b3fd09dc8ca16f6f45dccc357db7ab0552df54e",
+   "size": 56352,
+   "shots": [
+    "apps/clipboard/1.0.0/shot1.png",
+    "apps/clipboard/1.0.0/shot2.png",
+    "apps/clipboard/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "clock",
    "name": {
     "zh": "世界時鐘",
@@ -1340,6 +1700,134 @@
     "apps/clock/1.2.0/shot1.png",
     "apps/clock/1.2.0/shot2.png",
     "apps/clock/1.2.0/shot3.png"
+   ]
+  },
+  {
+   "id": "clockfaces",
+   "name": {
+    "zh": "時鐘錶面",
+    "en": "Clock Faces"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "一個時鐘，四種錶面：翻頁、二進位、指針、進度條",
+    "en": "One clock, four faces: flip, binary, analog and bars"
+   },
+   "intro": {
+    "zh": "FLIP 是翻頁鐘風格的大數字；BINARY 把時、分、秒的每一位數畫成一列代表 8、4、2、1 的圓點；ANALOG 是有時針、分針的錶盤，旁邊附日期；BARS 用三條進度條顯示今天、這一小時和這一分鐘過了多少。可切換 12／24 小時制和五種配色。",
+    "en": "FLIP: big digits on flip-clock cards. BINARY: each digit of the hours, minutes and seconds as a column of dots worth 8, 4, 2 and 1. ANALOG: a dial with hour and minute hands and the date beside it. BARS: how far the day, the hour and the minute have got. Switch between a 12 and a 24 hour clock and five colour themes."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "下一種錶面"
+    ],
+    [
+     "INS＋H／INS＋2",
+     "12／24 小時制"
+    ],
+    [
+     "INS＋C／INS＋3",
+     "換配色"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一種錶面"
+    ],
+    [
+     "F10",
+     "備用：12／24 小時制"
+    ],
+    [
+     "F11",
+     "備用：換配色"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。時間取自這台電腦的時鐘，不需要網路。BINARY 與 BARS 每秒更新，FLIP 與 ANALOG 每分鐘更新。選擇的錶面、時制與配色會存檔。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The time comes from this PC's clock; no internet needed. BINARY and BARS move every second, FLIP and ANALOG every minute. The face, hour format and theme are saved. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/clockfaces/1.0.0/app.py",
+   "sha256": "f625a855a163e1a79af5d2290c64ae1c3caf5df284956298c341d5ed2b28007c",
+   "size": 51494,
+   "shots": [
+    "apps/clockfaces/1.0.0/shot1.png",
+    "apps/clockfaces/1.0.0/shot2.png",
+    "apps/clockfaces/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "commodities",
+   "name": {
+    "zh": "原物料行情",
+    "en": "Commodities"
+   },
+   "category": "finance",
+   "tagline": {
+    "zh": "黃金、白銀、原油、天然氣與銅的期貨價格",
+    "en": "Gold, silver, oil, natural gas and copper futures"
+   },
+   "intro": {
+    "zh": "看板列出六種近月期貨：黃金、白銀、WTI 原油、布蘭特原油、天然氣和銅，每列有價格和相對前一日收盤的漲跌幅。選一種打開成卡片，顯示大字價格、漲跌和今天的走勢圖（虛線是前一日收盤價）。休市時標示 CLOSED，資料太舊時標示 OLD。",
+    "en": "A board of six front-month futures, gold, silver, WTI and Brent crude oil, natural gas and copper, each with its price and change since the previous close. Open one as a card for the big price, the change and today's chart (the dotted line is the previous close). A closed market is marked CLOSED and stale data OLD."
+   },
+   "keys": [
+    [
+     "INS／INS＋→／INS＋2",
+     "下一種"
+    ],
+    [
+     "INS＋↓／INS＋Enter／INS＋3",
+     "切換看板／卡片"
+    ],
+    [
+     "INS＋1",
+     "看板上：打開卡片；卡片上：上一種"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：打開卡片／上一種"
+    ],
+    [
+     "F10",
+     "備用：下一種"
+    ],
+    [
+     "F11",
+     "備用：看板／卡片"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自 Yahoo Finance 的圖表資料（代號 GC=F、SI=F、CL=F、BZ=F、NG=F、HG=F），這是非官方來源、沒有任何保證：報價可能延遲，也可能隨時失效。每種價格每五分鐘更新一次，一次只送一個請求。僅供參考，不構成投資建議。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: Yahoo Finance chart data (symbols GC=F, SI=F, CL=F, BZ=F, NG=F, HG=F), an unofficial source without any guarantee: prices can be delayed and it may stop working. Each price is refreshed every five minutes, one request at a time. Not investment advice. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/commodities/1.0.0/app.py",
+   "sha256": "4fc6db2fe57a1f63f304422fe95052b96d66716f764b6ed817c8b71e39f5f034",
+   "size": 56896,
+   "shots": [
+    "apps/commodities/1.0.0/shot1.png",
+    "apps/commodities/1.0.0/shot2.png",
+    "apps/commodities/1.0.0/shot3.png"
    ]
   },
   {
@@ -1619,6 +2107,70 @@
    ]
   },
   {
+   "id": "dice",
+   "name": {
+    "zh": "骰子與硬幣",
+    "en": "Dice & Coin"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "擲骰子、丟硬幣、抽 1 到 100 的數字",
+    "en": "Roll dice, flip a coin or draw a number from 1 to 100"
+   },
+   "intro": {
+    "zh": "六種模式：一顆、兩顆或三顆六面骰（畫出點數並加總）、二十面骰、硬幣，以及 1 到 100 的隨機數字。下方列出目前模式最近五次的結果，標題旁的編號讓你知道確實又擲了一次。",
+    "en": "Six modes: one, two or three six-sided dice (drawn with their pips, plus the sum), a twenty-sided die, a coin, or a number from 1 to 100. The last five results of the mode on screen are listed below it, and a counter by the title shows that a new roll happened."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "擲骰／丟硬幣"
+    ],
+    [
+     "INS＋→／INS＋2",
+     "下一種模式"
+    ],
+    [
+     "INS＋←／INS＋3",
+     "上一種模式"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：擲骰／丟硬幣"
+    ],
+    [
+     "F10",
+     "備用：下一種模式"
+    ],
+    [
+     "F11",
+     "備用：上一種模式"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。結果由 Python 的亂數產生，適合遊戲與日常小決定，不適合抽獎等需要公證的場合。選擇的模式會存檔。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Results come from Python's random numbers: fine for games and small decisions, not for draws that need to be provably fair. The mode is saved. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/dice/1.0.0/app.py",
+   "sha256": "eba133b18bf9d3052a6adde6bfdbbe1c299052a0d242a7d67b04bc7cfdfa79f5",
+   "size": 48564,
+   "shots": [
+    "apps/dice/1.0.0/shot1.png",
+    "apps/dice/1.0.0/shot2.png",
+    "apps/dice/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "dino",
    "name": {
     "zh": "恐龍跳",
@@ -1683,6 +2235,414 @@
    ]
   },
   {
+   "id": "diskspace",
+   "name": {
+    "zh": "磁碟空間",
+    "en": "Disk Space"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "每顆硬碟用了多少、還剩多少",
+    "en": "How full every drive is and how much is free"
+   },
+   "intro": {
+    "zh": "這台電腦每顆固定磁碟各一條長條：磁碟代號、使用百分比和剩餘空間。超過 75% 變橘色，超過 90% 變紅色。只有一兩顆時字體較大並顯示容量；超過四顆時分頁顯示。每 30 秒重新讀取一次。",
+    "en": "Every fixed drive of this PC as a bar: its letter, how full it is and how much is free. A bar turns orange from 75 % and red from 90 %. With one or two drives the rows are large and also show the size; more than four drives are spread over pages. Read again every 30 seconds."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "下一頁（超過四顆磁碟時）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一頁"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F12。數值來自 Windows（kernel32 GetLogicalDrives、GetDriveTypeW、GetDiskFreeSpaceExW），這部分依 Windows 官方文件撰寫；網路磁碟、隨身碟與光碟機不列出。沒有任何資料離開這台電腦。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. The numbers come from Windows (kernel32 GetLogicalDrives, GetDriveTypeW, GetDiskFreeSpaceExW), written against the Windows documentation; network, removable and optical drives are left out. Nothing leaves this PC. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/diskspace/1.0.0/app.py",
+   "sha256": "64ff6841cbe0e0254530418b93f25977c54ba79305bedd771d6355abfaa2f2d2",
+   "size": 48293,
+   "shots": [
+    "apps/diskspace/1.0.0/shot1.png",
+    "apps/diskspace/1.0.0/shot2.png",
+    "apps/diskspace/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "earthquakes",
+   "name": {
+    "zh": "全球地震",
+    "en": "Earthquakes"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "全球最近發生的強烈地震",
+    "en": "The latest strong earthquakes around the world"
+   },
+   "intro": {
+    "zh": "大字顯示過去 24 小時內最近一次地震的規模、發生在多久前、深度和地點，可以往前翻看清單上較早的地震（兩分鐘沒按鍵就回到最新一筆）。可設定只看規模 4.5、5 或 6 以上。出現新的規模 6 以上地震時，畫面整片變紅一分鐘。",
+    "en": "The most recent earthquake of the past day in large print: magnitude, how long ago, depth and the place. Walk back through the list (the page returns to the latest after two minutes without a key), and set the smallest magnitude shown: 4.5, 5 or 6. When a new earthquake of magnitude 6 or more is reported the screen turns red for a minute."
+   },
+   "keys": [
+    [
+     "INS／INS＋→／INS＋1",
+     "較早的一筆"
+    ],
+    [
+     "INS＋←／INS＋2",
+     "較新的一筆"
+    ],
+    [
+     "INS＋M／INS＋3",
+     "最小規模 4.5+／5+／6+"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：較早的一筆"
+    ],
+    [
+     "F10",
+     "備用：較新的一筆"
+    ],
+    [
+     "F11",
+     "備用：最小規模"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自美國地質調查局（USGS）「過去一天規模 4.5 以上地震」公開資料（earthquake.usgs.gov，公有領域），每 5 分鐘讀取一次。地震發生後通常要幾分鐘才會出現在資料中，規模也可能事後修正。這不是地震預警。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，有新的規模 6 以上地震時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: U.S. Geological Survey \"M4.5+ earthquakes, past day\" feed (earthquake.usgs.gov, public domain), read every 5 minutes. Reports arrive some minutes after an earthquake and magnitudes may be revised. This is not an early warning system. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front for a new magnitude 6+ earthquake)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/earthquakes/1.0.0/app.py",
+   "sha256": "0217c22566207d9733961d379678009fec6f8eb65464c9173ce283b3310ebf68",
+   "size": 60847,
+   "shots": [
+    "apps/earthquakes/1.0.0/shot1.png",
+    "apps/earthquakes/1.0.0/shot2.png",
+    "apps/earthquakes/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "f1",
+   "name": {
+    "zh": "F1 賽程與積分",
+    "en": "Formula 1"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "下一場大獎賽倒數，以及車手與車隊積分榜",
+    "en": "Countdown to the next Grand Prix and the championship tables"
+   },
+   "intro": {
+    "zh": "三個畫面：下一場大獎賽（名稱、地點、倒數和以這台電腦時區顯示的開始時間，可切換到同週末的練習賽、排位賽等場次）、車手積分榜和車隊積分榜（每頁五名，可翻頁）。休賽期間第一個畫面會說明，積分榜保留上一季的最終排名。",
+    "en": "Three views: the next Grand Prix (name, place, a countdown and the start in this PC's local time, with the other sessions of the weekend one key away), the drivers' championship and the constructors' championship, five rows a page. Between seasons the first view says so and the tables keep the final standings."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "下一個畫面（賽程／車手／車隊）"
+    ],
+    [
+     "INS＋→／INS＋2",
+     "下一個場次／積分榜下一頁"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個畫面"
+    ],
+    [
+     "F10",
+     "備用：下一個場次／下一頁"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。資料來自 Jolpica F1 API（api.jolpi.ca，Ergast API 的社群後繼者），每小時讀取一次；比賽結束後積分可能要過一陣子才更新。非官方，與 Formula 1 無關；只有文字，沒有標誌或車隊圖像。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Data: the Jolpica F1 API (api.jolpi.ca, the community successor of the Ergast API), read once an hour; standings may take a while to update after a race. Unofficial and not associated with Formula 1. Text only: no logos or team artwork. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/f1/1.0.0/app.py",
+   "sha256": "d218679df64d86784a40bf346feb36a9b21f3fffae2a97f4f7dad7acf7677a57",
+   "size": 63242,
+   "shots": [
+    "apps/f1/1.0.0/shot1.png",
+    "apps/f1/1.0.0/shot2.png",
+    "apps/f1/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "feargreed",
+   "name": {
+    "zh": "加密貨幣恐懼貪婪指數",
+    "en": "Crypto Fear & Greed"
+   },
+   "category": "finance",
+   "tagline": {
+    "zh": "加密貨幣市場情緒，一個數字看懂",
+    "en": "The mood of the crypto market as one number"
+   },
+   "intro": {
+    "zh": "加密貨幣恐懼與貪婪指數（0 極度恐懼，100 極度貪婪）畫在由紅到綠的半圓儀表上，附上文字等級、昨天、一週前與一個月前的數值，以及最近 30 天的小折線。另一個畫面把 30 天畫成較大的圖表，並標出最低、平均和最高。",
+    "en": "The Crypto Fear & Greed Index (0 = extreme fear, 100 = extreme greed) on a half-circle gauge that runs from red to green, with its word, the values of yesterday, a week and a month ago, and a small line of the last 30 days. A second view shows the 30 days as a larger chart with their low, average and high."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換儀表／30 天圖表"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換儀表／圖表"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F12。資料來自 alternative.me 的 Crypto Fear & Greed Index（免費、免金鑰，不送出任何個人資料）；指數一天只更新一次，程式每小時詢問一次，超過六小時沒更新會標示為舊資料。僅供參考，不構成投資建議。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. Data: the alternative.me Crypto Fear & Greed Index (free, no key, nothing personal is sent). The index changes once a day; it is asked for once an hour and marked old after six hours without an update. Not investment advice. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/feargreed/1.0.0/app.py",
+   "sha256": "c5cfa1b3569bde43675c6148e4aa628f797b53ccbbc252610e01e3a086bb3de6",
+   "size": 51770,
+   "shots": [
+    "apps/feargreed/1.0.0/shot1.png",
+    "apps/feargreed/1.0.0/shot2.png",
+    "apps/feargreed/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "fishtank",
+   "name": {
+    "zh": "水族箱",
+    "en": "Fish Tank"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "鍵盤上的小水族箱：餵魚、加魚、開關燈",
+    "en": "A small aquarium: feed the fish, add more, dim the light"
+   },
+   "intro": {
+    "zh": "一個小水族箱：砂石、水草、一串氣泡，還有一到六條魚來回游動，碰到玻璃就轉身。餵食時飼料會慢慢沉下，魚會聚過來吃幾秒鐘。可以一次加一條魚（六條之後回到一條），也可以關燈切換成夜晚。",
+    "en": "A small aquarium: gravel, plants, a stream of bubbles and one to six fish that swim to and fro and turn at the glass. Feed them and they gather round the sinking pellets for a few seconds. Add one fish at a time (after six it goes back to one), or switch the light off for night."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "餵食"
+    ],
+    [
+     "INS＋F／INS＋2",
+     "多一條魚（六條後回到一條）"
+    ],
+    [
+     "INS＋L／INS＋3",
+     "開燈／夜晚"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：餵食"
+    ],
+    [
+     "F10",
+     "備用：多一條魚"
+    ],
+    [
+     "F11",
+     "備用：開燈／夜晚"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。每條魚的位置只由時間和這個魚缸自己的編號決定，所以背景裡不必一直運算；魚不會餓死，也不需要照顧。魚的數量、燈光和魚缸編號會存檔。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Where every fish is depends only on the time and on this tank's own number, so nothing runs in the background; the fish never go hungry and need no care. The number of fish, the light and the tank's number are saved. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/fishtank/1.0.0/app.py",
+   "sha256": "40e102c1e84b3b053e5e7f812076fd98436673f6b69a98a870d92e6276746642",
+   "size": 53996,
+   "shots": [
+    "apps/fishtank/1.0.0/shot1.png",
+    "apps/fishtank/1.0.0/shot2.png",
+    "apps/fishtank/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "flights",
+   "name": {
+    "zh": "頭頂航班",
+    "en": "Flights Overhead"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "你頭頂附近正在飛的飛機",
+    "en": "The aircraft flying nearest to you"
+   },
+   "intro": {
+    "zh": "顯示離你最近、正在空中的飛機：航班呼號、飛行方向、高度、速度、距離與方位，以及註冊國家；可以往下看下一架較遠的飛機，標題列會算出方圓約 100 公里內空中的飛機總數。可切換英尺、節、海里或公尺、公里／小時、公里。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建城市。",
+    "en": "The aircraft in the air nearest to you: its callsign, which way it is flying, altitude, speed, how far away and in which direction it is, and the country it is registered in. Browse on to the next nearest; the top line counts all aircraft in the air within about 100 km. Feet, knots and nautical miles or metres, km/h and km. On first start your city is found from your internet address (city level only) and remembered; you can also pick a built-in city."
+   },
+   "keys": [
+    [
+     "INS／INS＋→／INS＋1",
+     "下一架飛機（可按住快速瀏覽）"
+    ],
+    [
+     "INS＋U／INS＋2",
+     "切換英制航空單位／公制"
+    ],
+    [
+     "INS＋C／INS＋3",
+     "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一架飛機"
+    ],
+    [
+     "F10",
+     "備用：切換單位"
+    ],
+    [
+     "F11",
+     "備用：下一個地點"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。飛機位置資料來自 The OpenSky Network（opensky-network.org，免費、免金鑰，只送出一個座標範圍），因為匿名使用每天只能請求數百次，所以每 5 分鐘更新一次；額度用完時會顯示 QUOTA USED UP 並等待。有些飛機不會出現在資料裡。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Aircraft positions: The OpenSky Network (opensky-network.org, free, no key; only a box of coordinates is sent), refreshed every 5 minutes because anonymous use is limited to a few hundred requests a day; when the quota is used up the page says QUOTA USED UP and waits. Not every aircraft is in the data. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/flights/1.0.0/app.py",
+   "sha256": "92e13df7e0d99458f44fb1d82b9c5c99ecde4481764551ffca252baf8f2b8542",
+   "size": 66380,
+   "shots": [
+    "apps/flights/1.0.0/shot1.png",
+    "apps/flights/1.0.0/shot2.png",
+    "apps/flights/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "focustree",
+   "name": {
+    "zh": "專注樹",
+    "en": "Focus Tree"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "種一棵樹，專心到它長大",
+    "en": "Plant a tree and stay focused until it has grown"
+   },
+   "intro": {
+    "zh": "開始一段 15、25、45 或 60 分鐘的專注時段，樹會從種子一階段一階段長大；中途放棄，小樹就會枯萎。每棵完成的樹都會加入今天的森林，畫面記錄今天和累計種了幾棵。關掉程式時專注時段照樣進行（依時鐘計算）。",
+    "en": "Plant a tree and leave it alone: a focus session of 15, 25, 45 or 60 minutes grows a tree from a seed, stage by stage. Give up and the sapling withers. Every finished tree joins today's row of the forest, and the page counts the trees of today and of all time. A session keeps running while the app is closed (it goes by the clock)."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "種下一棵樹（開始專注）"
+    ],
+    [
+     "INS＋T／INS＋2",
+     "專注長度 15／25／45／60 分鐘（種下前）"
+    ],
+    [
+     "INS＋Del／INS＋3",
+     "放棄這段專注（5 秒內按兩次）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：種樹"
+    ],
+    [
+     "F10",
+     "備用：專注長度"
+    ],
+    [
+     "F11",
+     "備用：放棄（按兩次）"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。放棄需要在 5 秒內按兩次，避免誤按。種樹次數、今天的森林和進行中的時段會存檔，與輪播看板裡的專注樹頁各自獨立。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，樹長成時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Giving up needs two presses within five seconds, so a slip does no harm. The tree counts, today's forest and a running session are saved, separately from the focus tree page in the Carousel. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when a tree has grown)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/focustree/1.0.0/app.py",
+   "sha256": "9396336d21bd04876144ae0ff6f61cb5ab81ef1d4a77a5491d38189b19a75a21",
+   "size": 54121,
+   "shots": [
+    "apps/focustree/1.0.0/shot1.png",
+    "apps/focustree/1.0.0/shot2.png",
+    "apps/focustree/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "fx",
    "name": {
     "zh": "匯率看板",
@@ -1744,6 +2704,126 @@
     "apps/fx/1.2.0/shot1.png",
     "apps/fx/1.2.0/shot2.png",
     "apps/fx/1.2.0/shot3.png"
+   ]
+  },
+  {
+   "id": "github",
+   "name": {
+    "zh": "GitHub 星數",
+    "en": "GitHub Stars"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "幾個公開專案的星數、分叉與議題",
+    "en": "Stars, forks and issues of a few public repositories"
+   },
+   "intro": {
+    "zh": "一次一個專案：大字顯示星數，以及從這個程式第一次看到它以來增加了多少，另有分叉數、未解決議題、關注人數和多久前有人推送。預設是三個知名專案，可在存檔的 repos 設定改成你想看的公開專案（格式 owner/name）。",
+    "en": "One repository per screen: its stars in large print, how many it gained since this app first saw it, forks, open issues, watchers and how long ago somebody pushed to it. It starts with three famous repositories; put the public ones you want in the repos setting of the save file (owner/name)."
+   },
+   "keys": [
+    [
+     "INS／INS＋→／INS＋1",
+     "下一個專案"
+    ],
+    [
+     "INS＋←／INS＋2",
+     "上一個專案"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個專案"
+    ],
+    [
+     "F10",
+     "備用：上一個專案"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。資料來自公開的 GitHub REST API（api.github.com/repos/OWNER/NAME），不用金鑰，只能讀公開專案。GitHub 對每個網路位址每小時只允許 60 次這類請求，所以每個專案最多每 30 分鐘讀一次；被限流時會等待。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Data: the public GitHub REST API (api.github.com/repos/OWNER/NAME) without a key, so public repositories only. GitHub allows 60 such requests an hour per address, so each repository is read at most every 30 minutes, and the page waits when GitHub answers rate limited. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/github/1.0.0/app.py",
+   "sha256": "37d915092d0e2beca24876e5f471acfba369113f936df96c2fbc144a9fb1e0a3",
+   "size": 60283,
+   "shots": [
+    "apps/github/1.0.0/shot1.png",
+    "apps/github/1.0.0/shot2.png",
+    "apps/github/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "habits",
+   "name": {
+    "zh": "習慣打卡",
+    "en": "Habits"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "五個每日習慣，打勾、看連續天數",
+    "en": "Five daily habits: tick them off and watch the streaks"
+   },
+   "intro": {
+    "zh": "五個習慣，各自從內建清單選一個標籤（EXERCISE、READ、WATER……）。每一列有今天的勾選框、標籤、目前連續天數，以及最近七天的小方格；最下面一行顯示今天完成了幾個。連續天數算到今天，或今天還沒打勾時算到昨天。保留 60 天紀錄，更長的連續天數會繼續累計。",
+    "en": "Five habits, each with a label from a built-in list (EXERCISE, READ, WATER ...). Every row shows a check box for today, the label, the current streak in days and seven small squares for the last seven days; the last line counts how many are done today. A streak is the run of days ending today, or ending yesterday while today is still open. Sixty days of history are kept; a longer streak keeps counting."
+   },
+   "keys": [
+    [
+     "INS／INS＋2",
+     "今天這個習慣打勾／取消"
+    ],
+    [
+     "INS＋↓／INS＋1",
+     "下一個習慣"
+    ],
+    [
+     "INS＋L／INS＋3",
+     "換成下一個沒用到的標籤（紀錄保留）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個習慣"
+    ],
+    [
+     "F10",
+     "備用：打勾／取消"
+    ],
+    [
+     "F11",
+     "備用：換標籤"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。標籤只能從內建的 20 個英文標籤中選，無法自訂文字。紀錄只存在這台電腦的存檔裡，與輪播看板裡的習慣頁各自獨立。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Labels come from a built-in list of 20 and cannot be typed in. The record stays in this PC's save file, separately from the habits page in the Carousel. The same page is also in the Carousel (there it uses INS+1/2/3)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/habits/1.0.0/app.py",
+   "sha256": "d2695e623472fd7320e47ea5d6ccd43e9570d7abaa8b4ef281106f6bbc81ce82",
+   "size": 52754,
+   "shots": [
+    "apps/habits/1.0.0/shot1.png",
+    "apps/habits/1.0.0/shot2.png",
+    "apps/habits/1.0.0/shot3.png"
    ]
   },
   {
@@ -1815,6 +2895,74 @@
    ]
   },
   {
+   "id": "holidays",
+   "name": {
+    "zh": "國定假日",
+    "en": "Public Holidays"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "下一個國定假日還有幾天，21 個國家可選",
+    "en": "How many days to the next public holiday, in 21 countries"
+   },
+   "intro": {
+    "zh": "顯示所選國家的下一個國定假日：名稱、日期與星期，以及還有幾天；當天會以醒目的 TODAY 標示。可以往後翻看未來 12 個月內的假日，只在部分地區放假的節日會註明 IN PARTS OF。內建美國、英國、加拿大、澳洲、日本、韓國、中國、香港、新加坡、德國、法國等 21 個國家。",
+    "en": "The next public holiday of the country you pick: its name, date and weekday, and how many days are left; on the day itself a bright TODAY. Browse on through the holidays of the coming twelve months; one kept only in some regions is marked IN PARTS OF. Twenty-one countries are built in, among them the US, UK, Canada, Australia, Japan, Korea, China, Hong Kong, Singapore, Germany and France."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個假日"
+    ],
+    [
+     "INS＋←",
+     "上一個假日"
+    ],
+    [
+     "INS＋↓／INS＋Enter",
+     "下一個國家"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "下一個假日／上一個假日／下一個國家"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個假日"
+    ],
+    [
+     "F10",
+     "備用：上一個假日"
+    ],
+    [
+     "F11",
+     "備用：下一個國家"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。按住 INS＋→／← 可快速翻頁。假日資料來自 Nager.Date（date.nager.at，免費、免金鑰，只送出國家代碼），每 12 小時更新一次；斷線時保留上次的資料，太舊會標示 OLD。假日名稱以英文顯示，畫面上無法顯示的字元會略去。選擇的國家會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Right or Left to browse quickly. Holidays from Nager.Date (date.nager.at, free, no key; only the country code is sent), refreshed every 12 hours; offline, the last data stays and is marked OLD when it gets old. Names are in English, and characters the screen cannot draw are left out. The chosen country is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/holidays/1.0.0/app.py",
+   "sha256": "b59aa91947b5d11660182260141b74b9728698c58f7dd6a2b1bd36beec684642",
+   "size": 57886,
+   "shots": [
+    "apps/holidays/1.0.0/shot1.png",
+    "apps/holidays/1.0.0/shot2.png",
+    "apps/holidays/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "idleminer",
    "name": {
     "zh": "放置礦工",
@@ -1879,6 +3027,54 @@
    ]
   },
   {
+   "id": "iss",
+   "name": {
+    "zh": "國際太空站位置",
+    "en": "ISS Tracker"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "國際太空站此刻在地球上空哪裡",
+    "en": "Where the International Space Station is right now"
+   },
+   "intro": {
+    "zh": "一張小世界地圖標出國際太空站的位置，連同過去 10 分鐘飛過的軌跡和接下來約 45 分鐘的路徑；下方是經緯度、目前在陸地或海洋上空、高度與速度，頂端顯示太空站正在陽光下還是地球的陰影裡。高度與速度可切換公里或英里。",
+    "en": "A small world map with the station as a dot, the path it flew in the last ten minutes and the path of the next three quarters of an hour. Below it latitude and longitude, whether it is over land or ocean, altitude and speed; the top line says whether the station is in sunlight or in the Earth's shadow. Kilometres or miles."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換公里／英里"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換公里／英里"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9 與 F12。位置來自 wheretheiss.at（免費、免金鑰，不會送出任何關於你的資料），每 20 秒讀取一次；資料過久沒更新會標示幾分鐘前。軌跡是在電腦上依太空站軌道（傾角 51.6 度、約 93 分鐘繞一圈）推算的，是準確的示意而不是精確到公里的預報。海岸線取自 Natural Earth（公有領域），每像素約 3 度。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. Position from wheretheiss.at (free, no key; nothing about you is sent), read every 20 seconds; an old position says how many minutes old it is. The path is worked out on the PC from the station's orbit (tilted 51.6 degrees, one round in about 93 minutes): a good sketch, not a prediction to the kilometre. Coastlines: Natural Earth (public domain), about 3 degrees per pixel. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/iss/1.0.0/app.py",
+   "sha256": "e119aed23982baef5869e5a64b935ab82f09be8d156b393a2f4a7a555fd8a6f3",
+   "size": 55639,
+   "shots": [
+    "apps/iss/1.0.0/shot1.png",
+    "apps/iss/1.0.0/shot2.png",
+    "apps/iss/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "keys",
    "name": {
     "zh": "按鍵顯示",
@@ -1928,6 +3124,66 @@
     "apps/keys/2.0.0/shot1.png",
     "apps/keys/2.0.0/shot2.png",
     "apps/keys/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "launches",
+   "name": {
+    "zh": "火箭發射倒數",
+    "en": "Rocket Launches"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "全球下一次火箭發射的倒數計時",
+    "en": "A countdown to the next rocket launch anywhere in the world"
+   },
+   "intro": {
+    "zh": "顯示全球下一次火箭發射：距離升空的倒數、火箭型號、任務名稱、發射單位、發射地點，以及是否已確認 GO。可往後翻看接下來的幾次發射，兩分鐘沒按鍵會回到最近的一次。倒數依電腦時鐘計算；發射時間只確定到小時或日期時，不會顯示秒數。",
+    "en": "The next rocket launch anywhere in the world: a countdown to lift-off, the rocket, its mission, who launches it, from where, and whether it is GO. Browse on through the launches after it; two minutes after the last key it returns to the next one. The countdown runs on the PC's clock; when a launch time is only known to the hour or the day, no seconds are shown."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一次發射"
+    ],
+    [
+     "INS＋←",
+     "上一次發射"
+    ],
+    [
+     "INS＋1 / 2",
+     "下一次／上一次發射"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一次發射"
+    ],
+    [
+     "F10",
+     "備用：上一次發射"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10 與 F12。按住可快速翻頁。發射資料來自 The Space Devs 的 Launch Library 2（ll.thespacedevs.com，免費、免金鑰），每 30 分鐘更新一次；免費版有查詢次數限制，斷線或被限制時保留上次的資料。發射時間常會延後，請以官方公告為準。放在輪播裡時，可設定在已確認的發射前最後 60 秒把這頁叫到前面。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Hold to browse quickly. Launch data: Launch Library 2 by The Space Devs (ll.thespacedevs.com, free, no key), fetched every 30 minutes; the free service limits requests, and the last data stays when it says no or the PC is offline. Launch times often slip; the launch provider has the final word. Inside the Carousel the page can come to the front for the last 60 seconds before a confirmed lift-off. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/launches/1.0.0/app.py",
+   "sha256": "b5e3b6befd176dc9296fc4a6d13ff87b8ec3e49fc26cf2df528f8d104e25d3d4",
+   "size": 62077,
+   "shots": [
+    "apps/launches/1.0.0/shot1.png",
+    "apps/launches/1.0.0/shot2.png",
+    "apps/launches/1.0.0/shot3.png"
    ]
   },
   {
@@ -1995,6 +3251,142 @@
    ]
   },
   {
+   "id": "life",
+   "name": {
+    "zh": "生命遊戲",
+    "en": "Game of Life"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "康威生命遊戲在鍵盤螢幕上自己演化",
+    "en": "Conway's Game of Life, evolving on its own on the keyboard screen"
+   },
+   "intro": {
+    "zh": "59 × 43 格的生命遊戲，邊界上下左右相連，每秒演化一代：有兩或三個鄰居的細胞存活，空格剛好有三個鄰居就誕生，新生的細胞顏色較亮。盤面死光、靜止不動或只是不斷重複一陣子後，會自動重新開始。可選五種開局：隨機、滑翔機、R-五格骨牌、橡實、脈衝星，以及六種配色。",
+    "en": "A 59 x 43 grid that wraps round at the edges, one generation per second. A cell with two or three neighbours lives on, an empty cell with exactly three comes alive, and cells just born are drawn brighter. When the board dies out, stands still or only repeats itself for a while, a fresh start is seeded. Five start patterns (random, gliders, R-pentomino, acorn, pulsars) and six colour themes."
+   },
+   "keys": [
+    [
+     "INS／INS＋Enter",
+     "暫停／繼續"
+    ],
+    [
+     "INS＋→",
+     "下一種開局並重新開始"
+    ],
+    [
+     "INS＋↓／INS＋Backspace",
+     "換配色"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "下一種開局／暫停／換配色"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一種開局"
+    ],
+    [
+     "F10",
+     "備用：暫停／繼續"
+    ],
+    [
+     "F11",
+     "備用：換配色"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。開局與配色會存檔。全部在電腦上計算，不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The start pattern and the colour theme are saved. Everything is worked out on the PC; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/life/1.0.0/app.py",
+   "sha256": "074be094fce58455a54bd743f04afc26bf79c4cc434ac0fd16bac0d11f0d22d4",
+   "size": 54322,
+   "shots": [
+    "apps/life/1.0.0/shot1.png",
+    "apps/life/1.0.0/shot2.png",
+    "apps/life/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "livescores",
+   "name": {
+    "zh": "即時比分",
+    "en": "Live Scores"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "今天的 NBA、NFL、MLB、NHL 與歐洲足球即時比分",
+    "en": "Today's scores: NBA, NFL, MLB, NHL and European football"
+   },
+   "intro": {
+    "zh": "一個畫面一場比賽：兩隊的縮寫和大字比分，下方是比賽狀態——進行中以紅色顯示 LIVE、節次與比賽時間，結束顯示 FINAL，未開打則顯示以電腦時區換算的開賽時間。進行中的比賽排最前，其次是已結束的，最後是還沒開打的。聯盟可切換：NBA、NFL、MLB、NHL、英超、西甲與歐冠。",
+    "en": "One game per screen: the two teams' abbreviations and the score in large print, and under them the state of the game: LIVE with the period and the clock in red, FINAL, or the start time in this PC's local time. Games in play come first, then finished ones, then those still to start. Leagues: NBA, NFL, MLB, NHL, Premier League, La Liga and the Champions League."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一場比賽"
+    ],
+    [
+     "INS＋←",
+     "上一場比賽"
+    ],
+    [
+     "INS＋↓／INS＋Enter",
+     "下一個聯盟"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "下一場／上一場／下一個聯盟"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一場比賽"
+    ],
+    [
+     "F10",
+     "備用：上一場比賽"
+    ],
+    [
+     "F11",
+     "備用：下一個聯盟"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自 ESPN 公開的計分板（site.api.espn.com），屬非官方來源，不保證正確或持續可用；有比賽進行時每分鐘讀取一次，其他時候每 10 分鐘一次。只有文字，沒有隊徽或聯盟圖像。選擇的聯盟會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: ESPN's public scoreboard (site.api.espn.com), an unofficial source with no guarantee that it stays right or available; read every minute while a game is in play, otherwise every 10 minutes. Text only: no logos or league artwork. The chosen league is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/livescores/1.0.0/app.py",
+   "sha256": "42d8010aee48927933e2622313abd5e162f935b2f11fd1fdbca625014b648590",
+   "size": 64550,
+   "shots": [
+    "apps/livescores/1.0.0/shot1.png",
+    "apps/livescores/1.0.0/shot2.png",
+    "apps/livescores/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "market",
    "name": {
     "zh": "全球股市看盤",
@@ -2056,6 +3448,74 @@
     "apps/market/1.2.0/shot1.png",
     "apps/market/1.2.0/shot2.png",
     "apps/market/1.2.0/shot3.png"
+   ]
+  },
+  {
+   "id": "mediaremote",
+   "name": {
+    "zh": "媒體遙控",
+    "en": "Media Remote"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "上一首、播放／暫停、下一首，任何播放器都能用",
+    "en": "Previous, play / pause and next for whatever is playing"
+   },
+   "intro": {
+    "zh": "螢幕上三個按鈕：上一首、播放／暫停、下一首。按下時送出 Windows 標準的媒體鍵，所以 Spotify、瀏覽器、Windows 媒體控制等會回應媒體鍵的播放器都能控制；按下的按鈕會亮起，下方顯示剛才的動作。",
+    "en": "Three buttons on the screen: previous track, play / pause, next track. A press sends the ordinary Windows media key, so it works with any player that listens to those keys (Spotify, browsers, the Windows media overlay). The pressed button lights up and the line below names the action."
+   },
+   "keys": [
+    [
+     "INS／INS＋Enter",
+     "播放／暫停"
+    ],
+    [
+     "INS＋←",
+     "上一首"
+    ],
+    [
+     "INS＋→／INS＋Backspace",
+     "下一首"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "上一首／播放暫停／下一首"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：上一首"
+    ],
+    [
+     "F10",
+     "備用：播放／暫停"
+    ],
+    [
+     "F11",
+     "備用：下一首"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。這個 App 無法得知正在播放什麼，所以不顯示歌名或音量。按鍵是用 Windows 的 keybd_event 送出媒體鍵（VK_MEDIA_PREV_TRACK／PLAY_PAUSE／NEXT_TRACK）；這部分只在 Windows 上運作，是依照 Windows 官方文件撰寫的。不讀取任何資料，也不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The app cannot know what is playing, so it shows no track title and no volume. The keys are sent with Windows keybd_event (VK_MEDIA_PREV_TRACK / PLAY_PAUSE / NEXT_TRACK). That part works on Windows only and was written against Windows documentation. Nothing is read and nothing leaves this PC. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/mediaremote/1.0.0/app.py",
+   "sha256": "3672dcfe1cd00b239cca134bad8152fadf2426e172e3047d4852c9e5ea789a5e",
+   "size": 44252,
+   "shots": [
+    "apps/mediaremote/1.0.0/shot1.png",
+    "apps/mediaremote/1.0.0/shot2.png",
+    "apps/mediaremote/1.0.0/shot3.png"
    ]
   },
   {
@@ -2211,6 +3671,74 @@
    ]
   },
   {
+   "id": "messageboard",
+   "name": {
+    "zh": "留言板",
+    "en": "Message Board"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "把 message.txt 的內容顯示在鍵盤螢幕上",
+    "en": "Shows the text of message.txt on the keyboard screen"
+   },
+   "intro": {
+    "zh": "在 App 的資料夾放一個 message.txt，內容就會顯示在鍵盤螢幕上：給自己的提醒、清單，或給路過同事的告示。小字每頁 19 字 × 8 行，大字 9 字 × 4 行，較長的內容會分成好幾頁，可手動翻頁或設定每 5、10 秒自動翻頁。檔案存檔後會自動重新讀取。還沒有檔案時，畫面會顯示該放在哪個資料夾。",
+    "en": "Put a file named message.txt in the app's data folder and its text shows on the keyboard screen: a note to yourself, a list, a notice for whoever walks past. Small text is 19 characters by 8 lines, large text 9 by 4; a longer text is split into screens, turned by hand or every 5 or 10 seconds. The file is read again whenever it is saved. Without a file the screen shows the folder it belongs in."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一頁"
+    ],
+    [
+     "INS＋Enter",
+     "小字／大字"
+    ],
+    [
+     "INS＋Backspace",
+     "自動翻頁：關／每 5 秒／每 10 秒"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "下一頁／字體大小／自動翻頁"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一頁"
+    ],
+    [
+     "F10",
+     "備用：小字／大字"
+    ],
+    [
+     "F11",
+     "備用：自動翻頁"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。螢幕只能顯示大寫英文字母、數字和少數符號：小寫會轉成大寫，其他字元（包括中文）顯示為空白。只使用前 4000 個字元。檔案建議用 UTF-8（有無 BOM 皆可），也能讀有 BOM 的 UTF-16 與 Windows 系統字碼頁。字體大小與自動翻頁設定會存檔；不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The screen has capital letters, digits and a few signs only: lower case is shown as upper case and anything else (Chinese included) as a space. The first 4000 characters are used. UTF-8 (with or without a byte order mark) is expected; UTF-16 with a mark and the Windows code page are understood too. Text size and page turning are saved; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/messageboard/1.0.0/app.py",
+   "sha256": "1f4665e683d140c8b3c11fe5c3500d66e3985d4b86f008fa8465f196d1584b67",
+   "size": 59158,
+   "shots": [
+    "apps/messageboard/1.0.0/shot1.png",
+    "apps/messageboard/1.0.0/shot2.png",
+    "apps/messageboard/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "mines",
    "name": {
     "zh": "踩地雷",
@@ -2288,6 +3816,186 @@
     "apps/mines/1.1.0/shot1.png",
     "apps/mines/1.1.0/shot2.png",
     "apps/mines/1.1.0/shot3.png"
+   ]
+  },
+  {
+   "id": "moonphase",
+   "name": {
+    "zh": "月相",
+    "en": "Moon Phase"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "今天的月相、亮面比例，以及離滿月和新月還有幾天",
+    "en": "Today's moon, how much of it is lit, and the next full and new moon"
+   },
+   "intro": {
+    "zh": "畫出今天的月亮與亮面，顯示月相名稱、月面被照亮的比例，以及距離下一次滿月和新月的天數。可以往後看未來最多 99 天的月相，兩分鐘沒按鍵會回到今天；也可切換北半球或南半球的視角（亮面左右相反）。",
+    "en": "The moon as it looks today: a disc with its lit part, the name of the phase, how much of the disc is lit, and the days until the next full moon and the next new moon. Look up to 99 days ahead (the view returns to today after two minutes), and switch between the northern and southern hemisphere view, which mirrors the lit side."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "往後看一天"
+    ],
+    [
+     "INS＋←",
+     "回到今天"
+    ],
+    [
+     "INS＋↑",
+     "北半球／南半球視角"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "南北半球／往後一天／回到今天"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：北半球／南半球"
+    ],
+    [
+     "F10",
+     "備用：往後看一天"
+    ],
+    [
+     "F11",
+     "備用：回到今天"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。按住 INS＋→ 可快速往後看。月相是在電腦上以朔望月的平均長度推算，不需要網路；滿月、新月的時刻最多可能差約半天。南北半球設定會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Right to go faster. Worked out on the PC from the average length of a lunar month, so no network is needed; the moment of a full or new moon can be off by up to about half a day. The hemisphere is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/moonphase/1.0.0/app.py",
+   "sha256": "2ef45910d29d0430a7ef5e6f5c001b644e5d4a56fc718f71cf8e333d5998cba8",
+   "size": 52550,
+   "shots": [
+    "apps/moonphase/1.0.0/shot1.png",
+    "apps/moonphase/1.0.0/shot2.png",
+    "apps/moonphase/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "netinfo",
+   "name": {
+    "zh": "網路資訊",
+    "en": "Network Info"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "電腦名稱、區網 IP、路由器與網卡，需要時才顯示公開 IP",
+    "en": "PC name, local IP, router and adapter; the public IP on request"
+   },
+   "intro": {
+    "zh": "顯示這台電腦的名稱、在區域網路中的 IP 位址、閘道（路由器）、使用中的網路卡與連線類型（Wi-Fi 或乙太網路）。公開 IP 屬於隱私資訊，預設隱藏，按下按鍵後才會查詢並顯示，再按一次隱藏。",
+    "en": "This PC's name, its address on the local network, the gateway (router), the adapter in use and whether it is Wi-Fi or Ethernet. The public address the internet sees is private information: it stays hidden and is not even asked for until you press the key, and a second press hides it again."
+   },
+   "keys": [
+    [
+     "INS／INS＋Backspace",
+     "顯示／隱藏公開 IP"
+    ],
+    [
+     "INS＋3",
+     "顯示／隱藏公開 IP"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F11",
+     "備用：顯示／隱藏公開 IP"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F11 與 F12。本機資料每 30 秒讀取一次，來自 Windows（socket 與 iphlpapi 的 GetAdaptersInfo）；這部分只在 Windows 上運作，是依照 Windows 官方文件撰寫的。公開 IP 在顯示期間每 30 分鐘向 api.ipify.org 查詢一次，該服務會看到你的 IP，其他資料都不會送出；公開 IP 不會存檔。判斷使用中的網卡時會建立一個 UDP socket 來選路由，但不會送出任何封包。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F11 and F12 are swallowed while it runs. Local values come from Windows (socket and iphlpapi GetAdaptersInfo), read every 30 seconds. That part works on Windows only and was written against Windows documentation. While shown, the public address is asked from api.ipify.org every 30 minutes; that service sees your address, nothing else is sent, and the address is never saved. To find the adapter in use a UDP socket is pointed at the internet to pick the route; no packet is sent. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/netinfo/1.0.0/app.py",
+   "sha256": "4c8f319dc3c286355120011d6cd59eba775aa094e4f7717de5aaefa6a04aab4e",
+   "size": 54498,
+   "shots": [
+    "apps/netinfo/1.0.0/shot1.png",
+    "apps/netinfo/1.0.0/shot2.png",
+    "apps/netinfo/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "netspeed",
+   "name": {
+    "zh": "網路速度",
+    "en": "Network Speed"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "即時上傳與下載速度，加上一分鐘的曲線",
+    "en": "Download and upload speed right now, with a one-minute chart"
+   },
+   "intro": {
+    "zh": "以大字顯示這台電腦目前的下載與上傳速度，下方是兩者最近一分鐘的曲線，以及開始執行後累計的傳輸量。可切換以位元組（KB/S、MB/S）或位元（KBPS、MBPS）顯示，累計量可隨時歸零。",
+    "en": "How fast this PC is downloading and uploading right now, in large print, with a one-minute chart of both and the amount moved since it started. Bytes (KB/S, MB/S) or bits (KBPS, MBPS), and the totals can be reset at any time."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "位元組／位元"
+    ],
+    [
+     "INS＋Backspace／INS＋Enter",
+     "累計量歸零"
+    ],
+    [
+     "INS＋2",
+     "累計量歸零"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：位元組／位元"
+    ],
+    [
+     "F10",
+     "備用：累計量歸零"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10 與 F12。每秒讀取一次實體網路卡的位元組計數，來自 Windows（iphlpapi 的 GetIfTable2）；這部分只在 Windows 上運作，是依照 Windows 官方文件撰寫的。不安裝任何東西，也不連網，所以顯示的是整台電腦所有程式的流量。單位設定會存檔。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. The byte counters of the real network adapters are read once a second from Windows (iphlpapi GetIfTable2). That part works on Windows only and was written against Windows documentation. Nothing is installed and nothing leaves this PC; the figures are the traffic of every program on it. The unit is saved. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/netspeed/1.0.0/app.py",
+   "sha256": "b5f4098394adfce6477a1c1bdf34d885d5e38798bfcb818a41a8bf36671a9f2a",
+   "size": 53625,
+   "shots": [
+    "apps/netspeed/1.0.0/shot1.png",
+    "apps/netspeed/1.0.0/shot2.png",
+    "apps/netspeed/1.0.0/shot3.png"
    ]
   },
   {
@@ -2431,6 +4139,366 @@
    ]
   },
   {
+   "id": "onair",
+   "name": {
+    "zh": "狀態燈牌",
+    "en": "On-Air Sign"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "ON AIR、會議中、專注中：給經過你座位的人看的狀態燈牌",
+    "en": "ON AIR, IN A MEETING, FOCUS: a status sign for passers-by"
+   },
+   "intro": {
+    "zh": "在鍵盤螢幕上掛一塊狀態燈牌給經過座位的人看：ON AIR、IN A MEETING、FOCUS、FREE，或附倒數的 BACK SOON。頂端顯示這個狀態從幾點開始。狀態由你手動設定，重新開啟後會記得原本的狀態。",
+    "en": "A status sign for the people walking past your desk: ON AIR, IN A MEETING, FOCUS, FREE, or BACK SOON with a countdown. The top line shows since when it has been showing. You set it by hand, and it remembers the state across restarts."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個狀態"
+    ],
+    [
+     "INS＋Enter",
+     "BACK SOON，每按一次加 5 分鐘（最多 3 小時）"
+    ],
+    [
+     "INS＋Backspace",
+     "回到 FREE"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "下一個狀態／BACK SOON＋5 分鐘／FREE"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個狀態"
+    ],
+    [
+     "F10",
+     "備用：BACK SOON＋5 分鐘"
+    ],
+    [
+     "F11",
+     "備用：回到 FREE"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。燈牌刻意設計成手動：不會偵測麥克風、攝影機或行事曆。狀態與開始時間會存檔；不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The sign is manual on purpose: it does not look at the microphone, the camera or the calendar. The state and its start time are saved; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/onair/1.0.0/app.py",
+   "sha256": "8dc6df82838a48128cd8d4e96deca0c8de29d6f4cb1c9d5687cf13d32c0a4ee8",
+   "size": 46946,
+   "shots": [
+    "apps/onair/1.0.0/shot1.png",
+    "apps/onair/1.0.0/shot2.png",
+    "apps/onair/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "online",
+   "name": {
+    "zh": "網路連線監測",
+    "en": "Internet Monitor"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "網路通不通、斷了多久、今天斷了幾次",
+    "en": "Is the internet up, for how long, and how often it dropped today"
+   },
+   "intro": {
+    "zh": "以綠色 ONLINE 或紅色 OFFLINE 顯示目前能否連上網路、維持了多久，今天斷線幾次、總共斷了多久、最近一次從何時開始，以及最近 30 分鐘的連線狀態條。每 10 秒嘗試連線到 1.1.1.1，失敗時改試 8.8.8.8，連續兩輪失敗才算斷線。斷線與恢復連線時會出現整頁的提示，按鍵即可關閉。",
+    "en": "Is the internet reachable? ONLINE in green or OFFLINE in red, for how long, how many outages there were today and how long they lasted together, when the last one began, and a strip of the last 30 minutes. Every 10 seconds it tries to connect to 1.1.1.1, then 8.8.8.8; two failed rounds in a row count as offline. When the connection drops or comes back a full-screen notice appears; a key press dismisses it."
+   },
+   "keys": [
+    [
+     "INS",
+     "關閉斷線／恢復提示"
+    ],
+    [
+     "INS＋Enter／INS＋Backspace",
+     "關閉提示"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "關閉提示"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：關閉提示"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。檢查方式是對 1.1.1.1 和 8.8.8.8 的 443 埠開啟 TCP 連線（各等 2 秒）後立即關閉，不送出任何資料。只在這個 App 執行期間計算斷線次數；當日統計會存檔，隔天重新計算。放在輪播裡時，斷線與恢復連線時可把這頁叫到前面一分鐘。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The check opens a TCP connection to port 443 of 1.1.1.1 and 8.8.8.8 (2 seconds each) and closes it at once; nothing is sent. Outages are counted only while the app runs; the day's figures are saved and start again the next day. Inside the Carousel the page can come to the front for a minute when the connection drops and when it is back. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/online/1.0.0/app.py",
+   "sha256": "481529b25c78df7708f5fd9d7076c2480a4aee3190e394e5b75d18e43970ff12",
+   "size": 52331,
+   "shots": [
+    "apps/online/1.0.0/shot1.png",
+    "apps/online/1.0.0/shot2.png",
+    "apps/online/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "onthisday",
+   "name": {
+    "zh": "歷史上的今天",
+    "en": "On This Day"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "歷史上的今天發生了什麼事",
+    "en": "What happened on today's date in history"
+   },
+   "intro": {
+    "zh": "以大字顯示年份，下方一句話說明歷史上的今天發生的事。每天挑出 8 則簡短的事件，依年代由舊到新，每 20 秒換一則，也可以手動前後翻看。",
+    "en": "What happened on today's date in history: the year in large print and the event in a sentence. Eight short events are picked for the day and shown in turn, oldest first, a new one every 20 seconds; browse them by hand too."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一則"
+    ],
+    [
+     "INS＋←",
+     "上一則"
+    ],
+    [
+     "INS＋1 / 2",
+     "下一則／上一則"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一則"
+    ],
+    [
+     "F10",
+     "備用：上一則"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10 與 F12。按住可快速翻看。事件來自英文維基百科的「On this day」資料（en.wikipedia.org REST API，文字以 CC BY-SA 授權），每天抓取一次，日期改變時再抓一次；內容為英文，畫面無法顯示的字元會略去。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Hold to browse quickly. Events: Wikipedia's \"On this day\" feed (en.wikipedia.org REST API, text under CC BY-SA), fetched once a day and again when the date changes; in English, with characters the screen cannot draw left out. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/onthisday/1.0.0/app.py",
+   "sha256": "233b7d98ff1334c92dd6a4c37f54c33c604e2f2f65ce304e52261e90c3852d8d",
+   "size": 56017,
+   "shots": [
+    "apps/onthisday/1.0.0/shot1.png",
+    "apps/onthisday/1.0.0/shot2.png",
+    "apps/onthisday/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "packages",
+   "name": {
+    "zh": "套件下載量",
+    "en": "Package Downloads"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "你的 npm 與 PyPI 套件每天、每週、每月被下載幾次",
+    "en": "Daily, weekly and monthly downloads of your npm and PyPI packages"
+   },
+   "intro": {
+    "zh": "一次顯示一個套件：名稱、套件庫標籤（NPM 或 PYPI），以大字顯示最近一週的下載量，旁邊是最近一天與一個月的數字。預設是幾個熱門套件，可在存檔的 packages 設定改成你自己的套件。",
+    "en": "One package at a time: its name, a tag for the registry (NPM or PYPI), the downloads of the last week as the big number and those of the last day and month beside it. A few popular packages are shown by default; list your own in the packages setting of the save file."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個套件"
+    ],
+    [
+     "INS＋←",
+     "上一個套件"
+    ],
+    [
+     "INS＋1 / 2",
+     "下一個／上一個套件"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個套件"
+    ],
+    [
+     "F10",
+     "備用：上一個套件"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10 與 F12。套件清單是存檔 azoth_packages_save.json 中的 packages 設定，格式如 [\"npm:react\", \"pypi:requests\"]（也支援 \"npm:@types/node\" 這類 scope）。資料來自 api.npmjs.org 與 pypistats.org（皆免費、免金鑰，只送出套件名稱）。數字一天更新一次，所以每個套件每 6 小時查詢一次、一次只送一個請求，上次的結果會保留到下次開啟；pypistats.org 有請求次數限制，被限制時會等待後再試。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. The packages are the packages setting in the save file azoth_packages_save.json: a list like [\"npm:react\", \"pypi:requests\"] (npm scopes such as \"npm:@types/node\" work too). Data: api.npmjs.org download counts and pypistats.org (both free, no key; only the package name is sent). The numbers change once a day, so each package is asked every six hours, one request at a time, and the last answer is remembered between starts. pypistats.org limits requests: when it says so, the app waits. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/packages/1.0.0/app.py",
+   "sha256": "ac3b299f694912c66a18fc5c495b45b485077498d250ab4d727819d8ace6f885",
+   "size": 58521,
+   "shots": [
+    "apps/packages/1.0.0/shot1.png",
+    "apps/packages/1.0.0/shot2.png",
+    "apps/packages/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "ping",
+   "name": {
+    "zh": "Ping 延遲",
+    "en": "Ping"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "到指定主機的延遲、掉包率與最近 60 次的長條圖",
+    "en": "Latency to a host, packet loss and a bar for each of the last 60 tries"
+   },
+   "intro": {
+    "zh": "以大字顯示到主機的延遲，依好壞上色；旁邊是最近 60 次的最低、平均、最高值，下方是無回應的比例和每一次的長條（遺失的顯示紅色）。每 2 秒測一次。主機預設為 1.1.1.1 與 8.8.8.8，可在存檔的 hosts 設定改成最多四個。",
+    "en": "The latency to a host in large print, coloured by how good it is, with the lowest, average and highest of the last 60 tries, the share that got no answer, and a bar for every try (a lost one is red). One try every 2 seconds. The hosts are 1.1.1.1 and 8.8.8.8 by default; up to four can be set in the hosts setting of the save file."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "下一個主機"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個主機"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9 與 F12。以 Windows 的 ICMP echo 測量（iphlpapi 的 IcmpSendEcho，逾時 1 秒）；這部分只在 Windows 上運作，是依照 Windows 官方文件撰寫的。無法使用 ICMP，或主機從不回應時，改量開啟 443 埠 TCP 連線所需的時間，畫面會標示 TCP。只送出測量用的封包。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. Measured with a Windows echo request (iphlpapi IcmpSendEcho, 1 s timeout). That part works on Windows only and was written against Windows documentation. Where that is not possible, or a host never answers it, the time to open a TCP connection to its port 443 is measured instead and the screen says TCP. Only the measuring packets are sent. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/ping/1.0.0/app.py",
+   "sha256": "9f07b0bdc67a297055607871ce7b239426363276c71d6c77501dd911278ef73e",
+   "size": 51774,
+   "shots": [
+    "apps/ping/1.0.0/shot1.png",
+    "apps/ping/1.0.0/shot2.png",
+    "apps/ping/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "plant",
+   "name": {
+    "zh": "桌上盆栽",
+    "en": "Desk Plant"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "每天澆一次水，從種子養到開花的桌上盆栽",
+    "en": "Water it once a day and watch it grow from seed to flower"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上的一盆植物，從種子到盛開共八個階段。每天澆水就長大一階；兩天沒澆水會枯萎，這時澆水只能讓它恢復，每乾五天還會倒退一階。離開的日子會在下次開啟時一起結算。右邊顯示第幾天、目前階段、狀態和剩下的水滴；盆子有六種顏色。",
+    "en": "A potted plant that grows from a seed to full flower in eight stages. It grows one stage on each day you water it. Left dry for two days it wilts, and watering then only revives it; every five dry days cost it one stage. The days you were away are counted at the next start. Beside it: the day count, the stage, how it is doing and the drops of water left. Six pot colours."
+   },
+   "keys": [
+    [
+     "INS",
+     "澆水（一天算一次）"
+    ],
+    [
+     "INS＋Del",
+     "重新種一顆種子（5 秒內按兩次）"
+    ],
+    [
+     "INS＋→",
+     "換盆子顏色"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "澆水／重新種植／換盆子"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：澆水"
+    ],
+    [
+     "F10",
+     "備用：重新種植"
+    ],
+    [
+     "F11",
+     "備用：換盆子顏色"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。INS＋Enter 也可重新種植（同樣要按兩次確認）。植物狀態存在本機的 azoth_plant_save.json，不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. INS+Enter starts over too (also pressed twice to confirm). The plant is kept on this PC in azoth_plant_save.json; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/plant/1.0.0/app.py",
+   "sha256": "b6dbc1c23afe55ea5f579cf4eb3a68cfd86485bb49d3b9be02dd8eda65c9a0b0",
+   "size": 57499,
+   "shots": [
+    "apps/plant/1.0.0/shot1.png",
+    "apps/plant/1.0.0/shot2.png",
+    "apps/plant/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "pomodoro",
    "name": {
     "zh": "番茄鐘",
@@ -2492,6 +4560,182 @@
     "apps/pomodoro/2.0.0/shot1.png",
     "apps/pomodoro/2.0.0/shot2.png",
     "apps/pomodoro/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "quotes",
+   "name": {
+    "zh": "每日名言",
+    "en": "Daily Quote"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "每天一句名言或諺語",
+    "en": "A short saying for every day"
+   },
+   "intro": {
+    "zh": "每天一句簡短的名言：傳統諺語，以及 1900 年以前過世作者的名句（皆屬公有領域），共 206 句。每個人在同一天看到同一句，也可以前後翻看其他天的句子，兩分鐘沒按鍵會回到今天的這一句。",
+    "en": "A short saying each day: traditional proverbs and lines from authors who died before 1900, all in the public domain, 206 in all. Everyone sees the same saying on the same date; browse the other days' sayings too, and two minutes after the last key today's comes back."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一句"
+    ],
+    [
+     "INS＋←",
+     "上一句"
+    ],
+    [
+     "INS＋Backspace",
+     "回到今天的句子"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "下一句／上一句／回到今天"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一句"
+    ],
+    [
+     "F10",
+     "備用：上一句"
+    ],
+    [
+     "F11",
+     "備用：回到今天"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。按住 INS＋→／← 可快速翻看。句子內建在 App 中，以英文顯示，不連網。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Right or Left to browse quickly. The sayings are built in and in English; no network. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/quotes/1.0.0/app.py",
+   "sha256": "574d2707d3f44aac8953b2114304410b0f3e99714419c6cd7651616dc1b881a9",
+   "size": 59435,
+   "shots": [
+    "apps/quotes/1.0.0/shot1.png",
+    "apps/quotes/1.0.0/shot2.png",
+    "apps/quotes/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "rain",
+   "name": {
+    "zh": "降雨預報",
+    "en": "Rain Next 2 Hours"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "未來兩小時會不會下雨，每 15 分鐘一格",
+    "en": "Will it rain in the next two hours? Fifteen-minute bars"
+   },
+   "intro": {
+    "zh": "以一句話告訴你接下來兩小時的雨況，例如 RAIN IN 25 MIN、RAIN STOPS IN 40 MIN 或 NO RAIN 2H，下方是每 15 分鐘一格、共八格的降雨量長條圖。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 個城市；降雨量可切換毫米或英寸。",
+    "en": "A headline such as RAIN IN 25 MIN, RAIN STOPS IN 40 MIN or NO RAIN 2H, and under it the next two hours of precipitation as eight 15-minute bars. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities. Millimetres or inches."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "INS＋Enter",
+     "毫米／英寸"
+    ],
+    [
+     "INS＋2 / 3",
+     "毫米／英寸、下一個地點"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F10",
+     "備用：毫米／英寸"
+    ],
+    [
+     "F11",
+     "備用：下一個地點"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F10–F12。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標），每 10 分鐘更新；歐洲與北美以外地區的 15 分鐘數值是由逐時預報內插而來。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。斷線時保留上次的資料並標示多久以前更新。放在輪播裡時，目前沒下雨但 15 分鐘內將下雨，可把這頁叫到前面一分鐘。同一頁也收在「輪播看板」裡，在輪播中用 INS＋1／2／3 操作。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F10-F12 are swallowed while it runs. Weather data by Open-Meteo.com (free, no key; only coordinates are sent), refreshed every 10 minutes; outside Europe and North America the 15-minute values are interpolated from hourly forecasts. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. Offline, the last data stays and says how old it is. Inside the Carousel the page can come to the front for a minute when it is dry and rain starts within 15 minutes. The same page is also part of the Carousel, where its keys are INS+1/2/3."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/rain/1.0.0/app.py",
+   "sha256": "ab2c7f235c531dce82cbeca5e7b7a25a4584083ba849165234f06ff9351d5a36",
+   "size": 60872,
+   "shots": [
+    "apps/rain/1.0.0/shot1.png",
+    "apps/rain/1.0.0/shot2.png",
+    "apps/rain/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "screentime",
+   "name": {
+    "zh": "螢幕使用時間",
+    "en": "Screen Time"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "今天在電腦前多久？自動累計有在使用的時間",
+    "en": "How long you have been at this PC today"
+   },
+   "intro": {
+    "zh": "最近五分鐘內有鍵盤或滑鼠輸入，就算在電腦前，時間會自動累加。今天頁以大字顯示今天的時數，下方是今天第一次使用的時間和每日平均；七天頁是最近七天的長條圖，附平均與總和。電腦睡眠的時間不算，午夜過後重新計算。",
+    "en": "Any keyboard or mouse input within the last five minutes counts as time at the PC, and the clock adds it up by itself. The today view shows today's hours in large print, with the time you started today and your daily average below; the week view is a bar chart of the last seven days with the average and the sum. Time the PC sleeps does not count, and a new day starts at midnight."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換今天／最近七天"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換今天／最近七天"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F12 執行時會被攔截。「有在使用」取自 Windows 的最後輸入時間（GetLastInputInfo）；這項讀數只在 Windows 上有，是依照 Windows 官方文件撰寫的，讀不到時，程式執行的時間全部算進去。只在程式執行時計時。隱私：只存每天的分鐘數（保留八天），不記錄你按了什麼、用了哪些程式，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. \"Active\" comes from Windows' last-input time (GetLastInputInfo). This reading exists only on Windows and was written against the Windows documentation; where it cannot be read, all the time the app runs counts. Time is counted only while the app runs. Privacy: only minutes per day are stored (eight days), nothing about what you typed or which programs you used; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/screentime/1.0.0/app.py",
+   "sha256": "7766068c8b7b9a077f4bb53eab90eed759be99eef501b081b4afef89c03b9774",
+   "size": 51539,
+   "shots": [
+    "apps/screentime/1.0.0/shot1.png",
+    "apps/screentime/1.0.0/shot2.png",
+    "apps/screentime/1.0.0/shot3.png"
    ]
   },
   {
@@ -2560,6 +4804,142 @@
     "apps/shooter/2.0.0/shot1.png",
     "apps/shooter/2.0.0/shot2.png",
     "apps/shooter/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "sitemonitor",
+   "name": {
+    "zh": "網站監測",
+    "en": "Site Monitor"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "我的網站還活著嗎？每兩分鐘檢查一次",
+    "en": "Are my websites up? Checked every two minutes"
+   },
+   "intro": {
+    "zh": "清單頁列出每個網站：綠點或紅點、主機名稱、回應時間（毫秒）或 DOWN。詳情頁顯示單一網站自開始以來的正常率、最近 30 次檢查的長條（高度為回應時間，紅色為失敗）、最後的狀態，以及狀態最近一次改變的時間。原本正常的網站連續兩次失敗時，整個畫面變紅一分鐘，按任一鍵結束。",
+    "en": "The list shows each site with a green or red dot, its host name and the response time in milliseconds, or DOWN. The detail view of one site has its uptime since the start, a strip of the last 30 checks (bar height = response time, red = failed), the last status and when the state last changed. When a site that was up fails twice in a row, the screen turns red for a minute; any key ends it."
+   },
+   "keys": [
+    [
+     "INS／INS＋↓／INS＋→",
+     "下一個網站"
+    ],
+    [
+     "INS＋↑／INS＋←",
+     "上一個網站"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "切換清單／單一網站詳情"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "下一個／上一個網站"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個網站"
+    ],
+    [
+     "F10",
+     "備用：上一個網站"
+    ],
+    [
+     "F11",
+     "備用：切換清單／詳情"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。網站清單在存檔 azoth_sitemonitor_save.json 的 sites（http／https 網址，最多 10 個，預設 example.com 與 wikipedia.org），interval 是每輪間隔秒數（預設 120，至少 30）。沒有中間服務：由這台電腦直接向各網站送出 HEAD 請求（網站不接受時改用 GET），8 秒逾時，所以網站會看到你的 IP 位址。狀態碼低於 400，或 401／403（需要登入但還活著）都算正常。正常率只計算程式執行期間這台電腦看到的結果。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。在輪播中，網站掛掉時這頁會跳到前面一分鐘。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The sites are the `sites` list in azoth_sitemonitor_save.json (http/https addresses, up to 10; default example.com and wikipedia.org) and `interval` is the seconds between rounds (default 120, at least 30). No service in between: this PC sends a HEAD request (GET when a site refuses HEAD) straight to each site with an 8 second limit, so the sites see your IP address. A status below 400, or 401/403 (alive, wants a login), counts as up. Uptime is only what this PC saw while the app was running. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. Inside the Carousel a site going down brings this page to the front for a minute."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/sitemonitor/1.0.0/app.py",
+   "sha256": "4d74c72c1768276c926faacb34f61659410dc228c1dd13224edc4c40fca91331",
+   "size": 63311,
+   "shots": [
+    "apps/sitemonitor/1.0.0/shot1.png",
+    "apps/sitemonitor/1.0.0/shot2.png",
+    "apps/sitemonitor/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "slideshow",
+   "name": {
+    "zh": "相片輪播",
+    "en": "Slideshow"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "把自己的圖片放上鍵盤螢幕，自動輪流播放",
+    "en": "Your own pictures on the keyboard screen, one after another"
+   },
+   "intro": {
+    "zh": "把 PNG 或 BMP 圖片放進資料夾裡的 slideshow 資料夾（第一次執行時自動建立），每張圖片佔滿螢幕 10 秒，依檔名順序播放。程式每隔幾秒會重新查看資料夾，新加入的圖片會自動排進去。可以暫停在喜歡的那一張，也可以手動往前、往後翻。",
+    "en": "Put PNG or BMP files in the slideshow folder inside the app's data folder (made on the first start): each picture fills the screen for ten seconds, in the order of the file names. The folder is looked at every few seconds, so new pictures join in by themselves. Pause on a favourite, or step forward and back by hand."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一張"
+    ],
+    [
+     "INS＋←",
+     "上一張"
+    ],
+    [
+     "INS＋Space／INS＋Enter／INS＋3",
+     "暫停／繼續"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "上一張／下一張"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：上一張"
+    ],
+    [
+     "F10",
+     "備用：下一張"
+    ],
+    [
+     "F11",
+     "備用：暫停／繼續"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。只用 Python 標準函式庫讀圖：BMP 須為 24 或 32 位元、未壓縮；PNG 須為非交錯格式；不支援 JPEG。讀不到的檔案和邊長超過 4096 像素的圖片會略過，畫面上會顯示略過幾個檔案。存檔中可設定 folder（改用其他資料夾）、interval（每張 2–3600 秒）與 fit（fill 裁切填滿，fit 完整顯示加黑邊）。圖片只在本機讀取，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。獨立 App 與輪播使用各自資料夾裡的 slideshow 資料夾。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Pictures are read with the Python standard library only: BMP with 24 or 32 bits and no compression, and PNG that is not interlaced. JPEG cannot be read. Files that cannot be read, and pictures larger than 4096 pixels a side, are left out and counted on screen. The save file takes `folder` (another folder), `interval` (2-3600 seconds per picture) and `fit` (\"fill\" crops to fill the screen, \"fit\" shows all of it with black bars). Pictures are only read on this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. The app and the Carousel each use the slideshow folder in their own data folder."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/slideshow/1.0.0/app.py",
+   "sha256": "989d5c7157ede788785884fe095c4d8cb0ea080569d93617170a29f62f8f3b2b",
+   "size": 81708,
+   "shots": [
+    "apps/slideshow/1.0.0/shot1.png",
+    "apps/slideshow/1.0.0/shot2.png",
+    "apps/slideshow/1.0.0/shot3.png"
    ]
   },
   {
@@ -2700,6 +5080,142 @@
     "apps/sprout/1.0.0/shot1.png",
     "apps/sprout/1.0.0/shot2.png",
     "apps/sprout/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "standings",
+   "name": {
+    "zh": "聯賽排名",
+    "en": "League Standings"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "NBA、NFL、MLB、NHL 與歐洲足球聯賽的即時排名",
+    "en": "League tables for NBA, NFL, MLB, NHL and European football"
+   },
+   "intro": {
+    "zh": "一次顯示一個聯賽的排名，每頁五隊：名次、球隊縮寫和戰績。NBA、NFL、MLB 顯示勝敗與勝率，NHL 顯示勝-敗-延長賽敗與積分，英超、西甲和歐冠顯示出賽數與積分。分東西區或分組的聯賽會依序顯示，上方標出區名。",
+    "en": "One league's table at a time, five teams a page: rank, team abbreviation and record. NBA, NFL and MLB show wins-losses and win percentage, the NHL wins-losses-overtime losses and points, and the Premier League, La Liga and the Champions League games played and points. Leagues with conferences or groups show one after the other, named at the top."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一頁"
+    ],
+    [
+     "INS＋←",
+     "上一頁"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "下一個聯賽"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "下一頁／上一頁"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一頁"
+    ],
+    [
+     "F10",
+     "備用：上一頁"
+    ],
+    [
+     "F11",
+     "備用：下一個聯賽"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋←／→ 可連續翻頁。資料來自 ESPN 公開的排名資料（site.api.espn.com），屬非官方來源、不保證可用，每小時更新一次；斷線時保留上次的資料並標示 OLD。只有文字，沒有隊徽或聯賽標誌；與 ESPN 及各聯賽無關。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Left/Right to flip pages quickly. Data: ESPN's public standings (site.api.espn.com), an unofficial source without any guarantee, read once an hour; when offline the last table stays and is marked OLD. Text only, no logos or league artwork; not affiliated with ESPN or the leagues. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/standings/1.0.0/app.py",
+   "sha256": "57d301f899c475304fd625e98746db6f14d0ceb51c3dee6885990814785f6093",
+   "size": 60445,
+   "shots": [
+    "apps/standings/1.0.0/shot1.png",
+    "apps/standings/1.0.0/shot2.png",
+    "apps/standings/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "steam",
+   "name": {
+    "zh": "Steam 線上人數",
+    "en": "Steam Players"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "你常玩的 Steam 遊戲，現在有多少人在線上",
+    "en": "How many people are playing your Steam games right now"
+   },
+   "intro": {
+    "zh": "一次顯示一款遊戲：目前在遊戲中的人數、從開始到現在的變化百分比、一路記錄下來的小折線，以及看過的最低和最高人數。另一個畫面列出所有遊戲和各自的人數。預設是 CS2、Dota 2、PUBG、Apex Legends、Rust 和 GTA V。",
+    "en": "One game at a time: the number of players in game, the change since the start, a small line of the counts so far and the lowest and highest count seen. A second view lists all games with their counts. The default games are CS2, Dota 2, PUBG, Apex Legends, Rust and GTA V."
+   },
+   "keys": [
+    [
+     "INS／INS＋↓／INS＋→",
+     "下一款遊戲"
+    ],
+    [
+     "INS＋↑／INS＋←",
+     "上一款遊戲"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "切換單一遊戲／清單"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "下一款／上一款遊戲"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一款遊戲"
+    ],
+    [
+     "F10",
+     "備用：上一款遊戲"
+    ],
+    [
+     "F11",
+     "備用：切換單一遊戲／清單"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。遊戲清單在存檔 azoth_steam_save.json 的 games：[appid, 名稱] 的清單（appid 是遊戲商店網址裡的數字，最多 18 款）。資料來自 Steam Web API 的 GetNumberOfCurrentPlayers（公開、免金鑰，只送出 appid），每款遊戲每五分鐘查詢一次，一次只送一個請求。變化與最高最低只計算程式執行期間。與 Valve 無關。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The games are the `games` list in azoth_steam_save.json: [appid, name] pairs (the appid is the number in the game's store address; up to 18). Data: Steam Web API GetNumberOfCurrentPlayers (public, no key; only the appid is sent), each game asked every five minutes, one request at a time. The change, low and high cover only the time the app runs. Not affiliated with Valve. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/steam/1.0.0/app.py",
+   "sha256": "c4689e9993b3e939be224d4bb5f5884c54c6287b5ef52fa68f0612eb8c573ef6",
+   "size": 58592,
+   "shots": [
+    "apps/steam/1.0.0/shot1.png",
+    "apps/steam/1.0.0/shot2.png",
+    "apps/steam/1.0.0/shot3.png"
    ]
   },
   {
@@ -2855,6 +5371,74 @@
    ]
   },
   {
+   "id": "suntimes",
+   "name": {
+    "zh": "日出日落",
+    "en": "Sun Times"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "日出、日落、日照長度，還有太陽現在在哪裡",
+    "en": "Sunrise, sunset, daylight and where the sun is now"
+   },
+   "intro": {
+    "zh": "顯示一座城市的日出、日落時間和日照長度，倒數到下一次日落或日出，並用一道弧線標出太陽（夜裡是月亮符號）現在的位置。極圈內的地方會顯示 NO SUNSET／NO SUNRISE，並倒數還有幾天太陽才會落下或再升起。內建 28 座城市，可切換 12／24 小時制。",
+    "en": "Sunrise, sunset and hours of daylight for a city, a countdown to the next sunset or sunrise, and an arc that shows where the sun (or, at night, the moon symbol) is now. Places inside the polar circles show NO SUNSET or NO SUNRISE and count the days until the sun sets or returns. 28 built-in cities; 12 or 24 hour clock."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一座城市"
+    ],
+    [
+     "INS＋←",
+     "上一座城市"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "12／24 小時制"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "下一座／上一座城市"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一座城市"
+    ],
+    [
+     "F10",
+     "備用：上一座城市"
+    ],
+    [
+     "F11",
+     "備用：12／24 小時制"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋←／→ 可連續切換城市。全部在本機用 NOAA 日出方程式計算，誤差約幾分鐘，不連網。所有時間都以這台電腦的時區顯示（LOCAL TIME），遠方城市也一樣。第一次開啟時，會選經度最符合電腦時區的城市。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Left/Right to step through the cities. Everything is computed on this PC with the NOAA sunrise equation, good to a few minutes; no network. All times are in this PC's own time zone (LOCAL TIME), also for cities far away. The first city is the one whose longitude fits this PC's time zone best. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/suntimes/1.0.0/app.py",
+   "sha256": "47bc6001b8549b0b7e713f729919606966ced06632f3e7e226f3ce6c6a2ad554",
+   "size": 57814,
+   "shots": [
+    "apps/suntimes/1.0.0/shot1.png",
+    "apps/suntimes/1.0.0/shot2.png",
+    "apps/suntimes/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "sysmon",
    "name": {
     "zh": "電腦狀態",
@@ -2900,6 +5484,138 @@
     "apps/sysmon/1.2.0/shot1.png",
     "apps/sysmon/1.2.0/shot2.png",
     "apps/sysmon/1.2.0/shot3.png"
+   ]
+  },
+  {
+   "id": "tally",
+   "name": {
+    "zh": "計數器",
+    "en": "Tally Counter"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "四個計數器，按一下 INS 就加一",
+    "en": "Four counters; one tap of INS adds one"
+   },
+   "intro": {
+    "zh": "四個計數器，各有自己的標籤（COUNT、COFFEE、WATER、WINS 等 18 種可選）。選中的計數器以大數字顯示，其他三個排在下方，最下面是總和。數到 0 的計數器再按一次減一，會換成下一個標籤。數字會一直保存，下次開啟接著數。",
+    "en": "Four counters, each with a label from a built-in list of 18 (COUNT, COFFEE, WATER, WINS ...). The selected counter is shown with a big number, the other three in a row below it, and the total at the bottom. Taking one off a counter that is already 0 gives it the next label. Everything is kept between runs."
+   },
+   "keys": [
+    [
+     "INS／INS＋↑",
+     "目前的計數器＋1"
+    ],
+    [
+     "INS＋↓／INS＋Backspace",
+     "－1（已是 0 時：換下一個標籤）"
+    ],
+    [
+     "INS＋→／INS＋Enter",
+     "下一個計數器"
+    ],
+    [
+     "INS＋1／2／3",
+     "下一個計數器／＋1／－1"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個計數器"
+    ],
+    [
+     "F10",
+     "備用：＋1"
+    ],
+    [
+     "F11",
+     "備用：－1／換標籤"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋↑ 或 INS＋↓ 可以快速增減，每個計數器最多 99999。按住減到 0 之後只會停在 0，不會一路換標籤。資料存在本機 azoth_tally_save.json，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Up or INS+Down to count quickly; each counter goes up to 99999. Holding the key down stops at 0 rather than running through the labels. Data stays on this PC in azoth_tally_save.json; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/tally/1.0.0/app.py",
+   "sha256": "ff0dc8ef04ad3800e168ed89a3f3b8cc8e3718b9c1a164c877b4958e60732b77",
+   "size": 47608,
+   "shots": [
+    "apps/tally/1.0.0/shot1.png",
+    "apps/tally/1.0.0/shot2.png",
+    "apps/tally/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "tempgraph",
+   "name": {
+    "zh": "24 小時溫度曲線",
+    "en": "24-Hour Temperature"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "未來 24 小時的溫度，畫成一條曲線",
+    "en": "The next 24 hours of temperature as one curve"
+   },
+   "intro": {
+    "zh": "從兩小時前到未來 22 小時的平滑曲線，最高與最低值標在曲線上，標出現在的位置並把夜間時段加上底色，左上角是目前的數值。可切換溫度、體感溫度或降雨機率，以及攝氏／華氏。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 座城市。",
+    "en": "A smooth curve from two hours ago to 22 hours ahead, with the highest and lowest values written at their points, a marker at now, the night hours shaded and the value right now in figures. Switch between temperature, feels-like temperature and chance of rain, and between Celsius and Fahrenheit. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "溫度／體感溫度／降雨機率"
+    ],
+    [
+     "INS＋Enter／INS＋2",
+     "攝氏／華氏"
+    ],
+    [
+     "INS＋→／INS＋Backspace／INS＋3",
+     "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：溫度／體感溫度／降雨機率"
+    ],
+    [
+     "F10",
+     "備用：攝氏／華氏"
+    ],
+    [
+     "F11",
+     "備用：下一個地點"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標），每 15 分鐘更新一次；斷線時保留上一次的資料並標示更新了多久。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Weather data by Open-Meteo.com (free, no key; only coordinates are sent), refreshed every 15 minutes; when offline the last curve stays with its age shown. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/tempgraph/1.0.0/app.py",
+   "sha256": "7b6a65b2465ebd0749116251c4c75f5493a18857af55216772d0f311a7f83b69",
+   "size": 60758,
+   "shots": [
+    "apps/tempgraph/1.0.0/shot1.png",
+    "apps/tempgraph/1.0.0/shot2.png",
+    "apps/tempgraph/1.0.0/shot3.png"
    ]
   },
   {
@@ -3047,6 +5763,54 @@
    ]
   },
   {
+   "id": "topprocess",
+   "name": {
+    "zh": "最耗資源的程式",
+    "en": "Top Processes"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "現在是哪個程式在吃 CPU 或記憶體？",
+    "en": "Which programs are using the CPU or memory right now"
+   },
+   "intro": {
+    "zh": "列出目前使用最多處理器時間或最多記憶體的四個程式：名稱、數值和一條小長條。同一個程式的多個處理程序（例如瀏覽器）會合併計算。CPU 用量以兩秒為區間，換算成全部邏輯處理器的比例，所以 100% 代表整台電腦滿載；右上角是整體用量或處理程序數。",
+    "en": "The four programs using the most processor time, or the most memory, right now: name, value and a small bar. Processes of the same program (a browser's many) are added together. Processor use is measured over two seconds as a share of all logical processors, so 100 % means the whole PC; the top line shows the total or the number of processes."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換 CPU／記憶體"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換 CPU／記憶體"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F12 執行時會被攔截。數字取自 Windows（kernel32 的處理程序清單、GetProcessTimes、K32GetProcessMemoryInfo）；這項讀數只在 Windows 上有，是依照 Windows 官方文件撰寫的，Windows 不允許一般程式查看的系統處理程序會被略過，所以總數可能比工作管理員少。記憶體是各程式的工作集。資料不會離開這台電腦，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. The numbers come from Windows (the kernel32 process list, GetProcessTimes, K32GetProcessMemoryInfo). This reading exists only on Windows and was written against the Windows documentation; system processes that Windows does not let an ordinary program look at are left out, so totals can be lower than in Task Manager. Memory is each program's working set. Nothing leaves this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/topprocess/1.0.0/app.py",
+   "sha256": "a94282ffc929390d251e509c0bb6ac00fbb36e67ae6346d8b7845e2301f782fd",
+   "size": 55463,
+   "shots": [
+    "apps/topprocess/1.0.0/shot1.png",
+    "apps/topprocess/1.0.0/shot2.png",
+    "apps/topprocess/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "typing",
    "name": {
     "zh": "打字測速",
@@ -3112,6 +5876,226 @@
     "apps/typing/2.0.0/shot1.png",
     "apps/typing/2.0.0/shot2.png",
     "apps/typing/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "typingstats",
+   "name": {
+    "zh": "打字統計",
+    "en": "Typing Stats"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "今天打了多少字、打多快：只計數，不記錄內容",
+    "en": "How much and how fast you type today; counts only, never text"
+   },
+   "intro": {
+    "zh": "今天頁顯示每分鐘字數（最近 10 秒與最近一分鐘）、今天的最高速度，以及今天的按鍵數和字數；七天頁是最近七天按鍵數的長條圖與平均。「一個字」以五個打字字元計算，和打字測驗相同。",
+    "en": "The today view shows words per minute (over the last 10 seconds and the last minute), today's peak, and today's keys and words; the week view is a bar chart of keys over the last seven days with the average. A \"word\" is five typed characters, as in typing tests."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換今天／最近七天"
+    ],
+    [
+     "INS＋Backspace／INS＋3",
+     "清除今天的數字（5 秒內按兩次）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換今天／最近七天"
+    ],
+    [
+     "F11",
+     "備用：清除今天的數字"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F11、F12 執行時會被攔截。隱私：這個 App 只「計數」，從不記錄按了哪些鍵、順序或任何文字。按鍵碼只看一眼，用來分辨是打字鍵（字母、數字、標點、空白）還是控制鍵，然後就丟掉。每天只存三個數字（按鍵數、打字字元數、最高速度），保留八天，不連網。計數來自鍵盤掛鉤，只涵蓋程式執行的時間；按住不放只算一次。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F11 and F12 are swallowed while it runs. Privacy: this app only COUNTS. It never records which keys were pressed, in what order, or any text. The key code is looked at once, to tell a typing key (letter, digit, punctuation, space) from a control key, and then dropped. Three numbers per day are stored (keys, typed characters, peak speed) for eight days; no network. The counts come from the keyboard hook, so they cover the time the app runs; a key held down counts once. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/typingstats/1.0.0/app.py",
+   "sha256": "1cdb0519216240b71f0c5f5cd80337ef340082200ea647141106198d7a4aec5b",
+   "size": 53543,
+   "shots": [
+    "apps/typingstats/1.0.0/shot1.png",
+    "apps/typingstats/1.0.0/shot2.png",
+    "apps/typingstats/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "uptime",
+   "name": {
+    "zh": "開機時間",
+    "en": "Uptime"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "這台電腦已經連續開機多久了",
+    "en": "How long this PC has been running"
+   },
+   "intro": {
+    "zh": "以大字顯示電腦從開機到現在的時間（天、時、分），下方是開機的日期時間、這個 App 執行了多久，以及看過最長的開機紀錄（會存檔）。打破紀錄時，紀錄欄會亮起。",
+    "en": "How long this PC has been running since it started, in large print (days, hours, minutes), with the day and time it started, how long the app has been running, and the longest uptime it has ever seen (kept in its save file). The record lights up while it is being broken."
+   },
+   "keys": [
+    [
+     "INS＋Backspace／INS＋2",
+     "清除最長紀錄（不需確認）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F10",
+     "備用：清除最長紀錄"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F10、F12 執行時會被攔截。時間取自 Windows（kernel32 GetTickCount64）；這項讀數只在 Windows 上有，是依照 Windows 官方文件撰寫的，睡眠時間也算在內；開啟 Windows「快速啟動」時，關機再開機不會歸零，只有「重新啟動」會。資料不會離開這台電腦，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F10 and F12 are swallowed while it runs. The time comes from Windows (kernel32 GetTickCount64). This reading exists only on Windows and was written against the Windows documentation; it counts sleep as running, and with Windows' \"fast startup\" a shut-down does not restart the count: only Restart does. Nothing leaves this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/uptime/1.0.0/app.py",
+   "sha256": "087e38a1a960c18ee34ef22665962abcc7747a4ede2617ca26699c688dcd7571",
+   "size": 47093,
+   "shots": [
+    "apps/uptime/1.0.0/shot1.png",
+    "apps/uptime/1.0.0/shot2.png",
+    "apps/uptime/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "uv",
+   "name": {
+    "zh": "紫外線指數",
+    "en": "UV Index"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "今天的太陽有多強？即時紫外線指數與全天曲線",
+    "en": "How strong the sun is today: UV index now and all day"
+   },
+   "intro": {
+    "zh": "以大數字顯示目前的紫外線指數，並用文字與顏色標出等級（LOW、MODERATE、HIGH、VERY HIGH、EXTREME），附上今天的最高值與出現時間，下方是全天的曲線並標出現在。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 座城市。",
+    "en": "The UV index right now as a big number with its category in words and colour (LOW, MODERATE, HIGH, VERY HIGH, EXTREME), today's maximum and the hour it is reached, and the curve of the whole day with a marker at now. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+     "INS＋Backspace／INS＋3",
+     "同上"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F11",
+     "備用：下一個地點"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F11、F12 執行時會被攔截。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標），每 15 分鐘更新一次；斷線時保留上一次的資料並標示更新了多久。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。數值為預報，僅供參考。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F11 and F12 are swallowed while it runs. Weather data by Open-Meteo.com (free, no key; only coordinates are sent), refreshed every 15 minutes; when offline the last data stays with its age shown. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. The values are a forecast, for guidance only. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/uv/1.0.0/app.py",
+   "sha256": "fab65c7c23aa1f8e6662102f79fcb7395fa8c6867be5c0b19800952b6b0948ea",
+   "size": 57611,
+   "shots": [
+    "apps/uv/1.0.0/shot1.png",
+    "apps/uv/1.0.0/shot2.png",
+    "apps/uv/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "water",
+   "name": {
+    "zh": "喝水提醒",
+    "en": "Water Reminder"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "記錄今天喝了幾杯水，太久沒喝會提醒",
+    "en": "Count today's glasses of water, with a reminder"
+   },
+   "intro": {
+    "zh": "以大字顯示今天喝了幾杯和目標（例如 5/8），一排杯子圖示，以及上一杯是多久以前。目標可設 4 到 12 杯。距離上一杯超過設定的分鐘數（30、45、60、90、120 或關閉）且還沒達標時，會響一聲並顯示提醒 20 秒；22:00 到 07:00 不提醒，每天重新計算。",
+    "en": "Today's glasses against your goal in large print (5/8), a row of glasses and how long ago the last one was. The goal can be 4 to 12. When more than the chosen number of minutes (30, 45, 60, 90, 120, or off) have passed since the last glass and the goal is not reached, it beeps once and shows a reminder for 20 seconds. No reminders from 22:00 to 07:00; the count starts again each day."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "喝了一杯"
+    ],
+    [
+     "INS＋Backspace／INS＋2",
+     "取消一杯（今天還沒喝：變更目標）"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "提醒間隔 30／45／60／90／120 分鐘或關閉"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：喝了一杯"
+    ],
+    [
+     "F10",
+     "備用：取消一杯／變更目標"
+    ],
+    [
+     "F11",
+     "備用：提醒間隔"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。提醒以當天第一次使用或上一杯水起算，每個間隔只響一次。資料存在本機 azoth_water_save.json，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。在輪播中，提醒會把這頁叫到前面 20 秒。想要有養成感的版本，可以試試「水芽」。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The reminder counts from the last glass, or from the first use that day, and sounds once per interval. Data stays on this PC in azoth_water_save.json; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. Inside the Carousel a reminder brings this page to the front for 20 seconds. For a version with a plant to grow, try Water Sprout."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/water/1.0.0/app.py",
+   "sha256": "7574e08009ac6dfe0c2d04fe3d3629a5f357482691fd043492d7d073fc8c08d7",
+   "size": 54684,
+   "shots": [
+    "apps/water/1.0.0/shot1.png",
+    "apps/water/1.0.0/shot2.png",
+    "apps/water/1.0.0/shot3.png"
    ]
   },
   {
@@ -3243,6 +6227,62 @@
    ]
   },
   {
+   "id": "wordclock",
+   "name": {
+    "zh": "文字時鐘",
+    "en": "Word Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "用英文句子說出現在幾點",
+    "en": "The time, written out in words"
+   },
+   "intro": {
+    "zh": "以英文文字顯示時間，每五分鐘一個段落（IT IS TWENTY FIVE PAST FOUR），一到四個小點表示這個段落已經過了幾分鐘，所以 16:27 顯示同樣的文字、亮兩個點。第二種樣式多一行數字時間和日期。共有六種配色。",
+    "en": "The time written out in words, in steps of five minutes (IT IS TWENTY FIVE PAST FOUR). One to four small dots count the minutes since that step, so 16:27 shows the same words with two dots lit. A second style adds a line with the time in digits and the date. Six colour themes."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換樣式（只有文字／加上數字與日期）"
+    ],
+    [
+     "INS＋→／INS＋Enter／INS＋2",
+     "下一種配色"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換樣式"
+    ],
+    [
+     "F10",
+     "備用：下一種配色"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F10、F12 執行時會被攔截。時間取自這台電腦的時鐘，畫面文字為英文。樣式與配色會存檔，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. The time comes from this PC's clock. Style and theme are saved; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/wordclock/1.0.0/app.py",
+   "sha256": "a96a417048a56eafbb82e1c24db32b63e5d1c12f2fcc17f2ff1922d8bbef41cd",
+   "size": 48354,
+   "shots": [
+    "apps/wordclock/1.0.0/shot1.png",
+    "apps/wordclock/1.0.0/shot2.png",
+    "apps/wordclock/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "wordlock",
    "name": {
     "zh": "猜字鎖",
@@ -3308,6 +6348,206 @@
     "apps/wordlock/1.2.0/shot1.png",
     "apps/wordlock/1.2.0/shot2.png",
     "apps/wordlock/1.2.0/shot3.png"
+   ]
+  },
+  {
+   "id": "wordofday",
+   "name": {
+    "zh": "每日一字",
+    "en": "Word of the Day"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "每天一個有趣的英文單字",
+    "en": "One interesting English word every day"
+   },
+   "intro": {
+    "zh": "每天顯示一個有趣的英文單字，附上詞性和簡短的英文解釋。可以往前、往後翻看其他日子的單字，兩分鐘沒按鍵會自動回到今天的單字。",
+    "en": "One interesting English word each day with its part of speech and a short definition. Browse the words of other days; two minutes after the last key it returns to today's word by itself."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個單字"
+    ],
+    [
+     "INS＋←",
+     "上一個單字"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "回到今天的單字"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "下一個／上一個單字"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個單字"
+    ],
+    [
+     "F10",
+     "備用：上一個單字"
+    ],
+    [
+     "F11",
+     "備用：回到今天的單字"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋←／→ 可快速翻看。單字清單內建（約 220 個），不連網，同一天每個人看到的是同一個單字。解釋只有英文。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Left/Right to browse quickly. The list (about 220 words) is built in; nothing is fetched, and everyone sees the same word on the same date. Definitions are in English only. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/wordofday/1.0.0/app.py",
+   "sha256": "175ce5cc7d615233923aa186cab639337b90ea0491743c31ba243e3af06107c6",
+   "size": 57226,
+   "shots": [
+    "apps/wordofday/1.0.0/shot1.png",
+    "apps/wordofday/1.0.0/shot2.png",
+    "apps/wordofday/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "worktimer",
+   "name": {
+    "zh": "工時計時",
+    "en": "Work Timer"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "四個專案各自計時，看今天每件事花了多久",
+    "en": "Time four projects and see where today went"
+   },
+   "intro": {
+    "zh": "四個專案（WORK、STUDY、CODE 等，10 種標籤可選），顯示今天各花了多少時間，一次只有一個在計時，開始一個就會停下原本的那個。沒在計時時，底部顯示今天的總和（今天還沒開始則顯示昨天）。時間在午夜歸零，跨過午夜的時間會分到兩天。",
+    "en": "Four projects (WORK, STUDY, CODE ... ten labels to pick from) and how long you have worked on each today. One runs at a time: starting one stops the one that was running. The bottom line shows today's total (or yesterday's, before anything ran today). The times start again at midnight, and time that runs past midnight is split between the two days."
+   },
+   "keys": [
+    [
+     "INS／INS＋Enter／INS＋2",
+     "開始／停止目前選的專案"
+    ],
+    [
+     "INS＋→／INS＋1",
+     "選下一個專案"
+    ],
+    [
+     "INS＋Backspace／INS＋3",
+     "清除今天的時間（5 秒內按兩次）；停止且今天沒時間的專案：換下一個標籤"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：選下一個專案"
+    ],
+    [
+     "F10",
+     "備用：開始／停止"
+    ],
+    [
+     "F11",
+     "備用：清除時間／換標籤"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。計時中的專案在 App 關閉時也會繼續算，下次開啟會補上。資料存在本機 azoth_worktimer_save.json，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. A project left running keeps counting while the app is closed and is caught up at the next start. Data stays on this PC in azoth_worktimer_save.json; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/worktimer/1.0.0/app.py",
+   "sha256": "be45a0a2e743fdfa160aa0f8790eeaa849a1e6481d7b1d2c52761d9ac58c1874",
+   "size": 55055,
+   "shots": [
+    "apps/worktimer/1.0.0/shot1.png",
+    "apps/worktimer/1.0.0/shot2.png",
+    "apps/worktimer/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "worldnews",
+   "name": {
+    "zh": "BBC 國際新聞",
+    "en": "World News"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "BBC 國際新聞標題，一則一則輪流顯示",
+    "en": "BBC world headlines, one at a time"
+   },
+   "intro": {
+    "zh": "一次顯示一則 BBC 國際新聞的標題，字盡量放大，附上發布多久與在清單中的位置。每 15 秒換下一則，可以暫停或手動前後翻。",
+    "en": "World headlines from BBC News, one at a time and drawn as large as the headline allows, with its age and its place in the list. The next headline comes every 15 seconds; pause it or browse by hand."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一則"
+    ],
+    [
+     "INS＋←",
+     "上一則"
+    ],
+    [
+     "INS＋Space／INS＋Enter／INS＋3",
+     "暫停／繼續"
+    ],
+    [
+     "INS＋1／INS＋2",
+     "下一則／上一則"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一則"
+    ],
+    [
+     "F10",
+     "備用：上一則"
+    ],
+    [
+     "F11",
+     "備用：暫停／繼續"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。按住 INS＋←／→ 可快速翻看。標題來自 BBC News World 的 RSS（feeds.bbci.co.uk），每 15 分鐘更新，最多 20 則；斷線時保留上一次的標題並標示 OLD。標題為英文，只能顯示英文字母，特殊符號會簡化。標題版權屬 BBC，本 App 與 BBC 無關。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Hold INS+Left/Right to browse quickly. Headlines: the BBC News World RSS feed (feeds.bbci.co.uk), fetched every 15 minutes, up to 20; when offline the last ones stay and are marked OLD. Accents and special characters are simplified for the screen. Headlines (C) BBC; not affiliated with the BBC. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/worldnews/1.0.0/app.py",
+   "sha256": "0ad1b00c6b0aa3a7f78169aed0d8a2cf40d2eb27cbfee2393e181a1cacb66007",
+   "size": 55707,
+   "shots": [
+    "apps/worldnews/1.0.0/shot1.png",
+    "apps/worldnews/1.0.0/shot2.png",
+    "apps/worldnews/1.0.0/shot3.png"
    ]
   }
  ]

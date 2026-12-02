@@ -14,7 +14,7 @@
  {"id": "clockfaces", "name": {"zh": "時鐘錶面", "en": "Clock Faces"}, "group": "time", "default": false},
  {"id": "wordclock", "name": {"zh": "文字時鐘", "en": "Word Clock"}, "group": "time", "default": false},
  {"id": "alarm", "name": {"zh": "鬧鐘", "en": "Alarm"}, "group": "time", "default": false,
-  "alert": {"zh": "鬧鐘響起時（最長 60 秒，或按 F9–F11 任一鍵停止）", "en": "An alarm rings (for up to 60 seconds, or until F9-F11 is pressed)", "on": true}},
+  "alert": {"zh": "鬧鐘響起時（最長 60 秒，或按 INS＋1／2／3 停止）", "en": "An alarm rings (for up to 60 seconds, or until INS+1/2/3 is pressed)", "on": true}},
  {"id": "moonphase", "name": {"zh": "月相", "en": "Moon Phase"}, "group": "weather", "default": false},
  {"id": "suntimes", "name": {"zh": "日出日落", "en": "Sun Times"}, "group": "weather", "default": false},
  {"id": "worktimer", "name": {"zh": "工時計時", "en": "Work Timer"}, "group": "focus", "default": false},

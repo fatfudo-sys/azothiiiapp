@@ -55,7 +55,7 @@
     "zh": "按住 INS 時才會攔截方向鍵、Enter 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F6–F12 仍可使用。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
     "en": "Arrow keys, Enter and digits are taken only while INS is held; Ctrl, Shift or Alt+INS (copy, paste) are left alone. F6-F12 still work. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
   },
-  "version": "1.7.0",
+  "version": "1.8.0",
   "network": true,
   "preview": {
     "mode": "dir",
