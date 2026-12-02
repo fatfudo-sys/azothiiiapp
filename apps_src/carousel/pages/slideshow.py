@@ -13,7 +13,7 @@ PNG and BMP pictures larger than 4096 pixels a side are too.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-# imports: re
+# imports: base64, re
 # uses: image
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
@@ -37,7 +37,10 @@ def probe(path, size):
         raise ValueError("too large")
     if data[:8] == PNG_MAGIC:
         png_head(data, MAX_SIDE, MAX_PIXELS)
-    elif img_kind(data) != "jpeg":
+    elif img_kind(data) == "jpeg":
+        if len(data) < 6 or struct.unpack(">H", data[4:6])[0] < 2:
+            raise ValueError("not a JPEG")                     # the first segment after the start must have a length
+    else:
         bmp_head(data, size, MAX_SIDE, MAX_PIXELS)
 
 # ---------------------------------------------------------------- scaling
@@ -369,6 +372,15 @@ def bmp_bytes(w, h, pixels, bits=24, top_down=False, comp=0):
             + struct.pack("<IiiHHIIiiII", 40, w, -h if top_down else h, 1, bits, comp, len(body), 2835, 2835, 0, 0)
             + masks + body)
 
+# A real baseline JPEG of 32 x 32 (4:2:0, a restart marker after every block row, EXIF orientation 6 = turn right):
+# red | green over blue | white before it is turned upright.
+JPEG_SAMPLE = ("/9j/4AAQSkZJRgABAQAAAQABAAD/4QBURXhpZgAATU0AKgAAAAgAAgESAAMAAAABAAYAAIdpAAQAAAABAAAAJgAAAAAAAZADAAIA"
+               "AAAUAAAAOAAAAAAyMDE5OjEyOjAyIDEwOjMwOjAwAP/bAEMAAwICAwICAwMDAwQDAwQFCAUFBAQFCgcHBggMCgwMCwoLCw0OEhAN"
+               "DhEOCwsQFhARExQVFRUMDxcYFhQYEhQVFP/bAEMBAwQEBQQFCQUFCRQNCw0UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU"
+               "FBQUFBQUFBQUFBQUFBQUFBQUFP/AABEIACAAIAMBIgACEQEDEQH/xAAYAAEAAwEAAAAAAAAAAAAAAAAABAcICf/EABQQAQAAAAAA"
+               "AAAAAAAAAAAAAAD/xAAXAQADAQAAAAAAAAAAAAAAAAAABwgJ/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/dAAQAAf/aAAwDAQACEQMR"
+               "AD8ApoApGhb/0JACd0fv/9HMQC4y0f/S6igAP//Z")
+
 def solid_png(colour, w=4, h=3):
     return png_bytes(w, h, [bytes(colour) * w] * h)
 
@@ -476,6 +488,14 @@ def sim():
     big = png_bytes(595, 430, [bytes((9, 90, 200)) * 595] * 430, filters=(1, 2))
     f = frame_of(big)
     check("a large picture, sampled", set(pixel(f, x, y) for x in range(0, FW, 7) for y in range(0, FH, 5)), {(9, 90, 200)})
+    jpg = base64.b64decode(JPEG_SAMPLE)
+    f = frame_of(jpg, "fit")
+    near = lambda a, b: all(abs(u - v) <= 14 for u, v in zip(a, b))
+    check("JPEG, turned upright: blue red / white green", [near(pixel(f, x, y), c) for x, y, c in (
+        (30, 20, (30, 60, 220)), (88, 20, (230, 30, 30)), (30, 66, (250, 250, 250)), (88, 66, (30, 200, 40)))], [True] * 4)
+    check("JPEG, fit: a square with bars", (pixel(f, 10, 40), pixel(f, 110, 40)), ((0, 0, 0), (0, 0, 0)))
+    check("JPEG that cannot be shown", [fails(lambda d=d: frame_of(d)) for d in (
+        jpg[:300], jpg[:2] + bytes(len(jpg) - 2), jpg.replace(bytes((255, 192)), bytes((255, 194))))], [True] * 3)
     check("file names in natural order", sorted(["b.png", "10.png", "A.bmp", "2.png", "a2.png", "a10.png"], key=natural),
           ["2.png", "10.png", "A.bmp", "a2.png", "a10.png", "b.png"])
     check("the folder as the typeface can show it", folder_label("C:" + chr(92) + "Users" + chr(92) + "me~1/My pics"),
@@ -521,7 +541,7 @@ def sim():
             write(name, bmp_bytes(4, 3, [[col] * 4] * 3) if name.endswith("bmp") else solid_png(col))
         write("broken.png", b"this is not a picture at all")
         write("cut.bmp", bmp_bytes(40, 30, [[(1, 2, 3)] * 40] * 30)[:500])
-        write("photo.jpg", bytes((255, 216, 255, 224)) + bytes(100))
+        write("photo.jpg", bytes((255, 216, 255, 224)) + bytes(100))        # starts like a JPEG, is none
         write("notes.txt", b"hello")
         write("b2.png", png_bytes(5, 4, flat[:2]))            # a PNG that starts well and ends early
         os.mkdir(os.path.join(tmp, "folder.png"))
@@ -531,14 +551,14 @@ def sim():
         check("the pictures in the order of their names; what is no picture is left out",
               (a.names, s["count"], s["pos"], s["state"], shown(s)),
               (["2.png", "10.png", "a.bmp", "b.png", "b2.png", "Z.PNG"], 6, 1, "show", "2.png"))
-        check("files that failed the first look", sorted(a.bad), ["broken.png", "cut.bmp"])
+        check("files that failed the first look", sorted(a.bad), ["broken.png", "cut.bmp", "photo.jpg"])
         check("only the pictures around the one on show are read", sorted(a.cache), ["10.png", "2.png", "Z.PNG"])
         seen = []
         for _ in range(3):
             a.on_key("F10"); seen.append(shown(settle(a)))
         check("F10: the next picture", seen, ["10.png", "a.bmp", "b.png"])
         check("the damaged file was found on the way and dropped", (a.names, sorted(a.bad), a.snapshot()["skipped"]),
-              (["2.png", "10.png", "a.bmp", "b.png", "Z.PNG"], ["b2.png", "broken.png", "cut.bmp"], 3))
+              (["2.png", "10.png", "a.bmp", "b.png", "Z.PNG"], ["b2.png", "broken.png", "cut.bmp", "photo.jpg"], 4))
         a.on_key("F10"); a.on_key("F10")
         s = settle(a)
         check("F10 wraps round", (shown(s), s["pos"], s["count"], s["overlay"]), ("2.png", 1, 5, True))
@@ -578,7 +598,7 @@ def sim():
         write("b2.png", solid_png((1, 1, 1)))
         colours["b2.png"] = (1, 1, 1)
         c.t += SCAN_S; settle(a); a.on_key("F10")
-        check("a repaired file joins in", (shown(settle(a)), a.snapshot()["count"], a.snapshot()["skipped"]), ("b2.png", 6, 2))
+        check("a repaired file joins in", (shown(settle(a)), a.snapshot()["count"], a.snapshot()["skipped"]), ("b2.png", 6, 3))
         os.remove(os.path.join(tmp, "b2.png"))
         c.t += SCAN_S
         s = settle(a)

@@ -529,7 +529,8 @@ def img_scale(w, h, rows, pick, tw, th, mode="fill"):
         at, k, ny, acc = ((dy + oy) * tw + dx) * 3, 0, len(lines[oy]), sums[oy]
         for xs in cols:
             dd = ny * len(xs)
-            out[at], out[at + 1], out[at + 2] = (acc[k] + dd // 2) // dd, (acc[k + 1] + dd // 2) // dd, (acc[k + 2] + dd // 2) // dd
+            half = dd // 2
+            out[at], out[at + 1], out[at + 2] = (acc[k] + half) // dd, (acc[k + 1] + half) // dd, (acc[k + 2] + half) // dd
             at += 3; k += 3
     return bytes(out)
 

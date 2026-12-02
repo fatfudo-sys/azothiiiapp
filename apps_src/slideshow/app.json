@@ -11,8 +11,8 @@
     "en": "Your own pictures on the keyboard screen, one after another"
   },
   "intro": {
-    "zh": "把 PNG 或 BMP 圖片放進資料夾裡的 slideshow 資料夾（第一次執行時自動建立），每張圖片佔滿螢幕 10 秒，依檔名順序播放。程式每隔幾秒會重新查看資料夾，新加入的圖片會自動排進去。可以暫停在喜歡的那一張，也可以手動往前、往後翻。",
-    "en": "Put PNG or BMP files in the slideshow folder inside the app's data folder (made on the first start): each picture fills the screen for ten seconds, in the order of the file names. The folder is looked at every few seconds, so new pictures join in by themselves. Pause on a favourite, or step forward and back by hand."
+    "zh": "把 JPEG、PNG 或 BMP 圖片放進資料夾裡的 slideshow 資料夾（第一次執行時自動建立），每張圖片佔滿螢幕 10 秒，依檔名順序播放。程式每隔幾秒會重新查看資料夾，新加入的圖片會自動排進去。可以暫停在喜歡的那一張，也可以手動往前、往後翻。",
+    "en": "Put JPEG, PNG or BMP files in the slideshow folder inside the app's data folder (made on the first start): each picture fills the screen for ten seconds, in the order of the file names. The folder is looked at every few seconds, so new pictures join in by themselves. Pause on a favourite, or step forward and back by hand."
   },
   "keys": [
     [
@@ -53,10 +53,10 @@
     ]
   ],
   "notes": {
-    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。只用 Python 標準函式庫讀圖：BMP 須為 24 或 32 位元、未壓縮；PNG 須為非交錯格式；不支援 JPEG。讀不到的檔案和邊長超過 4096 像素的圖片會略過，畫面上會顯示略過幾個檔案。存檔中可設定 folder（改用其他資料夾）、interval（每張 2–3600 秒）與 fit（fill 裁切填滿，fit 完整顯示加黑邊）。圖片只在本機讀取，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。獨立 App 與輪播使用各自資料夾裡的 slideshow 資料夾。",
-    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Pictures are read with the Python standard library only: BMP with 24 or 32 bits and no compression, and PNG that is not interlaced. JPEG cannot be read. Files that cannot be read, and pictures larger than 4096 pixels a side, are left out and counted on screen. The save file takes `folder` (another folder), `interval` (2-3600 seconds per picture) and `fit` (\"fill\" crops to fill the screen, \"fit\" shows all of it with black bars). Pictures are only read on this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. The app and the Carousel each use the slideshow folder in their own data folder."
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。JPEG 在 Windows 上用系統內建的 GDI+ 讀取（各種 JPEG 都行，手機照片會依 EXIF 方向轉正）；PNG 與 BMP 用 Python 標準函式庫讀取：BMP 須為 24 或 32 位元、未壓縮；PNG 須為非交錯格式。讀不到的檔案和邊長超過 4096 像素的 PNG／BMP 會略過，畫面上會顯示略過幾個檔案。存檔中可設定 folder（改用其他資料夾）、interval（每張 2–3600 秒）與 fit（fill 裁切填滿，fit 完整顯示加黑邊）。圖片只在本機讀取，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。獨立 App 與輪播使用各自資料夾裡的 slideshow 資料夾。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. JPEG is read with Windows GDI+ (any JPEG; phone photos are turned upright by their EXIF orientation). PNG and BMP are read with the Python standard library: BMP with 24 or 32 bits and no compression, and PNG that is not interlaced. Files that cannot be read, and PNG/BMP pictures larger than 4096 pixels a side, are left out and counted on screen. The save file takes `folder` (another folder), `interval` (2-3600 seconds per picture) and `fit` (\"fill\" crops to fill the screen, \"fit\" shows all of it with black bars). Pictures are only read on this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. The app and the Carousel each use the slideshow folder in their own data folder."
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "network": false,
   "preview": {
     "mode": "dir",

@@ -175,6 +175,22 @@ of typing. The kit turns each INS chord into a key name the app already handles,
 - With `# uses: net`: `http_json(url)` and `Poller(fetch, every_seconds)` with `start()`, `poke()` and
   `get() -> (data, fetched_at, error_name, version)`. A failed fetch keeps the old data and backs off.
 
+### Images
+
+With `# uses: image` (`parts/image.py`):
+
+- `load_image(src, w, h, fit="fill")` -> `h` rows of `w` `(r, g, b)`, or `None`; never raises. `src` is a file's path or
+  its bytes; `fit` is `"fill"` (crop to fill) or `"fit"` (all of it, black bars). `load_frame(...)` is the same as
+  bytes in the canvas's order (blue, green, red), ready to copy into `cv.px` row by row.
+- On Windows GDI+ reads it (JPEG of any kind, PNG, GIF, BMP, TIFF) and scales it with bicubic filtering. Elsewhere,
+  or when GDI+ fails, the standard library reads PNG (not interlaced), BMP (24/32 bits) and baseline JPEG
+  (progressive JPEG gives `None`). A large JPEG is decoded at 1/8, 1/4 or 1/2 size (only as many pixels as `w x h`
+  needs), so a 1280x720 webcam frame takes about 0.1 s. Both paths turn photos upright by their EXIF orientation.
+- `read_exif(first_bytes)` -> `{"orientation": 1-8, "date": "YYYY:MM:DD HH:MM:SS"}` (keys only when found) from the
+  start of a JPEG or PNG file (64 KB is enough), without decoding the picture.
+- Decoding is slow-ish pure Python away from Windows: call it from a background thread and keep the scaled frame,
+  not the file. Parts have no `sim()`: test pictures (PNG/BMP built in code, a small JPEG as base64) in the app's.
+
 ### Network apps
 
 - Free endpoints without keys or logins only. Send nothing personal. One request per refresh where possible;
