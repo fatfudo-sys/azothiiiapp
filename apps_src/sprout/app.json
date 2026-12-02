@@ -1,0 +1,12 @@
+{
+  "id": "sprout",
+  "name": {"zh": "水芽", "en": "Water Sprout"},
+  "category": "focus",
+  "tagline": {"zh": "喝一杯水，澆一次盆栽：天天喝夠，種出六種植物", "en": "Every glass waters your plant: drink enough and watch it grow"},
+  "intro": {"zh": "每喝一杯水按一下 INS，鍵盤螢幕上的小盆栽就喝到水。一天喝到目標杯數（6、8、10 或 12 杯），植物就長大一階：種子、發芽、幼苗、成株、開花、結果；結果後收進溫室，換下一種植物。共有多肉、向日葵、仙人掌、薄荷、小番茄、檸檬樹六種，依序解鎖。07:00–22:00 之間、還沒喝夠時，超過提醒間隔沒喝水，植物會垂下頭並響一聲提醒；一天沒喝夠會枯萎一級，連續三天就會枯死，按 INS 重新種下。另有最近七天的長條圖、連續達標天數與溫室收藏。", "en": "Tap INS each time you drink a glass of water and the little potted plant on the keyboard screen gets watered. Reach your daily goal (6, 8, 10 or 12 glasses) and it grows a stage: seed, sprout, seedling, young, bloom, fruit; a fruiting plant moves to the greenhouse and the next species is sown. Six species unlock in turn: succulent, sunflower, cactus, mint, cherry tomato and lemon tree. Between 07:00 and 22:00, while the goal is not reached, the plant droops and a short beep sounds when the reminder interval has passed without a glass. A day under the goal wilts it one level, three in a row and it withers; INS plants a new seed. There is also a seven-day bar chart, your streak of days at goal and the greenhouse collection."},
+  "keys": [["INS", "喝了一杯水（設定頁：切換欄位）"], ["INS＋→ / INS＋Enter", "下一個畫面：今天、紀錄、溫室、設定"], ["INS＋Backspace", "10 分鐘內取消上一杯（設定頁：變更數值）"], ["INS＋1 / 2 / 3", "同 INS／下一個畫面／取消"], ["INS＋Esc", "離開"], ["F9", "備用：喝了一杯水"], ["F10", "備用：下一個畫面"], ["F11", "備用：取消上一杯／變更設定"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。提醒只在 07:00–22:00、當天還沒達標時出現，每個間隔只響一次；放在輪播裡時，提醒會把這頁叫到前面最多 60 秒，按任一鍵就結束。種子還在土裡時不會枯萎。電腦關機或睡眠的日子算作沒喝夠，下次開啟時逐日結算。其他畫面 30 秒沒按鍵會回到今天的盆栽。資料存在本機 azoth_sprout_save.json，不連網。", "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Reminders come only from 07:00 to 22:00 while the day's goal is not reached, once per interval; inside the Carousel a reminder brings this page to the front for up to 60 seconds, or until any key is pressed. A seed still in the soil never wilts. Days the PC was off or asleep count as days under the goal and are settled one by one at the next start. The other views return to the plant after 30 seconds without a key. Data stays on this PC in azoth_sprout_save.json; no network."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_today.png", "2_thirsty.png", "3_greenhouse.png"]}
+}
