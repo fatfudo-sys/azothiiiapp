@@ -17,7 +17,7 @@ Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in 
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
 import argparse, base64, calendar, collections, contextlib, datetime, email.utils, io, itertools, json, math, os, queue, random, re
-import shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import shutil, socket, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree, zlib
 import ctypes, ctypes.wintypes as wt
 
@@ -15692,6 +15692,2177 @@ def _page_sitemonitor():
         return ok
     return locals()
 
+def _page_netspeed():
+    APP = "netspeed"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10"}
+    REPEAT = ()
+    HISTORY = 60                                             # one sample a second
+    IF_LOOPBACK, IF_TUNNEL, OPER_UP = 24, 131, 1             # MIB_IF_ROW2.Type and .OperStatus values
+    FLAG_HARDWARE, FLAG_FILTER = 1, 2                        # bits of InterfaceAndOperStatusFlags
+
+    # fixed-width types, so the layout is the same wherever this file is checked (wchar_t is 4 bytes away from Windows)
+    U8, U16, U32, U64 = ctypes.c_uint8, ctypes.c_uint16, ctypes.c_uint32, ctypes.c_uint64
+    class MIB_IF_ROW2(ctypes.Structure):
+        _fields_ = [("InterfaceLuid", U64), ("InterfaceIndex", U32), ("InterfaceGuid", U8 * 16), ("Alias", U16 * 257),
+                    ("Description", U16 * 257), ("PhysicalAddressLength", U32), ("PhysicalAddress", U8 * 32),
+                    ("PermanentPhysicalAddress", U8 * 32), ("Mtu", U32), ("Type", U32), ("TunnelType", U32),
+                    ("MediaType", U32), ("PhysicalMediumType", U32), ("AccessType", U32), ("DirectionType", U32),
+                    ("Flags", U8), ("OperStatus", U32), ("AdminStatus", U32), ("MediaConnectState", U32),
+                    ("NetworkGuid", U8 * 16), ("ConnectionType", U32), ("TransmitLinkSpeed", U64),
+                    ("ReceiveLinkSpeed", U64)] + [(n, U64) for n in (
+                        "InOctets", "InUcastPkts", "InNUcastPkts", "InDiscards", "InErrors", "InUnknownProtos",
+                        "InUcastOctets", "InMulticastOctets", "InBroadcastOctets", "OutOctets", "OutUcastPkts",
+                        "OutNUcastPkts", "OutDiscards", "OutErrors", "OutUcastOctets", "OutMulticastOctets",
+                        "OutBroadcastOctets", "OutQLen")]
+
+    def pick(rows):
+        """Rows of (id, type, oper status, flags, bytes in, bytes out) -> {id: (in, out)} of the adapters that count.
+    Windows lists every filter layer of an adapter as its own row with the same counters: only real hardware that
+    is up is kept (anything up that is not a filter, loopback or tunnel when no row says it is hardware)."""
+        live = [r for r in rows if r[1] not in (IF_LOOPBACK, IF_TUNNEL) and r[2] == OPER_UP and not r[3] & FLAG_FILTER]
+        hard = [r for r in live if r[3] & FLAG_HARDWARE]
+        return {r[0]: (r[4], r[5]) for r in hard or live}
+
+    def parse_proc(text):
+        """/proc/net/dev -> {interface: (bytes in, bytes out)} without the loopback."""
+        out = {}
+        for line in text.splitlines()[2:]:
+            name, _, rest = line.partition(":")
+            f = rest.split()
+            if name.strip() and name.strip() != "lo" and len(f) >= 9:
+                out[name.strip()] = (int(f[0]), int(f[8]))
+        return out
+
+    class Counters:
+        """Reads the byte counters. read() gives {adapter: (in, out)}, or None when they cannot be read."""
+        def __init__(self):
+            self.dll = None
+        def _windows(self):
+            if self.dll is None:
+                d = ctypes.WinDLL("iphlpapi")
+                d.GetIfTable2.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+                d.GetIfTable2.restype = U32
+                d.FreeMibTable.argtypes = [ctypes.c_void_p]
+                d.FreeMibTable.restype = None
+                self.dll = d
+            p = ctypes.c_void_p()
+            if self.dll.GetIfTable2(ctypes.byref(p)) != 0 or not p.value:
+                return None
+            try:                                             # MIB_IF_TABLE2: ULONG NumEntries, then the rows at offset 8
+                n = min(U32.from_address(p.value).value, 4096)
+                rows = (MIB_IF_ROW2 * n).from_address(p.value + 8)
+                return pick([(r.InterfaceLuid, r.Type, r.OperStatus, r.Flags, r.InOctets, r.OutOctets) for r in rows])
+            finally:
+                self.dll.FreeMibTable(p)
+        def read(self):
+            try:
+                if os.name == "nt":
+                    return self._windows()
+                with open("/proc/net/dev", encoding="ascii", errors="replace") as f:
+                    return parse_proc(f.read())
+            except Exception:
+                return None
+
+    def deltas(prev, cur):
+        """Bytes (in, out) moved between two readings. Only adapters present in both count, so one that appears with
+    days of traffic on its counter is not taken for a burst; a counter that went backwards counts as nothing."""
+        rx = tx = 0
+        for k, (r, t) in cur.items():
+            if k in prev:
+                rx += max(0, r - prev[k][0])
+                tx += max(0, t - prev[k][1])
+        return rx, tx
+
+    def fmt_rate(bps, bits):
+        """(number, unit) for a rate in bytes per second: KB/S, MB/S, GB/S (1024) or KBPS, MBPS, GBPS (1000)."""
+        units = ("KBPS", "MBPS", "GBPS") if bits else ("KB/S", "MB/S", "GB/S")
+        if bps is None:
+            return "--", units[1]
+        v, step, i = (bps * 8 / 1000.0, 1000.0, 0) if bits else (bps / 1024.0, 1024.0, 0)
+        while v >= 999.5 and i < 2:
+            v, i = v / step, i + 1
+        if i == 0:
+            return "%d" % int(v + 0.5), units[0]
+        return ("%.2f" if v < 9.995 else "%.1f" if v < 99.95 else "%.0f") % v, units[i]
+
+    def fmt_total(n):
+        """An amount of bytes in a few characters: 0 KB, 512 KB, 12.3 MB, 340 MB, 1.23 GB, 2.1 TB."""
+        v, i = n / 1024.0, 0
+        while v >= 999.5 and i < 3:
+            v, i = v / 1024.0, i + 1
+        if i == 0:
+            return "%d KB" % int(v + 0.5)
+        return ("%.2f" if v < 9.995 else "%.1f" if v < 99.95 else "%.0f") % v + (" MB", " GB", " TB")[i - 1]
+
+    class App:
+        def __init__(self, persist=True, reader=None, mono=time.monotonic):
+            self.persist, self.mono = persist, mono
+            d = {"bits": 0}
+            self.s = load_settings(d) if persist else d
+            self.s["bits"] = 1 if self.s["bits"] else 0
+            self.reader = reader or Counters().read
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.prev, self.prev_t = None, 0.0
+            self.down = self.up = None
+            self.total = [0, 0]
+            self.hist = collections.deque(maxlen=HISTORY)
+            self.hint_until = mono() + 8
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                try:
+                    self.tick()
+                except Exception:
+                    pass
+                self.quit.wait(1.0)
+        def tick(self):
+            cur, t = self.reader(), self.mono()
+            with self.lock:
+                if cur is None:
+                    self.prev, self.down, self.up = None, None, None
+                    return
+                if self.prev is not None and t > self.prev_t:
+                    rx, tx = deltas(self.prev, cur)
+                    dt = t - self.prev_t
+                    self.down, self.up = rx / dt, tx / dt
+                    self.total[0] += rx
+                    self.total[1] += tx
+                    self.hist.append((int(self.down), int(self.up)))
+                self.prev, self.prev_t = cur, t
+        def on_key(self, key):
+            if key == "F9":
+                self.s["bits"] ^= 1
+                if self.persist:
+                    save_settings(self.s)
+            elif key == "F10":
+                with self.lock:
+                    self.total = [0, 0]
+            self.hint_until = self.mono() + 5
+        def snapshot(self):
+            with self.lock:
+                down, up, hist, total = self.down, self.up, tuple(self.hist), tuple(self.total)
+            return dict(bits=self.s["bits"], down=None if down is None else int(down), up=None if up is None else int(up),
+                        hist=hist, total=(fmt_total(total[0]), fmt_total(total[1])), hint=self.mono() < self.hint_until)
+
+    ACCENT, DOWN_C, UP_C = SYS_CYAN, SYS_CYAN, SYS_ORANGE
+    CHART_Y, CHART_H, FLOOR = 51, 22, 20 * 1024              # the chart never zooms in further than 20 KB/s full height
+
+    def arrow(cv, x, y, down, colour):
+        """A round arrow 9 pixels wide and 13 high."""
+        tip, tail = (y + 12, y) if down else (y, y + 12)
+        k = -4 if down else 4
+        cv.polyline([(x, tail + 1 if down else tail), (x, tip)], 2.0, colour)
+        cv.polyline([(x - 4, tip + k), (x, tip), (x + 4, tip + k)], 2.0, colour)
+
+    def rate_row(cv, y, name, bps, bits, down, colour):
+        num, unit = fmt_rate(bps, bits)
+        arrow(cv, L + 5, y + 1, down, colour if bps is not None else GRAY3)
+        rsmooth(cv, num, 97, y, 15, LABEL if bps is not None else GRAY2, 0.17)
+        draw_smooth(cv, name, 102, y, 7, colour, 0.17)
+        draw_smooth(cv, unit, 102, y + 9, 7, LABEL2, 0.15)
+
+    def chart(cv, hist):
+        """Both rates over the last minute as two lines on one scale, the newest on the right."""
+        hist = hist[-HISTORY:]
+        if len(hist) < 2:
+            return
+        top = float(max(FLOOR, max(max(d, u) for d, u in hist)))
+        step = (R - L) / float(HISTORY - 1)
+        for k, colour in ((1, UP_C), (0, DOWN_C)):
+            pts = [(R - (len(hist) - 1 - i) * step + 0.5, CHART_Y + CHART_H - 1 - (CHART_H - 2) * v[k] / top)
+                   for i, v in enumerate(hist)]
+            cv.polyline(pts, 1.3, colour)
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "NET SPEED", ACCENT, "" if s["down"] is not None or s["hist"] else "NO DATA")
+        rate_row(cv, 14, "DOWN", s["down"], s["bits"], True, DOWN_C)
+        rate_row(cv, 32, "UP", s["up"], s["bits"], False, UP_C)
+        chart(cv, s["hist"])
+        if s["hint"]:
+            footer(cv, "F9 BITS  F10 RESET" if not s["bits"] else "F9 BYTES  F10 RESET")
+        else:
+            csmooth(cv, "▼ " + s["total"][0], 77, 7, GRAY1, 0.15, L + 29)
+            csmooth(cv, "▲ " + s["total"][1], 77, 7, GRAY1, 0.15, R - 28)
+        return cv
+
+    class FakeCounters:
+        """Counters that grow by the given (in, out) bytes each time they are read."""
+        def __init__(self, steps):
+            self.steps, self.i, self.rx, self.tx = list(steps), 0, 10 ** 9, 10 ** 8
+        def read(self):
+            if self.i:
+                d, u = self.steps[min(self.i, len(self.steps)) - 1]
+                self.rx, self.tx = self.rx + d, self.tx + u
+            self.i += 1
+            return {"eth": (self.rx, self.tx)}
+
+    def _demo(steps, bits=0):
+        clock = [0.0]
+        a = App(persist=False, reader=FakeCounters(steps).read, mono=lambda: clock[0])
+        a.s["bits"] = bits
+        for _ in range(len(steps) + 1):
+            a.tick()
+            clock[0] += 1.0
+        clock[0] += 60                                       # the key hint is over
+        return a
+
+    def previews():
+        stream = [(int(2.6e6 + 9e5 * math.sin(i / 4.0) + (i * 7919) % 400000), 60000 + (i * 104729) % 50000)
+                  for i in range(60)]
+        idle = [((i * 7919) % 9000 + (150000 if i % 23 == 5 else 0), (i * 104729) % 4000) for i in range(60)]
+        big = [(int(88e6 + 2e7 * math.sin(i / 6.0)) if i > 14 else 300000, int(4.1e6 if 30 < i < 50 else 2e5))
+               for i in range(60)]
+        return [("1_download.png", _demo(stream).snapshot()), ("2_idle.png", _demo(idle).snapshot()),
+                ("3_bits.png", _demo(big, bits=1).snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("MIB_IF_ROW2 layout", (ctypes.sizeof(MIB_IF_ROW2), MIB_IF_ROW2.Alias.offset, MIB_IF_ROW2.Type.offset,
+                                     MIB_IF_ROW2.Flags.offset, MIB_IF_ROW2.OperStatus.offset, MIB_IF_ROW2.InOctets.offset,
+                                     MIB_IF_ROW2.OutOctets.offset), (1352, 28, 1128, 1152, 1156, 1208, 1280))
+        rows = [(1, 24, 1, 0, 500, 500),                     # loopback
+                (2, 6, 1, 1, 1000, 200),                     # Ethernet, hardware, up
+                (3, 6, 1, 2, 1000, 200),                     # its filter layer: same counters, must not count twice
+                (4, 71, 2, 1, 900, 900),                     # Wi-Fi, down
+                (5, 131, 1, 0, 50, 50),                      # tunnel
+                (6, 53, 1, 0, 70, 70)]                       # a virtual adapter
+        check("hardware only", pick(rows), {2: (1000, 200)})
+        check("no hardware flag anywhere", pick([r for r in rows if r[0] != 2]), {6: (70, 70)})
+        proc = ("Inter-|   Receive                            |  Transmit\n face |bytes    packets errs drop fifo frame "
+                "compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n"
+                "    lo:  9000  10 0 0 0 0 0 0   9000  10 0 0 0 0 0 0\n  eth0: 123456 99 0 0 0 0 0 0  7890 55 0 0 0 0 0 0\n")
+        check("/proc/net/dev", parse_proc(proc), {"eth0": (123456, 7890)})
+        check("deltas", deltas({"a": (100, 10), "b": (5, 5)}, {"a": (400, 30), "b": (9, 5), "new": (10 ** 12, 10 ** 12)}),
+              (304, 20))
+        check("counter went backwards", deltas({"a": (500, 500)}, {"a": (20, 600)}), (0, 100))
+        check("bytes", [fmt_rate(v, 0) for v in (None, 0, 1023, 1024 * 532, 1024 * 999.6, 1024 ** 2 * 2.5, 1024 ** 2 * 87.26,
+                                                 1024 ** 2 * 640, 1024 ** 3 * 1.2)],
+              [("--", "MB/S"), ("0", "KB/S"), ("1", "KB/S"), ("532", "KB/S"), ("0.98", "MB/S"), ("2.50", "MB/S"),
+               ("87.3", "MB/S"), ("640", "MB/S"), ("1.20", "GB/S")])
+        check("bits", [fmt_rate(v, 1) for v in (125, 125000, 12.5e6, 125e6 * 2.5)],
+              [("1", "KBPS"), ("1.00", "MBPS"), ("100", "MBPS"), ("2.50", "GBPS")])
+        check("totals", [fmt_total(v) for v in (0, 1024 * 512, 1024 ** 2 * 12.34, 1024 ** 2 * 340, 1024 ** 3 * 1.234,
+                                                1024 ** 4 * 2.1)], ["0 KB", "512 KB", "12.3 MB", "340 MB", "1.23 GB", "2.10 TB"])
+        clock = [100.0]
+        feed = [{"a": (1000, 1000)}, {"a": (1000 + 2048, 1000 + 512)}, {"a": (1000 + 2048 + 4096, 1512)}, None,
+                {"a": (50, 50)}, {"a": (1074, 50)}]
+        a = App(persist=False, reader=lambda: feed.pop(0), mono=lambda: clock[0])
+        a.tick()
+        check("first reading: no rate yet", (a.snapshot()["down"], a.snapshot()["hist"]), (None, ()))
+        clock[0] += 1.0; a.tick()
+        check("rate over one second", (a.snapshot()["down"], a.snapshot()["up"]), (2048, 512))
+        clock[0] += 2.0; a.tick()
+        s = a.snapshot()
+        check("rate over two seconds", (s["down"], s["up"], s["hist"], s["total"]),
+              (2048, 0, ((2048, 512), (2048, 0)), ("6 KB", "1 KB")))
+        clock[0] += 1.0; a.tick()
+        check("reading failed", (a.snapshot()["down"], a.snapshot()["up"]), (None, None))
+        render(a.snapshot())
+        clock[0] += 1.0; a.tick()
+        clock[0] += 1.0; a.tick()
+        check("after a failure the old reading is not compared", (a.snapshot()["down"], len(a.snapshot()["hist"])), (1024, 3))
+        a.on_key("F10")
+        check("F10 resets the totals", a.snapshot()["total"], ("0 KB", "0 KB"))
+        a.on_key("F9")
+        check("F9 bits", (a.snapshot()["bits"], a.snapshot()["hint"]), (1, True))
+        render(a.snapshot())
+        a.on_key("F9")
+        check("F9 back", a.snapshot()["bits"], 0)
+        e = App(persist=False, reader=lambda: None)
+        e.tick()
+        render(e.snapshot())
+        live = Counters().read()                              # the real counters of this machine, whatever it is
+        check("live read is a dict or None", live is None or isinstance(live, dict), True)
+        for _, sn in previews():
+            render(sn)
+        print("netspeed sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_ping():
+    APP = "ping"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9"}
+    REPEAT = ()
+    HOSTS = ["1.1.1.1", "8.8.8.8"]
+    HISTORY, EVERY_S, TIMEOUT_S = 60, 2.0, 1.0
+    PAYLOAD = b"azoth-ping-0123456789abcdefghij!"                # 32 bytes, like the ping command
+
+    U8, U16, U32 = ctypes.c_uint8, ctypes.c_uint16, ctypes.c_uint32
+    class ICMP_ECHO_REPLY(ctypes.Structure):                     # the nested IP_OPTION_INFORMATION is written out flat
+        _fields_ = [("Address", U32), ("Status", U32), ("RoundTripTime", U32), ("DataSize", U16), ("Reserved", U16),
+                    ("Data", ctypes.c_void_p), ("Ttl", U8), ("Tos", U8), ("Flags", U8), ("OptionsSize", U8),
+                    ("OptionsData", ctypes.c_void_p)]
+
+    def ip_to_addr(ip):
+        """A dotted IPv4 address as the IPAddr value IcmpSendEcho wants: its four bytes in network order, read as the
+    machine reads a 32-bit number."""
+        return int.from_bytes(socket.inet_aton(ip), sys.byteorder)
+
+    def win_icmp(ip, timeout=TIMEOUT_S):
+        """One echo request to an IPv4 address: milliseconds, or None without an answer in time.
+    Raises OSError / AttributeError where the Windows ICMP calls do not exist."""
+        dll = ctypes.WinDLL("iphlpapi")
+        dll.IcmpCreateFile.argtypes = []
+        dll.IcmpCreateFile.restype = ctypes.c_void_p             # a handle: the default int would cut it to 32 bits
+        dll.IcmpSendEcho.argtypes = [ctypes.c_void_p, U32, ctypes.c_void_p, U16, ctypes.c_void_p, ctypes.c_void_p, U32, U32]
+        dll.IcmpSendEcho.restype = U32
+        dll.IcmpCloseHandle.argtypes = [ctypes.c_void_p]
+        dll.IcmpCloseHandle.restype = ctypes.c_int
+        h = dll.IcmpCreateFile()
+        if not h or h == ctypes.c_void_p(-1).value:              # INVALID_HANDLE_VALUE
+            raise OSError("IcmpCreateFile failed")
+        try:
+            data = ctypes.create_string_buffer(PAYLOAD, len(PAYLOAD))
+            size = ctypes.sizeof(ICMP_ECHO_REPLY) + len(PAYLOAD) + 8
+            buf = ctypes.create_string_buffer(size)
+            n = dll.IcmpSendEcho(h, ip_to_addr(ip), data, len(PAYLOAD), None, buf, size, int(timeout * 1000))
+            if not n:
+                return None
+            reply = ICMP_ECHO_REPLY.from_buffer(buf)
+            return float(reply.RoundTripTime) if reply.Status == 0 else None
+        finally:
+            dll.IcmpCloseHandle(h)
+
+    def tcp_ping(ip, timeout=TIMEOUT_S, port=443):
+        """The time to open a TCP connection, in milliseconds; None when nothing answers in time.
+    A refused connection is an answer too: the host is there."""
+        t0 = time.perf_counter()
+        try:
+            socket.create_connection((ip, port), timeout=timeout).close()
+        except ConnectionRefusedError:
+            pass
+        except OSError:
+            return None
+        return (time.perf_counter() - t0) * 1000.0
+
+    class Prober:
+        """Measures one host: ICMP where it works, otherwise TCP. probe() gives (milliseconds or None, method)."""
+        def __init__(self, icmp=None, tcp=tcp_ping, resolve=socket.gethostbyname):
+            self.icmp = icmp if icmp is not None else (win_icmp if os.name == "nt" else None)
+            self.tcp, self.resolve = tcp, resolve
+            self.answered = set()                                # hosts that have answered an echo request
+        def probe(self, host):
+            try:
+                ip = self.resolve(host)
+            except (OSError, UnicodeError):
+                return None, "DNS"
+            if self.icmp:
+                try:
+                    ms = self.icmp(ip)
+                except Exception:
+                    self.icmp, ms = None, None                   # no ICMP on this system: TCP from now on
+                else:
+                    if ms is not None:
+                        self.answered.add(host)
+                    if ms is not None or host in self.answered:
+                        return ms, "ICMP"
+            try:                                                 # a host that has never answered an echo may just block it
+                return self.tcp(ip), "TCP"
+            except Exception:
+                return None, "TCP"
+
+    def clean_hosts(v):
+        """The `hosts` setting made safe: up to four names or addresses of sensible length, the defaults when none."""
+        out = []
+        for h in v if isinstance(v, list) else []:
+            if isinstance(h, str) and 0 < len(h.strip()) <= 40 and h.strip() not in out:
+                out.append(h.strip())
+        return out[:4] or list(HOSTS)
+
+    def stats(hist):
+        """(min, avg, max, loss %) of a history of milliseconds with None for lost tries; None where nothing answered."""
+        got = [v for v in hist if v is not None]
+        loss = int(round(100.0 * (len(hist) - len(got)) / len(hist))) if hist else 0
+        if not got:
+            return None, None, None, loss
+        return min(got), sum(got) / len(got), max(got), loss
+
+    def quality(ms):
+        """The colour of a latency: green below 50 ms, yellow below 100, orange below 200, red above and when lost."""
+        if ms is None:
+            return SYS_RED
+        return SYS_GREEN if ms < 50 else SYS_YELLOW if ms < 100 else SYS_ORANGE if ms < 200 else SYS_RED
+
+    def ms_text(ms):
+        return "--" if ms is None else "<1" if ms < 0.5 else "%d" % int(ms + 0.5)
+
+    class App:
+        def __init__(self, persist=True, prober=None, mono=time.monotonic):
+            self.persist, self.mono = persist, mono
+            d = {"hosts": list(HOSTS), "host": 0}
+            self.s = load_settings(d) if persist else d
+            self.s["hosts"] = clean_hosts(self.s["hosts"])
+            if not 0 <= self.s["host"] < len(self.s["hosts"]):
+                self.s["host"] = 0
+            self.prober = prober
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.hist = collections.deque(maxlen=HISTORY)
+            self.method = ""
+            self.hint_until = mono() + 8
+        def host(self):
+            return self.s["hosts"][self.s["host"]]
+        def start(self):
+            if self.prober is None:
+                self.prober = Prober()
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                host = self.host()
+                try:
+                    ms, method = self.prober.probe(host)
+                except Exception:
+                    ms, method = None, ""
+                self.add(host, ms, method)
+                self.quit.wait(EVERY_S)
+        def add(self, host, ms, method=""):
+            """Take one result; one that arrives for a host no longer shown is dropped."""
+            with self.lock:
+                if host == self.host():
+                    self.hist.append(ms)
+                    self.method = method
+        def on_key(self, key):
+            if key == "F9":
+                with self.lock:
+                    self.s["host"] = (self.s["host"] + 1) % len(self.s["hosts"])
+                    self.hist.clear()
+                    self.method = ""
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = self.mono() + 5
+        def snapshot(self):
+            with self.lock:
+                hist, method, host = tuple(self.hist), self.method, self.host()
+            lo, avg, hi, loss = stats(hist)
+            return dict(host=host.upper(), n=len(hist), ms=hist[-1] if hist else None, lo=ms_text(lo), avg=ms_text(avg),
+                        hi=ms_text(hi), loss=loss, method=method, many=len(self.s["hosts"]) > 1,
+                        hist=tuple(-1 if v is None else int(v + 0.5) for v in hist), hint=self.mono() < self.hint_until)
+
+    ACCENT = SYS_TEAL
+    BARS_Y, BARS_H, BARS = 47, 26, 57                            # the history: one bar per try, 2 pixels apart
+
+    def short(text, room, size, weight):
+        while text and smooth_width(text, size, weight) > room:
+            text = text[:-1]
+        return text
+
+    def bars(cv, hist):
+        hist = hist[-BARS:]
+        top = float(max([50] + list(hist)))
+        for i, v in enumerate(hist):
+            x = R - 2 * (len(hist) - i) + 1
+            if v < 0:
+                cv.rect(x, BARS_Y, 1, BARS_H, SYS_RED)
+            else:
+                h = max(1, int(BARS_H * v / top + 0.5))
+                cv.rect(x, BARS_Y + BARS_H - h, 1, h, quality(v))
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "PING", ACCENT, short(s["host"], 84, 8, 0.14))
+        if not s["n"]:
+            draw_smooth(cv, "--", L, 16, 22, GRAY2, 0.17)
+        elif s["ms"] is None:
+            draw_smooth(cv, "LOST", L, 18, 18, SYS_RED, 0.17)
+        else:
+            t = ms_text(s["ms"])
+            size = fit_size(t, 50, (24, 20, 16), 0.17)
+            draw_smooth(cv, t, L, 16 + (24 - size) // 2, size, quality(s["ms"]), 0.17)
+            draw_smooth(cv, "MS", L + smooth_width(t, size, 0.17) + 4, 16 + (24 - size) // 2 + size - 8, 8, LABEL2, 0.15)
+        for i, (name, v) in enumerate((("MIN", s["lo"]), ("AVG", s["avg"]), ("MAX", s["hi"]))):
+            draw_smooth(cv, name, 96, 15 + i * 10, 7, GRAY1, 0.15)
+            rsmooth(cv, v, R, 15 + i * 10, 7, LABEL if v != "--" else GRAY2, 0.16)
+        bars(cv, s["hist"])
+        if s["hint"] and s["many"]:
+            footer(cv, "F9 NEXT HOST")
+        elif not s["n"]:
+            footer(cv, "MEASURING")
+        else:
+            draw_smooth(cv, "LOSS %d%%" % s["loss"], L, 77, 7, SYS_RED if s["loss"] else GRAY1, 0.15)
+            rsmooth(cv, "%s %d/%d" % (s["method"], s["n"], HISTORY) if s["n"] < HISTORY else s["method"], R, 77, 7, GRAY1, 0.15)
+        return cv
+
+    def _demo(values, host=0, method="ICMP"):
+        a = App(persist=False, mono=lambda: 100.0)
+        a.s["host"] = host
+        for v in values:
+            a.add(a.host(), v, method)
+        a.hint_until = 0
+        return a
+
+    def previews():
+        good = [11 + (i * 7) % 6 + (9 if i % 13 == 4 else 0) for i in range(60)]
+        rough = [None if i in (17, 18, 19, 41) else 60 + (i * 37) % 150 + (180 if i % 11 == 3 else 0) for i in range(59)] + [142]
+        down = [28 + (i * 5) % 9 for i in range(40)] + [None] * 9
+        return [("1_good.png", _demo(good).snapshot()), ("2_rough.png", _demo(rough, 1, "TCP").snapshot()),
+                ("3_lost.png", _demo(down).snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        want = (40, 16, 24, 32) if ctypes.sizeof(ctypes.c_void_p) == 8 else (28, 16, 20, 24)
+        check("ICMP_ECHO_REPLY layout", (ctypes.sizeof(ICMP_ECHO_REPLY), ICMP_ECHO_REPLY.Data.offset, ICMP_ECHO_REPLY.Ttl.offset,
+                                         ICMP_ECHO_REPLY.OptionsData.offset), want)
+        check("payload", len(PAYLOAD), 32)
+        check("address in memory order", ip_to_addr("1.2.3.4").to_bytes(4, sys.byteorder), bytes((1, 2, 3, 4)))
+        check("stats", stats([10.0, None, 30.0, 20.0]), (10.0, 20.0, 30.0, 25))
+        check("stats: all lost", stats([None, None]), (None, None, None, 100))
+        check("stats: empty", stats([]), (None, None, None, 0))
+        check("colours", [quality(v) for v in (0, 49.9, 50, 99, 100, 199, 200, None)],
+              [SYS_GREEN, SYS_GREEN, SYS_YELLOW, SYS_YELLOW, SYS_ORANGE, SYS_ORANGE, SYS_RED, SYS_RED])
+        check("text", [ms_text(v) for v in (None, 0.0, 0.4, 0.6, 12.4, 12.5, 1000)], ["--", "<1", "<1", "1", "12", "13", "1000"])
+        check("hosts setting", [clean_hosts(v) for v in (["a.example ", "", 5, "a.example", "b", "c", "d", "e"], [], "x",
+                                                         ["y" * 41])],
+              [["a.example", "b", "c", "d"], HOSTS, HOSTS, HOSTS])
+        # ICMP answers -> ICMP; a host that never answers ICMP is tried over TCP; one that did answer before is "lost"
+        icmp = {"1.1.1.1": [12.0, None], "9.9.9.9": [None, None]}
+        p = Prober(icmp=lambda ip: icmp[ip].pop(0), tcp=lambda ip: 33.0, resolve=lambda h: h)
+        check("icmp answer", p.probe("1.1.1.1"), (12.0, "ICMP"))
+        check("icmp lost after it worked", p.probe("1.1.1.1"), (None, "ICMP"))
+        check("icmp never answered: tcp", p.probe("9.9.9.9"), (33.0, "TCP"))
+        def broken(ip):
+            raise OSError("no icmp here")
+        p = Prober(icmp=broken, tcp=lambda ip: None, resolve=lambda h: h)
+        check("icmp unusable: tcp", (p.probe("1.1.1.1"), p.icmp), ((None, "TCP"), None))
+        def nxdomain(h):
+            raise socket.gaierror("unknown")
+        check("name not found", Prober(icmp=None, tcp=lambda ip: 5.0, resolve=nxdomain).probe("nowhere.invalid"), (None, "DNS"))
+        check("no icmp given away from Windows", Prober().icmp is None, os.name != "nt")
+        a = App(persist=False, mono=lambda: 0.0)
+        s = a.snapshot()
+        check("waiting", (s["n"], s["ms"], s["lo"], s["loss"], s["host"]), (0, None, "--", 0, "1.1.1.1"))
+        render(s)
+        for v in (20.4, None, 61.0):
+            a.add("1.1.1.1", v, "ICMP")
+        a.add("8.8.8.8", 500.0, "ICMP")                          # a late answer for another host
+        s = a.snapshot()
+        check("snapshot", (s["n"], s["ms"], s["lo"], s["avg"], s["hi"], s["loss"], s["hist"], s["method"]),
+              (3, 61.0, "20", "41", "61", 33, (20, -1, 61), "ICMP"))
+        render(s)
+        a.add("1.1.1.1", None, "ICMP")
+        render(a.snapshot())
+        for _ in range(100):
+            a.add("1.1.1.1", 5.0)
+        check("history is bounded", a.snapshot()["n"], HISTORY)
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9 next host starts afresh", (s["host"], s["n"]), ("8.8.8.8", 0))
+        a.on_key("F9")
+        check("F9 wraps", a.snapshot()["host"], "1.1.1.1")
+        a.s["hosts"] = ["a-very-long-host-name.internal.example.com"]; a.s["host"] = 0
+        a.add(a.host(), 1000.0, "TCP")
+        render(a.snapshot())
+        for _, sn in previews():
+            render(sn)
+        print("ping sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_online():
+    APP = "online"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    TARGETS = (("1.1.1.1", 443), ("8.8.8.8", 443))
+    EVERY_S, TIMEOUT_S, FAILS, ALERT_S = 10.0, 2.0, 2, 60
+    WINDOW, COLS = 180, 57                                       # 30 minutes of checks, drawn as 57 columns
+    MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+    def reachable(targets=TARGETS, timeout=TIMEOUT_S, connect=socket.create_connection):
+        """True when one of the targets accepts (or refuses) a TCP connection: either way the internet answered."""
+        for target in targets:
+            try:
+                connect(target, timeout=timeout).close()
+                return True
+            except ConnectionRefusedError:
+                return True
+            except OSError:
+                pass
+        return False
+
+    def strip(samples, cols=COLS, window=WINDOW):
+        """The checks of the last half hour as one letter per column, oldest first: u = up, d = a failure in it,
+    - = no check yet."""
+        pad = [None] * (window - len(samples)) + list(samples)[-window:]
+        out = ""
+        for i in range(cols):
+            part = pad[i * window // cols:(i + 1) * window // cols]
+            out += "d" if False in part else "u" if True in part else "-"
+        return out
+
+    def fmt_for(secs):
+        """How long a state has lasted: <1M, 12M, 3H 12M, 2D 05H."""
+        m = max(0, int(secs)) // 60
+        if m < 1:
+            return "<1M"
+        if m < 60:
+            return "%dM" % m
+        return "%dH %02dM" % (m // 60, m % 60) if m < 1440 else "%dD %02dH" % (m // 1440, m % 1440 // 60)
+
+    def fmt_down(secs):
+        """Downtime, to ten seconds: 20S, 4M 10S, 1H 05M."""
+        s = max(0, int(secs)) // 10 * 10
+        if s < 60:
+            return "%dS" % s
+        return "%dM %02dS" % (s // 60, s % 60) if s < 3600 else "%dH %02dM" % (s // 3600, s % 3600 // 60)
+
+    def day_of(t, local):
+        lt = local(t)
+        return "%04d-%02d-%02d" % (lt.tm_year, lt.tm_mon, lt.tm_mday)
+
+    class App:
+        def __init__(self, persist=True, probe=reachable, now=time.time, mono=time.monotonic, local=time.localtime):
+            self.persist, self.probe, self.now, self.mono, self.local = persist, probe, now, mono, local
+            d = {"day": "", "count": 0, "down": 0, "last": 0}    # today's outages, their seconds, when the last one began
+            self.s = load_settings(d) if persist else d
+            self.s["count"], self.s["down"] = max(0, self.s["count"]), max(0, self.s["down"])
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.state, self.since = None, mono()                # None = not known yet, True = online, False = offline
+            self.fails, self.fail_wall, self.fail_mono = 0, 0.0, 0.0
+            self.down_from = 0.0                                 # clock time from which the running outage is counted
+            self.samples = collections.deque(maxlen=WINDOW)
+            self.alert_until = 0.0
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                try:
+                    ok = bool(self.probe())
+                except Exception:
+                    ok = False
+                self.feed(ok)
+                self.quit.wait(EVERY_S)
+        def _save(self):
+            if self.persist:
+                save_settings(self.s)
+        def _roll(self, wall):
+            """A new day starts its count afresh; an outage running over midnight counts for the new day from midnight."""
+            day = day_of(wall, self.local)
+            if day != self.s["day"]:
+                self.s["day"], self.s["count"], self.s["down"] = day, 1 if self.state is False else 0, 0
+                self.down_from = wall
+                self._save()
+        def feed(self, ok):
+            """Take the result of one check."""
+            wall, mono = self.now(), self.mono()
+            with self.lock:
+                self._roll(wall)
+                self.samples.append(bool(ok))
+                if ok:
+                    self.fails = 0
+                    if self.state is False:                      # back
+                        self.s["down"] += int(max(0, wall - self.down_from))
+                        self.state, self.since, self.alert_until = True, mono, mono + ALERT_S
+                        self._save()
+                    elif self.state is None:
+                        self.state = True
+                    return
+                self.fails += 1
+                if self.fails == 1:
+                    self.fail_wall, self.fail_mono = wall, mono  # an outage is counted from its first failed check
+                if self.fails >= FAILS and self.state is not False:
+                    if self.state is True:                       # no notice for being offline when the page starts
+                        self.alert_until = mono + ALERT_S
+                    self.state, self.since, self.down_from = False, self.fail_mono, self.fail_wall
+                    self.s["count"] += 1
+                    self.s["last"] = int(self.fail_wall)
+                    self._save()
+        def on_key(self, key):
+            with self.lock:
+                self.alert_until = 0.0                           # any key answers the notice
+        def snapshot(self):
+            wall, mono = self.now(), self.mono()
+            with self.lock:
+                state, since, alert = self.state, self.since, mono < self.alert_until
+                down = self.s["down"] + (int(max(0, wall - self.down_from)) if state is False else 0)
+                count, last, row = self.s["count"], self.s["last"], strip(self.samples)
+            if not last:
+                when = ""
+            else:
+                lt = self.local(last)
+                when = "%02d:%02d" % (lt.tm_hour, lt.tm_min)
+                if day_of(last, self.local) != day_of(wall, self.local):
+                    when = "%d %s %s" % (lt.tm_mday, MONTHS[lt.tm_mon - 1], when)
+            return dict(state="wait" if state is None else "on" if state else "off", span=fmt_for(mono - since), count=count,
+                        down=fmt_down(down) if count else "", last=when, strip=row, alert=alert and state is not None)
+
+    def attention(s):
+        """Inside the carousel: come to the front for a minute when the internet drops and when it is back."""
+        return bool(s.get("alert"))
+
+    STRIP_Y, STRIP_H = 64, 8
+
+    def draw_strip(cv, row):
+        x0 = CX - len(row)                                       # two pixels a column
+        for i, ch in enumerate(row):
+            col = SYS_RED if ch == "d" else (24, 104, 44) if ch == "u" else GRAY6
+            cv.rect(x0 + i * 2, STRIP_Y + (2 if ch == "-" else 0), 2, STRIP_H - (4 if ch == "-" else 0), col)
+
+    def render(s):
+        cv = Canvas()
+        on, wait = s["state"] == "on", s["state"] == "wait"
+        col = GRAY1 if wait else SYS_GREEN if on else SYS_RED
+        word = "CHECKING" if wait else "ONLINE" if on else "OFFLINE"
+        if s["alert"]:                                           # the notice: the whole safe area in the state's colour
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, col)
+            csmooth(cv, "INTERNET", 10, 9, BLACK, 0.19)
+            csmooth(cv, "IS BACK" if on else "IS DOWN", 28, 20, BLACK, 0.19)
+            csmooth(cv, "ONLINE AGAIN" if on else "SINCE " + s["last"], 57, 8, BLACK, 0.18)
+            csmooth(cv, "ANY KEY: OK", 73, 7, BLACK, 0.17)
+            return cv
+        header(cv, "INTERNET", col if not wait else SYS_GREEN, "")
+        size = fit_size(word, R - L - 16, (20, 18, 16), 0.18)
+        w = smooth_width(word, size, 0.18)
+        x = CX - (w + 14) / 2.0
+        cv.dot(x + 5, 15 + 11, 5, col)
+        if not wait and not on:
+            cv.dot(x + 5, 15 + 11, 2.2, BLACK)
+        draw_smooth(cv, word, x + 14, 16 + (20 - size) // 2, size, col, 0.18)
+        if wait:
+            csmooth(cv, "FIRST CHECK RUNNING", 44, 7, LABEL2, 0.15)
+        else:
+            csmooth(cv, "FOR " + s["span"], 41, 8, LABEL, 0.16)
+            today = "NO OUTAGE TODAY" if not s["count"] else "%d %s  DOWN %s" % (
+                s["count"], "OUTAGE" if s["count"] == 1 else "OUTAGES", s["down"])
+            if smooth_width(today, 7, 0.15) > R - L:             # many outages and a long time: drop the word
+                today = today.replace("DOWN ", "")
+            csmooth(cv, today, 53, 7, SYS_RED if not on else LABEL2, 0.15)
+        draw_strip(cv, s["strip"])
+        if s["last"]:
+            draw_smooth(cv, "LAST " + s["last"], L, 77, 7, GRAY1, 0.15)
+            rsmooth(cv, "30 MIN", R, 77, 7, GRAY1, 0.15)
+        else:
+            footer(cv, "LAST 30 MINUTES")
+        return cv
+
+    BASE = 1_796_212_800.0                                       # a fixed noon (UTC) for previews and checks
+
+    def _demo(results, step=10.0, start=BASE):
+        """An app fed the given check results, one every `step` seconds; .clock moves both of its clocks."""
+        clock = [0.0]
+        a = App(persist=False, probe=lambda: True, now=lambda: start + clock[0], mono=lambda: clock[0], local=time.gmtime)
+        a.clock = clock
+        for i, r in enumerate(results):
+            if i:
+                clock[0] += step
+            a.feed(r)
+        return a
+
+    def previews():
+        calm = _demo([True] * 180)
+        calm.since = calm.clock[0] - (3 * 3600 + 12 * 60)        # as if it had been watching all morning
+        day = [True] * 40 + [False] * 14 + [True] * 70 + [False] * 5 + [True] * 51
+        two = _demo(day)
+        two.alert_until = 0.0
+        off = _demo([True] * 150 + [False] * 21)
+        off.alert_until = 0.0
+        return [("1_online.png", calm.snapshot()), ("2_outages.png", two.snapshot()), ("3_offline.png", off.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        class Sock:
+            def close(self): pass
+        def conn(answers):
+            calls = []
+            def connect(target, timeout=0):
+                calls.append((target[0], timeout))
+                r = answers[target[0]]
+                if r is not True:
+                    raise r
+                return Sock()
+            return connect, calls
+        c, calls = conn({"1.1.1.1": True})
+        check("first target answers", (reachable(connect=c), calls), (True, [("1.1.1.1", 2.0)]))
+        c, calls = conn({"1.1.1.1": socket.timeout(), "8.8.8.8": True})
+        check("second target answers", (reachable(connect=c), [x[0] for x in calls]), (True, ["1.1.1.1", "8.8.8.8"]))
+        c, calls = conn({"1.1.1.1": OSError("unreachable"), "8.8.8.8": socket.timeout()})
+        check("nothing answers", (reachable(connect=c), len(calls)), (False, 2))
+        c, calls = conn({"1.1.1.1": ConnectionRefusedError()})
+        check("refused is an answer", reachable(connect=c), True)
+        check("strip", (strip([], 4, 8), strip([True, False, True], 4, 8), strip([False] + [True] * 8, 4, 8),
+                        strip([True] * 180).count("u"), len(strip([True] * 500))), ("----", "--ud", "uuuu", 57, 57))
+        check("for", [fmt_for(v) for v in (0, 59, 60, 3599, 3 * 3600 + 12 * 60, 2 * 86400 + 5 * 3600)],
+              ["<1M", "<1M", "1M", "59M", "3H 12M", "2D 05H"])
+        check("down", [fmt_down(v) for v in (0, 29, 250, 3599, 3900)], ["0S", "20S", "4M 10S", "59M 50S", "1H 05M"])
+        a = _demo([])
+        s = a.snapshot()
+        check("before the first check", (s["state"], s["alert"], s["count"], s["last"]), ("wait", False, 0, ""))
+        render(s)
+        a = _demo([True, True, False])
+        s = a.snapshot()
+        check("one failure is not an outage", (s["state"], s["count"], attention(s)), ("on", 0, False))
+        a.clock[0] += 10; a.feed(True); a.clock[0] += 10; a.feed(False)
+        check("failures must be in a row", a.snapshot()["state"], "on")
+        a.clock[0] += 10; a.feed(False)                          # the outage began at the first of the two: 10 s ago
+        s = a.snapshot()
+        check("two failures: offline, with a notice", (s["state"], s["count"], attention(s), s["span"], s["down"], s["last"]),
+              ("off", 1, True, "<1M", "10S", "12:00"))
+        render(s)
+        a.clock[0] += ALERT_S
+        check("the notice ends after a minute", attention(a.snapshot()), False)
+        for _ in range(20):
+            a.clock[0] += 10; a.feed(False)
+        s = a.snapshot()
+        check("still one outage", (s["count"], s["down"], s["span"]), (1, "4M 30S", "4M"))
+        render(s)
+        a.clock[0] += 10; a.feed(True)
+        s = a.snapshot()
+        check("back: online, with a notice", (s["state"], attention(s), s["down"], s["count"], s["span"]),
+              ("on", True, "4M 40S", 1, "<1M"))
+        render(s)
+        a.on_key("F9")
+        check("a key cancels", attention(a.snapshot()), False)
+        a.clock[0] += 10; a.feed(False); a.clock[0] += 10; a.feed(False)
+        a.on_key("F11")
+        a.clock[0] += 10; a.feed(True)
+        s = a.snapshot()
+        check("second outage adds up", (s["count"], s["down"]), (2, "5M 00S"))
+        b = _demo([False, False, False])
+        s = b.snapshot()
+        check("offline from the start: counted, but no notice", (s["state"], s["count"], attention(s)), ("off", 1, False))
+        b.clock[0] += 10; b.feed(True)
+        check("and a notice when it comes", attention(b.snapshot()), True)
+        # an outage that runs over midnight: yesterday's numbers go, today starts with it
+        m = _demo([True, False, False], start=BASE + 12 * 3600 - 25)     # 23:59:35, failing from 23:59:45
+        m.clock[0] += 30; m.feed(False)                          # 00:00:25
+        s = m.snapshot()
+        check("over midnight", (m.s["day"], s["count"], s["down"]), (day_of(BASE + 86400, time.gmtime), 1, "0S"))
+        check("yesterday's outage is dated", s["last"][-5:] == "23:59" and len(s["last"]) > 5, True)
+        m.clock[0] += 60; m.feed(True)
+        check("only the part after midnight counts for today", m.snapshot()["down"], "1M 00S")
+        def boom():
+            raise RuntimeError("probe broke")
+        e = App(persist=False, probe=boom)
+        render(e.snapshot())
+        for _, sn in previews():
+            render(sn)
+            check("previews carry no notice", attention(sn), False)
+        print("online sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_netinfo():
+    APP = "netinfo"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x7A: "F11"}
+    REPEAT = ()
+    URL = "https://api.ipify.org?format=json"
+    POLL_S, LOCAL_S = 1800, 30.0
+    KINDS = {6: "ETHERNET", 71: "WI-FI", 23: "PPP", 243: "MOBILE", 244: "MOBILE"}     # IP_ADAPTER_INFO.Type
+    ERROR_BUFFER_OVERFLOW = 111
+
+    U8, U32, I32 = ctypes.c_uint8, ctypes.c_uint32, ctypes.c_int32
+    class IP_ADDR_STRING(ctypes.Structure):
+        _fields_ = [("Next", ctypes.c_void_p), ("IpAddress", ctypes.c_char * 16), ("IpMask", ctypes.c_char * 16),
+                    ("Context", U32)]
+    class IP_ADAPTER_INFO(ctypes.Structure):
+        _fields_ = [("Next", ctypes.c_void_p), ("ComboIndex", U32), ("AdapterName", ctypes.c_char * 260),
+                    ("Description", ctypes.c_char * 132), ("AddressLength", U32), ("Address", U8 * 8), ("Index", U32),
+                    ("Type", U32), ("DhcpEnabled", U32), ("CurrentIpAddress", ctypes.c_void_p),
+                    ("IpAddressList", IP_ADDR_STRING), ("GatewayList", IP_ADDR_STRING), ("DhcpServer", IP_ADDR_STRING),
+                    ("HaveWins", I32), ("PrimaryWinsServer", IP_ADDR_STRING), ("SecondaryWinsServer", IP_ADDR_STRING),
+                    ("LeaseObtained", ctypes.c_ssize_t), ("LeaseExpires", ctypes.c_ssize_t)]
+
+    def _addresses(first):
+        """The addresses in an IP_ADDR_STRING list: the first entry is part of the adapter, the rest hang off Next."""
+        out, node = [], first
+        while len(out) < 32:
+            ip = node.IpAddress.decode("ascii", "replace")
+            if ip and ip != "0.0.0.0":
+                out.append(ip)
+            if not node.Next:
+                break
+            node = IP_ADDR_STRING.from_address(node.Next)
+        return out
+
+    def win_adapters():
+        """[dict(name, kind, ips, gateway)] from GetAdaptersInfo (IPv4 adapters)."""
+        dll = ctypes.WinDLL("iphlpapi")
+        dll.GetAdaptersInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(U32)]
+        dll.GetAdaptersInfo.restype = U32
+        size, buf, rc = U32(0), None, ERROR_BUFFER_OVERFLOW
+        for _ in range(3):                                       # the list can grow between asking its size and reading it
+            rc = dll.GetAdaptersInfo(buf, ctypes.byref(size))
+            if rc != ERROR_BUFFER_OVERFLOW or not size.value:
+                break
+            buf = ctypes.create_string_buffer(size.value)
+        if rc != 0 or buf is None:
+            return []
+        out, addr = [], ctypes.addressof(buf)                    # every Next pointer points into buf, which we still hold
+        while addr and len(out) < 64:
+            a = IP_ADAPTER_INFO.from_address(addr)
+            gw = _addresses(a.GatewayList)
+            out.append(dict(name=a.Description.decode("ascii", "replace"), kind=KINDS.get(int(a.Type), ""),
+                            ips=_addresses(a.IpAddressList), gateway=gw[0] if gw else ""))
+            addr = a.Next
+        return out
+
+    def parse_route(text):
+        """/proc/net/route -> [dict(name, kind, ips, gateway)] with the adapter of the default route, or []."""
+        for line in text.splitlines()[1:]:
+            f = line.split()
+            if len(f) >= 4 and f[1] == "00000000" and int(f[3], 16) & 2:        # destination 0.0.0.0, flag "gateway"
+                gw = ".".join(str(b) for b in bytes.fromhex(f[2])[::-1])        # the address is stored low byte first
+                return [dict(name=f[0], kind="", ips=[], gateway=gw)]
+        return []
+
+    def read_adapters():
+        try:
+            if os.name == "nt":
+                return win_adapters()
+            with open("/proc/net/route") as f:
+                return parse_route(f.read())
+        except Exception:
+            return []
+
+    def pick_adapter(adapters, ip):
+        """The adapter that carries address `ip`; failing that the first one with a gateway; None when there is none."""
+        for a in adapters:
+            if ip and ip in a["ips"]:
+                return a
+        return next((a for a in adapters if a["gateway"]), None)
+
+    def local_ip():
+        """The address this PC uses towards the internet. Connecting a UDP socket only picks the route: nothing is sent."""
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+        except OSError:
+            return ""
+        finally:
+            s.close()
+
+    def read_local():
+        """dict(name, ip, gateway, adapter, kind) of this machine; "" for what cannot be found."""
+        try:
+            name = socket.gethostname()
+        except Exception:
+            name = ""
+        try:
+            ip = local_ip()
+        except Exception:
+            ip = ""
+        a = pick_adapter(read_adapters(), ip) or dict(name="", kind="", gateway="")
+        return dict(name=name, ip=ip, gateway=a["gateway"], adapter=a["name"], kind=a["kind"])
+
+    def parse_public(j):
+        """The answer of api.ipify.org -> the address, checked to be an address (IPv4 or IPv6) and nothing else."""
+        ip = j.get("ip") if isinstance(j, dict) else None
+        if not isinstance(ip, str) or not 3 <= len(ip) <= 45 or any(ch not in "0123456789abcdefABCDEF.:" for ch in ip):
+            raise ValueError("no address in the answer")
+        return ip.upper()
+
+    def clean(s):
+        """Text in the letters this screen can draw (adapter names come with (R), lower case and worse)."""
+        s = str(s or "").upper().replace("(R)", "").replace("(TM)", "")
+        return " ".join("".join(ch if ch in GLYPHS else " " for ch in s).split())
+
+    class App:
+        def __init__(self, persist=True, reader=read_local, mono=time.monotonic, fetch=None):
+            self.persist, self.reader, self.mono = persist, reader, mono
+            self.poller = Poller(fetch or (lambda: parse_public(http_json(URL))), POLL_S)
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.local, self.shown = None, False                 # the public address is hidden again at every start
+            self.live = self.polling = False
+            self.hint_until = mono() + 8
+        def start(self):
+            self.live = True
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                self.tick()
+                self.quit.wait(LOCAL_S)
+        def tick(self):
+            try:
+                d = self.reader()
+            except Exception:
+                d = dict(name="", ip="", gateway="", adapter="", kind="")
+            with self.lock:
+                self.local = d
+        def on_key(self, key):
+            if key == "F11":
+                self.shown = not self.shown
+                if self.shown and self.live and not self.polling:
+                    self.polling = True                          # the first request goes out only now
+                    self.poller.start()
+            self.hint_until = self.mono() + 5
+        def view(self, public, err):
+            """The snapshot for the given state of the public-address poller (previews and checks call it directly)."""
+            with self.lock:
+                d = self.local
+            d = d or dict(name="", ip="", gateway="", adapter="", kind="")
+            pub = "TAP F11" if not self.shown else public if public else "NO ANSWER" if err else "ASKING"
+            return dict(wait=self.local is None, name=clean(d["name"]), ip=d["ip"], gateway=d["gateway"],
+                        adapter=clean(d["adapter"]), kind=d["kind"], public=pub, shown=self.shown,
+                        hint=self.mono() < self.hint_until)
+        def snapshot(self):
+            public, _, err, _ = self.poller.get()
+            return self.view(public, err)
+
+    ACCENT = SYS_BLUE
+
+    def short(text, room, size, weight):
+        while text and smooth_width(text, size, weight) > room:
+            text = text[:-1].rstrip()
+        return text
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "NETWORK", ACCENT, s["kind"] if s["ip"] else "" if s["wait"] else "OFFLINE")
+        rows = (("PC", s["name"], LABEL), ("IP", s["ip"], LABEL), ("ROUTER", s["gateway"], LABEL),
+                ("PUBLIC", s["public"], LABEL if "." in s["public"] or ":" in s["public"] else GRAY1))
+        for i, (name, value, col) in enumerate(rows):
+            y = 15 + i * 15
+            draw_smooth(cv, name, L, y + 1, 7, ACCENT if i == 3 else LABEL2, 0.16)
+            room = R - L - smooth_width(name, 7, 0.16) - 6
+            value = value or "--"
+            size = fit_size(value, room, (9, 8, 7), 0.15)
+            rsmooth(cv, short(value, room, size, 0.15), R, y + (9 - size) // 2, size, col if value != "--" else GRAY2, 0.15)
+        if s["hint"]:
+            footer(cv, "F11 HIDE PUBLIC IP" if s["shown"] else "F11 SHOW PUBLIC IP")
+        elif s["adapter"]:
+            footer(cv, short(s["adapter"], R - L, 7, 0.15))
+        return cv
+
+    HOME = dict(name="DESKTOP-7K2M9QF", ip="192.168.1.23", gateway="192.168.1.1",
+                adapter="Intel(R) Wi-Fi 6 AX200 160MHz", kind="WI-FI")
+
+    def _demo(local, shown=False):
+        a = App(persist=False, reader=lambda: local, mono=lambda: 100.0)
+        a.tick()
+        a.shown = shown
+        a.hint_until = 0
+        return a
+
+    def previews():
+        wired = dict(name="studio-pc", ip="10.0.0.42", gateway="10.0.0.1", adapter="Realtek PCIe 2.5GbE Family Controller",
+                     kind="ETHERNET")
+        return [("1_hidden.png", _demo(HOME).view(None, "")), ("2_shown.png", _demo(wired, True).view("203.0.113.47", "")),
+                ("3_offline.png", _demo(dict(name="DESKTOP-7K2M9QF", ip="", gateway="", adapter="", kind="")).view(None, ""))]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        if ctypes.sizeof(ctypes.c_void_p) == 8:
+            check("64-bit layouts", (ctypes.sizeof(IP_ADDR_STRING), ctypes.sizeof(IP_ADAPTER_INFO),
+                                     IP_ADAPTER_INFO.Description.offset,
+                                     IP_ADAPTER_INFO.Type.offset, IP_ADAPTER_INFO.IpAddressList.offset,
+                                     IP_ADAPTER_INFO.GatewayList.offset), (48, 704, 272, 420, 440, 488))
+        else:
+            check("32-bit layouts", (ctypes.sizeof(IP_ADDR_STRING), ctypes.sizeof(IP_ADAPTER_INFO)), (40, 640))
+        # two adapters laid out in memory as GetAdaptersInfo does, the second with two addresses
+        one, two, extra = IP_ADAPTER_INFO(), IP_ADAPTER_INFO(), IP_ADDR_STRING()
+        one.Next, one.Description, one.Type = ctypes.addressof(two), b"Hyper-V Virtual Ethernet Adapter", 6
+        one.IpAddressList.IpAddress, one.GatewayList.IpAddress = b"172.20.0.1", b"0.0.0.0"
+        two.Description, two.Type = b"Intel(R) Wi-Fi 6 AX200 160MHz", 71
+        two.IpAddressList.IpAddress, two.IpAddressList.Next = b"169.254.1.1", ctypes.addressof(extra)
+        extra.IpAddress = b"192.168.1.23"
+        two.GatewayList.IpAddress = b"192.168.1.1"
+        check("address list", (_addresses(two.IpAddressList), _addresses(one.GatewayList)), (["169.254.1.1", "192.168.1.23"], []))
+        ads = [dict(name="HYPER-V", kind="ETHERNET", ips=["172.20.0.1"], gateway=""),
+               dict(name="VPN", kind="PPP", ips=["10.8.0.2"], gateway="10.8.0.1"),
+               dict(name="WIFI", kind="WI-FI", ips=["169.254.1.1", "192.168.1.23"], gateway="192.168.1.1")]
+        check("adapter by address", pick_adapter(ads, "192.168.1.23")["name"], "WIFI")
+        check("adapter by gateway when the address is unknown", pick_adapter(ads, "")["name"], "VPN")
+        check("no adapter", (pick_adapter([], "1.2.3.4"), pick_adapter(ads[:1], "")), (None, None))
+        route = ("Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n"
+                 "eth0\t0001A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0\n"
+                 "eth0\t00000000\t0101A8C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n")
+        check("/proc/net/route", parse_route(route), [dict(name="eth0", kind="", ips=[], gateway="192.168.1.1")])
+        check("no default route", parse_route(route.split("\n")[0] + "\n"), [])
+        check("public answer", (parse_public({"ip": "203.0.113.47"}), parse_public({"ip": "2001:db8::8a2e:370:7334"})),
+              ("203.0.113.47", "2001:DB8::8A2E:370:7334"))
+        for bad in ({}, {"ip": 5}, {"ip": "<html>"}, {"ip": ""}, [], {"ip": "1" * 60}):
+            try:
+                parse_public(bad)
+                check("bad answer refused", bad, "ValueError")
+            except ValueError:
+                pass
+        check("clean", [clean(v) for v in ("Intel(R) Wi-Fi 6 AX200 160MHz", "Realtek® USB GbE [#2]", None)],
+              ["INTEL WI-FI 6 AX200 160MHZ", "REALTEK USB GBE #2", ""])
+        asked = []
+        a = App(persist=False, reader=lambda: HOME, mono=lambda: 0.0, fetch=lambda: asked.append(1) or "203.0.113.47")
+        s = a.snapshot()
+        check("before the first reading", (s["wait"], s["public"], s["ip"]), (True, "TAP F11", ""))
+        render(s)
+        a.tick()
+        s = a.snapshot()
+        check("local values", (s["name"], s["ip"], s["gateway"], s["adapter"], s["kind"], s["public"], s["shown"]),
+              ("DESKTOP-7K2M9QF", "192.168.1.23", "192.168.1.1", "INTEL WI-FI 6 AX200 160MHZ", "WI-FI", "TAP F11", False))
+        check("hidden even when the address is known", a.view("203.0.113.47", "")["public"], "TAP F11")
+        render(s)
+        a.on_key("F11")
+        check("F11 shows", [a.view(p, e)["public"] for p, e in ((None, ""), (None, "URLError"), ("203.0.113.47", ""),
+                                                               ("203.0.113.47", "URLError"))],
+              ["ASKING", "NO ANSWER", "203.0.113.47", "203.0.113.47"])
+        check("nothing is asked outside live mode", (asked, a.polling), ([], False))
+        for p, e in ((None, ""), (None, "URLError"), ("203.0.113.47", ""), ("2001:DB8:85A3:8D3:1319:8A2E:370:7348", "")):
+            render(a.view(p, e))
+        a.on_key("F11")
+        check("F11 hides again", a.snapshot()["public"], "TAP F11")
+        def boom():
+            raise OSError("no")
+        b = App(persist=False, reader=boom, mono=lambda: 0.0)
+        b.tick()
+        check("a reader that raises", (b.snapshot()["wait"], b.snapshot()["ip"]), (False, ""))
+        render(b.snapshot())
+        render(_demo(dict(HOME, name="A-VERY-LONG-COMPUTER-NAME-INDEED-01")).snapshot())
+        live = read_local()                                      # the real values of this machine, whatever they are
+        check("live reading", sorted(live) == ["adapter", "gateway", "ip", "kind", "name"]
+              and all(isinstance(v, str) for v in live.values()), True)
+        for _, sn in previews():
+            render(sn)
+        print("netinfo sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_diskspace():
+    APP = "diskspace"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9"}
+    REPEAT = ()
+    PER_PAGE, EVERY_S = 4, 30.0
+    DRIVE_FIXED = 3
+    U32, U64 = ctypes.c_uint32, ctypes.c_uint64
+
+    def win_drives():
+        """[(name, total bytes, free bytes)] of the fixed drives, in letter order."""
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.GetLogicalDrives.argtypes = []
+        k.GetLogicalDrives.restype = U32
+        k.GetDriveTypeW.argtypes = [ctypes.c_wchar_p]
+        k.GetDriveTypeW.restype = U32
+        k.GetDiskFreeSpaceExW.argtypes = [ctypes.c_wchar_p] + [ctypes.POINTER(U64)] * 3
+        k.GetDiskFreeSpaceExW.restype = ctypes.c_int
+        out, mask = [], k.GetLogicalDrives()
+        for i in range(26):
+            if mask >> i & 1:
+                root = chr(65 + i) + ":\\"
+                try:
+                    if k.GetDriveTypeW(root) != DRIVE_FIXED:
+                        continue
+                    avail, total, free = U64(), U64(), U64()
+                    if k.GetDiskFreeSpaceExW(root, ctypes.byref(avail), ctypes.byref(total), ctypes.byref(free)) and total.value:
+                        out.append((root[:2], int(total.value), int(free.value)))
+                except Exception:                                # one drive that cannot be read does not hide the others
+                    pass
+        return out
+
+    def read_drives():
+        """The drives of this machine, or None when they cannot be read. Away from Windows: the root file system."""
+        try:
+            if os.name == "nt":
+                return win_drives()
+            d = shutil.disk_usage("/")
+            return [("/", int(d.total), int(d.free))] if d.total else []
+        except Exception:
+            return None
+
+    def fmt_size(n):
+        """Bytes in a few characters: 512 MB, 8.4 GB, 128 GB, 1.8 TB."""
+        gb = n / 1024.0 ** 3
+        if gb < 0.9995:
+            return "%d MB" % int(n / 1024.0 ** 2 + 0.5)
+        if gb < 999.5:
+            return ("%.1f GB" if gb < 9.95 else "%.0f GB") % gb
+        return ("%.2f TB" if gb < 10235 else "%.1f TB") % (gb / 1024.0)
+
+    def fmt_short(n):
+        """Bytes in four characters for the compact rows: 512M, 8.4G, 128G, 2.2T."""
+        gb = n / 1024.0 ** 3
+        if gb < 0.9995:
+            return "%dM" % int(n / 1024.0 ** 2 + 0.5)
+        if gb < 999.5:
+            return ("%.1fG" if gb < 9.95 else "%.0fG") % gb
+        return ("%.1fT" if gb < 10235 else "%.0fT") % (gb / 1024.0)
+
+    def used_pct(total, free):
+        return max(0, min(100, int(round(100.0 * (total - free) / total)))) if total > 0 else 0
+
+    def fill_colour(pct):
+        return SYS_RED if pct >= 90 else SYS_ORANGE if pct >= 75 else SYS_TEAL
+
+    def pages_of(n):
+        return max(1, (n + PER_PAGE - 1) // PER_PAGE)
+
+    class App:
+        def __init__(self, persist=True, reader=read_drives, mono=time.monotonic):
+            self.persist, self.reader, self.mono = persist, reader, mono
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.drives, self.read_once = None, False
+            self.page = 0
+            self.hint_until = mono() + 8
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                self.tick()
+                self.quit.wait(EVERY_S)
+        def tick(self):
+            try:
+                d = self.reader()
+            except Exception:
+                d = None
+            with self.lock:
+                self.drives, self.read_once = d, True
+        def on_key(self, key):
+            with self.lock:
+                n = pages_of(len(self.drives or []))
+                if key == "F9":
+                    self.page = (self.page + 1) % n
+            self.hint_until = self.mono() + 5
+        def snapshot(self):
+            with self.lock:
+                drives, done = self.drives, self.read_once
+                n = pages_of(len(drives or []))
+                self.page = page = min(self.page, n - 1)         # a drive may have gone away
+            rows = [dict(name=name.upper(), pct=used_pct(total, free), free=fmt_size(free), size=fmt_size(total),
+                         short=fmt_short(free))
+                    for name, total, free in drives or []]
+            return dict(wait=not done, failed=done and drives is None, count=len(rows), page=page, pages=n,
+                        rows=rows[page * PER_PAGE:(page + 1) * PER_PAGE],
+                        free=fmt_size(sum(d[2] for d in drives or [])), size=fmt_size(sum(d[1] for d in drives or [])),
+                        hint=self.mono() < self.hint_until)
+
+    ACCENT = SYS_TEAL
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "DISKS", ACCENT, "%d/%d" % (s["page"] + 1, s["pages"]) if s["pages"] > 1 else "")
+        if s["wait"] or not s["rows"]:
+            csmooth(cv, "--", 30, 18, GRAY2, 0.17)
+            footer(cv, "READING" if s["wait"] else "NO DRIVES FOUND" if not s["failed"] else "CANNOT READ DRIVES")
+            return cv
+        if s["count"] == 1:                                      # one drive: the whole page
+            d = s["rows"][0]
+            col = fill_colour(d["pct"])
+            draw_smooth(cv, d["name"], L, 20, 14, LABEL, 0.17)
+            rsmooth(cv, "%d%%" % d["pct"], R, 14, 22, col, 0.17)
+            bar(cv, L, 42, R - L + 1, 8, d["pct"] / 100.0, col)
+            csmooth(cv, d["free"] + " FREE", 55, 9, LABEL, 0.16)
+            csmooth(cv, "OF " + d["size"], 68, 7, LABEL2, 0.15)
+        elif s["count"] == 2:                                    # large rows: name and percentage, bar, free of size
+            for i, d in enumerate(s["rows"]):
+                y = 14 + i * 32
+                col = fill_colour(d["pct"])
+                draw_smooth(cv, d["name"], L, y, 11, LABEL, 0.17)
+                rsmooth(cv, "%d%%" % d["pct"], R, y, 11, col, 0.17)
+                bar(cv, L, y + 13, R - L + 1, 6, d["pct"] / 100.0, col)
+                csmooth(cv, "%s FREE OF %s" % (d["free"], d["size"]), y + 21, 7, LABEL2, 0.15)
+        else:                                                    # compact rows: name, bar, percentage, free space
+            for i, d in enumerate(s["rows"]):
+                y = 14 + i * 15
+                col = fill_colour(d["pct"])
+                draw_smooth(cv, d["name"], L, y, 9, LABEL, 0.17)
+                bar(cv, L + 17, y + 2, 34, 6, d["pct"] / 100.0, col)
+                rsmooth(cv, "%d%%" % d["pct"], 101, y + 1, 8, col, 0.16)
+                rsmooth(cv, d["short"], R, y + 1, 8, LABEL2, 0.14)
+        if s["hint"] and s["pages"] > 1:
+            footer(cv, "F9 NEXT PAGE")
+        elif s["count"] > 2:
+            footer(cv, "%s FREE OF %s" % (s["free"], s["size"]))
+        return cv
+
+    GB = 1024 ** 3
+
+    def _demo(drives, page=0):
+        a = App(persist=False, reader=lambda: drives, mono=lambda: 100.0)
+        a.tick()
+        a.page = page
+        return a
+
+    def previews():
+        one = [("C:", 476 * GB, 163 * GB)]
+        four = [("C:", 476 * GB, 41 * GB), ("D:", 1863 * GB, 912 * GB), ("E:", 3726 * GB, 2210 * GB), ("F:", 931 * GB, 122 * GB)]
+        two = [("C:", 237 * GB, 14 * GB), ("D:", 931 * GB, 208 * GB)]
+        return [("1_one.png", _demo(one).snapshot()), ("2_four.png", _demo(four).snapshot()), ("3_two.png", _demo(two).snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("sizes", [fmt_size(v) for v in (0, 512 * 1024 ** 2, int(0.9999 * GB), GB, int(8.44 * GB), 128 * GB, 999 * GB,
+                                              1000 * GB, 1863 * GB, 12000 * GB)],
+              ["0 MB", "512 MB", "1.0 GB", "1.0 GB", "8.4 GB", "128 GB", "999 GB", "0.98 TB", "1.82 TB", "11.7 TB"])
+        check("short sizes", [fmt_short(v) for v in (300 * 1024 ** 2, int(8.44 * GB), 128 * GB, 2210 * GB, 12000 * GB)],
+              ["300M", "8.4G", "128G", "2.2T", "12T"])
+        check("used", [used_pct(t, f) for t, f in ((100, 25), (100, 0), (100, 100), (0, 0), (100, 150), (1000, 4))],
+              [75, 100, 0, 0, 0, 100])
+        check("colours", [fill_colour(v) for v in (0, 74, 75, 89, 90, 100)],
+              [SYS_TEAL, SYS_TEAL, SYS_ORANGE, SYS_ORANGE, SYS_RED, SYS_RED])
+        check("pages", [pages_of(n) for n in (0, 1, 4, 5, 8, 9)], [1, 1, 1, 2, 2, 3])
+        a = App(persist=False, reader=lambda: None, mono=lambda: 0.0)
+        s = a.snapshot()
+        check("before the first reading", (s["wait"], s["rows"]), (True, []))
+        render(s)
+        a.tick()
+        s = a.snapshot()
+        check("reading failed", (s["wait"], s["failed"], s["count"]), (False, True, 0))
+        render(s)
+        six = [(chr(67 + i) + ":", 100 * GB, (10 + 15 * i) * GB) for i in range(6)]
+        a = _demo(six)
+        s = a.snapshot()
+        check("six drives: first page", (s["count"], s["pages"], s["page"], [d["name"] for d in s["rows"]], s["rows"][0]["pct"],
+                                         s["rows"][0]["free"], s["free"], s["size"]),
+              (6, 2, 0, ["C:", "D:", "E:", "F:"], 90, "10 GB", "285 GB", "600 GB"))
+        render(s)
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9: second page", (s["page"], [d["name"] for d in s["rows"]]), (1, ["G:", "H:"]))
+        render(s)
+        a.reader = lambda: six[:3]                               # two drives unplugged while page 2 is shown
+        a.tick()
+        check("page follows the drives", (a.snapshot()["page"], len(a.snapshot()["rows"])), (0, 3))
+        a.on_key("F9")
+        check("F9 with one page stays", a.snapshot()["page"], 0)
+        def boom():
+            raise OSError("gone")
+        a.reader = boom
+        a.tick()
+        check("a reader that raises is a failed reading", a.snapshot()["failed"], True)
+        e = App(persist=False, reader=lambda: [], mono=lambda: 0.0)
+        e.tick()
+        render(e.snapshot())
+        live = read_drives()
+        if os.name != "nt":
+            check("root file system away from Windows", live is not None and len(live) == 1 and live[0][0] == "/"
+                  and live[0][1] >= live[0][2] >= 0, True)
+        else:
+            check("fixed drives on Windows", bool(live) and all(t >= f >= 0 and len(n) == 2 for n, t, f in live), True)
+        for _, sn in previews():
+            render(sn)
+        print("diskspace sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_topprocess():
+    APP = "topprocess"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9"}
+    REPEAT = ()
+    ROWS, EVERY_S = 4, 2.0
+    TH32CS_SNAPPROCESS, QUERY_LIMITED = 0x2, 0x1000              # PROCESS_QUERY_LIMITED_INFORMATION
+
+    # fixed-width types, so the layouts are the same wherever this file is checked (wchar_t is 4 bytes away from Windows)
+    U16, U32, I32, SIZE_T = ctypes.c_uint16, ctypes.c_uint32, ctypes.c_int32, ctypes.c_size_t
+    class FILETIME(ctypes.Structure):
+        _fields_ = [("lo", U32), ("hi", U32)]
+    class PROCESSENTRY32W(ctypes.Structure):
+        _fields_ = [("dwSize", U32), ("cntUsage", U32), ("th32ProcessID", U32), ("th32DefaultHeapID", SIZE_T),
+                    ("th32ModuleID", U32), ("cntThreads", U32), ("th32ParentProcessID", U32), ("pcPriClassBase", I32),
+                    ("dwFlags", U32), ("szExeFile", U16 * 260)]
+    class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+        _fields_ = [("cb", U32), ("PageFaultCount", U32)] + [(n, SIZE_T) for n in (
+            "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+            "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]
+
+    def wstr(arr):
+        """The text in a zero-ended array of UTF-16 units."""
+        return bytes(arr).decode("utf-16-le", "replace").split("\0", 1)[0]
+
+    def _ft(f):
+        return (f.hi << 32) | f.lo
+
+    class WinProcs:
+        """The process list from Windows. read() gives {(pid, start time): (name, cpu time in 100 ns, memory bytes)}."""
+        def __init__(self):
+            self.k = self.meminfo = None
+        def _load(self):
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            P, H = ctypes.POINTER, ctypes.c_void_p              # handles are pointer-sized: never leave them as int
+            k.CreateToolhelp32Snapshot.argtypes = [U32, U32]
+            k.CreateToolhelp32Snapshot.restype = H
+            for f in (k.Process32FirstW, k.Process32NextW):
+                f.argtypes = [H, P(PROCESSENTRY32W)]
+                f.restype = ctypes.c_int
+            k.OpenProcess.argtypes = [U32, ctypes.c_int, U32]
+            k.OpenProcess.restype = H
+            k.GetProcessTimes.argtypes = [H] + [P(FILETIME)] * 4
+            k.GetProcessTimes.restype = ctypes.c_int
+            k.CloseHandle.argtypes = [H]
+            k.CloseHandle.restype = ctypes.c_int
+            try:
+                mem = k.K32GetProcessMemoryInfo                  # Windows 7 and later
+            except AttributeError:
+                mem = ctypes.WinDLL("psapi").GetProcessMemoryInfo
+            mem.argtypes = [H, P(PROCESS_MEMORY_COUNTERS), U32]
+            mem.restype = ctypes.c_int
+            self.k, self.meminfo = k, mem
+        def _one(self, pid):
+            """(start time, cpu time, memory) of one process, or None when Windows does not let us look."""
+            k = self.k
+            h = k.OpenProcess(QUERY_LIMITED, 0, pid)
+            if not h:
+                return None
+            try:
+                made, gone, kern, user = FILETIME(), FILETIME(), FILETIME(), FILETIME()
+                if not k.GetProcessTimes(h, ctypes.byref(made), ctypes.byref(gone), ctypes.byref(kern), ctypes.byref(user)):
+                    return None
+                pm = PROCESS_MEMORY_COUNTERS()
+                pm.cb = ctypes.sizeof(pm)
+                mem = int(pm.WorkingSetSize) if self.meminfo(h, ctypes.byref(pm), pm.cb) else 0
+                return _ft(made), _ft(kern) + _ft(user), mem
+            finally:
+                k.CloseHandle(h)
+        def read(self):
+            if self.k is None:
+                self._load()
+            k = self.k
+            snap = k.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+            if not snap or snap == ctypes.c_void_p(-1).value:    # INVALID_HANDLE_VALUE
+                return None
+            out = {}
+            try:
+                e = PROCESSENTRY32W()
+                e.dwSize = ctypes.sizeof(e)                      # the call fails unless the size is filled in first
+                more = k.Process32FirstW(snap, ctypes.byref(e))
+                while more:
+                    pid = int(e.th32ProcessID)
+                    if pid:                                      # 0 is the idle "process"
+                        try:
+                            one = self._one(pid)
+                        except Exception:
+                            one = None
+                        if one:
+                            out[(pid, one[0])] = (wstr(e.szExeFile), one[1], one[2])
+                    more = k.Process32NextW(snap, ctypes.byref(e))
+            finally:
+                k.CloseHandle(snap)
+            return out
+
+    def parse_stat(text, tick=100, page=4096):
+        """One /proc/<pid>/stat -> (name, start time, cpu time in 100 ns, memory bytes). The name may hold spaces and
+    brackets, so the numbers are taken from behind the last ')'."""
+        a, b = text.index("("), text.rindex(")")
+        f = text[b + 1:].split()                                 # f[0] is field 3 (state)
+        cpu = (int(f[11]) + int(f[12])) * 10_000_000 // tick     # utime + stime, fields 14 and 15
+        return text[a + 1:b], int(f[19]), cpu, int(f[21]) * page  # start time is field 22, resident pages field 24
+
+    def proc_read(root="/proc"):
+        """The process list from /proc (checks away from Windows)."""
+        try:
+            tick, page = os.sysconf("SC_CLK_TCK"), os.sysconf("SC_PAGE_SIZE")
+        except (AttributeError, ValueError, OSError):
+            tick, page = 100, 4096
+        out = {}
+        for d in os.listdir(root):
+            if d.isdigit():
+                try:
+                    with open(os.path.join(root, d, "stat"), encoding="utf-8", errors="replace") as f:
+                        name, made, cpu, mem = parse_stat(f.read(), tick, page)
+                    out[(int(d), made)] = (name, cpu, mem)
+                except (OSError, ValueError, IndexError):        # the process ended while we were reading
+                    pass
+        return out
+
+    class Reader:
+        def __init__(self):
+            self.win = None
+        def read(self):
+            try:
+                if os.name == "nt":
+                    if self.win is None:
+                        self.win = WinProcs()
+                    return self.win.read()
+                return proc_read()
+            except Exception:
+                return None
+
+    def clean_name(exe):
+        """A process name as this screen can draw it: without .EXE, upper case, unknown letters dropped."""
+        s = str(exe or "").upper()
+        if s.endswith(".EXE"):
+            s = s[:-4]
+        s = "".join(ch for ch in s if ch in GLYPHS).strip()
+        return s or "?"
+
+    def usage(prev, cur, dt, ncpu):
+        """Two process lists dt seconds apart -> [dict(name, cpu, mem, n)], one per program name.
+    cpu is the share of all `ncpu` processors in per cent; a process that was not in the first list (or whose
+    number was reused: the start time differs, so the key does) has no measured share yet."""
+        span = dt * 10_000_000.0 * max(1, ncpu)
+        out = {}
+        for key, (name, cpu, mem) in cur.items():
+            name = clean_name(name)
+            row = out.setdefault(name, dict(name=name, cpu=0.0, mem=0, n=0))
+            if prev is not None and key in prev and span > 0:
+                row["cpu"] += max(0.0, 100.0 * (cpu - prev[key][1]) / span)
+            row["mem"] += mem
+            row["n"] += 1
+        for row in out.values():
+            row["cpu"] = min(100.0, row["cpu"])
+        return list(out.values())
+
+    def top(rows, by, n=ROWS):
+        """The n rows with the most `by` ("cpu" or "mem"); equal values in name order so the list does not jump."""
+        return sorted(rows, key=lambda r: (-r[by], r["name"]))[:n]
+
+    def fmt_cpu(tenths):
+        return "%d.%d%%" % (tenths // 10, tenths % 10) if tenths < 100 else "%d%%" % int(tenths / 10.0 + 0.5)
+
+    def fmt_mem(n):
+        mb = n / 1024.0 ** 2
+        if mb < 999.5:
+            return "%d MB" % int(mb + 0.5)
+        return ("%.2f GB" if mb < 10235 else "%.1f GB") % (mb / 1024.0)
+
+    class App:
+        def __init__(self, persist=True, reader=None, mono=time.monotonic, ncpu=None):
+            self.persist, self.mono = persist, mono
+            d = {"mem": 0}
+            self.s = load_settings(d) if persist else d
+            self.s["mem"] = 1 if self.s["mem"] else 0
+            self.reader = reader or Reader().read
+            self.ncpu = ncpu or os.cpu_count() or 1
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.prev, self.prev_t = None, 0.0
+            self.rows, self.state = [], "wait"                   # wait -> ok / failed
+            self.cpu_known = False                               # shares need two readings
+            self.hint_until = mono() + 8
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                try:
+                    self.tick()
+                except Exception:
+                    pass
+                self.quit.wait(EVERY_S)
+        def tick(self):
+            cur, t = self.reader(), self.mono()
+            with self.lock:
+                if cur is None:
+                    self.prev, self.rows, self.state = None, [], "failed"
+                    return
+                self.rows = usage(self.prev, cur, t - self.prev_t, self.ncpu)
+                self.cpu_known = self.prev is not None
+                self.prev, self.prev_t, self.state = cur, t, "ok"
+        def on_key(self, key):
+            if key == "F9":
+                self.s["mem"] ^= 1
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = self.mono() + 5
+        def snapshot(self):
+            with self.lock:
+                rows, state = list(self.rows), self.state
+                known = state == "ok" and self.cpu_known
+            mem = self.s["mem"]
+            if mem:
+                best = top(rows, "mem")
+                out = [(r["name"], fmt_mem(r["mem"]), r["mem"] >> 20) for r in best]
+            else:
+                best = top(rows, "cpu") if known else []
+                out = [(r["name"], fmt_cpu(int(r["cpu"] * 10 + 0.5)), int(r["cpu"] * 10 + 0.5)) for r in best]
+            return dict(mem=mem, state=state if mem or known or state != "ok" else "wait", rows=out,
+                        total=min(100, int(sum(r["cpu"] for r in rows) + 0.5)) if known else None,
+                        procs=sum(r["n"] for r in rows), hint=self.mono() < self.hint_until)
+
+    CPU_C, MEM_C = SYS_PINK, SYS_GREEN
+
+    def short(text, room, size, weight):
+        while text and smooth_width(text, size, weight) > room:
+            text = text[:-1]
+        return text
+
+    def render(s):
+        cv = Canvas()
+        col = MEM_C if s["mem"] else CPU_C
+        right = "%d PROCS" % s["procs"] if s["mem"] else "" if s["total"] is None else "ALL %d%%" % s["total"]
+        header(cv, "TOP RAM" if s["mem"] else "TOP CPU", col, right if s["state"] == "ok" else "")
+        if s["state"] != "ok" or not s["rows"]:
+            csmooth(cv, "--", 30, 18, GRAY2, 0.17)
+            footer(cv, "MEASURING" if s["state"] == "wait" else "CANNOT READ PROCESSES" if s["state"] == "failed" else "NOTHING")
+            return cv
+        scale = float(max([1 if s["mem"] else 50] + [r[2] for r in s["rows"]]))   # CPU: a full bar is 5 % at least
+        for i, (name, value, amount) in enumerate(s["rows"]):
+            y = 14 + i * 15
+            w = smooth_width(value, 8, 0.16)
+            draw_smooth(cv, short(name, R - L - w - 6, 8, 0.15), L, y, 8, LABEL, 0.15)
+            rsmooth(cv, value, R, y, 8, col, 0.16)
+            bar(cv, L, y + 10, R - L + 1, 3, amount / scale, col)
+        if s["hint"]:
+            footer(cv, "F9 CPU" if s["mem"] else "F9 MEMORY")
+        return cv
+
+    MB = 1024 ** 2
+    SAMPLE = (("chrome.exe", 61, 2890), ("Code.exe", 143, 1630), ("MsMpEng.exe", 12, 412), ("explorer.exe", 4, 268),
+              ("Discord.exe", 21, 540), ("steamwebhelper.exe", 9, 730), ("python.exe", 2, 96), ("dwm.exe", 31, 180))
+
+    def _demo(procs, mem=0, ncpu=8, dt=2.0):
+        """An app that has read `procs` (name, cpu use in per mille of the whole PC, memory in MB) twice, dt apart."""
+        clock = [50.0]
+        first = {(i + 100, 5): (name, 0, m * MB) for i, (name, c, m) in enumerate(procs)}
+        second = {(i + 100, 5): (name, int(c / 1000.0 * dt * ncpu * 10_000_000), m * MB) for i, (name, c, m) in enumerate(procs)}
+        feed = [first, second]
+        a = App(persist=False, reader=lambda: feed.pop(0), mono=lambda: clock[0], ncpu=ncpu)
+        a.tick()
+        clock[0] += dt
+        a.tick()
+        a.s["mem"] = mem
+        a.hint_until = 0
+        return a
+
+    def previews():
+        busy = (("ffmpeg.exe", 612, 890), ("chrome.exe", 148, 3410), ("obs64.exe", 97, 1210), ("System Idle", 0, 0),
+                ("RuntimeBroker.exe", 14, 77), ("AudioDG.exe", 31, 44))
+        return [("1_cpu.png", _demo(SAMPLE).snapshot()), ("2_memory.png", _demo(SAMPLE, mem=1).snapshot()),
+                ("3_busy.png", _demo(busy).snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        if ctypes.sizeof(ctypes.c_void_p) == 8:
+            check("64-bit layouts", (ctypes.sizeof(PROCESSENTRY32W), PROCESSENTRY32W.th32DefaultHeapID.offset,
+                                     PROCESSENTRY32W.szExeFile.offset, ctypes.sizeof(PROCESS_MEMORY_COUNTERS),
+                                     PROCESS_MEMORY_COUNTERS.WorkingSetSize.offset), (568, 16, 44, 72, 16))
+        else:
+            check("32-bit layouts", (ctypes.sizeof(PROCESSENTRY32W), PROCESSENTRY32W.szExeFile.offset,
+                                     ctypes.sizeof(PROCESS_MEMORY_COUNTERS)), (556, 36, 40))
+        e = PROCESSENTRY32W()
+        for i, ch in enumerate("Code.exe"):
+            e.szExeFile[i] = ord(ch)
+        check("name from the entry", wstr(e.szExeFile), "Code.exe")
+        check("names", [clean_name(v) for v in ("chrome.exe", "Code.EXE", "my app.exe", "記事本.exe", "", "a_b-1")],
+              ["CHROME", "CODE", "MY APP", "?", "?", "A_B-1"])
+        # 8 processors, 2 seconds: 16 s of processor time in all. 4 s used -> 25 %.
+        prev = {(1, 9): ("a.exe", 1000, 50 * MB), (2, 9): ("b.exe", 0, 10 * MB), (3, 9): ("b.exe", 500, 20 * MB),
+                (7, 1): ("old.exe", 99 * 10 ** 9, MB)}
+        cur = {(1, 9): ("a.exe", 1000 + 40_000_000, 60 * MB), (2, 9): ("b.exe", 8_000_000, 10 * MB),
+               (3, 9): ("b.exe", 500 + 8_000_000, 20 * MB), (7, 2): ("new.exe", 5, 3 * MB), (8, 3): ("idle.exe", 0, 900 * MB)}
+        rows = {r["name"]: r for r in usage(prev, cur, 2.0, 8)}
+        check("cpu share", (rows["A"]["cpu"], rows["B"]["cpu"], rows["B"]["mem"], rows["B"]["n"]), (25.0, 10.0, 30 * MB, 2))
+        check("reused process number is a new process", rows["NEW"]["cpu"], 0.0)
+        check("first reading: no shares", [r["cpu"] for r in usage(None, cur, 0.0, 8)], [0.0] * 4)
+        check("time going backwards counts as nothing",
+              usage({(1, 9): ("a", 500, 0)}, {(1, 9): ("a", 100, 0)}, 2.0, 1)[0]["cpu"], 0.0)
+        check("never above 100", usage({(1, 9): ("a", 0, 0)}, {(1, 9): ("a", 10 ** 9, 0)}, 1.0, 1)[0]["cpu"], 100.0)
+        check("top by cpu", [r["name"] for r in top(list(rows.values()), "cpu", 3)], ["A", "B", "IDLE"])
+        check("top by memory", [r["name"] for r in top(list(rows.values()), "mem", 2)], ["IDLE", "A"])
+        check("cpu text", [fmt_cpu(v) for v in (0, 4, 99, 100, 254, 255, 1000)],
+              ["0.0%", "0.4%", "9.9%", "10%", "25%", "26%", "100%"])
+        check("memory text", [fmt_mem(v) for v in (0, 412 * MB, 999 * MB, 1024 * MB, 2890 * MB, 20000 * MB)],
+              ["0 MB", "412 MB", "999 MB", "1.00 GB", "2.82 GB", "19.5 GB"])
+        stat = "4242 (Web Content (x) 1) S 1 4242 4242 0 -1 4194560 100 0 0 0 250 50 0 0 20 0 9 0 777 1000000 2048 184467 1 1 0"
+        check("/proc stat", parse_stat(stat, 100, 4096), ("Web Content (x) 1", 777, 300 * 100_000, 2048 * 4096))
+        a = App(persist=False, reader=lambda: None, mono=lambda: 0.0, ncpu=8)
+        check("before the first reading", a.snapshot()["state"], "wait")
+        render(a.snapshot())
+        a.tick()
+        check("reading failed", (a.snapshot()["state"], a.snapshot()["rows"]), ("failed", []))
+        render(a.snapshot())
+        a = _demo(SAMPLE)
+        s = a.snapshot()
+        check("cpu page", (s["state"], s["rows"], s["total"], s["procs"]),
+              ("ok", [("CODE", "14%", 143), ("CHROME", "6.1%", 61), ("DWM", "3.1%", 31), ("DISCORD", "2.1%", 21)], 28, 8))
+        render(s)
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9: memory page", (s["mem"], [r[:2] for r in s["rows"]], s["hint"]),
+              (1, [("CHROME", "2.82 GB"), ("CODE", "1.59 GB"), ("STEAMWEBHELPER", "730 MB"), ("DISCORD", "540 MB")], True))
+        render(s)
+        a.on_key("F9")
+        check("F9 back", a.snapshot()["mem"], 0)
+        one = [{(1, 1): ("only.exe", 0, MB)}]
+        b = App(persist=False, reader=lambda: one[0], mono=lambda: 0.0, ncpu=4)
+        b.tick()
+        check("one reading: cpu still being measured, memory known", (b.snapshot()["state"], b.snapshot()["rows"]), ("wait", []))
+        b.s["mem"] = 1
+        check("memory after one reading", b.snapshot()["rows"], [("ONLY", "1 MB", 1)])
+        render(b.snapshot())
+        live = Reader().read()                                    # the real list of this machine, whatever it is
+        check("live read", live is None or (isinstance(live, dict) and all(len(v) == 3 for v in live.values())), True)
+        if os.name != "nt":
+            check("/proc gives this process", any(k[0] == os.getpid() for k in live or {}), True)
+        for _, sn in previews():
+            render(sn)
+        print("topprocess sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_battery():
+    APP = "battery"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    LEVELS = (20, 10)                                            # warn when the charge falls to these
+    ALERT_S, EVERY_S = 60, 5.0
+    NONE = dict(present=False, pct=None, ac=True, charging=False, secs=None)
+
+    U8, U32 = ctypes.c_uint8, ctypes.c_uint32
+    class SYSTEM_POWER_STATUS(ctypes.Structure):
+        _fields_ = [("ACLineStatus", U8), ("BatteryFlag", U8), ("BatteryLifePercent", U8), ("SystemStatusFlag", U8),
+                    ("BatteryLifeTime", U32), ("BatteryFullLifeTime", U32)]
+
+    def decode(ac, flag, pct, secs):
+        """The fields of a SYSTEM_POWER_STATUS as plain data. BatteryFlag: 8 = charging, 128 = no battery, 255 = unknown;
+    a percentage of 255 is unknown; the time left is 0xFFFFFFFF when unknown and means nothing on mains."""
+        if (flag != 255 and flag & 128) or pct > 100:
+            return dict(NONE, ac=ac != 0)
+        return dict(present=True, pct=int(pct), ac=ac == 1, charging=flag != 255 and bool(flag & 8),
+                    secs=None if ac == 1 or secs >= 0xFFFFFFFF or secs <= 0 else int(secs))
+
+    def win_power():
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.GetSystemPowerStatus.argtypes = [ctypes.POINTER(SYSTEM_POWER_STATUS)]
+        k.GetSystemPowerStatus.restype = ctypes.c_int
+        st = SYSTEM_POWER_STATUS()
+        if not k.GetSystemPowerStatus(ctypes.byref(st)):
+            return None
+        return decode(st.ACLineStatus, st.BatteryFlag, st.BatteryLifePercent, st.BatteryLifeTime)
+
+    def sys_power(root="/sys/class/power_supply"):
+        """The same reading from Linux's power-supply files (checks away from Windows)."""
+        for name in sorted(os.listdir(root)) if os.path.isdir(root) else []:
+            try:
+                with open(os.path.join(root, name, "type")) as f:
+                    if f.read().strip() != "Battery":
+                        continue
+                with open(os.path.join(root, name, "capacity")) as f:
+                    pct = max(0, min(100, int(f.read().strip())))
+                with open(os.path.join(root, name, "status")) as f:
+                    status = f.read().strip()
+                return dict(present=True, pct=pct, ac=status != "Discharging", charging=status == "Charging", secs=None)
+            except (OSError, ValueError):
+                pass
+        return dict(NONE)
+
+    def read_power():
+        """dict(present, pct, ac, charging, secs), or None when the reading fails."""
+        try:
+            return win_power() if os.name == "nt" else sys_power()
+        except Exception:
+            return None
+
+    def crossed(prev, cur):
+        """The lowest warning level the charge has just fallen to (it was above, now it is at or below); 0 for none."""
+        hit = [lv for lv in LEVELS if prev > lv >= cur]
+        return min(hit) if hit else 0
+
+    def fmt_left(secs):
+        m = int(secs) // 60
+        return "%dH %02dM LEFT" % (m // 60, m % 60) if m >= 60 else "%d MIN LEFT" % max(1, m)
+
+    class App:
+        def __init__(self, persist=True, reader=read_power, mono=time.monotonic):
+            self.persist, self.reader, self.mono = persist, reader, mono
+            self.lock, self.quit = threading.Lock(), threading.Event()
+            self.last, self.read_once = None, False
+            self.alert_until, self.alert_level = 0.0, 0
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def stop(self):
+            self.quit.set()
+        def _run(self):
+            while not self.quit.is_set():
+                self.tick()
+                self.quit.wait(EVERY_S)
+        def tick(self):
+            try:
+                r = self.reader()
+            except Exception:
+                r = None
+            with self.lock:
+                prev, self.read_once = self.last, True
+                if r and r["present"]:
+                    if r["ac"]:
+                        self.alert_until = 0.0                   # plugged in: nothing left to warn about
+                    elif prev and prev["present"]:
+                        hit = crossed(prev["pct"], r["pct"])
+                        if hit:
+                            self.alert_until, self.alert_level = self.mono() + ALERT_S, hit
+                if r is not None or prev is None:
+                    self.last = r                                # one failed reading keeps the last good one
+        def on_key(self, key):
+            with self.lock:
+                self.alert_until = 0.0                           # any key answers the warning
+        def snapshot(self):
+            with self.lock:
+                r, done, until, level = self.last, self.read_once, self.alert_until, self.alert_level
+            r = r or dict(NONE, ac=None)
+            left = "" if r["secs"] is None else fmt_left(r["secs"])
+            return dict(wait=not done, failed=done and self.last is None, present=r["present"], pct=r["pct"], ac=r["ac"],
+                        charging=r["charging"], left=left, alert=level if self.mono() < until and r["present"] else 0)
+
+    def attention(s):
+        """Inside the carousel: come to the front for a minute when the battery falls to 20 % and to 10 %."""
+        return bool(s.get("alert"))
+
+    ACCENT = SYS_GREEN
+    BX, BY, BW, BH = L + 1, 19, 48, 26                           # the battery drawing
+
+    def level_colour(pct, ac):
+        return SYS_GREEN if ac or pct > 20 else SYS_ORANGE if pct > 10 else SYS_RED
+
+    def bolt(cv, cx, cy, colour, edge):
+        pts = [(cx + 2.5, cy - 7), (cx - 3.5, cy + 1), (cx + 3.5, cy - 1), (cx - 2.5, cy + 7)]
+        cv.polyline(pts, 5.0, edge)
+        cv.polyline(pts, 2.2, colour)
+
+    def cell(cv, pct, colour, shell=GRAY1):
+        """A battery lying down, filled from the left by the charge."""
+        cv.rframe(BX, BY, BW, BH, 7, shell, 2.0)
+        cv.rrect(BX + BW + 1, BY + 8, 3, BH - 16, 1.5, shell)
+        if pct:
+            cv.rrect(BX + 4, BY + 4, max(6, int((BW - 8) * pct / 100.0 + 0.5)), BH - 8, 3.5, colour)
+
+    def plug(cv, cx, cy, colour):
+        """A mains plug: two pins, a round body and its cord."""
+        cv.rrect(cx - 6, cy - 13, 3, 8, 1.5, colour)
+        cv.rrect(cx + 3, cy - 13, 3, 8, 1.5, colour)
+        cv.rrect(cx - 10, cy - 6, 20, 13, 6, colour)
+        cv.polyline([(cx, cy + 7), (cx, cy + 14)], 3.0, colour)
+
+    def render(s):
+        cv = Canvas()
+        if s["alert"]:                                           # the warning: the whole safe area in red
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, SYS_RED)
+            csmooth(cv, "LOW BATTERY", 9, 10, BLACK, 0.19)
+            csmooth(cv, "%d%%" % s["pct"], 27, 28, BLACK, 0.18)
+            csmooth(cv, s["left"] or "PLUG IN SOON", 63, 8, BLACK, 0.18)
+            csmooth(cv, "ANY KEY: OK", 75, 7, BLACK, 0.17)
+            return cv
+        if s["wait"] or s["failed"]:
+            header(cv, "BATTERY", ACCENT)
+            cell(cv, 0, GRAY4, GRAY3)
+            rsmooth(cv, "--", R, 21, 22, GRAY2, 0.17)
+            footer(cv, "READING" if s["wait"] else "CANNOT READ POWER STATUS")
+            return cv
+        if not s["present"]:
+            header(cv, "POWER", ACCENT, "AC" if s["ac"] else "")
+            plug(cv, CX, 30, SYS_GREEN if s["ac"] else GRAY2)
+            csmooth(cv, "NO BATTERY", 50, 10, LABEL, 0.17)
+            csmooth(cv, "ON AC POWER" if s["ac"] else "POWER SOURCE UNKNOWN", 65, 8, LABEL2, 0.15)
+            return cv
+        col = level_colour(s["pct"], s["ac"])
+        header(cv, "BATTERY", ACCENT, "AC" if s["ac"] else "")
+        cell(cv, s["pct"], col)
+        if s["charging"]:
+            bolt(cv, BX + BW / 2.0, BY + BH / 2.0, LABEL, BLACK)
+        t = "%d%%" % s["pct"]
+        size = fit_size(t, R - (BX + BW + 9), (22, 20, 18, 16), 0.17)
+        rsmooth(cv, t, R, BY + (BH - size) // 2, size, LABEL, 0.17)
+        line = "CHARGING" if s["charging"] else "FULLY CHARGED" if s["ac"] and s["pct"] >= 99 else \
+            "PLUGGED IN" if s["ac"] else s["left"] or "ON BATTERY"
+        csmooth(cv, line, 54, 10, col if not s["ac"] and s["pct"] <= 20 else LABEL, 0.16)
+        if not s["ac"] and s["pct"] <= 20:
+            footer(cv, "LOW BATTERY: PLUG IN", col)
+        elif s["charging"]:
+            footer(cv, "%d%% TO GO" % (100 - s["pct"]))
+        elif not s["ac"]:
+            footer(cv, "ON BATTERY POWER" if s["left"] else "NO TIME ESTIMATE YET")
+        return cv
+
+    def _demo(*readings):
+        clock = [0.0]
+        feed = list(readings)
+        a = App(persist=False, reader=lambda: feed.pop(0) if len(feed) > 1 else feed[0], mono=lambda: clock[0])
+        for _ in readings:
+            a.tick()
+        a.clock = clock
+        return a
+
+    def _bat(pct, ac=False, charging=False, secs=None):
+        return dict(present=True, pct=pct, ac=ac, charging=charging, secs=secs)
+
+    def previews():
+        return [("1_battery.png", _demo(_bat(76, secs=3 * 3600 + 40 * 60)).snapshot()),
+                ("2_charging.png", _demo(_bat(43, True, True)).snapshot()),
+                ("3_desktop.png", _demo(dict(NONE)).snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("structure matches Windows", (ctypes.sizeof(SYSTEM_POWER_STATUS), SYSTEM_POWER_STATUS.BatteryLifePercent.offset,
+                                            SYSTEM_POWER_STATUS.BatteryLifeTime.offset), (12, 2, 4))
+        check("on battery", decode(0, 1, 76, 13200), _bat(76, secs=13200))
+        check("charging", decode(1, 8 | 1, 43, 0xFFFFFFFF), _bat(43, True, True))
+        check("full on mains", decode(1, 1, 100, 0xFFFFFFFF), _bat(100, True))
+        check("no estimate yet", decode(0, 2, 18, 0xFFFFFFFF), _bat(18))
+        check("desktop: no battery", decode(1, 128, 255, 0xFFFFFFFF), NONE)
+        check("unknown percentage", decode(1, 0, 255, 0)["present"], False)
+        check("unknown flag, known percentage", decode(0, 255, 50, 600), _bat(50, secs=600))
+        check("unknown line status is not mains", decode(255, 1, 50, 0xFFFFFFFF)["ac"], False)
+        check("crossing", [crossed(p, c) for p, c in ((21, 20), (20, 19), (25, 15), (11, 10), (25, 9), (10, 9), (15, 16),
+                                                      (50, 49))],
+              [20, 0, 20, 10, 10, 0, 0, 0])
+        check("time left", [fmt_left(v) for v in (20, 59 * 60, 3600, 3 * 3600 + 40 * 60 + 59)],
+              ["1 MIN LEFT", "59 MIN LEFT", "1H 00M LEFT", "3H 40M LEFT"])
+        a = App(persist=False, reader=lambda: None, mono=lambda: 0.0)
+        check("before the first reading", (a.snapshot()["wait"], attention(a.snapshot())), (True, False))
+        render(a.snapshot())
+        a.tick()
+        check("reading failed", (a.snapshot()["failed"], a.snapshot()["present"]), (True, False))
+        render(a.snapshot())
+        # running down: starting at a low level is not news, falling to 20 % is, and so is 10 %
+        a = _demo(_bat(15))
+        check("already low at the start: no warning", attention(a.snapshot()), False)
+        a = _demo(_bat(22), _bat(21))
+        check("21 %: nothing yet", a.snapshot()["alert"], 0)
+        a.reader = lambda: _bat(20, secs=1500)
+        a.tick()
+        s = a.snapshot()
+        check("20 %: warning", (s["alert"], attention(s), s["left"]), (20, True, "25 MIN LEFT"))
+        render(s)
+        a.clock[0] += ALERT_S - 1
+        check("still on after 59 s", attention(a.snapshot()), True)
+        a.clock[0] += 1
+        check("over after a minute", attention(a.snapshot()), False)
+        a.reader = lambda: _bat(19)
+        a.tick()
+        check("19 %: no second warning for the same level", attention(a.snapshot()), False)
+        a.reader = lambda: _bat(10)
+        a.tick()
+        check("10 %: warning again", a.snapshot()["alert"], 10)
+        a.on_key("F10")
+        check("a key cancels", attention(a.snapshot()), False)
+        render(a.snapshot())
+        b = _demo(_bat(21), _bat(20))
+        b.reader = lambda: _bat(20, True, True)
+        b.tick()
+        check("plugging in cancels", attention(b.snapshot()), False)
+        c = _demo(_bat(30, True, True), _bat(18, True, True))
+        check("no warning while on mains", attention(c.snapshot()), False)
+        d = _demo(_bat(21))
+        d.reader = lambda: None
+        d.tick()
+        check("a failed reading keeps the last one", (d.snapshot()["pct"], d.snapshot()["failed"]), (21, False))
+        d.reader = lambda: _bat(20)
+        d.tick()
+        check("and the fall is still noticed", d.snapshot()["alert"], 20)
+        for r in (_bat(100, True), _bat(55, True), _bat(8), _bat(15, secs=600), _bat(100), dict(NONE), dict(NONE, ac=False)):
+            render(_demo(r).snapshot())
+        live = read_power()                                      # the real reading of this machine, whatever it is
+        check("live reading", live is None or set(live) == set(NONE), True)
+        for _, sn in previews():
+            render(sn)
+        print("battery sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_uptime():
+    APP = "uptime"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x79: "F10"}
+    REPEAT = ()
+    SAVE_EVERY_S = 600                                           # a growing record is written this often at most
+    WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+    MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+    def win_uptime():
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.GetTickCount64.argtypes = []
+        k.GetTickCount64.restype = ctypes.c_uint64               # the default (a 32-bit int) would cut the value off
+        return int(k.GetTickCount64() // 1000)
+
+    def read_uptime():
+        """Seconds since this machine started, or None when that cannot be read."""
+        try:
+            if os.name == "nt":
+                return win_uptime()
+            with open("/proc/uptime") as f:
+                return int(float(f.read().split()[0]))
+        except Exception:
+            return None
+
+    def parts(secs):
+        """Seconds -> the pieces shown: [(number, unit), ...] -- days only when there are any, never seconds."""
+        m = max(0, int(secs)) // 60
+        d, h, m = m // 1440, m % 1440 // 60, m % 60
+        if d:
+            return [(str(d), "D"), ("%02d" % h, "H"), ("%02d" % m, "M")]
+        if h:
+            return [(str(h), "H"), ("%02d" % m, "M")]
+        return [(str(m), "M")]
+
+    def brief(secs):
+        """A duration in two units at most: 45M, 2H 05M, 12D 03H."""
+        return " ".join(n + u for n, u in parts(secs)[:2])
+
+    def stamp(t, local):
+        """A moment as MON 30 NOV 08:14."""
+        lt = local(t)
+        return "%s %d %s %02d:%02d" % (WDAYS[lt.tm_wday], lt.tm_mday, MONTHS[lt.tm_mon - 1], lt.tm_hour, lt.tm_min)
+
+    class App:
+        def __init__(self, persist=True, reader=read_uptime, now=time.time, mono=time.monotonic, local=time.localtime):
+            self.persist, self.reader, self.now, self.mono, self.local = persist, reader, now, mono, local
+            d = {"longest": 0}
+            self.s = load_settings(d) if persist else d
+            self.s["longest"] = max(0, self.s["longest"])
+            self.started = mono()
+            self.boot = None                                     # when the PC started, as a clock time
+            self.saved_at = None
+            self.hint_until = mono() + 8
+        def start(self): pass
+        def stop(self):
+            if self.persist:
+                save_settings(self.s)
+        def on_key(self, key):
+            if key == "F10":
+                self.s["longest"] = 0
+                self.saved_at = None                             # snapshot() stores the fresh record
+            self.hint_until = self.mono() + 5
+        def snapshot(self):
+            try:
+                up = self.reader()
+            except Exception:
+                up = None
+            mono = self.mono()
+            base = dict(session=brief(mono - self.started), hint=mono < self.hint_until)
+            if up is None:
+                return dict(base, up=None, since="", record=brief(self.s["longest"]) if self.s["longest"] else "--", best=False)
+            boot = self.now() - up
+            if self.boot is None or abs(boot - self.boot) > 90:  # kept steady: recomputed only when the clock was set
+                self.boot = boot
+            best = up >= self.s["longest"]
+            if best:
+                self.s["longest"] = up
+                if self.persist and (self.saved_at is None or mono - self.saved_at >= SAVE_EVERY_S):
+                    self.saved_at = mono
+                    save_settings(self.s)
+            return dict(base, up=parts(up), since=stamp(self.boot, self.local), record=brief(self.s["longest"]), best=best)
+
+    ACCENT = SYS_MINT
+
+    def draw_parts(cv, pieces, y, size, cx=CX):
+        """Numbers in white with their unit letters in the accent colour, centred as one line."""
+        gap, space = max(1, int(size * 0.12 + 0.5)), int(size * 0.34)
+        widths = [(smooth_width(n, size, 0.17), smooth_width(u, size, 0.17)) for n, u in pieces]
+        total = sum(a + gap + b for a, b in widths) + space * (len(pieces) - 1)
+        x = cx - total / 2.0
+        for (n, u), (a, b) in zip(pieces, widths):
+            draw_smooth(cv, n, x, y, size, LABEL, 0.17)
+            draw_smooth(cv, u, x + a + gap, y, size, ACCENT, 0.17)
+            x += a + gap + b + space
+        return total
+
+    def fit_parts(pieces, room, sizes):
+        for size in sizes:
+            gap, space = max(1, int(size * 0.12 + 0.5)), int(size * 0.34)
+            if sum(smooth_width(n, size, 0.17) + gap + smooth_width(u, size, 0.17) for n, u in pieces) \
+                    + space * (len(pieces) - 1) <= room:
+                return size
+        return sizes[-1]
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "UPTIME", ACCENT, "F10 NEW RECORD" if s["hint"] else "")
+        if s["up"] is None:
+            csmooth(cv, "--", 18, 20, GRAY2, 0.17)
+            csmooth(cv, "CANNOT READ UPTIME", 44, 7, LABEL2, 0.15)
+        else:
+            pieces = [tuple(p) for p in s["up"]]
+            size = fit_parts(pieces, R - L + 1, (24, 22, 20, 18, 16, 14))
+            draw_parts(cv, pieces, 15 + (24 - size) // 2, size)
+            csmooth(cv, "SINCE " + s["since"], 44, 7, LABEL2, 0.15)
+        for cx, name, value, col in ((L + 28, "THIS PAGE", s["session"], LABEL),
+                                     (R - 28, "RECORD", s["record"], ACCENT if s["best"] else LABEL)):
+            cv.rrect(cx - 28, 55, 56, 28, 5, GRAY6)
+            csmooth(cv, name, 59, 7, GRAY1, 0.15, cx)
+            csmooth(cv, value, 70, 9, col, 0.16, cx)
+        return cv
+
+    def _demo(up, longest, session, now=1_796_200_000.0):
+        clock = [0.0]
+        a = App(persist=False, reader=lambda: up, now=lambda: now, mono=lambda: clock[0], local=time.gmtime)
+        a.s["longest"] = longest
+        clock[0] = session
+        return a
+
+    def previews():
+        return [("1_days.png", _demo(3 * 86400 + 4 * 3600 + 12 * 60, 12 * 86400 + 3 * 3600, 2 * 3600 + 300).snapshot()),
+                ("2_hours.png", _demo(5 * 3600 + 47 * 60, 9 * 86400 + 20 * 3600, 5 * 3600 + 41 * 60).snapshot()),
+                ("3_record.png", _demo(21 * 86400 + 16 * 3600 + 5 * 60, 21 * 86400 + 16 * 3600, 6 * 86400 + 7200).snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("parts", [parts(v) for v in (0, 59, 60, 3599, 3600, 86399, 86400, 86400 * 12 + 3 * 3600 + 7 * 60 + 59)],
+              [[("0", "M")], [("0", "M")], [("1", "M")], [("59", "M")], [("1", "H"), ("00", "M")], [("23", "H"), ("59", "M")],
+               [("1", "D"), ("00", "H"), ("00", "M")], [("12", "D"), ("03", "H"), ("07", "M")]])
+        check("brief", [brief(v) for v in (0, 45 * 60, 2 * 3600 + 300, 12 * 86400 + 3 * 3600 + 420)],
+              ["0M", "45M", "2H 05M", "12D 03H"])
+        check("stamp", stamp(1_796_200_000 - 274_320, time.gmtime), "SUN 29 NOV 04:14")
+        clock, up, now = [0.0], [1000], [1_796_200_000.0]
+        a = App(persist=False, reader=lambda: up[0], now=lambda: now[0], mono=lambda: clock[0], local=time.gmtime)
+        s = a.snapshot()
+        check("first", (s["up"], s["record"], s["best"], s["session"], s["since"]),
+              ([("16", "M")], "16M", True, "0M", stamp(now[0] - 1000, time.gmtime)))
+        clock[0], up[0], now[0] = 30.0, 1030, now[0] + 31.0      # the two clocks drift by a second: same start time
+        check("start time stays put", a.snapshot()["since"], s["since"])
+        now[0] += 7200.0                                         # the clock was set forward two hours
+        check("start time follows a set clock", a.snapshot()["since"], stamp(now[0] - 1030, time.gmtime))
+        a.s["longest"] = 5000
+        s = a.snapshot()
+        check("record not reached", (s["record"], s["best"], a.s["longest"]), ("1H 23M", False, 5000))
+        up[0] = 5001
+        check("record beaten", (a.snapshot()["best"], a.s["longest"]), (True, 5001))
+        a.on_key("F10")
+        check("F10 forgets the record: it starts again from now", (a.snapshot()["record"], a.s["longest"]), ("1H 23M", 5001))
+        up[0] = 100                                              # after a restart the record stays
+        s = a.snapshot()
+        check("after a restart", (s["up"], s["record"], s["best"]), ([("1", "M")], "1H 23M", False))
+        render(s)
+        up[0] = None
+        s = a.snapshot()
+        check("reading failed", (s["up"], s["record"]), (None, "1H 23M"))
+        render(s)
+        def boom():
+            raise OSError("no")
+        b = App(persist=False, reader=boom)
+        check("a reader that raises", (b.snapshot()["up"], b.snapshot()["record"]), (None, "--"))
+        render(b.snapshot())
+        render(_demo(999 * 86400 + 23 * 3600 + 59 * 60, 0, 0).snapshot())
+        live = read_uptime()
+        check("live uptime", live is not None and live >= 0, True)
+        for _, sn in previews():
+            render(sn)
+        print("uptime sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
 PAGE_META = [
     {'id': 'clock', 'name': {'zh': '世界時鐘', 'en': 'World Clock'}, 'group': 'time', 'default': True},
     {'id': 'calendar', 'name': {'zh': '月曆', 'en': 'Calendar'}, 'group': 'time', 'default': True},
@@ -15786,6 +17957,22 @@ PAGE_META = [
      'group': 'dev',
      'default': False,
      'alert': {'zh': '原本正常的網站連續兩次檢查失敗', 'en': 'A site that was up fails two checks in a row', 'on': True}},
+    {'id': 'netspeed', 'name': {'zh': '網路速度', 'en': 'Network Speed'}, 'group': 'system', 'default': False},
+    {'id': 'ping', 'name': {'zh': 'Ping 延遲', 'en': 'Ping'}, 'group': 'system', 'default': False},
+    {'id': 'online',
+     'name': {'zh': '網路連線監測', 'en': 'Internet Monitor'},
+     'group': 'system',
+     'default': False,
+     'alert': {'zh': '網路斷線與恢復連線時', 'en': 'The internet drops or comes back', 'on': True}},
+    {'id': 'netinfo', 'name': {'zh': '網路資訊', 'en': 'Network Info'}, 'group': 'system', 'default': False},
+    {'id': 'diskspace', 'name': {'zh': '磁碟空間', 'en': 'Disk Space'}, 'group': 'system', 'default': False},
+    {'id': 'topprocess', 'name': {'zh': '最耗資源的程式', 'en': 'Top Processes'}, 'group': 'system', 'default': False},
+    {'id': 'battery',
+     'name': {'zh': '電池', 'en': 'Battery'},
+     'group': 'system',
+     'default': False,
+     'alert': {'zh': '使用電池時電量降到 20% 與 10%', 'en': 'The charge falls to 20% and to 10% while on battery', 'on': True}},
+    {'id': 'uptime', 'name': {'zh': '開機時間', 'en': 'Uptime'}, 'group': 'system', 'default': False},
 ]
 PAGE_FUNCS = {
     "clock": _page_clock,
@@ -15835,6 +18022,14 @@ PAGE_FUNCS = {
     "cistatus": _page_cistatus,
     "packages": _page_packages,
     "sitemonitor": _page_sitemonitor,
+    "netspeed": _page_netspeed,
+    "ping": _page_ping,
+    "online": _page_online,
+    "netinfo": _page_netinfo,
+    "diskspace": _page_diskspace,
+    "topprocess": _page_topprocess,
+    "battery": _page_battery,
+    "uptime": _page_uptime,
 }
 
 # ---------------------------------------------------------------- the app
