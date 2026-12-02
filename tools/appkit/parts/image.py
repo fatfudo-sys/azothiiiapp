@@ -429,7 +429,7 @@ def jpeg_open(data, tw=0, th=0, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
     segs = [s.replace(b"\xff\x00", b"\xff") for s in segs]
     _jpg_scan(segs, planes, mcux, mcuy, ri, nb)
     rw, rh = -(-w // d), -(-h // d)
-    ycc = len(planes) == 3 and adobe != 0
+    ycc = len(planes) == 3 and adobe != 0 and not (adobe is None and [c[0] for c in comps] == [82, 71, 66])
     lines = []
     for y in range(rh):
         if len(planes) == 1:

@@ -1,241 +1,66 @@
 """ROG AZOTH II Slideshow.
 
-Shows the pictures of a folder one after another. Put PNG or BMP files in the folder named slideshow inside the
+Shows the pictures of a folder one after another. Put JPEG, PNG or BMP files in the folder named slideshow inside the
 app's data folder (it is made on the first start): each picture fills the screen for ten seconds, in the order of
 the file names. The folder is looked at every few seconds, so new pictures join in by themselves.
 Keys (only these are swallowed, normal typing is untouched):
   F9 previous picture   F10 next picture   F11 pause / go on   F12 quit
 Settings, in the page's settings file: "folder" (another folder; empty = the one above), "interval" (seconds per
 picture, 2 to 3600) and "fit" ("fill" crops the picture to fill the screen, "fit" shows all of it with black bars).
-Read with the standard library only: BMP with 24 or 32 bits and no compression, and PNG that is not interlaced.
-JPEG cannot be read. A file that cannot be read is left out; pictures larger than 4096 pixels a side are too.
+JPEG is read with Windows GDI+ (any kind), elsewhere baseline JPEG with the standard library. PNG (not interlaced) and
+BMP (24 or 32 bits, no compression) are read with the standard library. A file that cannot be read is left out;
+PNG and BMP pictures larger than 4096 pixels a side are too.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-# imports: itertools, re
+# imports: re
+# uses: image
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
 INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F9", "INS+3": "F11", "INS+SPACE": "F11",
             "INS+ENTER": "F11", "INS+BACKSPACE": None}                     # used when it runs on its own
 FX, FW, FH = X0, X1 - X0 + 1, H        # where a picture goes: the safe area, so the strips beside it stay black
-EXTS = (".png", ".bmp")
+EXTS = (".png", ".bmp", ".jpg", ".jpeg")
 FITS = ("fill", "fit")
 MAX_SIDE, MAX_PIXELS, MAX_BYTES = 4096, 16000000, 80 << 20
-SAMPLES = 4                            # at most 4 x 4 pixels of the picture are averaged for one pixel of the screen
 INTERVAL_MIN, INTERVAL_MAX = 2, 3600
 SCAN_S, OVERLAY_S, HINT_S, KEEP = 5, 2, 6, 6
-PNG_MAGIC = bytes((137, 80, 78, 71, 13, 10, 26, 10))
-PNG_CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}                  # colour type -> values per pixel
-PNG_DEPTHS = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
-
 # ---------------------------------------------------------------- reading pictures
-# A reader returns (width, height, rows, pick): `rows` yields the lines of the picture from the top, in the file's
-# own pixel format, and pick(row, x) gives (red, green, blue) of one pixel. Only the pixels that are needed for the
-# small screen are ever picked. Anything wrong with a file raises an exception; the caller skips that file.
-def check_size(w, h):
-    if w < 1 or h < 1:
-        raise ValueError("no pixels")
-    if w > MAX_SIDE or h > MAX_SIDE or w * h > MAX_PIXELS:
-        raise ValueError("too large")
-
-def add_bytes(a, b):
-    """Two byte strings of the same length added byte by byte (modulo 256), all at once as two huge numbers."""
-    n = len(a)
-    low, high = int.from_bytes(bytes((127,)) * n, "little"), int.from_bytes(bytes((128,)) * n, "little")
-    x, y = int.from_bytes(a, "little"), int.from_bytes(b, "little")
-    return (((x & low) + (y & low)) ^ ((x ^ y) & high)).to_bytes(n, "little")
-
-def unfilter(kind, row, prev, bpp):
-    """One line of a PNG without its filter. prev is the line above (already restored), bpp the bytes per pixel."""
-    if kind == 0:
-        return bytes(row)
-    if kind == 2:                                              # Up
-        return add_bytes(row, prev)
-    n = len(row)
-    out = bytearray(row)
-    if kind == 1:                                              # Sub: a running sum along the line, channel by channel
-        for c in range(bpp):
-            out[c::bpp] = bytes(map((255).__and__, itertools.accumulate(row[c::bpp])))
-    elif kind == 3:                                            # Average
-        for i in range(min(bpp, n)):
-            out[i] = (row[i] + (prev[i] >> 1)) & 255
-        for i in range(bpp, n):
-            out[i] = (row[i] + ((out[i - bpp] + prev[i]) >> 1)) & 255
-    elif kind == 4:                                            # Paeth
-        for i in range(min(bpp, n)):
-            out[i] = (row[i] + prev[i]) & 255
-        for i in range(bpp, n):
-            a, b, c = out[i - bpp], prev[i], prev[i - bpp]
-            pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - c - c)
-            out[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-    else:
-        raise ValueError("unknown filter")
-    return bytes(out)
-
-def png_head(data):
-    """The first bytes of a PNG file -> (width, height, bit depth, colour type), or ValueError if it cannot be shown."""
-    if data[:8] != PNG_MAGIC or data[12:16] != b"IHDR" or len(data) < 33:
-        raise ValueError("not a PNG")
-    w, h, depth, ctype, comp, filt, lace = struct.unpack(">IIBBBBB", data[16:29])
-    check_size(w, h)
-    if depth not in PNG_DEPTHS.get(ctype, ()) or comp or filt:
-        raise ValueError("unknown kind of PNG")
-    if lace:
-        raise ValueError("interlaced")
-    return w, h, depth, ctype
-
-def png_open(data):
-    w, h, depth, ctype = png_head(data)
-    chunks, pos = [], 8
-    while pos + 12 <= len(data):
-        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
-        chunks.append((kind, pos + 8, n))
-        pos += 12 + n
-    part = {kind: data[at:at + n] for kind, at, n in chunks if kind in (b"PLTE", b"tRNS")}
-    step = max(1, depth // 8)                                  # bytes per value (of 16 bits the high byte is used)
-    bpp = max(1, PNG_CHANNELS[ctype] * depth // 8)
-    stride = (w * PNG_CHANNELS[ctype] * depth + 7) // 8
-    def rows():
-        z, buf, prev = zlib.decompressobj(), bytearray(), bytes(stride)
-        for kind, at, n in chunks:
-            if kind != b"IDAT":
-                continue
-            piece = data[at:at + n]
-            while piece:                                       # a little at a time: a large picture never unpacks at once
-                buf += z.decompress(piece, 1 << 16)
-                piece = z.unconsumed_tail
-                o = 0
-                while len(buf) - o > stride:
-                    prev = unfilter(buf[o], buf[o + 1:o + 1 + stride], prev, bpp)
-                    o += stride + 1
-                    yield prev
-                del buf[:o]
-    if ctype in (0, 3):                                        # one value per pixel: grey, or a number in the palette
-        top = (1 << min(depth, 8)) - 1
-        if ctype == 0:
-            table = [(v * 255 // top,) * 3 for v in range(top + 1)]
-        else:
-            pal, alpha = part.get(b"PLTE", b""), part.get(b"tRNS", b"")
-            table = [tuple(pal[i * 3:i * 3 + 3]) for i in range(len(pal) // 3)]
-            table = [tuple(v * alpha[i] // 255 for v in c) if i < len(alpha) else c for i, c in enumerate(table)]
-            table += [(0, 0, 0)] * (256 - len(table))
-        if depth >= 8:
-            pick = lambda row, x: table[row[x * step]]
-        else:
-            pick = lambda row, x: table[row[x * depth >> 3] >> (8 - depth - (x * depth & 7)) & top]
-    elif ctype == 2:
-        pick = lambda row, x: (row[x * 3 * step], row[x * 3 * step + step], row[x * 3 * step + 2 * step])
-    elif ctype == 4:                                           # grey with alpha: over black
-        def pick(row, x):
-            v = row[x * 2 * step] * row[x * 2 * step + step] // 255
-            return v, v, v
-    else:                                                      # red, green, blue, alpha: over black
-        def pick(row, x):
-            i = x * 4 * step
-            a = row[i + 3 * step]
-            return row[i] * a // 255, row[i + step] * a // 255, row[i + 2 * step] * a // 255
-    return w, h, rows(), pick
-
-def bmp_head(data, size):
-    """The first bytes of a BMP file of `size` bytes -> (width, height, bottom-up?, bytes per pixel, offset, stride)."""
-    if data[:2] != b"BM" or len(data) < 54:
-        raise ValueError("not a BMP")
-    off, hsize, w, h, planes, bits, comp = struct.unpack("<IIiiHHI", data[10:34])
-    if hsize < 40:
-        raise ValueError("old kind of BMP")
-    check_size(w, abs(h))
-    if bits not in (24, 32) or comp not in (0, 3) or (comp == 3 and bits != 32):
-        raise ValueError("unknown kind of BMP")
-    if comp == 3 and struct.unpack("<III", data[54:66].ljust(12, bytes(1))) != (0xFF0000, 0xFF00, 0xFF):
-        raise ValueError("unusual colour order")
-    step = bits // 8
-    stride = (w * step + 3) & ~3
-    if off < 54 or off + stride * (abs(h) - 1) + w * step > size:
-        raise ValueError("cut short")
-    return w, abs(h), h > 0, step, off, stride
-
-def bmp_open(data):
-    w, h, flip, step, off, stride = bmp_head(data, len(data))
-    def rows():
-        for y in range(h):
-            at = off + (h - 1 - y if flip else y) * stride
-            yield data[at:at + w * step]
-    return w, h, rows(), lambda row, x: (row[x * step + 2], row[x * step + 1], row[x * step])
-
+# The readers (PNG, BMP and baseline JPEG) and the box scaling are the kit's image part (`# uses: image`); this page
+# keeps its own size limits and asks for frames of the safe area's size.
 def probe(path, size):
-    """A quick look at the start of a file: raises unless it is a picture this page can read."""
+    """A quick look at the start of a file: raises unless it is a picture this page can read. A JPEG is only fully
+    checked when it is read."""
     with open(path, "rb") as f:
         data = f.read(66)
     if size > MAX_BYTES:
         raise ValueError("too large")
     if data[:8] == PNG_MAGIC:
-        png_head(data)
-    else:
-        bmp_head(data, size)
+        png_head(data, MAX_SIDE, MAX_PIXELS)
+    elif img_kind(data) != "jpeg":
+        bmp_head(data, size, MAX_SIDE, MAX_PIXELS)
 
 # ---------------------------------------------------------------- scaling
 def placement(w, h, mode):
-    """Where a picture of w x h goes: (the part of it that is used: x, y, w, h), (where on the frame: x, y, w, h).
-    "fill" cuts off what does not fit the shape of the screen, "fit" keeps everything and leaves black bars."""
-    wide = w * FH >= h * FW
-    if mode == "fit":
-        dw, dh = (FW, max(1, (h * FW + w // 2) // w)) if wide else (max(1, (w * FH + h // 2) // h), FH)
-        return (0, 0, w, h), ((FW - dw) // 2, (FH - dh) // 2, dw, dh)
-    if wide:
-        cw = max(1, (h * FW + FH // 2) // FH)
-        return ((w - cw) // 2, 0, cw, h), (0, 0, FW, FH)
-    ch = max(1, (w * FH + FW // 2) // FW)
-    return (0, (h - ch) // 2, w, ch), (0, 0, FW, FH)
+    """Where a picture of w x h goes on the frame (see img_place)."""
+    return img_place(w, h, FW, FH, mode)
 
 def spans(start, length, n):
-    """`length` picture pixels from `start` on, shared out over n screen pixels: for each, the positions to average.
-    A screen pixel covers a box of the picture; of a box wider than SAMPLES only that many positions are taken."""
-    out = []
-    for i in range(n):
-        lo = start + i * length // n
-        hi = max(lo, start + ((i + 1) * length + n - 1) // n - 1)
-        k = hi - lo + 1
-        out.append(tuple(lo + (2 * j + 1) * k // (2 * SAMPLES) for j in range(SAMPLES)) if k > SAMPLES
-                   else tuple(range(lo, hi + 1)))
-    return out
+    return img_spans(start, length, n)
 
 def scale(w, h, rows, pick, mode="fill"):
     """A picture from a reader -> a frame: FW x FH pixels of 3 bytes in the canvas's order (blue, green, red)."""
-    (sx, sy, sw, sh), (dx, dy, dw, dh) = placement(w, h, mode)
-    cols, lines = spans(sx, sw, dw), spans(sy, sh, dh)
-    need = {}                                                  # line of the picture -> lines of the frame it goes into
-    for oy, ys in enumerate(lines):
-        for y in ys:
-            need.setdefault(y, []).append(oy)
-    last, got, sums = max(need), 0, [None] * dh
-    for y, row in enumerate(rows):
-        if y in need:
-            line = []
-            for xs in cols:
-                r = g = b = 0
-                for x in xs:
-                    p = pick(row, x)
-                    r += p[0]; g += p[1]; b += p[2]
-                line += (b, g, r)
-            for oy in need[y]:
-                sums[oy] = line if sums[oy] is None else [u + v for u, v in zip(sums[oy], line)]
-            got += 1
-        if y >= last:
-            break
-    if got < len(need):
-        raise ValueError("the picture ends early")
-    out = bytearray(FW * FH * 3)
-    for oy in range(dh):
-        at, k, ny, acc = ((dy + oy) * FW + dx) * 3, 0, len(lines[oy]), sums[oy]
-        for xs in cols:
-            d = ny * len(xs)
-            out[at], out[at + 1], out[at + 2] = (acc[k] + d // 2) // d, (acc[k + 1] + d // 2) // d, (acc[k + 2] + d // 2) // d
-            at += 3; k += 3
-    return bytes(out)
+    return img_scale(w, h, rows, pick, FW, FH, mode)
 
 def frame_of(data, mode="fill"):
-    """The bytes of a PNG or BMP file -> a frame. The kind is told from the first bytes, not from the file's name."""
-    return scale(*((png_open if data[:8] == PNG_MAGIC else bmp_open)(data) + (mode,)))
+    """The bytes of a PNG, BMP or JPEG file -> a frame. The kind is told from the first bytes, not from the file's name.
+    JPEG goes through load_frame: GDI+ on Windows (any JPEG), the standard library elsewhere (baseline JPEG)."""
+    if img_kind(data) == "jpeg":
+        frame = load_frame(data, FW, FH, mode)
+        if frame is None:
+            raise ValueError("unreadable JPEG")
+        return frame
+    return img_frame(data, FW, FH, mode, MAX_SIDE, MAX_PIXELS)
 
 def natural(name):
     """Sort key for file names: letters without case, and numbers by their value (2.png before 10.png)."""
@@ -432,7 +257,7 @@ def render(s):
         wait = s["state"] == "wait"
         header(cv, "SLIDESHOW", ACCENT, "READING" if wait else "")
         icon(cv, L, 16, ACCENT if wait else GRAY1)
-        for i, text in enumerate(("ONE MOMENT", "PLEASE") if wait else ("PUT PNG OR", "BMP FILES IN")):
+        for i, text in enumerate(("ONE MOMENT", "PLEASE") if wait else ("PUT JPEG, PNG", "OR BMP FILES IN")):
             draw_smooth(cv, text, L + 37, 18 + i * 12, fit_size(text, R - L - 36, (8, 7)), LABEL, 0.15)
         cv.rrect(X0, 44, X1 - X0 + 1, 28, 5, GRAY6)
         lines = cut_px(s["label"], R - L - 7, 7, 2) if s["label"] else ["NO FOLDER IS SET"]
@@ -444,7 +269,7 @@ def render(s):
         elif s["skipped"]:
             footer(cv, "%d UNREADABLE FILE%s" % (min(s["skipped"], 999), "S" if s["skipped"] > 1 else ""), SYS_ORANGE)
         else:
-            footer(cv, "JPEG CANNOT BE READ", GRAY2)
+            footer(cv, "JPEG  PNG  BMP", GRAY2)
         return cv
     f, n = s["frame"], FW * 3
     for y in range(FH):
