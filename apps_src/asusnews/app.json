@@ -1,0 +1,20 @@
+{
+  "id": "asusnews",
+  "name": {"zh": "華碩新聞與公開資訊", "en": "ASUS News & Disclosures"},
+  "category": "info",
+  "tagline": {"zh": "華碩相關新聞、重大訊息與 2357 股價", "en": "ASUS headlines, filings and the 2357 quote"},
+  "intro": {"zh": "三個分頁：「新聞」輪播與華碩、ASUS、ROG 有關的新聞標題（可加入英文新聞），每 8 秒換一則；「重大訊息」列出證交所公布的華碩（2357）重大訊息；「股價」顯示華碩股價、漲跌與當日高低（紅漲綠跌）。新聞與重大訊息頁的右上角也有小字股價。中文使用 Windows 內建的微軟正黑體繪製。按一下 INS 看下一則，INS+→ 換分頁，INS+← 回上一則，INS+Enter 暫停輪播。", "en": "Three tabs: NEWS cycles headlines about ASUS, ASUS and ROG (English ones optional), a new one every 8 seconds; FILINGS lists ASUS (2357) material information announcements published by TWSE; STOCK shows the ASUS price, change and day high / low (red up, green down, the Taiwan convention). The news and filings tabs also show a small quote in the corner. Chinese is drawn with the Windows font Microsoft JhengHei. Tap INS for the next item, INS+Right for the next tab, INS+Left for the previous item, INS+Enter to pause."},
+  "keys": [["INS", "下一則（股價頁：換分頁）"], ["INS＋→", "下一個分頁"], ["INS＋←／INS＋↑", "上一則（按住可快速瀏覽）"], ["INS＋↓", "下一則"], ["INS＋Enter／INS＋Space", "暫停／繼續輪播"], ["INS＋Esc", "離開"], ["F9", "備用：下一則"], ["F10", "備用：下一個分頁"], ["F11", "備用：暫停／繼續"], ["F8", "備用：上一則"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F8 到 F12。新聞來自 Google 新聞 RSS 搜尋「華碩 OR ASUS OR ROG」（近 7 天，繁體中文），可加入英文搜尋，依設定每 10、15 或 30 分鐘更新，重複的新聞只顯示一次，版權屬各新聞來源。重大訊息來自證交所 OpenAPI「上市公司每日重大訊息」（openapi.twse.com.tw，免金鑰），只取華碩 2357，該資料只有當天，所以看過的會保留最近 10 則；公開資訊觀測站網頁需要表單查詢，不直接抓取。華碩官方新聞室沒有可用的 RSS，所以沒有收錄。股價來自證交所公開即時資訊（mis.twse.com.tw），證交所沒有回應時改用 Yahoo 財經（非官方）；開盤時每 60 秒、收盤後每 10 分鐘更新，國定假日不另判斷。本程式只顯示標題與數據，立場中立，不構成任何投資建議。中文字需要 Windows 的字型；沒有時只會顯示英文與數字。商店截圖中的標題、公告與數字都是範例，使用文泉驛正黑字型繪製。", "en": "A key is only taken while INS is held, so normal typing is never affected; F8 to F12 are also swallowed. Headlines from a Google News RSS search for 華碩 OR ASUS OR ROG (last 7 days, Traditional Chinese), optionally also in English, refreshed every 10, 15 or 30 minutes; the same story is shown once, and headlines belong to their sources. Filings from the TWSE OpenAPI list of the day's material information of listed companies (openapi.twse.com.tw, no key), filtered to ASUS 2357; the list only covers the current day, so the last 10 seen are kept. The MOPS website needs form queries and is not scraped; the ASUS press room has no usable RSS, so it is not included. Quote from the TWSE public real-time feed (mis.twse.com.tw), or Yahoo Finance (unofficial) when TWSE does not answer: every 60 s while the market is open, every 10 minutes when shut (holidays are not known). The app only shows headlines and data, neutrally; it is not investment advice. Chinese needs the Windows font; without it only Latin letters and digits are shown. The store screenshots use sample headlines, filings and numbers drawn with WenQuanYi Zen Hei."},
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {"key": "lang", "type": "choice", "choices": [["zh", "只看中文新聞"], ["zh+en", "中文＋英文新聞"]], "default": "zh",
+     "label": {"zh": "新聞語言", "en": "News language"}},
+    {"key": "filings", "type": "bool", "default": true, "label": {"zh": "顯示重大訊息分頁", "en": "Show the filings tab"},
+     "help": {"zh": "證交所 OpenAPI 每日重大訊息，只取華碩 2357", "en": "TWSE OpenAPI daily material information, ASUS 2357 only"}},
+    {"key": "every", "type": "choice", "choices": [[10, "10 分鐘"], [15, "15 分鐘"], [30, "30 分鐘"]], "default": 15,
+     "label": {"zh": "新聞與公告更新頻率", "en": "Refresh news and filings"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_news.png", "2_filings.png", "3_stock.png"]}
+}

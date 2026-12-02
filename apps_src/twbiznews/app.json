@@ -1,0 +1,20 @@
+{
+  "id": "twbiznews",
+  "name": {"zh": "台灣經濟新聞", "en": "Taiwan Business News"},
+  "category": "info",
+  "tagline": {"zh": "台灣財經頭條一則一則輪播，上方附加權指數", "en": "Taiwan business headlines with a TAIEX strip"},
+  "intro": {"zh": "輪播台灣財經與經濟新聞頭條，每 8 秒換一則，標題最多四行；底下是新聞來源、第幾則和多久以前發布。最上方一條顯示加權指數與漲跌（紅漲綠跌），開盤時間每分鐘更新。中文使用 Windows 內建的微軟正黑體繪製。按一下 INS 跳到下一則，INS+← 回上一則，INS+Enter 暫停輪播。", "en": "Taiwan business and economy headlines, a new one every 8 seconds, up to four lines, with the source, its place in the list and how long ago it was published. A strip on top shows the TAIEX and its change (red up, green down, the Taiwan convention), updated every minute while the market is open. Chinese is drawn with the Windows font Microsoft JhengHei. Tap INS for the next headline, INS+Left for the previous one, INS+Enter to pause."},
+  "keys": [["INS", "下一則"], ["INS＋→／INS＋←", "下一則／上一則（按住可快速瀏覽）"], ["INS＋Enter／INS＋Space", "暫停／繼續輪播"], ["INS＋Esc", "離開"], ["F9", "備用：下一則"], ["F10", "備用：上一則"], ["F11", "備用：暫停／繼續"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。新聞來自 Google 新聞台灣版的「財經」分類與「台股」搜尋 RSS，可另外開啟中央社財經 RSS（皆免金鑰），依設定每 10、15 或 30 分鐘更新；重複的新聞只顯示一次，版權屬各新聞來源。加權指數來自證交所公開即時資訊（mis.twse.com.tw），證交所沒有回應時改用 Yahoo 財經（非官方）；開盤時每 60 秒、收盤後每 10 分鐘更新，國定假日不另判斷。只顯示標題與數據，不構成任何投資建議。中文字需要 Windows 的字型；沒有時只會顯示標題中的英文與數字。商店截圖中的標題與數字都是範例，使用文泉驛正黑字型繪製。", "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. Headlines from the Google News Taiwan business section and a search for 台股 (Taiwan stocks), plus the CNA finance RSS if switched on (all without keys), refreshed every 10, 15 or 30 minutes; the same story is shown once, and headlines belong to their sources. TAIEX from the TWSE public real-time feed (mis.twse.com.tw), or Yahoo Finance (unofficial) when TWSE does not answer: every 60 s while the market is open, every 10 minutes when shut (holidays are not known). Headlines and data only, not investment advice. Chinese needs the Windows font; without it only the Latin letters and digits of a headline are shown. The store screenshots use sample headlines and numbers drawn with WenQuanYi Zen Hei."},
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {"key": "google", "type": "bool", "default": true, "label": {"zh": "Google 新聞：財經", "en": "Google News: Business"}},
+    {"key": "stocks", "type": "bool", "default": true, "label": {"zh": "Google 新聞搜尋：台股", "en": "Google News search: Taiwan stocks"}},
+    {"key": "cna", "type": "bool", "default": false, "label": {"zh": "中央社財經 RSS", "en": "CNA finance RSS"},
+     "help": {"zh": "中央社的公開 RSS（feedburner）", "en": "Central News Agency public RSS (feedburner)"}},
+    {"key": "every", "type": "choice", "choices": [[10, "10 分鐘"], [15, "15 分鐘"], [30, "30 分鐘"]], "default": 15,
+     "label": {"zh": "新聞更新頻率", "en": "Refresh headlines"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_headline.png", "2_long_paused.png", "3_keys.png"]}
+}
