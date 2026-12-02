@@ -1087,7 +1087,7 @@ def _gdip_orientation(g, img):
     if g.GdipGetPropertyItemSize(img, 0x0112, ctypes.byref(size)) != 0 or size.value < ctypes.sizeof(PropItem):
         return 1
     buf = ctypes.create_string_buffer(size.value)
-    if g.GdipGetPropertyItem(img, 0x0112, size.value, buf) != 0:
+    if g.GdipGetPropertyItem(img, 0x0112, size.value, ctypes.byref(buf)) != 0:
         return 1
     item = ctypes.cast(buf, ctypes.POINTER(PropItem)).contents
     if item.type != 3 or item.length < 2 or not item.value:
@@ -1141,7 +1141,7 @@ def _gdip_load(src, tw, th, mode):
         g.GdipDeleteGraphics(gr)
         gr = ctypes.c_void_p()
         rect = (ctypes.c_int * 4)(0, 0, tw, th)
-        if g.GdipBitmapLockBits(out, rect, 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
+        if g.GdipBitmapLockBits(out, ctypes.byref(rect), 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
             return None
         locked = True
         frame = bytearray()
@@ -1675,7 +1675,7 @@ def sim():
     check("JPEG, turned upright: blue red / white green", [near(pixel(f, x, y), c) for x, y, c in (
         (30, 20, (30, 60, 220)), (88, 20, (230, 30, 30)), (30, 66, (250, 250, 250)), (88, 66, (30, 200, 40)))], [True] * 4)
     check("JPEG, fit: a square with bars", (pixel(f, 10, 40), pixel(f, 110, 40)), ((0, 0, 0), (0, 0, 0)))
-    check("JPEG that cannot be shown", [fails(lambda d=d: frame_of(d)) for d in (
+    check("JPEG that cannot be read here", [fails(lambda d=d: img_frame(d, FW, FH)) for d in (       # GDI+ may read more
         jpg[:300], jpg[:2] + bytes(len(jpg) - 2), jpg.replace(bytes((255, 192)), bytes((255, 194))))], [True] * 3)
     check("file names in natural order", sorted(["b.png", "10.png", "A.bmp", "2.png", "a2.png", "a10.png"], key=natural),
           ["2.png", "10.png", "A.bmp", "a2.png", "a10.png", "b.png"])

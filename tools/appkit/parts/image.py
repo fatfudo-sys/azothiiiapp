@@ -608,7 +608,7 @@ def _gdip_orientation(g, img):
     if g.GdipGetPropertyItemSize(img, 0x0112, ctypes.byref(size)) != 0 or size.value < ctypes.sizeof(PropItem):
         return 1
     buf = ctypes.create_string_buffer(size.value)
-    if g.GdipGetPropertyItem(img, 0x0112, size.value, buf) != 0:
+    if g.GdipGetPropertyItem(img, 0x0112, size.value, ctypes.byref(buf)) != 0:
         return 1
     item = ctypes.cast(buf, ctypes.POINTER(PropItem)).contents
     if item.type != 3 or item.length < 2 or not item.value:
@@ -662,7 +662,7 @@ def _gdip_load(src, tw, th, mode):
         g.GdipDeleteGraphics(gr)
         gr = ctypes.c_void_p()
         rect = (ctypes.c_int * 4)(0, 0, tw, th)
-        if g.GdipBitmapLockBits(out, rect, 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
+        if g.GdipBitmapLockBits(out, ctypes.byref(rect), 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
             return None
         locked = True
         frame = bytearray()

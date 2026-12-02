@@ -1,0 +1,141 @@
+{
+  "id": "horoscope",
+  "name": {
+    "zh": "星座運程",
+    "en": "Daily Horoscope"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "每天一則星座運勢：星等、幸運色與給你的一句話",
+    "en": "A fresh, light-hearted horoscope for your sign every day"
+  },
+  "intro": {
+    "zh": "在商店頁選好你的星座，鍵盤螢幕上每天就有一份新的運勢：整體星等，愛情、工作、財運、健康四項星等，一段今日小語，幸運色（色塊）、幸運數字與速配星座，還能先看明天。星座符號是這個 App 自己畫的。按 INS 換下一個畫面，也能暫時看看其他星座。",
+    "en": "Pick your sign on the store page and the keyboard screen shows a new reading every day: overall stars, stars for love, work, money and health, a short message, a lucky colour (as a swatch), a lucky number and the best-matching sign, plus a peek at tomorrow. The zodiac symbols are drawn by the app itself. Tap INS for the next screen, or peek at the other signs."
+  },
+  "keys": [
+    [
+      "INS",
+      "下一個畫面：今天、細項、小語、幸運、明天"
+    ],
+    [
+      "INS＋→",
+      "看下一個星座（暫時）"
+    ],
+    [
+      "INS＋Enter",
+      "回到自己的星座與今天"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "同 INS／INS＋→／INS＋Enter"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：下一個畫面／下一個星座／回到自己"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "純屬娛樂，請勿當真。運勢在這台電腦上依日期與星座組合而成，文字都是為這個 App 原創撰寫的，同一天看到的內容都一樣，不連網、不蒐集任何資料。中文用 Windows 的「微軟正黑體」繪製，找不到字型時改顯示英文。只有按住 INS 時才會攔截後面的按鍵；F9–F12 執行時會被攔截。看其他星座或其他畫面時，90 秒沒按鍵會回到自己的星座。",
+    "en": "For entertainment only. Readings are put together on this PC from the date and the sign, out of text written for this app, so everyone with the same sign sees the same reading that day. No network, nothing collected. Chinese is drawn with the Windows font Microsoft JhengHei; without it the app shows English. Keys after INS are taken only while INS is held; F9-F12 are swallowed while it runs. After 90 seconds without a key it returns to your sign and today."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {
+      "key": "sign",
+      "type": "choice",
+      "choices": [
+        [
+          "aries",
+          "牡羊座 Aries"
+        ],
+        [
+          "taurus",
+          "金牛座 Taurus"
+        ],
+        [
+          "gemini",
+          "雙子座 Gemini"
+        ],
+        [
+          "cancer",
+          "巨蟹座 Cancer"
+        ],
+        [
+          "leo",
+          "獅子座 Leo"
+        ],
+        [
+          "virgo",
+          "處女座 Virgo"
+        ],
+        [
+          "libra",
+          "天秤座 Libra"
+        ],
+        [
+          "scorpio",
+          "天蠍座 Scorpio"
+        ],
+        [
+          "sagittarius",
+          "射手座 Sagittarius"
+        ],
+        [
+          "capricorn",
+          "摩羯座 Capricorn"
+        ],
+        [
+          "aquarius",
+          "水瓶座 Aquarius"
+        ],
+        [
+          "pisces",
+          "雙魚座 Pisces"
+        ]
+      ],
+      "default": "aries",
+      "label": {
+        "zh": "我的星座",
+        "en": "My sign"
+      }
+    },
+    {
+      "key": "lang",
+      "type": "choice",
+      "choices": [
+        [
+          "zh",
+          "中文"
+        ],
+        [
+          "en",
+          "English"
+        ]
+      ],
+      "default": "zh",
+      "label": {
+        "zh": "顯示語言",
+        "en": "Language"
+      }
+    }
+  ],
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_today.png",
+      "2_detail.png",
+      "3_message.png"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "photomemories",
+  "name": {
+    "zh": "當年今日",
+    "en": "On This Day Photos"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "往年的今天你拍了什麼？在鍵盤螢幕上重溫照片回憶",
+    "en": "What you photographed on this day in past years, on the keyboard screen"
+  },
+  "intro": {
+    "zh": "像手機的「回憶」功能：從你電腦裡的「圖片」資料夾（也可以加入其他資料夾）找出往年同一天拍的照片，一張一張輪流顯示，下方標出「3 YEARS AGO · 2023」和第幾張。照片日期取自 EXIF 拍攝時間，沒有時才用檔案日期。今天沒有照片時，會告訴你最近哪一天有，按 INS＋→ 就跳過去。",
+    "en": "Like a phone's memories: photos from your Pictures folder (and any folders you add) taken on today's date in past years, one after another, with \"3 YEARS AGO · 2023\" and which photo of how many. The date comes from the photo's EXIF data, or else from the file. With no photos from today it tells you the nearest date that has some, and INS+RIGHT jumps there."
+  },
+  "keys": [
+    ["INS", "下一張照片"],
+    ["INS＋←", "上一張照片"],
+    ["INS＋→", "跳到下一個有照片的日期"],
+    ["INS＋Enter", "回到今天"],
+    ["INS＋1／INS＋2／INS＋3", "下一張／下一個日期／上一張"],
+    ["INS＋Esc", "離開"],
+    ["F9", "備用：下一張照片"],
+    ["F10", "備用：下一個日期"],
+    ["F11", "備用：上一張照片"],
+    ["F8", "備用：回到今天"],
+    ["F12", "備用：離開"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。隱私：照片只在這台電腦上讀取，不會上傳，也不連網；照片索引（檔案路徑、大小、時間與拍攝日期）存成一個檔案，放在這個 App 自己的資料夾裡。支援 JPEG、PNG、BMP（在 Windows 上用系統內建的 GDI+ 讀取，手機照片會依 EXIF 方向轉正）；不支援 HEIC，iPhone 照片請先轉成 JPEG（或在 iPhone 設定「相機 → 格式 → 最相容」）。第一次執行要掃描整個資料夾、讀取每張照片的拍攝日期，照片很多時可能要幾分鐘；之後只讀新加入或改動過的檔案，並且每天重新查看一次。會略過隱藏與系統檔案、捷徑連結，單次最多查看 20 萬個檔案。2 月 29 日的照片在非閏年會在 2 月 28 日出現。在商店頁面可以加入其他資料夾、只看最近 5 或 10 年、每張照片顯示幾秒，以及畫面要裁切填滿還是完整顯示。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. Privacy: photos are only read on this PC, nothing is uploaded and it never goes online; the index of photos (file paths, sizes, times and the dates they were taken) is one file in this app's own data folder. JPEG, PNG and BMP are shown (read with Windows GDI+; phone photos are turned upright by their EXIF orientation). HEIC is not supported: convert iPhone photos to JPEG (or set the iPhone's Camera > Formats to Most Compatible). The first start scans the folders and reads the date of every photo, which can take a few minutes for a large collection; after that only new or changed files are read, and the folders are looked at again once a day. Hidden and system files and links are skipped, and at most 200,000 files are looked at in one scan. Photos from 29 February show on 28 February in other years. On the store page add more folders, limit it to the last 5 or 10 years, choose the seconds per photo, and whether photos are cropped to fill the screen or shown whole."
+  },
+  "options": [
+    {"key": "folders", "type": "lines", "label": {"zh": "其他照片資料夾", "en": "More photo folders"},
+     "help": {"zh": "一行一個完整路徑，例如 D:\\照片 或 E:\\手機備份；「圖片」資料夾一律包含在內", "en": "One full path per line, e.g. D:\\Photos; your Pictures folder is always included"},
+     "default": [], "max": 20},
+    {"key": "years", "type": "choice", "choices": [[0, "全部年份"], [5, "最近 5 年"], [10, "最近 10 年"]], "default": 0,
+     "label": {"zh": "回顧幾年", "en": "Years back"}},
+    {"key": "every", "type": "choice", "choices": [[10, "10 秒"], [20, "20 秒"], [30, "30 秒"], [60, "60 秒"]], "default": 20,
+     "label": {"zh": "每張照片顯示", "en": "Seconds per photo"}},
+    {"key": "fit", "type": "choice", "choices": [["fill", "裁切填滿"], ["fit", "完整顯示（加黑邊）"]], "default": "fill",
+     "label": {"zh": "畫面比例", "en": "Fit"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": ["1_three_years_ago.png", "2_another_day.png", "3_no_photos_today.png"]
+  }
+}
