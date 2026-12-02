@@ -3,10 +3,10 @@
   "name": {"zh": "番茄鐘", "en": "Pomodoro Timer"},
   "category": "focus",
   "tagline": {"zh": "專注 25 分、休息 5 分，第 4 輪長休息 15 分", "en": "25 min focus, 5 min break, long break every 4th"},
-  "intro": {"zh": "大字倒數剩餘時間，下面有進度條和 4 顆番茄，每完成一個專注就亮一顆。階段結束會嗶三聲並閃爍螢幕 4 秒，然後自動進入下一個階段。只攔截 F9 到 F12，其他鍵照常打字，可以邊工作邊用。"},
-  "keys": [["F9", "暫停 / 繼續"], ["F10", "跳過目前階段"], ["F11", "重置"], ["F12", "離開"]],
-  "notes": {"zh": "啟動時加參數可改時長，例如 --focus 50 --short 10 --long 20。"},
-  "version": "1.0.0",
+  "intro": {"zh": "大字倒數剩餘時間，下面有進度條和 4 顆番茄，每完成一個專注就亮一顆。階段結束會嗶三聲並閃爍螢幕 4 秒，然後自動進入下一個階段。程式一啟動就開始計時。按一下 INS 暫停／繼續；重置後再按一次重置可切換時長組合（25/5/15、50/10/20、30/5/20、15/3/10），選擇會被記住。", "en": "A big countdown with a progress bar and four tomatoes, one lit for each finished focus. When a phase ends it beeps three times, the screen flashes for 4 seconds and the next phase starts by itself. The timer starts as soon as the app starts. Tap INS to pause or resume; after a reset, reset again to switch between length presets (25/5/15, 50/10/20, 30/5/20, 15/3/10), which are remembered."},
+  "keys": [["INS", "開始／暫停"], ["INS+→", "跳過目前階段"], ["INS+Backspace", "重置；已重置時再按一次：切換時長組合"], ["INS+Esc", "離開"], ["F9", "開始／暫停（備用）"], ["F10", "跳過目前階段（備用）"], ["F11", "重置／切換時長組合（備用）"], ["F12", "離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。重置後計時器會停在 25:00 等你按 INS 開始（舊版重置後會直接開始）。時長組合存在程式的資料資料夾裡；舊版的 --focus/--short/--long 參數已由組合取代，因為商店啟動程式時不帶參數。", "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. After a reset the timer waits at the full focus time until you tap INS (the first version started again at once). The length preset is saved in the app's data folder; it replaces the old --focus/--short/--long options, because the store starts apps without arguments."},
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["2_mid.png", "4_break_flash.png", "6_third.png"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_focus.png", "2_break_flash.png", "3_long_paused.png"]}
 }

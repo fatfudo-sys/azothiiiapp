@@ -3,10 +3,10 @@
   "name": {"zh": "數位貓咪", "en": "Digital Cat"},
   "category": "pets",
   "tagline": {"zh": "摸頭、餵食、摸肚、摸下巴，看心情值變化", "en": "Pat, feed, rub the belly and scratch the chin"},
-  "intro": {"zh": "一隻像素貓住在鍵盤螢幕上，上方顯示心情值（0–100），右下是飽食度。按鍵後螢幕會出現一隻手在對應位置，3 秒後回到平常的樣子。心情會慢慢下降，餓了掉更快；超過 2 分鐘沒理牠，或心情太低，貓就會生氣、哈氣，要多摸幾次才哄得好。摸肚子有風險，心情不好時可能被咬。離開太久再回來，貓會是不高興的。"},
-  "keys": [["F9", "摸頭"], ["F10", "給吃（太飽會拒絕）"], ["F11", "摸肚（可能被咬）"], ["F12", "摸下巴"], ["Ctrl+Alt+Q", "離開"]],
-  "notes": {"zh": "F9–F12 執行時會被攔截。心情與飽食度會存檔。"},
-  "version": "1.0.0",
+  "intro": {"zh": "一隻像素貓住在鍵盤螢幕上，上方顯示心情值（0–100）和目前的表情，下方是飽食度。每次互動螢幕上會出現一隻手在對應位置，3 秒後回到平常的樣子。心情會慢慢下降，餓了掉更快；超過 2 分鐘沒理牠，或心情太低，貓就會生氣、哈氣，要多摸幾次才哄得好。摸肚子有風險，心情不好時可能被咬。離開太久再回來，貓會是不高興的。", "en": "A pixel cat lives on the keyboard screen. The top line shows its mood (0-100) and its current face, the bottom line how full it is. Every touch shows a hand at the spot for three seconds. Mood drops slowly, faster when the cat is hungry; ignore it for two minutes, or let its mood get very low, and it turns angry and hisses until several friendly touches calm it down. A belly rub is risky: an unhappy cat may bite. Leave it alone for long and it is grumpy when you come back."},
+  "keys": [["INS", "摸頭"], ["INS＋2", "給吃（太飽會拒絕）"], ["INS＋3", "摸肚（可能被咬）"], ["INS＋4", "摸下巴"], ["INS＋1", "摸頭"], ["INS＋↑ / ← / ↓ / →", "摸頭／給吃／摸肚／摸下巴"], ["INS＋Esc", "離開"], ["F9 / F10 / F11", "備用：摸頭／給吃／摸肚"], ["F8", "備用：摸下巴"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面的數字鍵與方向鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。摸下巴從 F12 改到 F8（F12 現在是離開）。心情與飽食度會存檔，更新後沿用原本的存檔，貓咪的心情不會重來。", "en": "Digits and arrow keys are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. Chin scratch moved from F12 to F8 (F12 now quits). Mood and food are saved, and the save file of the earlier version is read as it is."},
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["cat_pat.png", "cat_eat.png", "cat_angry.png"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_pat.png", "2_eat.png", "3_angry.png"]}
 }

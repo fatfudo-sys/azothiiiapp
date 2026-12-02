@@ -3,10 +3,10 @@
   "name": {"zh": "按鍵顯示", "en": "Key Display"},
   "category": "tools",
   "tagline": {"zh": "把你按的鍵顯示在鍵盤自己的螢幕上", "en": "Show the keys you press on the keyboard screen"},
-  "intro": {"zh": "大字顯示目前按住的鍵（例如 CTRL+C），放開後會把最後一個組合暗暗留著，因為螢幕一秒只更新約兩次，快速點按否則會漏看。小字是最近的按鍵紀錄，角落是累計按鍵數。適合錄影、直播或教學。"},
-  "keys": [["Ctrl+Alt+Q", "離開"]],
-  "notes": {"zh": "不會攔截任何按鍵，所有鍵照常運作。"},
-  "version": "1.0.0",
+  "intro": {"zh": "用大大的鍵帽顯示目前按住的鍵（例如 CTRL + C），放開後會把最後一個組合暗暗留著，因為螢幕一秒只更新約兩次，快速點按否則會漏看。下方是最近幾個按鍵，右上角是累計按鍵數。「快捷鍵」模式只顯示組合鍵與功能鍵，一般打字（字母、數字、標點、空白）不會出現在畫面上。適合錄影、直播或教學。", "en": "Big keycaps show the keys held right now (e.g. CTRL + C); when you let go the last combination stays up, dimmed, because the screen refreshes only about twice a second and quick taps would be missed otherwise. Below are the last few keys, in the corner the number of keys pressed. SHORTCUTS mode shows only combinations and special keys, never plain typing (letters, digits, punctuation, space). Made for recordings, streams and lessons."},
+  "keys": [["INS", "切換大字檢視／含最近按鍵"], ["INS+Enter", "切換全部按鍵／只顯示快捷鍵"], ["INS+Backspace", "清除最近按鍵和累計數"], ["INS+Esc", "離開"], ["F9", "切換檢視（備用）"], ["F10", "全部／快捷鍵（備用）"], ["F11", "清除（備用）"], ["F12", "離開"]],
+  "notes": {"zh": "打字完全不會被攔截：程式只「看」按鍵，不會吃掉任何一般按鍵；只有按住 INS 時後面那個鍵、以及 F9 到 F12 會被攔截。F9 到 F11 是本程式自己的按鍵，不會顯示在畫面上。隱私：不記錄、不儲存你按了哪些鍵——按鍵名稱只留最近幾個在記憶體中供畫面顯示，累計數只是一個數字，唯一寫入硬碟的是顯示模式，資料不會離開這台電腦。", "en": "Typing is never swallowed: the app only watches keys. Only the key pressed while INS is held, and F9 to F12, are taken. F9 to F11 are this app's own keys and are not shown. Privacy: the app never records or saves which keys you press. Key names are kept in memory only for the screen (the last few), the count is just a number, and the only thing written to disk is the display mode. Nothing leaves this PC."},
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "bmp", "shots": ["idle.bmp", "combo.bmp", "last.bmp"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_combo.png", "2_last.png", "3_shortcuts_big.png"]}
 }

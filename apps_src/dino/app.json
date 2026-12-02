@@ -3,10 +3,10 @@
   "name": {"zh": "恐龍跳", "en": "Dino Jump"},
   "category": "games",
   "tagline": {"zh": "跳過仙人掌、躲開翼龍，回合制恐龍跳", "en": "Jump the cacti, dodge the birds"},
-  "intro": {"zh": "像 Chrome 的恐龍遊戲，但因為螢幕一秒只更新約兩次，所以是回合制：每次更新世界前進一步，你隨時按跳，下一步就起跳。跳一次在空中停 4 步。仙人掌只在地面時會撞到，翼龍在空中，所以遇到翼龍要待在地面。分數到 40 以後速度加倍。"},
-  "keys": [["Space 或 ↑", "跳躍 / 結束後重新開始"], ["Esc", "離開"]],
-  "notes": {"zh": "執行時 Space 與 ↑ 會被攔截。"},
-  "version": "1.0.0",
+  "intro": {"zh": "像 Chrome 的恐龍遊戲，但因為螢幕一秒只更新約兩次，所以是回合制：每次更新世界前進一步，你隨時按跳，下一步就起跳。跳一次在空中停 4 步。仙人掌只在地面時會撞到，翼龍在空中，所以遇到翼龍要待在地面。分數到 40 以後速度加倍。最高分會存檔。", "en": "Like the Chrome dino game, but step based because the screen refreshes only about twice a second: every refresh the world moves one step, and a jump pressed at any time starts on the next step. A jump keeps the dino in the air for four steps. Cacti hit only on the ground and birds only in the air, so stay down for birds. From a score of 40 the world moves twice as fast. The best score is saved."},
+  "keys": [["INS", "跳躍／開始／重新開始"], ["INS＋Enter 或 INS＋2", "暫停／繼續"], ["INS＋Space、INS＋↑、INS＋1", "跳躍"], ["Space 或 ↑", "遊戲進行中：跳躍"], ["Esc", "遊戲進行中：離開"], ["INS＋Esc", "離開"], ["F9 / F10", "備用：跳躍／暫停"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有遊戲進行中才會攔截 Space、↑ 和 Esc；開始前、暫停時和撞到後（1.5 秒後）這些鍵都會還給其他程式，用 INS 開始或繼續。INS 組合鍵隨時可用，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。遊戲步調和舊版相同。", "en": "Space, Up and Esc are swallowed only while a game runs; before the start, while paused and from 1.5 seconds after a crash they reach other programs, and INS starts or resumes. INS chords always work; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. The pace is the same as in the earlier version."},
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["2_run.png", "3_jump.png", "4_bird.png"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_run.png", "2_jump.png", "3_over.png"]}
 }
