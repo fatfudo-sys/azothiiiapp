@@ -2,6 +2,7 @@
 const API = "http://127.0.0.1:47321";
 const CATS = [["all", "全部"], ["tools", "工具"], ["games", "遊戲"], ["pets", "寵物"]];
 const CAT_NAME = { tools: "工具", games: "遊戲", pets: "寵物" };
+const STAR_AT = [1, 3, 10, 30, 100];   // launches on this PC needed for 1..5 stars
 
 let catalog = [];
 let st = null;               // launcher /status, or null when not reachable
@@ -86,6 +87,16 @@ function badges(app) {
   return out;
 }
 
+function rating(app) {
+  if (!st || !st.launches) return null;        // no launcher, or one too old to count launches
+  const n = st.launches[app.id] || 0;
+  const stars = STAR_AT.filter((t) => n >= t).length;
+  return el("div", { class: "rating", title: "依這台電腦的啟動次數評分：" + STAR_AT.join("、") + " 次以上為 1–5 顆星" },
+    el("span", { class: "stars", role: "img", "aria-label": stars + " / 5 顆星" },
+      el("span", { class: "lit" }, "★".repeat(stars)), "★".repeat(5 - stars)),
+    el("span", {}, n ? "啟動 " + n + " 次" : "還沒啟動過"));
+}
+
 function renderGrid() {
   const grid = $("grid");
   grid.replaceChildren();
@@ -96,6 +107,7 @@ function renderGrid() {
         el("img", { src: app.shots[0], alt: app.name.zh + " 的螢幕畫面", loading: "lazy" })),
       el("div", { class: "info" },
         el("h3", {}, app.name.zh, el("span", { class: "ver" }, "v" + app.version)),
+        rating(app),
         el("p", {}, app.tagline.zh),
         el("div", { class: "badges" }, badges(app)),
         el("div", { class: "row" }, buttons(app, false), el("button", { class: "btn", type: "button", onclick: () => openDetail(app.id) }, "介紹")))));
@@ -116,6 +128,8 @@ function renderPill() {
   const warn = $("warn");
   const problems = [];
   if (st && !st.rog_exe) problems.push("找不到 ROG MCP Service.exe：請先安裝 ROG MCP Service，程式才能把畫面送到鍵盤。");
+  if (st && !st.launches) problems.push(["這個啟動器是舊版，不會記錄啟動次數。重新下載 ",
+    el("a", { href: $("dl-launcher").href, download: true }, "azoth_launcher.py"), " 並重新執行，就能看到啟動次數評分。"]);
   if (st && st.catalog_error) problems.push("啟動器暫時抓不到最新目錄（" + st.catalog_error + "），先使用已安裝的版本。");
   if (st && st.last_exit != null && st.last_exit !== 0 && !st.running) problems.push("上一個程式結束了（代碼 " + st.last_exit + "）。打開該程式的介紹頁，展開「執行紀錄」看原因。");
   warn.hidden = problems.length === 0;
@@ -129,6 +143,8 @@ function renderDetail() {
   if (!app) return;
   $("d-title").textContent = app.name.zh;
   $("d-en").textContent = app.name.en + " · v" + app.version;
+  const stars = rating(app);
+  $("d-rating").replaceChildren(...(stars ? [stars] : []));
   $("d-intro").textContent = app.intro.zh;
   $("d-img").src = app.shots[shotIdx]; $("d-img").alt = app.name.zh + " 的螢幕畫面 " + (shotIdx + 1);
   $("d-thumbs").replaceChildren(...(app.shots.length > 1 ? app.shots.map((s, i) =>

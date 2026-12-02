@@ -22,7 +22,7 @@ APPS_DIR, DATA_DIR, LOG_DIR = (os.path.join(HOME, n) for n in ("apps", "data", "
 STATE_FILE = os.path.join(HOME, "state.json")
 
 lock = threading.RLock()
-state = {"installed": {}}                     # id -> version
+state = {"installed": {}, "launches": {}}     # id -> version; id -> times it was started on this PC
 catalog = {"apps": {}, "fetched": 0.0, "error": ""}
 running = {"id": None, "proc": None, "since": 0.0, "exit": None}
 CATALOG_URL = DEFAULT_CATALOG
@@ -48,6 +48,7 @@ def load_state():
         with open(STATE_FILE, encoding="utf-8") as f:
             d = json.load(f)
         state["installed"] = {k: v for k, v in d.get("installed", {}).items() if ID_RE.match(k) and VER_RE.match(str(v))}
+        state["launches"] = {k: v for k, v in d.get("launches", {}).items() if ID_RE.match(k) and type(v) is int and v > 0}
     except (OSError, ValueError):
         pass
 
@@ -181,6 +182,11 @@ def run_app(app_id):
         proc = subprocess.Popen([sys.executable, "-I", path], cwd=os.path.dirname(path), env=env, stdout=log,
                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags)
         running.update(id=app_id, proc=proc, since=time.time(), exit=None)
+        try:                                                         # the store page turns this count into a star rating
+            state["launches"][app_id] = state["launches"].get(app_id, 0) + 1
+            save_state()
+        except OSError:
+            pass                                                     # the app is already running: a lost count must not fail it
         return ver
 
 def read_log(app_id, n=4000):
@@ -199,6 +205,7 @@ def status():
                 "catalog_age_s": int(time.time() - catalog["fetched"]) if catalog["fetched"] else None,
                 "catalog_error": catalog["error"], "running": running["id"] if running["proc"] else None,
                 "last_exit": running["exit"], "installed": dict(state["installed"]),
+                "launches": dict(state["launches"]),
                 "available": {i: a["version"] for i, a in cat.items()},
                 "updates": [i for i, v in state["installed"].items() if i in cat and vkey(cat[i]["version"]) > vkey(v)]}
 

@@ -1,6 +1,7 @@
 :root {
   --bg: #f6f6f8; --surface: #ffffff; --surface-2: #eeeef3; --text: #15151c; --muted: #5d5d6b;
   --line: #dcdce4; --accent: #d6213a; --accent-text: #ffffff; --ok: #12834a; --warn-bg: #fff4d6; --warn-text: #5a4300;
+  --star: #b26a00; --star-off: #c9c9d4;
   --screen: #000; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.06);
   --font: "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
   color-scheme: light dark;
@@ -9,12 +10,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0e0e13; --surface: #17171f; --surface-2: #20202b; --text: #f1f1f6; --muted: #a2a2b2;
     --line: #2c2c3a; --accent: #ff4660; --accent-text: #14060a; --ok: #4ade8e; --warn-bg: #2f2706; --warn-text: #f3d774;
+    --star: #f5c451; --star-off: #3a3a4b;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e0e13; --surface: #17171f; --surface-2: #20202b; --text: #f1f1f6; --muted: #a2a2b2;
   --line: #2c2c3a; --accent: #ff4660; --accent-text: #14060a; --ok: #4ade8e; --warn-bg: #2f2706; --warn-text: #f3d774;
+  --star: #f5c451; --star-off: #3a3a4b;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
 }
 * { box-sizing: border-box; }
@@ -64,6 +67,10 @@ h1 { font-size: 1.25rem; letter-spacing: .02em; }
 .badge.ok { color: var(--ok); }
 .badge.run { background: var(--accent); color: var(--accent-text); }
 .badge.up { background: var(--warn-bg); color: var(--warn-text); }
+.rating { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: .82rem; }
+.stars { color: var(--star-off); font-size: .95rem; letter-spacing: 1px; white-space: nowrap; }
+.stars .lit { color: var(--star); }
+#d-rating .rating { margin-bottom: 12px; }
 .card .row { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
 
 .btn { appearance: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: .9rem; padding: 8px 16px; border-radius: 10px; cursor: pointer; min-height: 40px; }
