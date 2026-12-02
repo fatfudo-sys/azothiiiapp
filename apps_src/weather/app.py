@@ -686,7 +686,8 @@ def sim():
     v = a.view(None, 0.0, "URLError", 1, 1000.0)
     check("nothing yet: waits for Taipei", (v["wait"], v["city"], v["err"]), (True, "TAIPEI", "URLError"))
     v = a.view(dict(d, city="TAIPEI"), 1000.0, "", 2, 1000.0)
-    check("columns", (v["now"], v["days"][0], v["days"][6], v["old"]), (20, (2, "rain", 21, 17, 80), (1, "fog", 19, 15, 0), False))
+    check("columns", (v["now"], v["days"][0], v["days"][6], v["old"]),
+          (20, (2, "rain", 21, 17, 80), (1, "fog", 19, 15, 0), False))
     check("stale data is flagged", a.view(None, 0.0, "URLError", 3, 1000.0 + 3 * POLL_S + 1)["old"], True)
     a.on_key("F9")
     check("next city waits for its own data", (a.s["city"], a.view(None, 0, "", 3, 1000.0)["wait"]), ("NEW TAIPEI", True))
@@ -835,16 +836,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

@@ -3,10 +3,10 @@
   "name": {"zh": "股價看盤", "en": "Stock Ticker"},
   "category": "finance",
   "tagline": {"zh": "加權指數、0050、華碩 2357，即時價格與 K 線", "en": "TAIEX, 0050 and ASUS 2357 live prices with K-line"},
-  "intro": {"zh": "直接在鍵盤螢幕看台股。顯示成交價、漲跌幅、買賣價（ASK / BID）、成交量，以及 15 分鐘 K 線圖。台股慣例：紅漲綠跌。資料來自證交所即時報價與 Yahoo Finance，只會送出股票代號。僅供參考，不是投資建議。"},
-  "keys": [["F12", "切換 0050 → 華碩 2357 → 加權指數"], ["Ctrl+Alt+Q", "離開"]],
-  "notes": {"zh": "執行時 F12 會被程式攔截，不會打進其他視窗。"},
-  "version": "1.0.0",
+  "intro": {"zh": "直接在鍵盤螢幕看台股。顯示成交價、漲跌與漲跌幅、委賣價／委買價（ASK / BID）、成交量（張），以及 15 分鐘 K 線圖（虛線是昨收價，最新一根跟著即時價格）。台股慣例：紅漲綠跌。按一下 INS 切換 0050 → 華碩 2357 → 加權指數，選擇會被記住。資料來自證交所即時報價與 Yahoo Finance，只會送出股票代號。僅供參考，不是投資建議。", "en": "Taiwan stocks on the keyboard screen: price, change, best ask / bid, volume in lots and a 15-minute K-line chart (the dotted line is the previous close; the newest candle follows the live price). Taiwan colours: red up, green down. Tap INS to switch 0050 -> ASUS 2357 -> TAIEX; the choice is remembered. Data from the TWSE real-time feed and Yahoo Finance; only the ticker symbol is sent. Informational only, not investment advice."},
+  "keys": [["INS", "下一檔（0050 → 華碩 2357 → 加權指數）"], ["INS+→／INS+←", "下一檔／上一檔"], ["INS+Backspace", "回到 0050"], ["INS+Esc", "離開"], ["F9", "下一檔（備用）"], ["F10", "上一檔（備用）"], ["F11", "回到 0050（備用）"], ["F12", "離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12（舊版用 F12 切換，現在 F12 是離開）。開盤時間每 5 秒向證交所取一次報價、每 60 秒向 Yahoo 取 K 線；收盤後放慢到每分鐘與每 10 分鐘。證交所沒回應時改用 Yahoo 的價格（畫面左下顯示 YAHOO，沒有委買委賣）。Yahoo Finance 不是官方服務，沒有任何保證。國定假日無法判斷，休市日仍會以收盤後的速度更新。不構成投資建議。", "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed (the first version switched with F12, which now quits). While the market is open the TWSE quote is fetched every 5 s and the Yahoo candles every 60 s; when it is shut, every minute and every 10 minutes. When TWSE does not answer, Yahoo's price is shown (YAHOO bottom left, no bid / ask). Yahoo Finance is unofficial and comes without any guarantee. Holidays are not known, so on those days it refreshes at the after-hours pace. Not investment advice."},
+  "version": "2.0.0",
   "network": true,
-  "preview": {"mode": "file", "ext": "bmp"}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_0050.png", "2_taiex_closed.png", "3_asus_yahoo.png"]}
 }

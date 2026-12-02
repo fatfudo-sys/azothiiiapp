@@ -220,7 +220,8 @@ def sim():
     v = a.view(None, 0.0, "URLError", 1, 1000.0)
     check("nothing yet: waits for Taipei", (v["wait"], v["city"], v["err"]), (True, "TAIPEI", "URLError"))
     v = a.view(dict(d, city="TAIPEI"), 1000.0, "", 2, 1000.0)
-    check("columns", (v["now"], v["days"][0], v["days"][6], v["old"]), (20, (2, "rain", 21, 17, 80), (1, "fog", 19, 15, 0), False))
+    check("columns", (v["now"], v["days"][0], v["days"][6], v["old"]),
+          (20, (2, "rain", 21, 17, 80), (1, "fog", 19, 15, 0), False))
     check("stale data is flagged", a.view(None, 0.0, "URLError", 3, 1000.0 + 3 * POLL_S + 1)["old"], True)
     a.on_key("F9")
     check("next city waits for its own data", (a.s["city"], a.view(None, 0, "", 3, 1000.0)["wait"]), ("NEW TAIPEI", True))

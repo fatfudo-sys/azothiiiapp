@@ -608,7 +608,8 @@ def sim():
         c.t += 60; s = a.snapshot()
         if not seq or seq[-1] != s["phase"]:
             seq.append(s["phase"])
-    check("phase order", " ".join(seq), "FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS LONG FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS")
+    check("phase order", " ".join(seq),
+          "FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS LONG FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS")
     c = FakeClock(); a = _app(c); beeps = []
     a.sound = lambda *t: beeps.append(t)
     s = a.snapshot()
@@ -782,16 +783,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

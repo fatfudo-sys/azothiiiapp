@@ -178,7 +178,8 @@ def sim():
         c.t += 60; s = a.snapshot()
         if not seq or seq[-1] != s["phase"]:
             seq.append(s["phase"])
-    check("phase order", " ".join(seq), "FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS LONG FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS")
+    check("phase order", " ".join(seq),
+          "FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS LONG FOCUS SHORT FOCUS SHORT FOCUS SHORT FOCUS")
     c = FakeClock(); a = _app(c); beeps = []
     a.sound = lambda *t: beeps.append(t)
     s = a.snapshot()

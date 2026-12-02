@@ -3,10 +3,10 @@
   "name": {"zh": "即時新聞", "en": "News Ticker"},
   "category": "info",
   "tagline": {"zh": "Google 新聞台灣版頭條，一則一則輪播", "en": "Taiwan headlines, one at a time"},
-  "intro": {"zh": "每 8 秒換一則頭條，每 5 分鐘更新一次，共 15 則。中文使用 Windows 內建的微軟正黑體繪製，所以可以直接顯示繁體中文。左上顯示第幾則，右上顯示更新時間，底下是新聞來源。"},
-  "keys": [["Ctrl+Alt+Q", "離開"]],
-  "notes": {"zh": "不會攔截任何按鍵。需要網路。"},
-  "version": "1.0.0",
+  "intro": {"zh": "每 8 秒換一則頭條，每 5 分鐘更新一次，共 15 則。標題最多四行，太長會以「…」結尾；中文使用 Windows 內建的微軟正黑體（反鋸齒）繪製，所以可以直接顯示繁體中文。上方顯示第幾則和更新時間，底下是新聞來源。按一下 INS 跳到下一則，INS+← 回上一則，INS+Enter 暫停輪播。", "en": "A new headline every 8 seconds, 15 headlines, refreshed every 5 minutes. Up to four lines, longer ones end with an ellipsis. Chinese is drawn with the Windows font Microsoft JhengHei (anti-aliased), so Traditional Chinese shows as is. On top: which headline and the time of the update; below: the news source. Tap INS for the next headline, INS+Left for the previous one, INS+Enter to pause."},
+  "keys": [["INS", "下一則"], ["INS+→／INS+←", "下一則／上一則（按住可快速瀏覽）"], ["INS+Enter／INS+Space", "暫停／繼續輪播"], ["INS+Esc", "離開"], ["F9", "下一則（備用）"], ["F10", "上一則（備用）"], ["F11", "暫停／繼續（備用）"], ["F12", "離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。標題來自 Google 新聞台灣版 RSS（news.google.com，免金鑰），版權屬各新聞來源。中文字需要 Windows 的字型；沒有時只會顯示標題中的英文與數字。商店截圖中的標題是範例，使用文泉驛正黑字型繪製。", "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. Headlines from the Google News Taiwan RSS feed (news.google.com, no key); they belong to their sources. Chinese needs the Windows font; without it only the Latin letters and digits of a headline are shown. The store screenshots use sample headlines drawn with WenQuanYi Zen Hei."},
+  "version": "2.0.0",
   "network": true,
-  "preview": {"mode": "file", "ext": "png"}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_headline.png", "2_long_paused.png", "3_keys.png"]}
 }

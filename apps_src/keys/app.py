@@ -6,10 +6,11 @@ and in the corner how many keys were pressed since the start. SHORTCUTS mode lea
 digits, punctuation, space without Ctrl / Alt / Win), so text you type on stream or in a recording stays private.
 PRIVACY: nothing is recorded or saved. Key names are kept in memory only for the screen (the last few), the count
 is a number, and the only thing written to disk is the chosen display mode. Nothing leaves this PC.
-Typing is never swallowed: keys are only observed (`watch_key`). F9-F11 are this app's own keys and are not shown.
+Typing is never swallowed: keys are only observed (`watch_key`).
+Its controls are INS chords only, so no key is taken from other programs (F12 quits).
 Keys (only these are swallowed, normal typing is untouched):
   INS big view / with history   INS+ENTER all keys / shortcuts only   INS+BACKSPACE clear history and count
-  spare keys: F9 view   F10 all / shortcuts   F11 clear   F12 quit
+  F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -443,10 +444,10 @@ def beep(*tones):
     threading.Thread(target=run, daemon=True).start()
 
 # ---------------------------------------------------------------- the app
-KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+KEYS = {0x7C: "F13", 0x7D: "F14", 0x7E: "F15"}       # keys the keyboard does not have: INS chords only
 REPEAT = ()
 # hold INS (see the kit README): tap = view, INS+ENTER = all keys / shortcuts only, INS+BACKSPACE = clear
-INS_KEYS = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11"}
+INS_KEYS = {"INS": "F13", "INS+ENTER": "F14", "INS+BACKSPACE": "F15"}
 EVENTS = queue.SimpleQueue()                   # key codes from the hook, read by the main loop
 HISTORY = 10                                   # key names kept for the strip, in memory only
 
@@ -498,15 +499,15 @@ class App:
     def start(self): pass
     def stop(self): pass
     def on_key(self, key):
-        if key == "F9":
+        if key == "F13":
             self.s["big"] = not self.s["big"]
-        elif key == "F10":
+        elif key == "F14":
             self.s["shortcuts"] = not self.s["shortcuts"]
             self.last = ()
-        elif key == "F11":
+        elif key == "F15":
             self.last, self.count = (), 0
             self.history.clear()
-        if self.persist and key in ("F9", "F10"):
+        if self.persist and key in ("F13", "F14"):
             save_settings(self.s)
         self.hint_until = self.mono() + 5
     def _down(self, vk):
@@ -680,14 +681,14 @@ def sim():
     for _ in range(20):
         kb.tap(0x5A)
     check("history keeps only the last few", len(a.snapshot()["history"]), HISTORY)
-    kb.tap(0x78, 0x79, 0x7A, 0xFF, 0x07)
+    kb.tap(0x7C, 0x7D, 0x7E, 0xFF, 0x07)
     check("own F keys and unknown codes are not shown", (a.snapshot()["count"], a.snapshot()["combo"]), (29, ["Z"]))
     kb.tap(0x2D)
     check("INS shows", a.snapshot()["combo"], ["INS"])
     kb.press(0xA4); kb.press(0x09); a.snapshot(); kb.release(0x09); kb.press(0x09)
     check("ALT held, TAB again", a.snapshot()["combo"], ["ALT", "TAB"])
     kb.release()
-    a.on_key("F10")
+    a.on_key("F14")
     kb.tap(0x50, 0x57, 0x31, 0x20, 0xBE)
     s = a.snapshot()
     check("shortcuts mode hides plain typing", (s["combo"], s["history"][-1], s["count"], s["shortcuts"]),
@@ -699,10 +700,10 @@ def sim():
     check("a shortcut shows", a.snapshot()["combo"], ["CTRL", "V"])
     kb.release(); kb.tap(0x70)
     check("function keys show", a.snapshot()["combo"], ["F1"])
-    a.on_key("F11")
+    a.on_key("F15")
     s = a.snapshot()
     check("clear", (s["combo"], s["history"], s["count"]), ([], [], 0))
-    a.on_key("F9")
+    a.on_key("F13")
     check("big view", (a.snapshot()["big"], a.s), (True, {"big": True, "shortcuts": True}))
     b, _ = _app(saved={"big": "yes", "shortcuts": True, "history": ["A"]})
     check("saved mode, wrong types ignored, nothing else read", b.s, {"big": False, "shortcuts": True})
@@ -712,8 +713,7 @@ def sim():
     check("typing keys", [typing_key(v) for v in (0x41, 0x35, 0x20, 0xBE, 0x0D, 0x70, 0xA2, 0x25)],
           [True, True, True, True, False, False, False, False])
     check("INS chords", ins_table(KEYS, INS_KEYS),
-          {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
-           "INS+ESC": "QUIT"})
+          {"INS": "F13", "INS+ENTER": "F14", "INS+BACKSPACE": "F15", "INS+ESC": "QUIT"})
     long = dict(s, combo=["CTRL", "ALT", "SHIFT", "WIN", "PRTSC", "BSLASH"], held=True, history=["BSLASH"] * 9)
     check("six keycaps fit", all(len(r) <= 3 for r in layout(long["combo"], (14, 12, 10, 8, 7), R - L + 1)[1]), True)
     for _, sn in previews() + [("", s), ("", long), ("", dict(long, big=True)), ("", dict(s, hint=True)),
@@ -844,16 +844,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
