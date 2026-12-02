@@ -1,0 +1,12 @@
+{
+  "id": "calculator",
+  "name": {"zh": "計算機", "en": "Calculator"},
+  "category": "tools",
+  "tagline": {"zh": "按 F9 就能用數字鍵直接計算，結果大大顯示", "en": "Press F9, type a sum, see the result big"},
+  "intro": {"zh": "按 F9 後用數字鍵盤或上排數字鍵輸入算式，支援 + − × ÷、百分比和括號，先乘除後加減。上方顯示算式，下方大字顯示結果（輸入時即時計算），最上面保留最近兩筆結果。再按一次 F9（或在空白時按 Esc）就把按鍵還給其他程式，結果仍留在螢幕上。", "en": "Press F9 and type a sum with the number pad or the number row: + - * /, percent and brackets, with * and / before + and -. The expression shows above, the result big below (live while you type), and the last two results stay on top. Press F9 again, or Esc on an empty display, to give the keys back to your other programs; the result stays on screen."},
+  "keys": [["F9", "開始／結束輸入（輸入時才會攔截下列按鍵）"], ["0–9 . + - * / % ( )", "輸入時：輸入算式（數字鍵盤或上排，* % ( ) 用 Shift）"], ["Enter 或 =", "輸入時：算出結果"], ["Backspace", "輸入時：刪除一個字元"], ["Esc", "輸入時：清除；畫面已清空時結束輸入"], ["F12", "離開"]],
+  "notes": {"zh": "平常只攔截 F9 和 F12，打字完全不受影響。按 F9 進入輸入後，數字、運算符號、小數點、Enter、Backspace 和 Esc 會被攔截，其他程式收不到；再按 F9、在空白時按 Esc，或兩分鐘沒有按鍵，就會自動把按鍵還回去。百分比的規則和一般計算機相同：50% 是 0.5，200 + 10% 是 220。結果以 10 位有效數字顯示。最近兩筆結果會存檔。", "en": "Normally only F9 and F12 are swallowed and typing is untouched. After F9, digits, operators, the decimal point, Enter, Backspace and Esc are swallowed until you press F9 again, press Esc on an empty display, or leave it for two minutes. Percent works like a pocket calculator: 50% is 0.5 and 200 + 10% is 220. Results show 10 significant digits. The last two results are saved."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_typing.png", "2_result.png", "3_error.png"]}
+}

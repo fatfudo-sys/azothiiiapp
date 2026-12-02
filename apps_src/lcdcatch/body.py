@@ -15,7 +15,7 @@ LANES, ROWS, LIVES, PER_LEVEL = 5, 5, 3, 10          # items fall through rows 0
 
 def step_seconds(level):
     """Seconds between two steps: 1.2 s at level 1, 0.1 s quicker per level, never below one frame (0.6 s)."""
-    return max(0.6, 1.2 - 0.1 * (level - 1))
+    return max(0.6, round(1.2 - 0.1 * (level - 1), 2))
 
 def bomb_chance(level):
     return min(0.45, 0.22 + 0.03 * level)
@@ -256,8 +256,8 @@ def sim():
     check("a step after 1.2 s", len(s["items"]) >= 1 or s["event"] != "", True)
     a.on_key("F11"); before = [tuple(i) for i in a.game.items]; t[0] = 30.0
     check("paused: nothing moves", (a.snapshot()["state"], [tuple(i) for i in a.game.items]), ("pause", before))
-    a.on_key("F11"); t[0] = 400.0; a.snapshot(); n = a.game.score + a.game.lives
-    check("after a stall only one step runs", a.game.score + a.game.lives in (n,), True)
+    a.on_key("F11"); t[0] = 400.0; a.snapshot()
+    check("after a stall one step runs, then counting starts again", a.next_step, 400.0 + step_seconds(a.game.level))
     a.game.lives, a.game.score = 1, 9
     a.game.items, a.game.basket = [[4, ROWS - 1, "coin"]], 0
     t[0] = a.next_step + 0.01

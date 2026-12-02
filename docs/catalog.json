@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T14:15:21Z",
+ "updated": "2026-12-02T14:16:49Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -106,6 +106,62 @@
     "apps/boxpusher/1.0.0/shot1.png",
     "apps/boxpusher/1.0.0/shot2.png",
     "apps/boxpusher/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "calculator",
+   "name": {
+    "zh": "計算機",
+    "en": "Calculator"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "按 F9 就能用數字鍵直接計算，結果大大顯示",
+    "en": "Press F9, type a sum, see the result big"
+   },
+   "intro": {
+    "zh": "按 F9 後用數字鍵盤或上排數字鍵輸入算式，支援 + − × ÷、百分比和括號，先乘除後加減。上方顯示算式，下方大字顯示結果（輸入時即時計算），最上面保留最近兩筆結果。再按一次 F9（或在空白時按 Esc）就把按鍵還給其他程式，結果仍留在螢幕上。",
+    "en": "Press F9 and type a sum with the number pad or the number row: + - * /, percent and brackets, with * and / before + and -. The expression shows above, the result big below (live while you type), and the last two results stay on top. Press F9 again, or Esc on an empty display, to give the keys back to your other programs; the result stays on screen."
+   },
+   "keys": [
+    [
+     "F9",
+     "開始／結束輸入（輸入時才會攔截下列按鍵）"
+    ],
+    [
+     "0–9 . + - * / % ( )",
+     "輸入時：輸入算式（數字鍵盤或上排，* % ( ) 用 Shift）"
+    ],
+    [
+     "Enter 或 =",
+     "輸入時：算出結果"
+    ],
+    [
+     "Backspace",
+     "輸入時：刪除一個字元"
+    ],
+    [
+     "Esc",
+     "輸入時：清除；畫面已清空時結束輸入"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "平常只攔截 F9 和 F12，打字完全不受影響。按 F9 進入輸入後，數字、運算符號、小數點、Enter、Backspace 和 Esc 會被攔截，其他程式收不到；再按 F9、在空白時按 Esc，或兩分鐘沒有按鍵，就會自動把按鍵還回去。百分比的規則和一般計算機相同：50% 是 0.5，200 + 10% 是 220。結果以 10 位有效數字顯示。最近兩筆結果會存檔。",
+    "en": "Normally only F9 and F12 are swallowed and typing is untouched. After F9, digits, operators, the decimal point, Enter, Backspace and Esc are swallowed until you press F9 again, press Esc on an empty display, or leave it for two minutes. Percent works like a pocket calculator: 50% is 0.5 and 200 + 10% is 220. Results show 10 significant digits. The last two results are saved."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/calculator/1.0.0/app.py",
+   "sha256": "5fa9f7bad91947cfeec43ffa32c00cd6407d95ce4afa74711fabbc476cdac3a4",
+   "size": 47979,
+   "shots": [
+    "apps/calculator/1.0.0/shot1.png",
+    "apps/calculator/1.0.0/shot2.png",
+    "apps/calculator/1.0.0/shot3.png"
    ]
   },
   {
@@ -1189,6 +1245,74 @@
    ]
   },
   {
+   "id": "currencycalc",
+   "name": {
+    "zh": "匯率換算機",
+    "en": "Currency Calc"
+   },
+   "category": "finance",
+   "tagline": {
+    "zh": "輸入金額，立刻換算成另一種貨幣",
+    "en": "Type an amount, see it in another currency"
+   },
+   "intro": {
+    "zh": "顯示一種貨幣的金額、換算成另一種貨幣後的價值（大字），以及匯率和日期。按 F8 後直接用數字鍵輸入金額；F9、F10 切換兩邊的貨幣，F11 對調。匯率會存在 App 資料夾裡，離線時也能換算；超過三天的匯率會以橘色標示 OLD。",
+    "en": "Shows an amount in one currency, what it is worth in another (big), and the rate with its date. Press F8 and type the amount on the number keys; F9 and F10 change the two currencies and F11 swaps them. Rates are kept in the app's data folder so it also works offline; rates older than three days are marked OLD in orange."
+   },
+   "keys": [
+    [
+     "F8",
+     "輸入金額（輸入時才會攔截數字鍵）；再按一次確認"
+    ],
+    [
+     "F9",
+     "下一個「從」貨幣"
+    ],
+    [
+     "F10",
+     "下一個「換成」貨幣"
+    ],
+    [
+     "F11",
+     "對調兩種貨幣"
+    ],
+    [
+     "0–9 .",
+     "輸入時：輸入金額（上排或數字鍵盤）"
+    ],
+    [
+     "Backspace",
+     "輸入時：刪除一個字"
+    ],
+    [
+     "Enter",
+     "輸入時：確認金額"
+    ],
+    [
+     "Esc",
+     "輸入時：取消，保留原本的金額"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "平常只攔截 F8–F12，打字完全不受影響。按 F8 輸入金額時，數字、小數點、Backspace、Enter 和 Esc 會被攔截；按 Enter、Esc、F8 或一分鐘沒有按鍵就會把按鍵還回去。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），每個工作日約歐洲中部時間 16:00 更新一次，不是即時交易報價；連不上時改用 open.er-api.com（Rates By Exchange Rate API）。歐洲央行的資料不含新台幣。可選貨幣：USD、EUR、JPY、GBP、CNY、HKD、KRW、SGD、AUD、CAD、CHF、NZD、SEK、INR、THB、MXN、BRL。",
+    "en": "Normally only F8-F12 are swallowed and typing is untouched. While you type an amount after F8, digits, the decimal point, Backspace, Enter and Esc are swallowed; Enter, Esc, F8 or a minute without a key gives them back. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated once per working day around 16:00 CET, not a live trading feed; if that cannot be reached, open.er-api.com (Rates By Exchange Rate API) is used. The ECB data has no TWD. Currencies: USD, EUR, JPY, GBP, CNY, HKD, KRW, SGD, AUD, CAD, CHF, NZD, SEK, INR, THB, MXN, BRL."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/currencycalc/1.0.0/app.py",
+   "sha256": "d44002f71c97526cc24a34d2afb36f90fa1bd0cf1e162712bcad86b5a6eb34f3",
+   "size": 51337,
+   "shots": [
+    "apps/currencycalc/1.0.0/shot1.png",
+    "apps/currencycalc/1.0.0/shot2.png",
+    "apps/currencycalc/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "dino",
    "name": {
     "zh": "恐龍跳",
@@ -1406,6 +1530,54 @@
     "apps/keys/1.0.0/shot1.png",
     "apps/keys/1.0.0/shot2.png",
     "apps/keys/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "lcdcatch",
+   "name": {
+    "zh": "接接樂",
+    "en": "LCD Catch"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "移動籃子接金幣、躲炸彈的懷舊小遊戲",
+    "en": "Catch the coins, dodge the bombs, LCD-handheld style"
+   },
+   "intro": {
+    "zh": "金幣和炸彈沿著五條跑道一格一格往下掉。用 F9、F10 把籃子移到金幣下方、避開炸彈：漏接金幣或接到炸彈都會失去一條命，共三條命。每接到十個金幣升一級，掉落速度變快，金幣分數也跟著提高。節奏刻意配合這塊螢幕約每秒兩格的更新，玩起來輕鬆不緊張。最高分會存檔。",
+    "en": "Coins and bombs fall down five lanes, one row per step. Use F9 and F10 to move the basket under the coins and away from the bombs: a missed coin or a caught bomb costs one of three lives. Every ten coins the level goes up, the steps get quicker and coins are worth more. The pace is made for this screen's two frames a second, so it stays calm. Your best score is saved."
+   },
+   "keys": [
+    [
+     "F9",
+     "籃子往左"
+    ],
+    [
+     "F10",
+     "籃子往右"
+    ],
+    [
+     "F11",
+     "開始／暫停／繼續；結束後開新局"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 F9–F12，其他按鍵（包括打字）照常運作，可以一邊打字一邊玩。畫面文字為英文。",
+    "en": "Only F9-F12 are swallowed; every other key, including normal typing, works as usual, so you can play while you type."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/lcdcatch/1.0.0/app.py",
+   "sha256": "8805ce1600e0f0f2c52f604968a5aadee3a2fe788ee6cea5522d55449337e360",
+   "size": 44023,
+   "shots": [
+    "apps/lcdcatch/1.0.0/shot1.png",
+    "apps/lcdcatch/1.0.0/shot2.png",
+    "apps/lcdcatch/1.0.0/shot3.png"
    ]
   },
   {
@@ -2036,6 +2208,70 @@
     "apps/timer/1.1.0/shot1.png",
     "apps/timer/1.1.0/shot2.png",
     "apps/timer/1.1.0/shot3.png"
+   ]
+  },
+  {
+   "id": "todo",
+   "name": {
+    "zh": "待辦清單",
+    "en": "To-Do"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "鍵盤螢幕上的小小待辦清單",
+    "en": "A small to-do list on your keyboard's screen"
+   },
+   "intro": {
+    "zh": "一次顯示五個待辦事項，每項是一列圓角卡片加上勾選圓圈，右上角顯示完成數。用 F9 選擇項目、F10 打勾或取消、F11 連按兩下刪除。選到最後的「+ NEW」再按 F10 就能直接在鍵盤上打字新增一項，Enter 儲存、Esc 取消。清單存成純文字檔，也可以用記事本直接編輯。",
+    "en": "Shows five to-do items at a time as rounded rows with a check circle, and how many are done. F9 selects an item, F10 ticks it off or back on, F11 pressed twice deletes it. Select \"+ NEW\" at the end and press F10 to type a new item right on the keyboard: Enter saves, Esc cancels. The list is a plain text file you can also edit in Notepad."
+   },
+   "keys": [
+    [
+     "F9",
+     "下一個項目（最後是「+ NEW」）"
+    ],
+    [
+     "F10",
+     "完成／取消完成；在「+ NEW」上：開始輸入新項目"
+    ],
+    [
+     "F11",
+     "刪除（連按兩下）"
+    ],
+    [
+     "A–Z、0–9、空白、- . ,",
+     "輸入新項目時：打字"
+    ],
+    [
+     "Backspace",
+     "輸入新項目時：刪除一個字"
+    ],
+    [
+     "Enter",
+     "輸入新項目時：儲存"
+    ],
+    [
+     "Esc",
+     "輸入新項目時：取消，把鍵盤還給其他程式"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "平常只攔截 F9–F12，打字完全不受影響。只有在「輸入新項目」時才會攔截字母、數字、空白、Backspace、Enter 和 Esc；按 Enter 或 Esc 就結束輸入，一分鐘沒有按鍵也會自動結束。清單存在 App 資料夾裡的 todo.txt：一行一項，已完成的項目前面加「x 」。可以用任何文字編輯器修改，幾秒內就會更新到螢幕上。螢幕只能顯示英文大寫字母、數字和部分符號，中文等其他字元不會顯示。",
+    "en": "Normally only F9-F12 are swallowed and typing is untouched. Only while you type a new item are letters, digits, space, Backspace, Enter and Esc swallowed; Enter or Esc ends it, and it also ends by itself after a minute without a key. The list is todo.txt in the app's data folder: one item per line, \"x \" in front of an item that is done. Edit it with any text editor and the screen follows within seconds. The screen shows upper-case letters, digits and a few symbols only; other characters are skipped."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/todo/1.0.0/app.py",
+   "sha256": "7c8aaa6d5f4cb3c79045670c047322d607b9e4c7430ae13d4d67a423639f80bc",
+   "size": 45315,
+   "shots": [
+    "apps/todo/1.0.0/shot1.png",
+    "apps/todo/1.0.0/shot2.png",
+    "apps/todo/1.0.0/shot3.png"
    ]
   },
   {
