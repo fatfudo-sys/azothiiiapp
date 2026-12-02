@@ -398,7 +398,8 @@ def render(s):
             draw_smooth(cv, "MAKE A", x, 26, 9, LABEL, 0.17)
             draw_smooth(cv, "WISH", x, 39, 9, LABEL, 0.17)
             draw_smooth(cv, "%s DRAWS" % ins_label("F9", INS_KEYS), x, 55, 7, LABEL2)
-        footer(cv, hint_text() if s["hint"] else "60 STICKS", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, "%s DRAWS A STICK" % ins_label("F9", INS_KEYS) if s["hint"] else "60 STICKS",
+               GRAY1 if s["hint"] else GRAY2)
         return cv
     g = s["grade"]
     col = GRADES[g][2]

@@ -792,7 +792,7 @@ class App:
         if not self.lot:
             zh = self.lang == "zh" and self.ras("默念心願", POEM_PX) is not None
             return dict(mode="idle", zh=zh, a=self.ras("默念心願", POEM_PX) if zh else None,
-                        b=self.ras("按 INS 抽籤", POEM_PX) if zh else None, hint=hint)
+                        b=self.ras("按 INS 抽籤", TAG_PX) if zh else None, hint=hint)
         g, poem, gist = LOTS[self.lot - 1]
         view = VIEWS[self.view]
         s = dict(mode=view, lot=self.lot, grade=g, first=self.first, hint=hint, view=self.view, zh=False)
@@ -855,7 +855,7 @@ def render(s):
     if mode == "idle":
         header(cv, "FORTUNE", ACCENT)
         cylinder(cv, L + 24, 0, -1)
-        x = L + 52
+        x = L + 48
         if s["zh"]:
             blit(cv, s["a"], x, 24, LABEL)
             blit(cv, s["b"], x, 42, LABEL2)
@@ -863,7 +863,8 @@ def render(s):
             draw_smooth(cv, "MAKE A", x, 26, 9, LABEL, 0.17)
             draw_smooth(cv, "WISH", x, 39, 9, LABEL, 0.17)
             draw_smooth(cv, "%s DRAWS" % ins_label("F9", INS_KEYS), x, 55, 7, LABEL2)
-        footer(cv, hint_text() if s["hint"] else "60 STICKS", GRAY1 if s["hint"] else GRAY2)
+        footer(cv, "%s DRAWS A STICK" % ins_label("F9", INS_KEYS) if s["hint"] else "60 STICKS",
+               GRAY1 if s["hint"] else GRAY2)
         return cv
     g = s["grade"]
     col = GRADES[g][2]

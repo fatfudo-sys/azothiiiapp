@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:39:54Z",
+ "updated": "2026-12-02T16:45:50Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -3348,6 +3348,91 @@
    ]
   },
   {
+   "id": "fortune",
+   "name": {
+    "zh": "吉凶抽籤",
+    "en": "Fortune Sticks"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "搖一搖籤筒，抽出今天的籤詩與運勢",
+    "en": "Shake the stick cylinder and draw today's lot"
+   },
+   "intro": {
+    "zh": "仿廟宇求籤的小遊戲：按一下 INS，籤筒搖晃約兩秒，掉出一支 1 到 60 號的籤。結果頁顯示籤等（大吉、中吉、小吉、吉、末吉、凶、大凶，大多數是好籤）與籤號，籤詩頁是一首七言四句的籤詩，解籤頁列出願望、工作、感情、健康、財運各一句。每天第一次抽到的是「今日籤」，之後再抽會標示「再抽」。",
+    "en": "A temple-style fortune stick game: tap INS, the cylinder shakes for about two seconds and a stick from 1 to 60 falls out. The result view shows its grade (great blessing down to very bad luck, most of them good) and number, the poem view a four-line poem, and the readings view one line each for wishes, work, love, health and money. The first draw of the day is today's stick; later draws are marked as redraws."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "抽籤"
+    ],
+    [
+     "INS＋→／INS＋2",
+     "下一頁（結果、籤詩、解籤）"
+    ],
+    [
+     "INS＋←／INS＋3",
+     "上一頁"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：抽籤"
+    ],
+    [
+     "F10",
+     "備用：下一頁"
+    ],
+    [
+     "F11",
+     "備用：上一頁"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "僅供娛樂。60 首籤詩與解籤文字都是為這個程式原創撰寫，並非任何廟宇的籤詩，也不代表任何宗教或預測。中文用 Windows 內建的「微軟正黑體」繪製；選英文時（或找不到中文字型時）顯示英文的籤等、籤意與解籤。結果由 Python 的亂數產生。只存今天第一支籤的日期與號碼，不連網。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。",
+    "en": "For entertainment only. All 60 poems and readings are original text written for this app, not any temple's verses, and they are not religious advice or a prediction. Chinese is drawn with the Windows font Microsoft JhengHei; with English chosen (or without that font) the grade, an English gist of the poem and the readings are shown in English. Results come from Python's random numbers. Only the date and number of today's first stick are saved; no network. Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/fortune/1.0.0/app.py",
+   "sha256": "ff5187e775d3f90873d3a0112e71f4c51967fa3e2724ec17fd81c553ddcd7d24",
+   "size": 83869,
+   "shots": [
+    "apps/fortune/1.0.0/shot1.png",
+    "apps/fortune/1.0.0/shot2.png",
+    "apps/fortune/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "lang",
+     "type": "choice",
+     "choices": [
+      [
+       "zh",
+       "中文"
+      ],
+      [
+       "en",
+       "English"
+      ]
+     ],
+     "default": "zh",
+     "label": {
+      "zh": "籤詩語言",
+      "en": "Language"
+     }
+    }
+   ]
+  },
+  {
    "id": "freeandroid",
    "name": {
     "zh": "Android 遊戲限免",
@@ -4447,6 +4532,62 @@
    ]
   },
   {
+   "id": "linkqr",
+   "name": {
+    "zh": "網址轉 QR Code",
+    "en": "Link to QR"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "複製網址，鍵盤螢幕立刻變成 QR Code，手機一掃就開",
+    "en": "Copy a web address and scan it from the keyboard screen with your phone"
+   },
+   "intro": {
+    "zh": "在 Chrome 或任何瀏覽器的網址列按 Ctrl＋C，鍵盤螢幕就會把這個網址畫成 QR Code，用手機相機掃一下就能在手機上打開同一個網頁。顯示前會先拿掉 utm_、fbclid、gclid 等追蹤參數，讓碼更小、更好掃；旁邊會標出網站名稱與網址長度。網址太長、螢幕畫不下可掃的碼時，會顯示「LINK TOO LONG」和網站名稱，不會硬畫一個掃不了的碼。",
+    "en": "Press Ctrl+C on the address bar of Chrome or any other browser and the keyboard screen draws that address as a QR code: point your phone's camera at it to open the same page on the phone. Tracking parameters such as utm_, fbclid and gclid are removed first so the code is smaller and scans more easily; the site's name and the length of the address are shown beside it. An address too long for a code the screen can show gives LINK TOO LONG with the site's name instead of an unscannable code."
+   },
+   "keys": [
+    [
+     "INS",
+     "再顯示上一個網址／隱藏"
+    ],
+    [
+     "INS＋Enter",
+     "反轉黑白（有些手機比較好掃）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：顯示／隱藏"
+    ],
+    [
+     "F10",
+     "備用：反轉黑白"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只會使用「整段剛好是一個 http／https 網址」的複製內容；複製其他文字（密碼、筆記、含帳號密碼的網址等）一律忽略，不顯示、不保留、不寫入檔案。網址只放在記憶體裡，不存檔也不傳送到任何地方（只有黑白反轉的設定會存檔）；程式啟動前就已複製的內容不會被讀取。剪貼簿每 0.5 秒檢查一次是否有變動，有變動時才讀取文字。QR Code 最多版本 6（約 134 個字元），每格至少 2 像素；顯示 3 分鐘後會自動隱藏以保護螢幕，按 INS 可再顯示。只有按住 INS 時才會攔截 Enter，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。畫面文字為英文。",
+    "en": "Only copied text that is exactly one http or https address is used; anything else you copy (passwords, notes, addresses with a user name and password in them) is ignored: not shown, not kept, not written anywhere. The address stays in memory only and is never saved or sent anywhere (only the inverted-colour setting is saved); whatever was copied before the app started is not read. The clipboard is checked for changes every 0.5 s and its text is read only when it changed. Codes go up to version 6 (about 134 characters) with modules of at least 2 pixels; a code hides itself after 3 minutes to spare the screen, and INS shows it again. Enter is taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/linkqr/1.0.0/app.py",
+   "sha256": "ab4cd93201422b91358247b6d8548566203416cac1946a7158067e3f9475afa8",
+   "size": 79471,
+   "shots": [
+    "apps/linkqr/1.0.0/shot1.png",
+    "apps/linkqr/1.0.0/shot2.png",
+    "apps/linkqr/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "livescores",
    "name": {
     "zh": "即時比分",
@@ -4512,6 +4653,87 @@
     "apps/livescores/1.0.0/shot1.png",
     "apps/livescores/1.0.0/shot2.png",
     "apps/livescores/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "luckyball",
+   "name": {
+    "zh": "幸運 8 號球",
+    "en": "Lucky 8 Ball"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "心裡想一個是非題，搖一搖黑球看答案",
+    "en": "Think of a yes-or-no question and shake the ball"
+   },
+   "intro": {
+    "zh": "在心裡想一個「是或不是」的問題，按一下 INS：黑色的球會晃動，接著一個藍色三角形從球的小窗裡浮上來，告訴你答案——有的說好、有的說不、有的叫你再等等。中文與英文各有 20 句原創答案，可以選中文、英文或兩種輪流。按 INS＋→ 看最近 5 次的答案。",
+    "en": "Think of a yes-or-no question and tap INS: the black ball shakes, then a blue triangle floats up in its little window with an answer: some say yes, some say no, some say wait. There are 20 original answers in Chinese and 20 in English; choose Chinese, English or both taking turns. INS+RIGHT shows the last five answers."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "搖球問問題"
+    ],
+    [
+     "INS＋→／INS＋2",
+     "最近 5 次答案／返回"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：搖球"
+    ],
+    [
+     "F10",
+     "備用：最近答案"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "僅供娛樂，答案由 Python 的亂數決定，同一句不會連續出現兩次。所有答案都是為這個程式原創撰寫。中文用 Windows 內建的「微軟正黑體」繪製，找不到中文字型時改顯示同一句的英文。不存檔、不連網，最近 5 次的答案只放在記憶體裡。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。",
+    "en": "For entertainment only: the answer is picked by Python's random numbers, never the same one twice in a row. All answers are original text written for this app. Chinese is drawn with the Windows font Microsoft JhengHei; without it the same answer is shown in English. Nothing is saved and there is no network; the last five answers live in memory only. Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/luckyball/1.0.0/app.py",
+   "sha256": "01418cfcfd6a1e710f4e4c5fb113a4370efb2a5a23f6aa40409ef3ce20c64d88",
+   "size": 63453,
+   "shots": [
+    "apps/luckyball/1.0.0/shot1.png",
+    "apps/luckyball/1.0.0/shot2.png",
+    "apps/luckyball/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "lang",
+     "type": "choice",
+     "choices": [
+      [
+       "zh",
+       "中文"
+      ],
+      [
+       "en",
+       "English"
+      ],
+      [
+       "both",
+       "中英輪流"
+      ]
+     ],
+     "default": "zh",
+     "label": {
+      "zh": "答案語言",
+      "en": "Answer language"
+     }
+    }
    ]
   },
   {
