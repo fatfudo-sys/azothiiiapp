@@ -7,17 +7,42 @@
   },
   "category": "dev",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "幾個公開專案的星數、分叉與議題",
+    "en": "Stars, forks and issues of a few public repositories"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "一次一個專案：大字顯示星數，以及從這個程式第一次看到它以來增加了多少，另有分叉數、未解決議題、關注人數和多久前有人推送。預設是三個知名專案，可在存檔的 repos 設定改成你想看的公開專案（格式 owner/name）。",
+    "en": "One repository per screen: its stars in large print, how many it gained since this app first saw it, forks, open issues, watchers and how long ago somebody pushed to it. It starts with three famous repositories; put the public ones you want in the repos setting of the save file (owner/name)."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→／INS＋1",
+      "下一個專案"
+    ],
+    [
+      "INS＋←／INS＋2",
+      "上一個專案"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個專案"
+    ],
+    [
+      "F10",
+      "備用：上一個專案"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。資料來自公開的 GitHub REST API（api.github.com/repos/OWNER/NAME），不用金鑰，只能讀公開專案。GitHub 對每個網路位址每小時只允許 60 次這類請求，所以每個專案最多每 30 分鐘讀一次；被限流時會等待。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Data: the public GitHub REST API (api.github.com/repos/OWNER/NAME) without a key, so public repositories only. GitHub allows 60 such requests an hour per address, so each repository is read at most every 30 minutes, and the page waits when GitHub answers rate limited. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": true,

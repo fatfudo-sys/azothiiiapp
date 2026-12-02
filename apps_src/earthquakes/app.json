@@ -7,17 +7,50 @@
   },
   "category": "info",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "全球最近發生的強烈地震",
+    "en": "The latest strong earthquakes around the world"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "大字顯示過去 24 小時內最近一次地震的規模、發生在多久前、深度和地點，可以往前翻看清單上較早的地震（兩分鐘沒按鍵就回到最新一筆）。可設定只看規模 4.5、5 或 6 以上。出現新的規模 6 以上地震時，畫面整片變紅一分鐘。",
+    "en": "The most recent earthquake of the past day in large print: magnitude, how long ago, depth and the place. Walk back through the list (the page returns to the latest after two minutes without a key), and set the smallest magnitude shown: 4.5, 5 or 6. When a new earthquake of magnitude 6 or more is reported the screen turns red for a minute."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→／INS＋1",
+      "較早的一筆"
+    ],
+    [
+      "INS＋←／INS＋2",
+      "較新的一筆"
+    ],
+    [
+      "INS＋M／INS＋3",
+      "最小規模 4.5+／5+／6+"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：較早的一筆"
+    ],
+    [
+      "F10",
+      "備用：較新的一筆"
+    ],
+    [
+      "F11",
+      "備用：最小規模"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自美國地質調查局（USGS）「過去一天規模 4.5 以上地震」公開資料（earthquake.usgs.gov，公有領域），每 5 分鐘讀取一次。地震發生後通常要幾分鐘才會出現在資料中，規模也可能事後修正。這不是地震預警。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，有新的規模 6 以上地震時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: U.S. Geological Survey \"M4.5+ earthquakes, past day\" feed (earthquake.usgs.gov, public domain), read every 5 minutes. Reports arrive some minutes after an earthquake and magnitudes may be revised. This is not an early warning system. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front for a new magnitude 6+ earthquake)."
   },
   "version": "1.0.0",
   "network": true,

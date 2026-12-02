@@ -7,17 +7,50 @@
   },
   "category": "info",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "你頭頂附近正在飛的飛機",
+    "en": "The aircraft flying nearest to you"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "顯示離你最近、正在空中的飛機：航班呼號、飛行方向、高度、速度、距離與方位，以及註冊國家；可以往下看下一架較遠的飛機，標題列會算出方圓約 100 公里內空中的飛機總數。可切換英尺、節、海里或公尺、公里／小時、公里。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建城市。",
+    "en": "The aircraft in the air nearest to you: its callsign, which way it is flying, altitude, speed, how far away and in which direction it is, and the country it is registered in. Browse on to the next nearest; the top line counts all aircraft in the air within about 100 km. Feet, knots and nautical miles or metres, km/h and km. On first start your city is found from your internet address (city level only) and remembered; you can also pick a built-in city."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→／INS＋1",
+      "下一架飛機（可按住快速瀏覽）"
+    ],
+    [
+      "INS＋U／INS＋2",
+      "切換英制航空單位／公制"
+    ],
+    [
+      "INS＋C／INS＋3",
+      "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一架飛機"
+    ],
+    [
+      "F10",
+      "備用：切換單位"
+    ],
+    [
+      "F11",
+      "備用：下一個地點"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。飛機位置資料來自 The OpenSky Network（opensky-network.org，免費、免金鑰，只送出一個座標範圍），因為匿名使用每天只能請求數百次，所以每 5 分鐘更新一次；額度用完時會顯示 QUOTA USED UP 並等待。有些飛機不會出現在資料裡。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Aircraft positions: The OpenSky Network (opensky-network.org, free, no key; only a box of coordinates is sent), refreshed every 5 minutes because anonymous use is limited to a few hundred requests a day; when the quota is used up the page says QUOTA USED UP and waits. Not every aircraft is in the data. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": true,

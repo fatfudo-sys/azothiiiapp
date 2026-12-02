@@ -7,17 +7,42 @@
   },
   "category": "info",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "下一場大獎賽倒數，以及車手與車隊積分榜",
+    "en": "Countdown to the next Grand Prix and the championship tables"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "三個畫面：下一場大獎賽（名稱、地點、倒數和以這台電腦時區顯示的開始時間，可切換到同週末的練習賽、排位賽等場次）、車手積分榜和車隊積分榜（每頁五名，可翻頁）。休賽期間第一個畫面會說明，積分榜保留上一季的最終排名。",
+    "en": "Three views: the next Grand Prix (name, place, a countdown and the start in this PC's local time, with the other sessions of the weekend one key away), the drivers' championship and the constructors' championship, five rows a page. Between seasons the first view says so and the tables keep the final standings."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "下一個畫面（賽程／車手／車隊）"
+    ],
+    [
+      "INS＋→／INS＋2",
+      "下一個場次／積分榜下一頁"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個畫面"
+    ],
+    [
+      "F10",
+      "備用：下一個場次／下一頁"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。資料來自 Jolpica F1 API（api.jolpi.ca，Ergast API 的社群後繼者），每小時讀取一次；比賽結束後積分可能要過一陣子才更新。非官方，與 Formula 1 無關；只有文字，沒有標誌或車隊圖像。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. Data: the Jolpica F1 API (api.jolpi.ca, the community successor of the Ergast API), read once an hour; standings may take a while to update after a race. Unofficial and not associated with Formula 1. Text only: no logos or team artwork. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": true,

@@ -7,17 +7,50 @@
   },
   "category": "focus",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "五個每日習慣，打勾、看連續天數",
+    "en": "Five daily habits: tick them off and watch the streaks"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "五個習慣，各自從內建清單選一個標籤（EXERCISE、READ、WATER……）。每一列有今天的勾選框、標籤、目前連續天數，以及最近七天的小方格；最下面一行顯示今天完成了幾個。連續天數算到今天，或今天還沒打勾時算到昨天。保留 60 天紀錄，更長的連續天數會繼續累計。",
+    "en": "Five habits, each with a label from a built-in list (EXERCISE, READ, WATER ...). Every row shows a check box for today, the label, the current streak in days and seven small squares for the last seven days; the last line counts how many are done today. A streak is the run of days ending today, or ending yesterday while today is still open. Sixty days of history are kept; a longer streak keeps counting."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋2",
+      "今天這個習慣打勾／取消"
+    ],
+    [
+      "INS＋↓／INS＋1",
+      "下一個習慣"
+    ],
+    [
+      "INS＋L／INS＋3",
+      "換成下一個沒用到的標籤（紀錄保留）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個習慣"
+    ],
+    [
+      "F10",
+      "備用：打勾／取消"
+    ],
+    [
+      "F11",
+      "備用：換標籤"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。標籤只能從內建的 20 個英文標籤中選，無法自訂文字。紀錄只存在這台電腦的存檔裡，與輪播看板裡的習慣頁各自獨立。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Labels come from a built-in list of 20 and cannot be typed in. The record stays in this PC's save file, separately from the habits page in the Carousel. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": false,

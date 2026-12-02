@@ -7,17 +7,34 @@
   },
   "category": "finance",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "加密貨幣市場情緒，一個數字看懂",
+    "en": "The mood of the crypto market as one number"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "加密貨幣恐懼與貪婪指數（0 極度恐懼，100 極度貪婪）畫在由紅到綠的半圓儀表上，附上文字等級、昨天、一週前與一個月前的數值，以及最近 30 天的小折線。另一個畫面把 30 天畫成較大的圖表，並標出最低、平均和最高。",
+    "en": "The Crypto Fear & Greed Index (0 = extreme fear, 100 = extreme greed) on a half-circle gauge that runs from red to green, with its word, the values of yesterday, a week and a month ago, and a small line of the last 30 days. A second view shows the 30 days as a larger chart with their low, average and high."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "切換儀表／30 天圖表"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：切換儀表／圖表"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F12。資料來自 alternative.me 的 Crypto Fear & Greed Index（免費、免金鑰，不送出任何個人資料）；指數一天只更新一次，程式每小時詢問一次，超過六小時沒更新會標示為舊資料。僅供參考，不構成投資建議。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9 and F12 are swallowed while it runs. Data: the alternative.me Crypto Fear & Greed Index (free, no key, nothing personal is sent). The index changes once a day; it is asked for once an hour and marked old after six hours without an update. Not investment advice. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": true,

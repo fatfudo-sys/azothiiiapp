@@ -722,7 +722,8 @@ def render(s):
     rsmooth(cv, "+2H", x0 + BARS * (BAR_W + BAR_GAP) - BAR_GAP - 1, 68, 7, GRAY2, 0.15)
     if s["hint"]:
         city, unit = ins_label("F11", INS_KEYS), ins_label("F10", INS_KEYS)
-        options = [fmt % (city, unit) for fmt in ("%s CITY  %s MM/IN", "%s CITY %s MM/IN", "%s CITY  %s UNIT", "%s CITY %s UNIT")]
+        options = [fmt % (city, unit) for fmt in
+                   ("%s CITY  %s MM/IN", "%s CITY %s MM/IN", "%s CITY  %s UNIT", "%s CITY %s UNIT")]
         footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
     elif s["old"]:
         footer(cv, age_text(s["old"]), SYS_ORANGE)
