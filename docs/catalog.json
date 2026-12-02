@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:45:50Z",
+ "updated": "2026-12-02T16:57:58Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -6794,6 +6794,241 @@
    ]
   },
   {
+   "id": "starchart",
+   "name": {
+    "zh": "實時星座圖",
+    "en": "Live Star Chart"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "此時此刻頭頂的星空：星座、行星、月亮與太陽",
+    "en": "The sky above you right now: constellations, planets, Moon and Sun"
+   },
+   "intro": {
+    "zh": "在電腦上即時算出你頭頂的星空。圓頂畫面把整片天空畫成一個圓，天頂在中央、地平線是外圈，約 650 顆亮星依亮度大小顯示，58 個星座連線，水星到土星五顆行星、月亮（含月相）與太陽都標在正確位置。地平線畫面像站在戶外望向某個方向，可每次轉 45 度；資訊畫面列出日出日落、月相與哪些行星在天上。白天照樣畫出星空，但調暗成藍色並顯示 DAYTIME；縮時模式每格前進 10 分鐘，看星空轉動。",
+    "en": "The sky over your head, computed on this PC. DOME draws the whole sky as a circle, zenith in the middle and the horizon as the rim: about 650 bright stars sized by brightness, 58 constellation figures, the planets Mercury to Saturn, the Moon with its phase, and the Sun, all where they really are. HORIZON shows a strip of sky as seen standing outside looking one way, turning 45 degrees at a time; INFO lists sunrise and sunset, the Moon's phase and which planets are up. In daytime the sky is still drawn, dimmed blue, with DAYTIME on screen. Time-lapse moves the sky ten minutes a frame."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "下一個畫面（圓頂／地平線／資訊）"
+    ],
+    [
+     "INS＋→／INS＋←",
+     "向右／向左轉 45 度（地平線畫面的方向，也是圓頂下方的方向）"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "縮時（每格 10 分鐘）；再按一次回到現在"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個畫面"
+    ],
+    [
+     "F10／F8",
+     "備用：向右／向左轉"
+    ],
+    [
+     "F11",
+     "備用：縮時開關"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F8–F12 執行時會被攔截。畫面文字為英文。全部在電腦上計算（低精度公式，誤差約 1 度內），不需要網路；只有地點選「自動」時會向 ipwho.is（備援 get.geojs.io）查一次這台電腦的城市位置，這兩個服務會看到你的 IP 位址，結果保存一週。查到之前先依電腦時區猜一個城市（名稱後面加 ?）。時間以電腦的時區顯示。星表來自 Hipparcos 星表（公有領域，經 d3-celestial 資料檔整理），行星用 JPL 近似軌道根數。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F8-F12 are swallowed while it runs. On-screen text is in English. Everything is computed on this PC (low-precision formulas, within about a degree); no network is needed, except that the AUTO place asks ipwho.is (get.geojs.io as the fallback) once for this PC's city, so those services see your IP address; the answer is kept for a week. Until then a city is guessed from the PC's time zone (shown with a ?). Times are in the PC's time zone. Stars: the Hipparcos catalogue (public domain) via the data files of d3-celestial; planets: JPL approximate orbital elements."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/starchart/1.0.0/app.py",
+   "sha256": "d8b2a47632d1750b5ade0dbe506dbae9fd754ecb131533f3aeff644e2114387c",
+   "size": 87649,
+   "shots": [
+    "apps/starchart/1.0.0/shot1.png",
+    "apps/starchart/1.0.0/shot2.png",
+    "apps/starchart/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "place",
+     "type": "choice",
+     "choices": [
+      [
+       "AUTO",
+       "自動（依網路位置）"
+      ],
+      [
+       "TAIPEI",
+       "臺北"
+      ],
+      [
+       "NEW TAIPEI",
+       "新北"
+      ],
+      [
+       "TAOYUAN",
+       "桃園"
+      ],
+      [
+       "HSINCHU",
+       "新竹"
+      ],
+      [
+       "TAICHUNG",
+       "臺中"
+      ],
+      [
+       "TAINAN",
+       "臺南"
+      ],
+      [
+       "KAOHSIUNG",
+       "高雄"
+      ],
+      [
+       "YILAN",
+       "宜蘭"
+      ],
+      [
+       "HUALIEN",
+       "花蓮"
+      ],
+      [
+       "TAITUNG",
+       "臺東"
+      ],
+      [
+       "HONG KONG",
+       "香港"
+      ],
+      [
+       "MACAU",
+       "澳門"
+      ],
+      [
+       "SHANGHAI",
+       "上海"
+      ],
+      [
+       "BEIJING",
+       "北京"
+      ],
+      [
+       "TOKYO",
+       "東京"
+      ],
+      [
+       "OSAKA",
+       "大阪"
+      ],
+      [
+       "SEOUL",
+       "首爾"
+      ],
+      [
+       "MANILA",
+       "馬尼拉"
+      ],
+      [
+       "SINGAPORE",
+       "新加坡"
+      ],
+      [
+       "KUALA LUMPUR",
+       "吉隆坡"
+      ],
+      [
+       "BANGKOK",
+       "曼谷"
+      ],
+      [
+       "DELHI",
+       "德里"
+      ],
+      [
+       "DUBAI",
+       "杜拜"
+      ],
+      [
+       "SYDNEY",
+       "雪梨"
+      ],
+      [
+       "AUCKLAND",
+       "奧克蘭"
+      ],
+      [
+       "LONDON",
+       "倫敦"
+      ],
+      [
+       "PARIS",
+       "巴黎"
+      ],
+      [
+       "BERLIN",
+       "柏林"
+      ],
+      [
+       "NEW YORK",
+       "紐約"
+      ],
+      [
+       "LOS ANGELES",
+       "洛杉磯"
+      ],
+      [
+       "VANCOUVER",
+       "溫哥華"
+      ],
+      [
+       "SAO PAULO",
+       "聖保羅"
+      ]
+     ],
+     "default": "AUTO",
+     "label": {
+      "zh": "觀測地點",
+      "en": "Place"
+     },
+     "help": {
+      "zh": "自動：依網路位置找城市（需連網一次）；或選一個內建城市",
+      "en": "AUTO: the city of this PC's internet address (one lookup); or pick a built-in city"
+     }
+    },
+    {
+     "key": "lines",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示星座連線",
+      "en": "Constellation lines"
+     }
+    },
+    {
+     "key": "names",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "顯示星座縮寫",
+      "en": "Constellation names"
+     },
+     "help": {
+      "zh": "例如 ORI（獵戶座）、UMA（大熊座）；地平線畫面另外標出最亮的星名",
+      "en": "E.g. ORI (Orion), UMA (Great Bear); the HORIZON view also names the brightest stars"
+     }
+    }
+   ]
+  },
+  {
    "id": "steam",
    "name": {
     "zh": "Steam 線上人數",
@@ -7127,6 +7362,114 @@
     "apps/sysmon/1.2.0/shot1.png",
     "apps/sysmon/1.2.0/shot2.png",
     "apps/sysmon/1.2.0/shot3.png"
+   ]
+  },
+  {
+   "id": "taipeibus",
+   "name": {
+    "zh": "台北等公車",
+    "en": "Taipei Bus Arrivals"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "你常搭的公車還有幾分鐘到站",
+    "en": "How many minutes until your bus comes"
+   },
+   "intro": {
+    "zh": "在商店頁填好常搭的「路線@站牌」，鍵盤螢幕就會顯示每一班的預估到站時間：一張卡片一個路線與站牌，大字顯示路線、往哪裡、站名，以及「3 分」「進站中」「未發車」「末班駛離」「今日停駛」等狀態；清單模式一次看四筆。公車剩 2 分鐘內會響一聲提醒（每班只響一次，可關閉）。",
+    "en": "Enter the route@stop pairs you ride on the store page and the keyboard screen shows when each bus will come: one card per route and stop, with the route big, where it is heading, the stop, and the estimate (3 min, arriving, not departed, last bus gone, no service today). The list view shows four at a time. A short beep when a watched bus is two minutes away or less (once per bus; can be switched off)."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一張卡片"
+    ],
+    [
+     "INS＋←",
+     "上一張卡片"
+    ],
+    [
+     "INS＋Enter／INS＋3",
+     "切換卡片／清單"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一張"
+    ],
+    [
+     "F10",
+     "備用：上一張"
+    ],
+    [
+     "F11",
+     "備用：切換卡片／清單"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來源：臺北市政府資料開放平臺的公車動態資料（tcgbusfs.blob.core.windows.net，免金鑰），涵蓋臺北市聯營公車，含許多行駛到新北市的路線；只由新北市營運的路線可能查不到。預估到站時間依設定每 30 或 60 秒下載一次，兩次下載之間畫面會自己倒數；路線與站牌名單每天下載一次並存在 App 的資料夾，查站名不必每次連網。站牌格式：一行一個「路線@站牌」（例如 307@臺北車站），兩個方向都會列出；只要一個方向就加上終點，例如 307@臺北車站@撫遠街。台／臺、全形／半形、英文站名都認得。中文用 Windows 的「微軟正黑體」顯示，沒有時改用英文站名。全國的 TDX 平臺需要申請金鑰，這一版尚未支援。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: Taipei City open data bus feeds (tcgbusfs.blob.core.windows.net, no key), covering the Taipei joint bus network including many routes into New Taipei; routes run only by New Taipei may be missing. Estimates are downloaded every 30 or 60 seconds and count down on screen in between; the route and stop lists are downloaded once a day and kept in the app's folder, so names are matched offline. Stops: one 'route@stop' per line (e.g. 307@臺北車站); both directions are listed, add the destination for one only, e.g. 307@臺北車站@撫遠街. 台/臺, full-width characters and English stop names are understood. Chinese is drawn with the Windows font Microsoft JhengHei; without it the English names are shown. The national TDX platform needs a key and is not supported in this version."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/taipeibus/1.0.0/app.py",
+   "sha256": "63da214c32c72c9649819feccc7a040d87d6593f9590134637ebe03cd3475c5d",
+   "size": 87707,
+   "shots": [
+    "apps/taipeibus/1.0.0/shot1.png",
+    "apps/taipeibus/1.0.0/shot2.png",
+    "apps/taipeibus/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "stops",
+     "type": "lines",
+     "label": {
+      "zh": "要看的路線與站牌",
+      "en": "Routes and stops"
+     },
+     "help": {
+      "zh": "一行一個「路線@站牌」，例如 307@臺北車站、紅30@捷運圓山站；兩個方向都會顯示，只要一個方向就加上終點：307@臺北車站@撫遠街（最多 10 行）",
+      "en": "One 'route@stop' per line, e.g. 307@臺北車站 or 紅30@捷運圓山站; both directions are shown, add the destination for one only: 307@臺北車站@撫遠街 (up to 10 lines)"
+     },
+     "default": [],
+     "max": 10
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       30,
+       "30 秒"
+      ],
+      [
+       60,
+       "60 秒"
+      ]
+     ],
+     "default": 30,
+     "label": {
+      "zh": "更新頻率",
+      "en": "Refresh"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "2 分鐘內到站時提示音",
+      "en": "Beep when the bus is 2 minutes away"
+     }
+    }
    ]
   },
   {

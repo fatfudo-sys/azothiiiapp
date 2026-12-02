@@ -395,7 +395,7 @@ class App:
 # ---------------------------------------------------------------- drawing
 DOME_CX, DOME_CY, DOME_R = 80.0, 41.0, 40.0      # leaves the four corners room for a word
 CORNER_TOP, CORNER_BOTTOM = 32, 40             # room beside the dome for the corner words
-STRIP_Y, STRIP_K, STRIP_TOP = 70, 0.85, 11      # HORIZON: horizon row, pixels per degree, top of the sky
+STRIP_Y, STRIP_K, STRIP_TOP = 70, 1.1, 11      # HORIZON: horizon row, pixels per degree, top of the sky
 SKY_BG = {"DAY": (14, 34, 80), "TWILIGHT": (7, 15, 40), "NIGHT": (4, 6, 15)}
 LINE_RGB, NAME_RGB = (40, 60, 100), (112, 136, 184)
 MOON_LIT, MOON_DARK = (236, 228, 188), (52, 52, 60)
@@ -417,8 +417,9 @@ def dome_xy(alt, az, top):
     return DOME_CX - k * math.sin(a), DOME_CY - k * math.cos(a)
 
 def strip_xy(alt, az, face):
-    """The HORIZON view: degrees to pixels around the direction faced (east is on the left when facing south)."""
-    return CX + ((az - face + 180.0) % 360.0 - 180.0) * STRIP_K, STRIP_Y - alt * STRIP_K
+    """The HORIZON view, a sinusoidal projection around the direction faced: the horizon is a straight line and the
+    figures keep their shape (east is on the left when facing south)."""
+    return CX + ((az - face + 180.0) % 360.0 - 180.0) * math.cos(rad(alt)) * STRIP_K, STRIP_Y - alt * STRIP_K
 
 def star_altaz(lst, lat):
     """Altitude and azimuth of every catalogue star (None well below the horizon)."""
@@ -454,7 +455,7 @@ def aa_line(cv, x0, y0, x1, y1, c, a, box):
 
 def draw_star(cv, x, y, mag, col, dim):
     if mag < 0.6:
-        cv.dot(x, y, 1.5, col, dim)
+        cv.dot(x, y, 1.7, col, dim)
     elif mag < 1.6:
         cv.dot(x, y, 1.15, col, dim)
     elif mag < 2.5:
@@ -491,62 +492,73 @@ def clock(ts, tz):
 
 def lapse_text(sec):
     h, m = sec // 3600, sec // 60 % 60
-    return "+%dD%02d" % (h // 24, h % 24) if h >= 24 else "+%dH%02d" % (h, m)
+    return "+%dD%02d" % (h // 24, h % 24) if h >= 24 else "+%dH" % h if h >= 10 else "+%dH%02d" % (h, m)
 
 def clip_text(s, width, size=7):
     while s and smooth_width(s, size) > width:
         s = s[:-1]
     return s.rstrip()
 
+def label(cv, text, x, y, color, taken, inside, box):
+    """Small text with its left edge at x (kept inside box), unless it would cover an earlier label or leave the sky."""
+    w = smooth_width(text, 7)
+    x = min(max(x, box[0]), box[2] - w)
+    r = (x - 1, y - 1, x + w + 1, y + 8)
+    if not (inside(r[0], r[1]) and inside(r[2], r[1]) and inside(r[0], r[3]) and inside(r[2], r[3])):
+        return
+    if any(r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in taken):
+        return
+    taken.append(r)
+    draw_smooth(cv, text, x, int(y), 7, color, 0.14)
+
+MAJOR = set("ORI UMA UMI CAS SCO CYG LEO TAU GEM CRU LYR AQL CMA BOO VIR SGR PEG AND PER AUR CEN CAR CRV".split())
+
 def draw_sky(cv, s, sk, proj, box, inside, size):
     """Figures, stars, planets, Moon and Sun through a projection; `inside(x, y)` says what may be drawn on."""
     dim = {"DAY": 0.4, "TWILIGHT": 0.75, "NIGHT": 1.0}[sk["state"]]
     aa = star_altaz(sk["lst"], s["lat"])
     pts = [None if p is None else proj(*p) for p in aa]
-    if s["lines"] or s["names"]:
+    up = [p is not None and p[0] > 0 and inside(*q) for p, q in zip(aa, pts)]
+    faint = 6.5 if size > 1 else 4.6                           # the dome leaves out the faintest figure stars
+    taken = []
+    if s["lines"]:
         for abbr, polys in FIGS:
-            seen = []
             for pl in polys:
                 for i, j in zip(pl, pl[1:]):
                     if aa[i] and aa[j] and aa[i][0] > 0 and aa[j][0] > 0:
                         (x0, y0), (x1, y1) = pts[i], pts[j]
-                        if abs(x1 - x0) + abs(y1 - y0) < 60 and s["lines"]:
-                            aa_line(cv, x0, y0, x1, y1, LINE_RGB, 0.9 * dim, box)
-                for i in pl:
-                    if aa[i] and aa[i][0] > 0 and inside(*pts[i]):
-                        seen.append(pts[i])
-            if s["names"] and len(seen) >= 3:
-                x, y = sum(p[0] for p in seen) / len(seen), sum(p[1] for p in seen) / len(seen)
-                w = smooth_width(abbr, 7)
-                if inside(x - w / 2.0, y - 3) and inside(x + w / 2.0, y + 4):
-                    csmooth(cv, abbr, int(y - 3), 7, NAME_RGB, 0.14, x)
+                        if abs(x1 - x0) + abs(y1 - y0) < 60:
+                            aa_line(cv, x0, y0, x1, y1, LINE_RGB, (0.95 if size > 1 else 0.7) * dim, box)
     for k in range(len(CAT) - 1, -1, -1):                      # faint first, the brightest on top
-        if aa[k] and aa[k][0] > 0 and inside(*pts[k]):
+        if up[k] and CAT[k][2] < faint:
             draw_star(cv, pts[k][0], pts[k][1], CAT[k][2], STAR_RGB[CAT[k][3]], dim)
     for name, alt, az in sk["planets"]:
         if alt > 0:
             x, y = proj(alt, az)
             if inside(x, y):
                 cv.dot(x, y, 1.4 * size, PLANET_RGB[name])
+                taken.append((x - 2, y - 2, x + 2, y + 2))
                 tag = PLANET_TAG[name]
-                tx = x + 3 if x + 3 + smooth_width(tag, 7) < box[2] else x - 3 - smooth_width(tag, 7)
-                if inside(tx, y - 7) and inside(tx + smooth_width(tag, 7), y - 1):
-                    draw_smooth(cv, tag, tx, int(y - 8), 7, PLANET_RGB[name], 0.15)
-    if s["names"] and size > 1:                                # HORIZON: the brightest stars by name
-        for nm, k in STAR_NAMES.items():
-            if CAT[k][2] < 1.0 and aa[k] and aa[k][0] > 0 and inside(*pts[k]):
-                x, y = pts[k]
-                w = smooth_width(nm, 7)
-                tx = x - w / 2.0
-                tx = min(max(tx, box[0]), box[2] - w)
-                if inside(tx, y + 3) and inside(tx + w, y + 9):
-                    draw_smooth(cv, nm, tx, int(y + 3), 7, LABEL2, 0.14)
+                w = smooth_width(tag, 7)
+                label(cv, tag, x + 3 if x + 3 + w < box[2] else x - 3 - w, y - 8, PLANET_RGB[name], taken, inside, box)
     malt, maz = sk["moon"]
     if malt > 0 and inside(*proj(malt, maz)):
         draw_moon(cv, *proj(malt, maz), 2.6 * size, sk["phase"], s["lat"] < 0)
     salt, saz = sk["sun"]
     if salt > -0.5 and inside(*proj(max(0.0, salt), saz)):
         draw_sun(cv, *proj(max(0.0, salt), saz), 2.6 * size)
+    if s["names"]:
+        if size > 1:                                           # HORIZON: the brightest stars by name
+            for nm, k in STAR_NAMES.items():
+                if CAT[k][2] < 0.9 and up[k]:
+                    label(cv, nm, pts[k][0] - smooth_width(nm, 7) / 2.0, pts[k][1] + 3, LABEL2, taken, inside, box)
+        for abbr, polys in FIGS:
+            if abbr in MAJOR:
+                seen = [pts[i] for pl in polys for i in pl if up[i]]
+                if len(seen) >= 3:                             # above the figure, so the label hides no star
+                    x = sum(p[0] for p in seen) / len(seen)
+                    y = min(p[1] for p in seen) - 10
+                    label(cv, abbr, x - smooth_width(abbr, 7) / 2.0, max(y, box[1] + 1), NAME_RGB, taken, inside, box)
 
 def render_dome(cv, s, sk):
     top = (s["facing"] * 45 + 180) % 360                       # the direction faced is at the bottom
@@ -564,11 +576,11 @@ def render_dome(cv, s, sk):
         footer(cv, "INS VIEW  INS+< > TURN", LABEL2)
         return
     draw_smooth(cv, clock(s["t"], s["tz"]), L, 2, 8, LABEL, 0.16)
-    rsmooth(cv, clip_text(s["place"], CORNER_TOP), R, 3, 7, LABEL2, 0.15)
+    if s["lapse"] >= 0:
+        rsmooth(cv, lapse_text(s["lapse"]), R, 3, 7, SYS_ORANGE, 0.16)
     state = {"DAY": "DAYTIME", "TWILIGHT": "DUSK" if sk["sun"][1] > 180 else "DAWN", "NIGHT": "NIGHT"}[sk["state"]]
     draw_smooth(cv, state, L, 78, 7, SYS_YELLOW if sk["state"] == "DAY" else LABEL2, 0.15)
-    if s["lapse"] >= 0:
-        rsmooth(cv, lapse_text(s["lapse"]), R, 78, 7, SYS_ORANGE, 0.16)
+    rsmooth(cv, clip_text(s["place"], CORNER_BOTTOM), R, 78, 7, LABEL2, 0.15)
 
 def render_strip(cv, s, sk):
     face = s["facing"] * 45
@@ -633,6 +645,7 @@ def render(s):
 
 # ---------------------------------------------------------------- previews and checks
 SAMPLE_T = 1796223600            # 2026-12-02 15:00 UTC = 23:00 in Taipei: Orion high in the south-east
+PREVIEW_T = SAMPLE_T - 5400      # 21:30: Orion halfway up, Jupiter rising, Saturn in the west
 
 class FakeClock:
     def __init__(self, t=SAMPLE_T):
@@ -649,7 +662,7 @@ def _app(clock=None, **kw):
     return a, c
 
 def previews():
-    a, _ = _app()
+    a, _ = _app(FakeClock(PREVIEW_T))
     one = a.snapshot()
     a.on_key("F9"); a.on_key("F8"); a.hint_until = 0
     a.opts["names"] = True                                     # Orion in the south-east, with names
@@ -713,7 +726,8 @@ def sim():
     near("stereographic radius", (dome_xy(45.0, 0.0, 0.0)[1],), (DOME_CY - DOME_R * math.tan(rad(22.5)),), 1e-9)
     near("turned: north at the bottom when the top is south", dome_xy(0.0, 0.0, 180.0), (DOME_CX, DOME_CY + DOME_R), 1e-9)
     near("strip: facing south, east is left", strip_xy(0.0, 90.0, 180.0), (CX - 90 * STRIP_K, STRIP_Y), 1e-9)
-    near("strip: wraps through north", strip_xy(10.0, 350.0, 20.0), (CX - 30 * STRIP_K, STRIP_Y - 10 * STRIP_K), 1e-9)
+    near("strip: wraps through north", strip_xy(0.0, 350.0, 20.0), (CX - 30 * STRIP_K, STRIP_Y), 1e-9)
+    near("strip: narrower higher up", strip_xy(60.0, 50.0, 20.0), (CX + 15 * STRIP_K, STRIP_Y - 60 * STRIP_K), 1e-9)
     # catalogue integrity
     check("stars", len(CAT), 656)
     check("brightest first", all(CAT[i][2] <= CAT[i + 1][2] for i in range(len(CAT) - 1)), True)
@@ -760,11 +774,14 @@ def sim():
     a.on_key("F11")
     check("again: back to now", (a.snapshot()["lapse"], a.snapshot()["t"]), (-1, int(c.t // 60 * 60)))
     check("lapse text", (lapse_text(600), lapse_text(3 * 3600 + 1200), lapse_text(27 * 3600)), ("+0H10", "+3H20", "+1D03"))
+    check("lapse text, long", (lapse_text(14 * 3600 + 600), lapse_text(9 * 86400)), ("+14H", "+9D00"))
     check("INS chords", ins_table(KEYS, INS_KEYS)["INS+LEFT"], "F8")
     for txt in ("INS VIEW  INS+< > TURN", "INS+< > TURN 45\u00b0", "INS+ENTER TIME-LAPSE"):
         check("hint fits: " + txt, smooth_width(txt, 7) <= R - L, True)
-    for w in ("DAYTIME", "NIGHT", "DAWN", "+23H50", "+9D23"):
+    for w in ("DAYTIME", "NIGHT", "DAWN", "SYDNEY", "TAIPEI?"):
         check("bottom corner fits: " + w, smooth_width(w, 7) <= CORNER_BOTTOM, True)
+    for w in ("+9H50", "+23H", "+9D23"):
+        check("top corner fits: " + w, smooth_width(w, 7, 0.16) <= CORNER_TOP, True)
     check("top corner fits the clock", smooth_width("23:59", 8, 0.16) <= CORNER_TOP, True)
     for y0, y1, w in ((2, 9, CORNER_TOP), (78, 85, CORNER_BOTTOM)):    # the corner boxes stay clear of the dome
         y = y1 if y0 < DOME_CY else y0
