@@ -21739,7 +21739,7 @@ def _page_deskyoga():
         watch_key(0x41)
         check("the hook only counts", SEEN[0] > 0, True)
         e = App(persist=False)
-        check("without arguments", (e.snapshot()["view"], attention(e.snapshot()), e.host), ("list", False, False))
+        check("without arguments", (e.snapshot()["view"], attention(e.snapshot()), e.host), ("list", False, "PAGE_FUNCS" in globals()))
         # every screen draws, the hints fit, in the app and in the carousel
         f = Fake(); a = f.app({"log": sample_log(f)})
         snaps = [a.snapshot()]

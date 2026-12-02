@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T15:23:23Z",
+ "updated": "2026-12-02T15:24:04Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -344,8 +344,8 @@
    "version": "1.7.0",
    "network": true,
    "file": "apps/carousel/1.7.0/app.py",
-   "sha256": "ba12ee9e5d5e2b9217d088fe324a606fa705b5d04cb85b1f7f68aec6b000abc2",
-   "size": 1250374,
+   "sha256": "3cb2a3b093c381a0604a79538206ca0391e1ba45f2733d1d4a4ea55b385a87e2",
+   "size": 1250394,
    "shots": [
     "apps/carousel/1.7.0/shot1.png",
     "apps/carousel/1.7.0/shot2.png",
@@ -1610,8 +1610,8 @@
    "version": "1.0.0",
    "network": false,
    "file": "apps/deskyoga/1.0.0/app.py",
-   "sha256": "4154fb91884349fc913785035f3488b5fa0237eb0179b103625fec7f1ef8cfab",
-   "size": 93186,
+   "sha256": "13c5948029811fd0616ac4535257a6994431eb64a2f80d65133b38a4cbb103d8",
+   "size": 93206,
    "shots": [
     "apps/deskyoga/1.0.0/shot1.png",
     "apps/deskyoga/1.0.0/shot2.png",
