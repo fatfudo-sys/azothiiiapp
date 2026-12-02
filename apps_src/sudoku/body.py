@@ -259,6 +259,7 @@ class App:
         hint = self.now() < self.hint_until
         hint_key = int(self.now() - self.hint_until + 6) // 2 % 3 if hint else -1
         return dict(mode=self.mode, givens=list(self.givens), cells=list(self.cells), cur=self.cur,
+                    solution=list(self.solution) if self.mode == "menu" else [],
                     checked=sorted(self.checked), msg=self.msg, level=self.level, pick=self.pick,
                     time=int(self.time()), best=list(self.s["best"]), won=list(self.s["won"]),
                     left=self.cells.count(0), hint=hint_key, new_best=getattr(self, "new_best", False))
@@ -294,8 +295,7 @@ def draw_grid(cv, s):
         if i == cur:
             cv.rframe(x, y, CELL, CELL, 2, ACC)
         if v:
-            draw_smooth(cv, str(v), x + 2, y + 1, 6 if False else 7, ink, wt) if False else \
-                draw_smooth(cv, str(v), x + (CELL - smooth_width(str(v), 7, wt)) // 2, y + 1, 7, ink, wt)
+            draw_smooth(cv, str(v), x + (CELL - smooth_width(str(v), 7, wt)) // 2, y + 1, 7, ink, wt)
 
 def panel_pair(cv, title, value, y, color=LABEL, tcolor=LABEL2):
     draw_smooth(cv, title, PX, y, 7, tcolor, 0.15)
@@ -315,7 +315,7 @@ def render(s):
             best = s["best"][k]
             rsmooth(cv, ("BEST " + clock(best)) if best else "NEW", R - 5, y + 3, 7, LABEL if on else GRAY1, 0.15)
         csmooth(cv, "KEYS ARE FREE", 61, 7, LABEL2, 0.15)
-        footer(cv, "F9 GAME  F10 LEVEL  F11 NEW" if s["cells"] != [] and s["left"] else "F10 LEVEL  F11 NEW")
+        footer(cv, "F9 GAME  F10 LEVEL  F11 NEW" if s["cells"] != s["solution"] else "F10 LEVEL  F11 NEW")
         return cv
     draw_grid(cv, s)
     draw_smooth(cv, SHORT[s["level"]], PX, 2, 7, ACC, 0.17)
