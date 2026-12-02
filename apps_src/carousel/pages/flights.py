@@ -32,6 +32,19 @@ CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAG
           ("AUCKLAND", -36.85, 174.76)]
 LOCS = ["AUTO"] + [c[0] for c in CITIES]
 POINTS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+# long names of countries of registration as OpenSky writes them, shortened to fit a line
+LANDS = {"KINGDOM OF THE NETHERLANDS": "NETHERLANDS", "UNITED ARAB EMIRATES": "UAE", "RUSSIAN FEDERATION": "RUSSIA",
+         "REPUBLIC OF KOREA": "SOUTH KOREA", "REPUBLIC OF MOLDOVA": "MOLDOVA", "ISLAMIC REPUBLIC OF IRAN": "IRAN",
+         "SYRIAN ARAB REPUBLIC": "SYRIA", "LIBYAN ARAB JAMAHIRIYA": "LIBYA", "DEMOCRATIC REPUBLIC OF THE CONGO": "DR CONGO",
+         "LAO PEOPLE'S DEMOCRATIC REPUBLIC": "LAOS", "UNITED REPUBLIC OF TANZANIA": "TANZANIA", "VIET NAM": "VIETNAM",
+         "BRUNEI DARUSSALAM": "BRUNEI", "DEMOCRATIC PEOPLE'S REPUBLIC OF KOREA": "NORTH KOREA",
+         "THE FORMER YUGOSLAV REPUBLIC OF MACEDONIA": "N. MACEDONIA", "BOSNIA AND HERZEGOVINA": "BOSNIA",
+         "SAINT VINCENT AND THE GRENADINES": "ST VINCENT", "TRINIDAD AND TOBAGO": "TRINIDAD"}
+
+def land(s):
+    """A country of registration, upper case and short enough for its row."""
+    s = ascii_name(s, "")
+    return LANDS.get(s, s)
 
 class RateLimited(Exception):
     """OpenSky answered 429: today's anonymous allowance is used up."""
@@ -95,7 +108,7 @@ def parse(j, lat, lon, keep=KEEP):
         dist, brg = away(lat, lon, plat, plon)
         call = ascii_name(st[1], "")
         planes.append(dict(id=st[0].strip().lower(), call=call.replace(" ", "") or st[0].strip().upper()[:8],
-                           country=ascii_name(st[2], ""), alt=alt, spd=get(9), vr=get(11),
+                           country=land(st[2]), alt=alt, spd=get(9), vr=get(11),
                            track=None if track is None else track % 360, dist=dist, brg=brg))
     planes.sort(key=lambda p: (p["dist"], p["id"]))
     return dict(count=len(planes), planes=planes[:keep])
@@ -244,17 +257,20 @@ def render(s):
         csmooth(cv, "CLEAR SKY", 24, 12, LABEL, 0.16)
         csmooth(cv, "NO AIRCRAFT NEAR", 44, 7, LABEL2)
         csmooth(cv, clip(s["name"], R - L, 8, 0.16), 55, 8, ACCENT, 0.16)
-        footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] else "", GRAY1 if s["hint"] else SYS_ORANGE)
+        footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] else "OPENSKY NETWORK",
+               GRAY1 if s["hint"] else SYS_ORANGE if s["err"] else GRAY2)
         return cv
     size = fit_size(s["call"], R - L - 26, (16, 14, 12, 10), 0.17)
     draw_smooth(cv, clip(s["call"], R - L - 26, size, 0.17), L, 13 + (16 - size) // 2, size, LABEL, 0.17)
-    dial(cv, R - 10.5, 21.5, 9.5, s["track"])
-    rows = (("ALT", s["alt"]), ("SPEED", s["spd"]), ("AWAY", s["dist"]), ("FROM", s["country"] or "--"))
+    dial(cv, R - 9.5, 22.5, 8.5, s["track"])
+    rows = (("ALT", s["alt"]), ("SPEED", s["spd"]), ("AWAY", s["dist"]), ("REG", s["country"] or "--"))
     for k, (cap, val) in enumerate(rows):
         y = 34 + k * 10
         draw_smooth(cv, cap, L, y + 1, 7, LABEL2, 0.15)
-        val = clip(val, R - L - 34, 8, 0.16)
-        rsmooth(cv, val, R, y, 8, LABEL, 0.16)
+        room = R - L - smooth_width(cap, 7) - 5
+        size = fit_size(val, room, (8, 7), 0.16)
+        val = clip(val, room, size, 0.16)
+        rsmooth(cv, val, R, y + 8 - size, size, LABEL, 0.16)
         if k == 0 and s["climb"]:                            # climbing or descending: a small triangle before the altitude
             rsmooth(cv, chr(0x25B2) if s["climb"] > 0 else chr(0x25BC), R - smooth_width(val, 8, 0.16) - 3, y, 8, ACCENT, 0.16)
     footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] and not s["old"] else over,
@@ -349,6 +365,9 @@ def sim():
           [4321, POLL_S, 6 * 3600, 900, 900, 900])
     check("names", (ascii_name("São Paulo"), ascii_name("台北", "TW"), ascii_name(None), ascii_name(" baw117  ", "")),
           ("SAO PAULO", "TW", "LOCAL", "BAW117"))
+    check("countries", (land("Kingdom of the Netherlands"), land("Türkiye"), land(None), land(7), d["planes"][2]["country"],
+                        all(clip(v, R - L - 23, 7, 0.16) == v for v in LANDS.values())),
+          ("NETHERLANDS", "TURKIYE", "", "", "NETHERLANDS", True))
     check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
     # the screen
     a, c = _app()
@@ -369,10 +388,10 @@ def sim():
     turned = dict(data, planes=data["planes"][::-1])
     check("the same aircraft stays chosen when the list changes", a.view(turned, 1000.0, "")["i"], 4)
     check("it has flown away: the nearest again", a.view(gone, 1000.0, "")["i"], 1)
+    a.view(data, 1000.0, "")
     for _ in range(5):
         a.on_key("F9")
     check("F9 goes round", a.view(data, 1000.0, "")["i"], 1)
-    q = a.view(data, 1000.0, "")
     a.on_key("F9"); a.on_key("F9"); a.on_key("F9")
     q = a.view(data, 1000.0, "")
     check("missing values show as --", (q["call"], q["alt"], q["spd"], q["track"], q["climb"]),

@@ -1,4 +1,4 @@
-"""ROG AZOTH II rain radar-in-words -- will it rain in the next two hours?
+"""ROG AZOTH II rain -- will it rain in the next two hours?
 
 A headline such as RAIN IN 25 MIN, RAIN STOPS IN 40 MIN or NO RAIN 2H, and under it the next two hours of
 precipitation as eight 15-minute bars. Inside the carousel the page comes to the front for a minute when rain is
