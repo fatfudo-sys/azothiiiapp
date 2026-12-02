@@ -78,7 +78,8 @@ def render(s):
         icon(cv, i, x + 18, 36, BLACK if lit else LABEL)
         csmooth(cv, name, 63, 7, LABEL if lit else LABEL2, 0.16, x + 18)
     if s["note"] < 0:
-        footer(cv, "PREV   PLAY   NEXT", GRAY2)
+        for i, name in enumerate(("PREV", "PLAY", "NEXT")):
+            csmooth(cv, name, 77, 7, GRAY2, 0.15, X0 + 19 + i * 40)
     elif s["ok"]:
         footer(cv, NOTES[s["note"]], LABEL2)
     else:

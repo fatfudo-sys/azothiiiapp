@@ -1,0 +1,12 @@
+{
+  "id": "mines",
+  "name": {"zh": "踩地雷", "en": "Mines"},
+  "category": "games",
+  "tagline": {"zh": "鍵盤螢幕上的 12x7 踩地雷，第一下一定安全", "en": "Minesweeper on a 12x7 field; the first click is always safe"},
+  "intro": {"zh": "用方向鍵移動游標，Enter 翻開格子，F10 插旗。第一個翻開的格子和它周圍一定沒有地雷，空白區域會自動展開；在已翻開的數字上按 Enter，若周圍旗子數量正確，會一次翻開其餘鄰格。上方顯示剩餘地雷數和計時，三種難度各自記錄最佳時間。", "en": "Move the cursor with the arrow keys, press Enter to open a cell and F10 to plant a flag. The first cell you open and its neighbours never hold a mine, and empty areas open by themselves; Enter on an opened number whose flags are all set opens the rest of its neighbours. Mines left and the clock are on top, and the best time of each of the three difficulties is saved."},
+  "keys": [["方向鍵", "移動游標（遊戲進行中才攔截）"], ["Enter", "翻開格子；遊戲結束後開新局"], ["F9", "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"], ["F10", "插旗／拔旗"], ["F11", "切換難度（簡單／普通／困難）並開新局"], ["F12", "離開"]],
+  "notes": {"zh": "遊戲進行中會攔截方向鍵和 Enter，其他程式收不到；按 F9 暫停即可正常打字，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每秒更新兩次，所以計時以秒為單位。", "en": "While a game is active the arrow keys and Enter are swallowed and do not reach other programs; press F9 to pause and type normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about twice a second, so the clock counts whole seconds."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_playing.png", "2_cleared.png", "3_boom.png"]}
+}

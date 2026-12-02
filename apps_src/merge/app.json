@@ -1,0 +1,12 @@
+{
+  "id": "merge",
+  "name": {"zh": "數字合併 2048", "en": "Merge"},
+  "category": "games",
+  "tagline": {"zh": "滑動方塊、合併相同數字，挑戰 2048", "en": "Slide the tiles, join equal numbers, reach 2048"},
+  "intro": {"zh": "4x4 的數字方塊盤面。按方向鍵讓所有方塊往那個方向滑動，兩個相同數字碰在一起會合併成兩者之和（每個方塊一次移動只合併一次），然後出現新的 2 或 4。湊出 2048 就贏了，也可以繼續玩下去。F10 可以退回上一步（一次）。盤面、分數和最高分都會存檔，下次打開接著玩。", "en": "A 4x4 board of numbered tiles. An arrow key slides every tile that way; two equal tiles that meet become one with their sum (each tile joins only once per move), and a new 2 or 4 appears. Reach 2048 to win, then keep going if you like. F10 takes back the last move, once. The board, score and best score are saved, so you can pick up where you left off."},
+  "keys": [["方向鍵", "滑動方塊（遊戲進行中才攔截）"], ["F9", "暫停／繼續：暫停時方向鍵還給其他程式"], ["F10", "退回上一步（一次）"], ["F11", "開新局（連按兩次確認）"], ["F12", "離開"]],
+  "notes": {"zh": "遊戲進行中會攔截方向鍵，其他程式收不到；按 F9 暫停即可正常使用方向鍵，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。Enter 和字母鍵完全不攔截。", "en": "While a game is active the arrow keys are swallowed and do not reach other programs; press F9 to pause and use them normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. Enter and the letter keys are never swallowed."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_playing.png", "2_2048.png", "3_no_moves.png"]}
+}

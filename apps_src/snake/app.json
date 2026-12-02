@@ -1,0 +1,12 @@
+{
+  "id": "snake",
+  "name": {"zh": "貪食蛇", "en": "Snake"},
+  "category": "games",
+  "tagline": {"zh": "一步一步慢慢走的貪食蛇，四種速度", "en": "The classic snake, one calm step at a time"},
+  "intro": {"zh": "蛇每一步前進一格（最快約螢幕每更新一次走一步），用方向鍵轉彎。吃到紅點會變長並得分，撞到自己（或在「牆壁」模式撞到邊框）就結束；「穿越」模式會從另一邊出來。共四種速度，速度越快每顆分數越高，兩種模式各自記錄最高分。", "en": "The snake moves one cell per step (at the top speed about one step per screen refresh); turn it with the arrow keys. Eat the red dots to grow and score; running into yourself, or into the border in WALLS mode, ends the game, while in WRAP mode the snake comes out on the other side. Four speeds, faster ones score more per dot, and the high score of each mode is saved."},
+  "keys": [["方向鍵", "轉彎（蛇在移動時才攔截）"], ["F9", "開始／暫停；結束後再玩一局"], ["F10", "切換速度 1–4"], ["F11", "切換牆壁／穿越模式（重新開始）"], ["F12", "離開"]],
+  "notes": {"zh": "只有蛇在移動時才攔截方向鍵；暫停、準備中或遊戲結束時方向鍵會照常送到其他程式。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每 0.55 秒更新一次，所以設計成一步一步走，不需要反應神經。", "en": "The arrow keys are swallowed only while the snake is moving; when paused, ready or over they reach other programs as usual. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about every 0.55 s, so the snake moves in calm steps rather than needing quick reflexes."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_playing.png", "2_paused_wrap.png", "3_game_over.png"]}
+}
