@@ -332,12 +332,12 @@ class App:
 
 # 8x8 piece shapes; each gets a one-pixel outline in the opposite colour so it reads on both square colours
 SHAPES = {
-    "P": ("........", "...##...", "..####..", "...##...", "..####..", "..####..", ".######.", "........"),
-    "N": ("...#....", "..####..", ".######.", ".##.###.", "....###.", "...####.", "..#####.", ".######."),
-    "B": ("...##...", "..##.#..", "..#.##..", "..####..", "...##...", "..####..", ".######.", "........"),
-    "R": (".#.##.#.", ".######.", "..####..", "..####..", "..####..", "..####..", ".######.", "........"),
-    "Q": ("#..##..#", ".#.##.#.", ".######.", "..####..", "..####..", "..####..", ".######.", "........"),
-    "K": ("...##...", "..####..", "...##...", ".######.", ".######.", "..####..", ".######.", "........"),
+    "P": ("........", "...##...", "..####..", "..####..", "...##...", "..####..", ".######.", "........"),
+    "N": ("..##....", ".#####..", "#######.", "##.####.", "...####.", "..#####.", ".######.", ".######."),
+    "B": ("...##...", "..####..", ".###.##.", ".##.###.", "..####..", "...##...", ".######.", ".######."),
+    "R": ("##.##.##", "########", ".######.", "..####..", "..####..", ".######.", "########", "........"),
+    "Q": ("#..##..#", "##.##.##", "########", ".######.", "..####..", ".######.", "########", "........"),
+    "K": ("...##...", ".######.", "...##...", ".######.", "########", ".######.", "..####..", "########"),
 }
 _OUT = {}
 def outline(k):
@@ -348,7 +348,7 @@ def outline(k):
 
 ACC = SYS_TEAL
 SQ, BX, BY = 10, X0, 3
-PX = 103
+PX = 102
 LIGHT, DARK = (112, 112, 118), (58, 58, 62)
 
 def square_xy(i, flip):
@@ -383,35 +383,35 @@ def render(s):
         if i == s["cur"]:
             cv.rframe(x, y, SQ, SQ, 2, ACC, 1.5)
     draw_smooth(cv, "#%d" % (s["k"] + 1), PX, 2, 8, ACC, 0.17)
-    draw_smooth(cv, "MATE", PX, 14, 8, LABEL, 0.16)
-    draw_smooth(cv, "IN %d" % s["n"], PX, 25, 8, LABEL, 0.16)
+    draw_smooth(cv, "MATE", PX, 13, 8, LABEL, 0.16)
+    draw_smooth(cv, "IN %d" % s["n"], PX, 23, 8, LABEL, 0.16)
     white = s["white"]
-    cv.dot(PX + 3, 42.5, 3, LABEL if white else (16, 16, 18))
+    cv.dot(PX + 2.5, 39.5, 2.5, LABEL if white else (16, 16, 18))
     if not white:
-        cv.ring(PX + 3, 42.5, 3, 1, LABEL2)
-    draw_smooth(cv, "WHITE" if white else "BLACK", PX + 9, 39, 7, LABEL2, 0.15)
+        cv.ring(PX + 2.5, 39.5, 2.5, 1, LABEL2)
+    draw_smooth(cv, "WHITE" if white else "BLACK", PX + 7, 36, 7, LABEL2, 0.15)
     if s["paused"]:
-        draw_smooth(cv, "PAUSED", PX, 53, 7, ACC, 0.17)
+        draw_smooth(cv, "PAUSED", PX, 49, 7, ACC, 0.17)
         draw_smooth(cv, "F9", PX, 67, 7, LABEL, 0.17)
         draw_smooth(cv, "PLAY", PX, 76, 7, GRAY1, 0.15)
         return cv
     if s["msg"]:
         good = s["msg"] in ("MATE!", "GOOD")
         color = SYS_GREEN if good else SYS_ORANGE if s["msg"] in ("SHOWN", "ILLEGAL") else SYS_RED
-        draw_smooth(cv, s["msg"], PX, 53, fit_size(s["msg"], X1 - PX + 1, (8, 7), 0.17), color, 0.17)
+        draw_smooth(cv, s["msg"], PX, 49, fit_size(s["msg"], X1 - PX + 1, (8, 7), 0.17), color, 0.17)
     elif s["hint"] >= 0:
         key, word = (("ENTER", "MOVE"), ("F11", "SHOW"), ("F9", "PAUSE"))[s["hint"]]
-        draw_smooth(cv, key, PX, 53, 7, LABEL, 0.17)
-        draw_smooth(cv, word, PX, 62, 7, GRAY1, 0.15)
+        draw_smooth(cv, key, PX, 49, 7, LABEL, 0.17)
+        draw_smooth(cv, word, PX, 58, 7, GRAY1, 0.15)
     else:
-        draw_smooth(cv, "SOLVED", PX, 53, 7, LABEL2, 0.15)
-        draw_smooth(cv, "%d/%d" % (s["solved"], len(PUZZLES)), PX, 62, 7, LABEL, 0.16)
+        draw_smooth(cv, "SOLVED", PX, 49, 7, LABEL2, 0.15)
+        draw_smooth(cv, "%d/%d" % (s["solved"], len(PUZZLES)), PX, 58, 7, LABEL, 0.16)
     if s["done"]:
         draw_smooth(cv, "F10", PX, 67, 7, LABEL, 0.17)
         draw_smooth(cv, "NEXT", PX, 76, 7, GRAY1, 0.15)
     else:
-        draw_smooth(cv, "STREAK", PX, 69, 7, LABEL2, 0.15)
-        draw_smooth(cv, str(s["streak"]), PX, 78, 7, LABEL, 0.16)
+        draw_smooth(cv, "STREAK", PX, 67, 7, LABEL2, 0.15)
+        draw_smooth(cv, str(s["streak"]), PX, 76, 7, LABEL, 0.16)
     return cv
 
 def previews():
@@ -479,7 +479,7 @@ def sim():
     a.cur = sq_index("a2"); a.on_key("ENTER")
     a.cur = sq_index("b3"); a.on_key("ENTER")
     check("an illegal move is refused", (a.msg, a.sel), ("ILLEGAL", sq_index("a2")))
-    a.on_key("ENTER")
+    a.cur = sq_index("a2"); a.on_key("ENTER")
     check("Enter on the selected piece drops it", a.sel, -1)
     a.on_key("F9"); a.on_key("ENTER")
     check("pause frees the keys and ignores Enter", (typing_paused.is_set(), a.sel), (True, -1))

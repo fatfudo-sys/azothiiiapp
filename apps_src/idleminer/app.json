@@ -1,0 +1,12 @@
+{
+  "id": "idleminer",
+  "name": {"zh": "放置礦工", "en": "Idle Miner"},
+  "category": "games",
+  "tagline": {"zh": "挖礦、買鑽機，關掉後礦坑也會繼續工作", "en": "Dig ore, buy drills, and let the mine work while you are away"},
+  "intro": {"zh": "輕鬆的放置型小遊戲：按 F10 揮動十字鎬挖礦，用礦石購買更好的十字鎬，以及會自己挖礦的鑽機、礦車、礦工、挖土機、機器人和深井。大大的礦石數字用 K、M、B 簡寫，右上角顯示每秒產量，旁邊有個小礦坑動畫。關掉程式後礦坑仍會繼續運作，下次打開時依存檔時間補上收益（最多 8 小時）。", "en": "A gentle idle game: press F10 to swing the pick, then spend the ore on better picks and on machines that dig by themselves: drills, carts, miners, diggers, robots and a deep shaft. The big ore counter uses K, M and B, the top right shows ore per second, and a tiny mine scene moves along. The mine keeps working while the app is closed: when you come back you get what it dug, for up to 8 hours."},
+  "keys": [["F9", "切換要購買的升級項目"], ["F10", "挖礦"], ["F11", "購買目前顯示的升級"], ["F12", "離開"]],
+  "notes": {"zh": "只使用 F9–F11（F12 離開），不攔截任何字母、數字或方向鍵，所以玩的時候打字完全不受影響。離線收益依上次存檔時間計算，最多 8 小時；電腦時間被調回去時不會給收益。進度約每 30 秒以及每次購買時存檔。", "en": "Only F9-F11 are used (F12 quits): no letters, digits or arrows are swallowed, so typing elsewhere is never blocked. Offline earnings are worked out from the last save time and capped at 8 hours; a clock set backwards earns nothing. Progress is saved about every 30 seconds and on every purchase."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_mining.png", "2_away.png", "3_tycoon.png"]}
+}

@@ -304,7 +304,7 @@ def panel_pair(cv, title, value, y, color=LABEL, tcolor=LABEL2):
 def render(s):
     cv = Canvas()
     if s["mode"] == "menu":
-        header(cv, "SUDOKU", ACC, "PAUSED")
+        header(cv, "SUDOKU", ACC, "KEYS FREE")
         for k, name in enumerate(LEVELS):
             y = 14 + k * 15
             on = k == s["pick"]
@@ -314,8 +314,9 @@ def render(s):
             draw_smooth(cv, name, L + 5, y + 3, 7, ACC if on else LABEL2, 0.17 if on else 0.15)
             best = s["best"][k]
             rsmooth(cv, ("BEST " + clock(best)) if best else "NEW", R - 5, y + 3, 7, LABEL if on else GRAY1, 0.15)
-        csmooth(cv, "KEYS ARE FREE", 61, 7, LABEL2, 0.15)
-        footer(cv, "F9 GAME  F10 LEVEL  F11 NEW" if s["cells"] != s["solution"] else "F10 LEVEL  F11 NEW")
+        if s["cells"] != s["solution"]:
+            csmooth(cv, "F9 BACK TO THE GAME", 62, 7, LABEL2, 0.15)
+        footer(cv, "F10 LEVEL  F11 NEW")
         return cv
     draw_grid(cv, s)
     draw_smooth(cv, SHORT[s["level"]], PX, 2, 7, ACC, 0.17)

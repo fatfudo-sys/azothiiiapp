@@ -657,7 +657,7 @@ def render(s):
     if s["mode"] == "menu":
         if s["solved"]:
             draw_smooth(cv, "SOLVED", PX, 2, 7, SYS_GREEN, 0.17)
-            pair(cv, "NEW BEST" if s["new_best"] else "MOVES", str(s["moves"]), 13,
+            pair(cv, "BEST!" if s["new_best"] else "MOVES", str(s["moves"]), 13,
                  SYS_YELLOW if s["new_best"] else LABEL)
             pair(cv, "NEXT", "%d/%d" % (s["nxt"] + 1, N), 36)
         else:
@@ -668,7 +668,7 @@ def render(s):
         draw_smooth(cv, "F10 F11", PX, 69, 7, GRAY1, 0.15)
         draw_smooth(cv, "LEVEL", PX, 78, 7, GRAY1, 0.15)
         return cv
-    draw_smooth(cv, "LEVEL %d" % (s["k"] + 1), PX, 2, 7, ACC, 0.17)
+    draw_smooth(cv, "LV %d" % (s["k"] + 1), PX, 2, 7, ACC, 0.17)
     pair(cv, "MOVES", str(s["moves"]), 15)
     pair(cv, "BEST", best, 38)
     if s["hint"] >= 0:
