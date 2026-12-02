@@ -3,10 +3,28 @@
   "name": {"zh": "Omni 養成遊戲", "en": "Omni Raising Game"},
   "category": "games",
   "tagline": {"zh": "打字養成超強電競選手，10 場品牌對戰、10 種結局", "en": "Raise Omni into a super gamer"},
-  "intro": {"zh": "用 360 天把 Omni 養成電競高手（FPS、LoL，或挑戰打敗 Faker）。你打的每個字都會給 Omni 行動力、金錢和體力，夠了他會自己決定訓練、打工、休息或社交。打出有情緒的單字（LOVE、HATE、MONEY、PIZZA、GG…）Omni 會換表情，目前有 120 多種。途中有考試、劇情、隨機事件，以及與 RAZER、LOGITECH、STEELSERIES…直到 FAKER 的 10 場對戰（每回合猛按鍵加戰力），最後依數值與關鍵事件進入 10 種結局之一。遊戲時間只在 Omni 行動時才前進，沒有現實時間限制。"},
-  "keys": [["1 / 2 / 3", "新遊戲：FPS / LoL / 打敗 Faker"], ["C", "繼續存檔"], ["F1–F4", "指定訓練 / 打工 / 休息 / 社交"], ["Enter", "立刻決定"], ["Space", "戳 Omni"], ["Backspace", "摸摸頭"], ["F12", "暫停（可去別的視窗打字）"], ["Esc", "離開"]],
-  "notes": {"zh": "執行時字母與數字會被攔截，按 F12 暫停才能在別處打字。進度會存檔。"},
-  "version": "1.0.0",
+  "intro": {
+    "zh": "用 360 天把 Omni 養成電競高手（FPS、LoL，或挑戰打敗 Faker）。你在任何程式裡打的每個字都會給 Omni 行動力、金錢和體力（只計數，不會擋住你打字），夠了他會自己決定訓練、打工、休息或社交，也可以按 INS＋1–4 直接指定。打出有情緒的單字（LOVE、HATE、MONEY、PIZZA、GG…）Omni 會換表情，目前有 120 多種；想專心跟他說話可按 INS＋Enter 進入對話模式。途中有考試、劇情、隨機事件，以及與 RAZER、LOGITECH、STEELSERIES…直到 FAKER 的 10 場對戰（每回合 6 秒內打越多字戰力越高），最後依數值與關鍵事件進入 10 種結局之一。遊戲時間只在 Omni 行動時才前進，沒有現實時間限制。",
+    "en": "Raise Omni into an esports star in 360 days (FPS, LoL, or beat Faker). Every key you type in any program gives Omni action points, money and stamina (only counted, typing is never blocked); with enough he decides to train, work, rest or socialise, or you pick with INS+1-4. Words with feelings (LOVE, HATE, MONEY, PIZZA, GG...) change his face, 120+ of them; INS+Enter opens a talk mode to type to him directly. Exams, story days, random events and 10 matches against gaming brands up to FAKER (type fast during each 6-second round), then one of 10 endings. Game time only moves when Omni acts."
+  },
+  "keys": [
+    ["INS", "主要動作：標題畫面開始／繼續，遊戲中立刻決定，結局畫面回到標題"],
+    ["INS＋1 / 2 / 3 / 4", "遊戲中指定訓練／打工／休息／社交；標題畫面新遊戲 FPS／LoL／打敗 Faker"],
+    ["INS＋← / →", "遊戲中切換畫面（Omni／數值／下一場）；標題畫面選擇"],
+    ["INS＋Enter", "對話模式：字母、數字、空白、Backspace 只給 Omni，Enter 或 Esc 結束"],
+    ["INS＋Space", "戳 Omni（隨機表情）"],
+    ["INS＋Backspace", "摸摸頭（壓力 -2）"],
+    ["INS＋P", "暫停／繼續（Omni 不看你打字）"],
+    ["INS＋Esc", "離開"],
+    ["F9", "備用：同 INS"],
+    ["F10 / F11", "備用：同 INS＋← / →"],
+    ["F12", "備用：離開"]
+  ],
+  "notes": {
+    "zh": "平常不攔截任何字母、數字或 F1–F4：Omni 只會「看」你在其他程式打的字來計數與辨認單字，打的內容不會顯示也不會存檔。只有按住 INS 時才攔截組合鍵，以及在對話模式中攔截字母、數字、空白、Backspace、Enter、Esc（一分鐘沒按鍵會自動結束）。對戰每回合 6 秒是真實時間。進度存在 azoth_omni_save.json，與 1.x 版相同，可直接接續舊存檔。F9–F12 仍可使用。",
+    "en": "Letters, digits and F1-F4 are no longer taken: Omni only watches what you type in other programs to count keys and spot words; the text is never shown or saved. Keys are taken only while INS is held, and in talk mode (letters, digits, Space, Backspace, Enter, Esc; it ends by itself after a minute without a key). Match rounds last 6 real seconds. Progress is kept in azoth_omni_save.json, the same file as version 1.x, so old saves continue. F9-F12 still work."
+  },
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["2_play.png", "6_match.png", "ending_QUEEN.png"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_play.png", "2_match.png", "3_ending.png"]}
 }
