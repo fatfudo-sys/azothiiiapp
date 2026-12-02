@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "updated": "2026-12-02T05:05:42Z",
+ "updated": "2026-12-02T05:41:00Z",
  "launcher": {
-  "version": "1.1.1",
-  "file": "launcher/1.1.1/azoth_launcher.py",
-  "sha256": "9cbf741fa6210d37d4631fadbd47e42e29335b3fb36283ac7eb7d09078a0ab44",
-  "size": 23261
+  "version": "1.2.0",
+  "file": "launcher/1.2.0/azoth_launcher.py",
+  "sha256": "240fbf3a99e51019ae89d194876251a0fa9c0a1a4b6801810d16321d8ea49544",
+  "size": 24997
  },
  "apps": [
   {
@@ -54,6 +54,165 @@
     "apps/calendar/1.0.1/shot1.png",
     "apps/calendar/1.0.1/shot2.png",
     "apps/calendar/1.0.1/shot3.png"
+   ]
+  },
+  {
+   "id": "carousel",
+   "name": {
+    "zh": "輪播看板",
+    "en": "Carousel"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "把多個小工具合成一個程式，依你訂的規則輪流顯示",
+    "en": "Many small pages in one app, shown in turn by your rules"
+   },
+   "intro": {
+    "zh": "時鐘、月曆、天氣、行情、電腦狀態等頁面在鍵盤螢幕上輪流顯示，不必一個個切換程式。要顯示哪些頁面、順序、每頁停留幾秒，以及換頁規則，都在這個介紹頁下方的「輪播設定」調整，儲存後一秒內套用。規則由強到弱：你釘住的頁面；需要注意的頁面（例如計時器時間到）會自動插播；鍵盤閒置時停在指定頁面；不同時段播不同的一組頁面；最後才是一般的定時輪播。某個頁面出錯會被跳過，其他頁面照常運作。",
+    "en": "Clock, calendar, weather, markets, PC status and other pages take turns on the keyboard screen, so you do not have to switch apps. Which pages, their order, how long each stays and the switching rules are set under \"Carousel settings\" below this description and apply within a second. Rules, strongest first: a page you pinned; a page that needs attention (a timer that ended) comes to the front; a chosen page while the keyboard is idle; a different set of pages per time of day; then the normal timed rotation. A page that fails is skipped and the others keep running."
+   },
+   "keys": [
+    [
+     "F6",
+     "釘住目前頁面／恢復輪播"
+    ],
+    [
+     "F7",
+     "上一頁"
+    ],
+    [
+     "F8",
+     "下一頁"
+    ],
+    [
+     "F9–F11",
+     "交給目前顯示的頁面（各頁功能不同）"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 F6–F12，其他按鍵照常運作。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
+    "en": "Only F6-F12 are swallowed. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/carousel/1.0.0/app.py",
+   "sha256": "1cdd19b850b7de657b1f3a4b3da3e6845e3727957ee48297894c51a2bd6229a2",
+   "size": 147788,
+   "shots": [
+    "apps/carousel/1.0.0/shot1.png",
+    "apps/carousel/1.0.0/shot2.png",
+    "apps/carousel/1.0.0/shot3.png"
+   ],
+   "pages": [
+    {
+     "id": "clock",
+     "name": {
+      "zh": "世界時鐘",
+      "en": "World Clock"
+     },
+     "group": "time",
+     "default": true,
+     "shot": "apps/carousel/1.0.0/page_clock.png"
+    },
+    {
+     "id": "calendar",
+     "name": {
+      "zh": "月曆",
+      "en": "Calendar"
+     },
+     "group": "time",
+     "default": true,
+     "shot": "apps/carousel/1.0.0/page_calendar.png"
+    },
+    {
+     "id": "weathernow",
+     "name": {
+      "zh": "即時天氣",
+      "en": "Weather Now"
+     },
+     "group": "weather",
+     "default": true,
+     "shot": "apps/carousel/1.0.0/page_weathernow.png"
+    },
+    {
+     "id": "sysmon",
+     "name": {
+      "zh": "電腦狀態",
+      "en": "PC Monitor"
+     },
+     "group": "system",
+     "default": true,
+     "alert": {
+      "zh": "CPU 持續滿載十秒",
+      "en": "CPU at 90 % or more for ten seconds",
+      "on": false
+     },
+     "shot": "apps/carousel/1.0.0/page_sysmon.png"
+    },
+    {
+     "id": "timer",
+     "name": {
+      "zh": "碼錶計時器",
+      "en": "Timer"
+     },
+     "group": "time",
+     "default": false,
+     "alert": {
+      "zh": "計時器時間到",
+      "en": "The timer ends",
+      "on": true
+     },
+     "shot": "apps/carousel/1.0.0/page_timer.png"
+    },
+    {
+     "id": "countdown",
+     "name": {
+      "zh": "倒數日",
+      "en": "Countdown"
+     },
+     "group": "time",
+     "default": false,
+     "alert": {
+      "zh": "倒數日到期",
+      "en": "A countdown reaches zero",
+      "on": true
+     },
+     "shot": "apps/carousel/1.0.0/page_countdown.png"
+    },
+    {
+     "id": "crypto",
+     "name": {
+      "zh": "加密貨幣行情",
+      "en": "Crypto Ticker"
+     },
+     "group": "finance",
+     "default": false,
+     "shot": "apps/carousel/1.0.0/page_crypto.png"
+    },
+    {
+     "id": "market",
+     "name": {
+      "zh": "全球股市看盤",
+      "en": "Market Watch"
+     },
+     "group": "finance",
+     "default": false,
+     "shot": "apps/carousel/1.0.0/page_market.png"
+    },
+    {
+     "id": "fx",
+     "name": {
+      "zh": "匯率看板",
+      "en": "FX Rates"
+     },
+     "group": "finance",
+     "default": false,
+     "shot": "apps/carousel/1.0.0/page_fx.png"
+    }
    ]
   },
   {
@@ -229,15 +388,15 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。20 秒沒有按鍵會自動離開設定。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. Setting ends by itself after 20 seconds without a key. The beep comes from the PC's speakers."
    },
-   "version": "1.0.1",
+   "version": "1.0.2",
    "network": false,
-   "file": "apps/countdown/1.0.1/app.py",
-   "sha256": "14331a2662e09581d57416cc1b88f4af6b401d6bc1d91dd660989720d6ef76e2",
-   "size": 26488,
+   "file": "apps/countdown/1.0.2/app.py",
+   "sha256": "a773a873d30ace93381f8c1475c33ccb54d514c70858ed92b153033882ccbf5a",
+   "size": 26670,
    "shots": [
-    "apps/countdown/1.0.1/shot1.png",
-    "apps/countdown/1.0.1/shot2.png",
-    "apps/countdown/1.0.1/shot3.png"
+    "apps/countdown/1.0.2/shot1.png",
+    "apps/countdown/1.0.2/shot2.png",
+    "apps/countdown/1.0.2/shot3.png"
    ]
   },
   {
@@ -703,15 +862,15 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。沒有溫度和風扇轉速：Windows 在不另外安裝驅動的情況下不提供這些數值。CPU 百分比在某些處理器上會比工作管理員略低。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. No temperatures or fan speeds: Windows does not offer those without extra drivers. On some processors the CPU percentage reads slightly lower than Task Manager."
    },
-   "version": "1.0.1",
+   "version": "1.0.2",
    "network": false,
-   "file": "apps/sysmon/1.0.1/app.py",
-   "sha256": "0b672d35e3e0b2a7441686e2c440ba1a0fa69d6c90bee0967f4a6a8e1047fbd3",
-   "size": 28806,
+   "file": "apps/sysmon/1.0.2/app.py",
+   "sha256": "932af747fb4799e2871520a597495b277054643ba88cdce9b110d5aaf994da15",
+   "size": 28994,
    "shots": [
-    "apps/sysmon/1.0.1/shot1.png",
-    "apps/sysmon/1.0.1/shot2.png",
-    "apps/sysmon/1.0.1/shot3.png"
+    "apps/sysmon/1.0.2/shot1.png",
+    "apps/sysmon/1.0.2/shot2.png",
+    "apps/sysmon/1.0.2/shot3.png"
    ]
   },
   {
@@ -751,15 +910,15 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. The beep comes from the PC's speakers."
    },
-   "version": "1.0.1",
+   "version": "1.0.2",
    "network": false,
-   "file": "apps/timer/1.0.1/app.py",
-   "sha256": "ea378ed7e5e6efa979ce0a966a8a02b23c8985f13cb11cd6ace0b1ec85cf24ee",
-   "size": 24590,
+   "file": "apps/timer/1.0.2/app.py",
+   "sha256": "1dd76bbad253c9e0ff6de111570f72b9395d1a9cd4c8356afbcb73da3101f52a",
+   "size": 24764,
    "shots": [
-    "apps/timer/1.0.1/shot1.png",
-    "apps/timer/1.0.1/shot2.png",
-    "apps/timer/1.0.1/shot3.png"
+    "apps/timer/1.0.2/shot1.png",
+    "apps/timer/1.0.2/shot2.png",
+    "apps/timer/1.0.2/shot3.png"
    ]
   },
   {

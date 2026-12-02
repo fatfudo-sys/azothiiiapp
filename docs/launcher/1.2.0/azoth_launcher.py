@@ -5,21 +5,28 @@
   python azoth_launcher.py --catalog URL       use another catalog (https, or http on 127.0.0.1 for testing)
   python azoth_launcher.py --no-self-update    never let the launcher replace itself with a newer version
 
+The store page can also save an app's settings (for example the Carousel's pages and rules): they are written as
+config.json into that app's own data folder and nowhere else.
+
 Safety: it only talks to this PC (127.0.0.1) and only accepts requests from the store page origin (CORS +
 Origin/Host checks). Apps are downloaded only from the catalog's own host over https and must match the
 sha256 in the catalog. Apps run as `python -I app.py` (isolated mode) and only one runs at a time.
 The launcher updates itself the same way (same host, same sha256 check) and restarts when no app is running;
-the version it replaced is kept next to it as azoth_launcher.py.bak.
+the version it replaced is kept next to it as azoth_launcher.py.bak and is put back if the new one does not start.
 Needs Windows + Python 3.8+ (stdlib only) and ROG MCP Service installed.
 """
-import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
+import argparse, glob, hashlib, http.client, json, os, re, shutil, subprocess, sys, threading, time
+import urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.1.0"                             # bump on every change: running launchers update themselves to it
+VERSION = "1.2.0"                             # bump on every change: running launchers update themselves to it
 PORT = 47321
 DEFAULT_CATALOG = "https://fatfudo-sys.github.io/azothiiiapp/catalog.json"
 ALLOWED_ORIGINS = {"https://fatfudo-sys.github.io"}           # plus http://localhost / http://127.0.0.1 (any port)
 UPDATE_EVERY_S = 6 * 3600
+CONFIG_MAX = 65536                            # bytes of settings the store page may save for one app
+RETRY_S = 300                                 # when the catalog could not be read (no network yet at log-in, ...)
+HANDOVER_WAIT_S = 30                          # how long an updated launcher gets to start serving before it is rolled back
 IDLE_POLL_S = 15                              # how often a downloaded launcher update checks whether it may restart
 ID_RE, VER_RE = re.compile(r"^[a-z0-9_-]{1,32}$"), re.compile(r"^[0-9A-Za-z.\-]{1,24}$")
 HOME = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "AzothStore")
@@ -28,7 +35,8 @@ STATE_FILE = os.path.join(HOME, "state.json")
 SELF = os.path.abspath(__file__)
 
 lock = threading.RLock()
-state = {"installed": {}, "launches": {}}     # id -> version; id -> times it was started on this PC
+state = {"installed": {}, "launches": {}, "skip_launcher": None}   # id -> version; id -> times started on this PC;
+                                                                   # a launcher version that failed to start here
 catalog = {"apps": {}, "launcher": None, "fetched": 0.0, "error": ""}
 running = {"id": None, "proc": None, "since": 0.0, "exit": None}
 selfup = {"enabled": True, "pending": None, "error": "", "restarting": False}   # pending: version already written to SELF
@@ -58,6 +66,8 @@ def load_state():
             d = json.load(f)
         state["installed"] = {k: v for k, v in d.get("installed", {}).items() if ID_RE.match(k) and VER_RE.match(str(v))}
         state["launches"] = {k: v for k, v in d.get("launches", {}).items() if ID_RE.match(k) and type(v) is int and v > 0}
+        skip = d.get("skip_launcher")
+        state["skip_launcher"] = skip if isinstance(skip, str) and VER_RE.match(skip) else None
     except (OSError, ValueError):
         pass
 
@@ -157,6 +167,9 @@ def update_self():
             l = catalog["launcher"]
         if not selfup["enabled"] or not l or vkey(l["version"]) <= vkey(selfup["pending"] or VERSION):
             return None
+        if l["version"] == state["skip_launcher"]:                       # it was tried and rolled back: wait for the next one
+            selfup["error"] = "launcher %s did not start on this PC, staying on %s" % (l["version"], VERSION)
+            return None
         tmp = SELF + ".part"
         try:
             data = fetch_verified(l)
@@ -167,8 +180,13 @@ def update_self():
                                stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             if r.returncode != 0 or r.stdout.strip() != l["version"]:
                 raise ValueError("the new launcher failed its self-test")
-            shutil.copyfile(SELF, SELF + ".bak")                         # the version being replaced, for a manual rollback
-            os.replace(tmp, SELF)
+            shutil.copyfile(SELF, SELF + ".bak")                         # the version being replaced, for the rollback
+            for attempt in range(5):                                     # antivirus/indexers briefly lock new files
+                try:
+                    os.replace(tmp, SELF); break
+                except PermissionError:
+                    if attempt == 4: raise
+                    time.sleep(0.5 * (attempt + 1))
         except Exception as e:
             selfup["error"] = "%s: %s" % (type(e).__name__, e)
             try: os.remove(tmp)
@@ -191,14 +209,49 @@ def updater_loop():
     next_check = 0.0
     while True:
         if time.time() >= next_check:
-            next_check = time.time() + UPDATE_EVERY_S
-            if refresh_catalog():
+            ok = refresh_catalog()
+            next_check = time.time() + (UPDATE_EVERY_S if ok else RETRY_S)
+            if ok:
                 for i, v in update_installed():
                     print("updated %s -> %s (takes effect the next time it starts)" % (i, v))
                 update_self()
         if restart_if_idle():
             return
         time.sleep(IDLE_POLL_S)
+
+def served_version(port, child):
+    """The version answering on our port, once the child launcher serves (None if it exits or stays silent too long)."""
+    end = time.time() + HANDOVER_WAIT_S
+    while time.time() < end and child.poll() is None:
+        try:
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+            c.request("GET", "/status")
+            return json.loads(c.getresponse().read()).get("version")
+        except (OSError, ValueError, http.client.HTTPException):
+            time.sleep(0.5)
+    return None
+
+def handover(port):
+    """Start the updated file (SELF) in our place. If it does not come up, put the previous version back and start that."""
+    new, argv, env = selfup["pending"], [sys.executable, SELF] + sys.argv[1:], dict(os.environ, AZOTH_HANDOVER="1")
+    print("restarting as launcher", new)
+    child = subprocess.Popen(argv, env=env)
+    if served_version(port, child) != new:
+        print("launcher %s did not start: going back to %s" % (new, VERSION))
+        try:
+            child.kill(); child.wait(timeout=10)
+        except Exception:
+            pass
+        try:
+            shutil.copyfile(SELF + ".bak", SELF)
+            with lock:
+                state["skip_launcher"] = new; save_state()               # do not try this version again
+        except OSError as e:
+            print("could not restore the previous launcher:", e)
+        child = subprocess.Popen(argv, env=env)
+    if sys.stdout is not None and sys.stdout.isatty():                   # started in a console: keep it attached to the
+        try: child.wait()                                                # launcher, so Ctrl+C and the window still stop it
+        except KeyboardInterrupt: pass
 
 # ---------------------------------------------------------------- run / stop
 def kill_tree(proc):
@@ -260,11 +313,36 @@ def read_log(app_id, n=4000):
     except OSError:
         return ""
 
+def config_path(app_id):
+    return os.path.join(DATA_DIR, app_id, "config.json")
+
+def read_config(app_id):
+    """The settings saved for an app, or None."""
+    try:
+        with open(config_path(app_id), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else None
+    except (OSError, ValueError):
+        return None
+
+def write_config(app_id, config):
+    """Save an app's settings where the app looks for them. Only a JSON object of limited size is accepted."""
+    if not isinstance(config, dict):
+        raise ValueError("config must be an object")
+    data = json.dumps(config).encode("utf-8")
+    if len(data) > CONFIG_MAX:
+        raise ValueError("config too large")
+    path = config_path(app_id)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "wb") as f:
+        f.write(data)
+    os.replace(path + ".tmp", path)
+
 def status():
     poll_running()
     with lock:
         cat = catalog["apps"]
-        return {"launcher": 1, "version": VERSION, "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
+        return {"launcher": 1, "version": VERSION, "features": ["config"], "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
                 "catalog_age_s": int(time.time() - catalog["fetched"]) if catalog["fetched"] else None,
                 "catalog_error": catalog["error"], "running": running["id"] if running["proc"] else None,
                 "last_exit": running["exit"], "installed": dict(state["installed"]),
@@ -279,6 +357,10 @@ def origin_allowed(origin):
         return True
     p = urllib.parse.urlparse(origin)
     return p.scheme == "http" and p.hostname in ("localhost", "127.0.0.1")
+
+class Server(ThreadingHTTPServer):
+    # On Windows, SO_REUSEADDR lets a second launcher bind the same port without any error: two would fight for the screen.
+    allow_reuse_address = os.name != "nt"
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "AzothLauncher/1"
@@ -321,15 +403,21 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, status())
         elif self.path.startswith("/log/") and ID_RE.match(self.path[5:]):
             self._send(200, None, raw=read_log(self.path[5:]).encode("utf-8"))
+        elif self.path.startswith("/config/") and ID_RE.match(self.path[8:]):
+            self._send(200, {"ok": True, "config": read_config(self.path[8:])})
         else:
             self._send(404, {"error": "not found"})
     def do_POST(self):
         if not self._guard(): return
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
-            app_id = body.get("id", "")
-            if self.path in ("/install", "/update", "/run", "/remove") and not (isinstance(app_id, str) and ID_RE.match(app_id)):
+            limit = CONFIG_MAX + 4096 if self.path == "/config" else 4096
+            if n > limit:
+                self._send(413, {"ok": False, "error": "request too large"}); return
+            body = json.loads(self.rfile.read(n) or b"{}")
+            app_id = body.get("id", "") if isinstance(body, dict) else ""
+            if self.path in ("/install", "/update", "/run", "/remove", "/config") and \
+                    not (isinstance(app_id, str) and ID_RE.match(app_id)):
                 self._send(400, {"error": "bad id"}); return
             if self.path in ("/install", "/update"):
                 if not catalog["apps"]: refresh_catalog()
@@ -345,6 +433,8 @@ class Handler(BaseHTTPRequestHandler):
                     state["installed"].pop(app_id, None); save_state()
                 shutil.rmtree(os.path.join(APPS_DIR, app_id), ignore_errors=True)
                 self._send(200, {"ok": True})
+            elif self.path == "/config":
+                write_config(app_id, body.get("config")); self._send(200, {"ok": True})
             elif self.path == "/refresh":
                 self._send(200, {"ok": refresh_catalog(), "updated": update_installed(), "launcher": update_self()})
             else:
@@ -384,9 +474,13 @@ def main():
         os.path.exists(os.path.join(os.path.dirname(os.path.dirname(SELF)), ".git"))
     selfup["enabled"] = not (a.no_self_update or checkout)
     load_state()
-    try:
-        srv = SERVER = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
-    except OSError:
+    srv = None
+    for _ in range(30 if os.environ.pop("AZOTH_HANDOVER", None) else 1):     # after an update the old launcher is just leaving
+        try:
+            srv = SERVER = Server(("127.0.0.1", a.port), Handler); break
+        except OSError:
+            time.sleep(0.5)
+    if srv is None:
         raise SystemExit("Port %d is busy: is the launcher already running?" % a.port)
     threading.Thread(target=updater_loop, daemon=True).start()
     print("AZOTH Store launcher %s on http://127.0.0.1:%d  (catalog: %s)" % (VERSION, a.port, CATALOG_URL))
@@ -400,8 +494,7 @@ def main():
         stop_app()
         srv.server_close()
     if selfup["restarting"]:                                         # this file is now the new version: start it and leave
-        print("restarting as launcher", selfup["pending"])
-        subprocess.Popen([sys.executable, SELF] + sys.argv[1:])
+        handover(a.port)
 
 if __name__ == "__main__":
     main()

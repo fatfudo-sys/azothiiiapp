@@ -4,7 +4,10 @@ For every ID: validate app.json, assemble app.py, run `--sim`, render `--preview
 and checks must not need it), make a contact sheet of the screenshots, and run the real main loop for one frame
 against a stand-in for the ROG MCP Service.
 
-Usage:  python3 tools/appkit/check.py [--out DIR] ID [ID ...]
+A page of a host app (the carousel) is checked on its own, as if it were an app: write it as HOST/PAGE.
+It must also fit the host: start with App(persist=False), use only F9-F11, and have no `global` statement.
+
+Usage:  python3 tools/appkit/check.py [--out DIR] ID|HOST/PAGE [...]
         contact sheets are written to DIR/<id>_sheet.png (default: a temp folder, printed at the end)
 """
 import json, os, re, shutil, struct, subprocess, sys, tempfile
@@ -52,15 +55,41 @@ def stand_in(out):
         os.chmod(path, 0o755)
     return path
 
+PAGE_FIT = """
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("page", sys.argv[1]); m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+a = m.App(persist=False)
+s = a.snapshot(); m.render(s)
+assert all(0x78 <= k <= 0x7A for k in m.KEYS), "a page may only use F9, F10 and F11"
+assert len(m.previews()) == 3, "previews() must return exactly three screens"
+if hasattr(m, "attention"):
+    assert m.attention(s) in (True, False), "attention() must answer True or False"
+    for _, p in m.previews():
+        assert m.attention(p) in (True, False), "attention() must work on every snapshot"
+a.on_key("F9"); m.render(a.snapshot())
+"""
+
 def check(app_id, out):
-    d = os.path.join(asm.SRC, app_id)
-    with open(os.path.join(d, "app.json"), encoding="utf-8") as f:
-        meta = json.load(f)
-    bad = check_meta(app_id, meta)
-    if bad:
-        return "app.json: " + "; ".join(bad)
-    text = asm.assemble(app_id)
-    app = os.path.join(d, "app.py")
+    host, _, page = app_id.partition("/")
+    if page:                                                  # a page of a host app, checked as a stand-alone app
+        body = asm.page_path(host, page)
+        with open(body, encoding="utf-8") as f:
+            if re.search(r"^\s*global\s", f.read(), re.M):
+                return "a page must not use `global`: inside the host its code runs in a function"
+        text = asm.assemble(page, body_path=body)
+        app_id = page
+        app = os.path.join(out, page + "_app.py")
+        meta = None
+    else:
+        d = os.path.join(asm.SRC, app_id)
+        with open(os.path.join(d, "app.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+        bad = check_meta(app_id, meta)
+        if bad:
+            return "app.json: " + "; ".join(bad)
+        text = asm.assemble(app_id)
+        app = os.path.join(d, "app.py")
     with open(app, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     quiet = dict(os.environ, **NO_NET)
@@ -73,7 +102,15 @@ def check(app_id, out):
     r = subprocess.run([sys.executable, "-I", app, "--preview", shots], capture_output=True, text=True, timeout=180, env=quiet)
     if r.returncode != 0:
         return "--preview failed:\n" + (r.stdout + r.stderr)[-1500:]
-    files = [os.path.join(shots, s) for s in meta["preview"]["shots"]]
+    if meta:
+        files = [os.path.join(shots, s) for s in meta["preview"]["shots"]]
+    else:
+        files = sorted(os.path.join(shots, f) for f in os.listdir(shots) if f.endswith(".png"))
+        if len(files) != 3:
+            return "a page must write exactly three screenshots, found %d" % len(files)
+        r = subprocess.run([sys.executable, "-I", "-c", PAGE_FIT, app], capture_output=True, text=True, timeout=120, env=quiet)
+        if r.returncode != 0:
+            return "does not fit the host:\n" + (r.stdout + r.stderr)[-1200:]
     for p in files:
         if not os.path.exists(p) or png_size(p) != (640, 344):
             return "screenshot %s is missing or not 640x344" % os.path.basename(p)
@@ -94,7 +131,7 @@ def check(app_id, out):
         shutil.rmtree(data, ignore_errors=True)
     if r.returncode != 0 or not frames or any(not f.endswith(" ok") for f in frames):
         return "--selftest failed (frames: %s):\n%s" % (frames, (r.stdout + r.stderr)[-1500:])
-    print("ok   %-12s sim, 3 screenshots, main loop (%d lines)" % (app_id, text.count("\n")))
+    print("ok   %-12s sim, 3 screenshots, main loop%s (%d lines)" % (app_id, "" if meta else ", fits the host", text.count("\n")))
     return ""
 
 def main():

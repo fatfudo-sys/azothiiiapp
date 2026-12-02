@@ -89,9 +89,14 @@ class App:
             big, unit, line = "%02d:%02d" % (rem // 60, rem % 60), "MIN  SEC", ""
         return dict(base, big=big, unit=unit + (" AGO" if left <= 0 else ""), line=line, past=left <= 0,
                     when="%02d %s %d %02d:%02d" % (e[3], MON[e[2] - 1], e[1], e[4], e[5]),
-                    flash=-10 < left <= 0 and int(-left * 2) % 2 == 0, hint=time.monotonic() < self.hint_until)
+                    flash=-10 < left <= 0 and int(-left * 2) % 2 == 0, due=-30 < left <= 0,
+                    hint=time.monotonic() < self.hint_until)
 
 ACCENT = (255, 70, 96)
+
+def attention(s):
+    """Inside the carousel: come to the front for half a minute when the moment arrives."""
+    return bool(s.get("due"))
 
 def render(s):
     cv = Canvas()

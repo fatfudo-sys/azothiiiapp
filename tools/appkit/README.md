@@ -122,6 +122,38 @@ Rules that keep an app checkable and safe:
 - Split fetching from parsing (`parse(json) -> plain data`) so `sim()` and `previews()` can feed a sample answer.
 - Name the data source in the docstring and in `app.json` notes, with whatever credit its terms ask for.
 
+## Pages and the carousel
+
+`apps_src/carousel` is a **host**: one app that shows many pages in turn. Its `pages.json` lists them, and
+`asm.py` embeds each page's code in the carousel's `app.py` (as a function, so every page has its own namespace
+and its own settings file). The switching rules live in `apps_src/carousel/body.py` (`Rotor`); the user sets them
+on the store page, the launcher writes them to `config.json` in the app's data folder, and the carousel reloads
+that file within a second.
+
+A page is a body like any other. It lives in `apps_src/carousel/pages/<id>.py`, or it is the `body.py` of a
+published app with the same id (then the same code serves both). Glanceable things belong in the carousel as
+pages; games and anything that needs letter keys stay stand-alone apps.
+
+Extra rules for a page:
+
+- `App(persist=False)` must work (all other arguments optional), and `persist=True` is how the carousel starts it.
+- Only F9, F10 and F11. F6-F8 and F12 belong to the carousel. `REPEAT` still says which of the page's keys may repeat.
+- No `global` statement (the page's code runs inside a function). Keep changing state in objects.
+- A page that is not on screen still runs: its `snapshot()` is called about once a second. Keep it cheap.
+- Optional `def attention(s):` takes a snapshot and returns True while the page should come to the front
+  (a timer that ended, a low battery). Keep it short-lived or rare, and add an `"alert"` entry with a Chinese and
+  English description to the page in `pages.json`; `"on"` is whether that alert starts switched on.
+- A failing page is dropped and the others go on, but do not rely on it: catch what can fail.
+
+```
+python3 tools/appkit/check.py --out /some/folder carousel/<id>     # one page, checked on its own
+python3 tools/appkit/check.py --out /some/folder carousel          # the host: runs every page's sim() inside it
+```
+
+`pages.json` entry: `{"id": "...", "name": {"zh": "...", "en": "..."}, "group": "<category>", "default": false}`,
+plus `"alert": {"zh": "...", "en": "...", "on": true}` when the page defines `attention`. `default` pages are
+switched on for a new user: keep that list short. After adding pages, raise the carousel's `version`.
+
 ## app.json
 
 ```json

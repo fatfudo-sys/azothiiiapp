@@ -5,6 +5,9 @@
   python azoth_launcher.py --catalog URL       use another catalog (https, or http on 127.0.0.1 for testing)
   python azoth_launcher.py --no-self-update    never let the launcher replace itself with a newer version
 
+The store page can also save an app's settings (for example the Carousel's pages and rules): they are written as
+config.json into that app's own data folder and nowhere else.
+
 Safety: it only talks to this PC (127.0.0.1) and only accepts requests from the store page origin (CORS +
 Origin/Host checks). Apps are downloaded only from the catalog's own host over https and must match the
 sha256 in the catalog. Apps run as `python -I app.py` (isolated mode) and only one runs at a time.
@@ -16,11 +19,12 @@ import argparse, glob, hashlib, http.client, json, os, re, shutil, subprocess, s
 import urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.1.1"                             # bump on every change: running launchers update themselves to it
+VERSION = "1.2.0"                             # bump on every change: running launchers update themselves to it
 PORT = 47321
 DEFAULT_CATALOG = "https://fatfudo-sys.github.io/azothiiiapp/catalog.json"
 ALLOWED_ORIGINS = {"https://fatfudo-sys.github.io"}           # plus http://localhost / http://127.0.0.1 (any port)
 UPDATE_EVERY_S = 6 * 3600
+CONFIG_MAX = 65536                            # bytes of settings the store page may save for one app
 RETRY_S = 300                                 # when the catalog could not be read (no network yet at log-in, ...)
 HANDOVER_WAIT_S = 30                          # how long an updated launcher gets to start serving before it is rolled back
 IDLE_POLL_S = 15                              # how often a downloaded launcher update checks whether it may restart
@@ -309,11 +313,36 @@ def read_log(app_id, n=4000):
     except OSError:
         return ""
 
+def config_path(app_id):
+    return os.path.join(DATA_DIR, app_id, "config.json")
+
+def read_config(app_id):
+    """The settings saved for an app, or None."""
+    try:
+        with open(config_path(app_id), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else None
+    except (OSError, ValueError):
+        return None
+
+def write_config(app_id, config):
+    """Save an app's settings where the app looks for them. Only a JSON object of limited size is accepted."""
+    if not isinstance(config, dict):
+        raise ValueError("config must be an object")
+    data = json.dumps(config).encode("utf-8")
+    if len(data) > CONFIG_MAX:
+        raise ValueError("config too large")
+    path = config_path(app_id)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "wb") as f:
+        f.write(data)
+    os.replace(path + ".tmp", path)
+
 def status():
     poll_running()
     with lock:
         cat = catalog["apps"]
-        return {"launcher": 1, "version": VERSION, "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
+        return {"launcher": 1, "version": VERSION, "features": ["config"], "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
                 "catalog_age_s": int(time.time() - catalog["fetched"]) if catalog["fetched"] else None,
                 "catalog_error": catalog["error"], "running": running["id"] if running["proc"] else None,
                 "last_exit": running["exit"], "installed": dict(state["installed"]),
@@ -374,15 +403,21 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, status())
         elif self.path.startswith("/log/") and ID_RE.match(self.path[5:]):
             self._send(200, None, raw=read_log(self.path[5:]).encode("utf-8"))
+        elif self.path.startswith("/config/") and ID_RE.match(self.path[8:]):
+            self._send(200, {"ok": True, "config": read_config(self.path[8:])})
         else:
             self._send(404, {"error": "not found"})
     def do_POST(self):
         if not self._guard(): return
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
-            app_id = body.get("id", "")
-            if self.path in ("/install", "/update", "/run", "/remove") and not (isinstance(app_id, str) and ID_RE.match(app_id)):
+            limit = CONFIG_MAX + 4096 if self.path == "/config" else 4096
+            if n > limit:
+                self._send(413, {"ok": False, "error": "request too large"}); return
+            body = json.loads(self.rfile.read(n) or b"{}")
+            app_id = body.get("id", "") if isinstance(body, dict) else ""
+            if self.path in ("/install", "/update", "/run", "/remove", "/config") and \
+                    not (isinstance(app_id, str) and ID_RE.match(app_id)):
                 self._send(400, {"error": "bad id"}); return
             if self.path in ("/install", "/update"):
                 if not catalog["apps"]: refresh_catalog()
@@ -398,6 +433,8 @@ class Handler(BaseHTTPRequestHandler):
                     state["installed"].pop(app_id, None); save_state()
                 shutil.rmtree(os.path.join(APPS_DIR, app_id), ignore_errors=True)
                 self._send(200, {"ok": True})
+            elif self.path == "/config":
+                write_config(app_id, body.get("config")); self._send(200, {"ok": True})
             elif self.path == "/refresh":
                 self._send(200, {"ok": refresh_catalog(), "updated": update_installed(), "launcher": update_self()})
             else:

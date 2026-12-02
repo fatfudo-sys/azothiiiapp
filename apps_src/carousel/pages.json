@@ -1,0 +1,14 @@
+[
+ {"id": "clock", "name": {"zh": "世界時鐘", "en": "World Clock"}, "group": "time", "default": true},
+ {"id": "calendar", "name": {"zh": "月曆", "en": "Calendar"}, "group": "time", "default": true},
+ {"id": "weathernow", "name": {"zh": "即時天氣", "en": "Weather Now"}, "group": "weather", "default": true},
+ {"id": "sysmon", "name": {"zh": "電腦狀態", "en": "PC Monitor"}, "group": "system", "default": true,
+  "alert": {"zh": "CPU 持續滿載十秒", "en": "CPU at 90 % or more for ten seconds", "on": false}},
+ {"id": "timer", "name": {"zh": "碼錶計時器", "en": "Timer"}, "group": "time", "default": false,
+  "alert": {"zh": "計時器時間到", "en": "The timer ends", "on": true}},
+ {"id": "countdown", "name": {"zh": "倒數日", "en": "Countdown"}, "group": "time", "default": false,
+  "alert": {"zh": "倒數日到期", "en": "A countdown reaches zero", "on": true}},
+ {"id": "crypto", "name": {"zh": "加密貨幣行情", "en": "Crypto Ticker"}, "group": "finance", "default": false},
+ {"id": "market", "name": {"zh": "全球股市看盤", "en": "Market Watch"}, "group": "finance", "default": false},
+ {"id": "fx", "name": {"zh": "匯率看板", "en": "FX Rates"}, "group": "finance", "default": false}
+]

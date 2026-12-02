@@ -8,9 +8,13 @@ A body is Python: a module docstring (it becomes the app's docstring), then opti
     # uses: net                    include parts/net.py (adds urllib.request)
 then the app code: KEYS, REPEAT, class App, render(), previews(), sim().   See README.md in this folder.
 
+An app with a pages.json next to its body.py is a host of pages (the carousel). Every page listed there is another
+body -- apps_src/<host>/pages/<page>.py, or the body.py of the app of that name -- and is embedded as a function
+`_page_<id>()` that runs the page's code and returns its namespace, so that many pages can live in one file.
+
 Usage:  python3 tools/appkit/asm.py [--check] ID [ID ...]      (--check: report stale app.py files, write nothing)
 """
-import ast, os, re, sys
+import ast, io, json, os, pprint, re, sys, tokenize
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -22,12 +26,13 @@ def part(name):
     with open(os.path.join(HERE, "parts", name + ".py"), encoding="utf-8") as f:
         return f.read()
 
-def assemble(app_id):
-    with open(os.path.join(SRC, app_id, "body.py"), encoding="utf-8") as f:
+def parse_body(path):
+    """A body file -> (docstring, extra imports, parts used, code)."""
+    with open(path, encoding="utf-8") as f:
         src = f.read()
     doc = ast.get_docstring(ast.parse(src), clean=False)
     if not doc or not src.startswith('"""'):
-        raise SystemExit("%s: body.py must start with a module docstring" % app_id)
+        raise SystemExit("%s must start with a module docstring" % path)
     lines = src.split('"""', 2)[2].lstrip("\n").split("\n")
     imports, uses = [], []
     while lines and lines[0].startswith("# "):
@@ -36,20 +41,74 @@ def assemble(app_id):
             break
         (imports if m.group(1) == "imports" else uses).extend(x.strip() for x in m.group(2).split(","))
         lines.pop(0)
-    body = "\n".join(lines).strip("\n") + "\n"
+    return doc, imports, uses, "\n".join(lines).strip("\n") + "\n"
+
+def page_path(host, page):
+    own = os.path.join(SRC, host, "pages", page + ".py")
+    return own if os.path.exists(own) else os.path.join(SRC, page, "body.py")
+
+def page_function(page, code):
+    """A page's code as a function returning its namespace. Lines inside a multi-line string are left as they are."""
+    inside = set()
+    for tok in tokenize.generate_tokens(io.StringIO(code).readline):
+        if tok.end[0] > tok.start[0] and tok.type not in (tokenize.NL, tokenize.NEWLINE, tokenize.INDENT,
+                                                           tokenize.DEDENT, tokenize.COMMENT, tokenize.ENDMARKER):
+            inside.update(range(tok.start[0] + 1, tok.end[0] + 1))
+    out = ["def _page_%s():" % re.sub(r"\W", "_", page),
+           '    APP = "%s"' % page,
+           "    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file"]
+    for i, ln in enumerate(code.rstrip("\n").split("\n"), 1):
+        out.append(ln if i in inside or not ln.strip() else "    " + ln)
+    out.append("    return locals()")
+    return "\n".join(out) + "\n"
+
+def pages_block(host):
+    """(code defining the embedded pages, their extra imports, the parts they use) for a host app; empty for others."""
+    meta_path = os.path.join(SRC, host, "pages.json")
+    if not os.path.exists(meta_path):
+        return "", [], []
+    with open(meta_path, encoding="utf-8") as f:
+        meta = json.load(f)
+    out, imports, uses = "", [], []
+    for m in meta:
+        _, imp, use, code = parse_body(page_path(host, m["id"]))
+        imports += imp
+        uses += [u for u in use if u not in uses]
+        out += "\n" + page_function(m["id"], code)
+    out += "\nPAGE_META = [\n" + "".join(
+        "    " + pprint.pformat(m, width=124, sort_dicts=False).replace("\n", "\n    ") + ",\n" for m in meta) + "]\n"
+    out += "PAGE_FUNCS = {\n" + "".join(
+        '    "%s": _page_%s,\n' % (m["id"], re.sub(r"\W", "_", m["id"])) for m in meta) + "}\n"
+    return out, imports, uses
+
+def assemble(app_id, body_path=None):
+    """The text of app.py for an app, or for any body file checked on its own (body_path)."""
+    doc, imports, uses, body = parse_body(body_path or os.path.join(SRC, app_id, "body.py"))
+    pages, page_imports, page_uses = ("", [], []) if body_path else pages_block(app_id)
+    imports = imports + page_imports
+    uses = uses + [u for u in page_uses if u not in uses]
     if "net" in uses:
         imports.append("urllib.request")
     out = '"""' + doc + '"""\n'
-    out += "import " + ", ".join(sorted(set(BASE + imports))) + "\n"
+    lines = ["import"]
+    for mod in sorted(set(BASE + imports)):                   # one import line, wrapped when a host needs many modules
+        if len(lines[-1]) + len(mod) + 2 > MAX_LINE:
+            lines.append("import")
+        lines[-1] += (" " if lines[-1] == "import" else ", ") + mod
+    out += "\n".join(lines) + "\n"
     out += "import ctypes, ctypes.wintypes as wt\n\n"
     out += part("head").replace("@APP@", app_id)
     for u in uses:
         out += part(u)
+    if pages:
+        out += "\n# ---------------------------------------------------------------- the pages\n"
+        out += "# Each page is the code of one small app, wrapped in a function so that it has its own namespace.\n" + pages
     out += "\n# ---------------------------------------------------------------- the app\n" + body
     out += part("tail")
+    limit = MAX_LINE + (4 if pages else 0)                    # embedded pages are indented one level
     for i, ln in enumerate(out.split("\n"), 1):
-        if len(ln) > MAX_LINE:
-            raise SystemExit("%s: assembled line %d is %d characters (max %d): %s" % (app_id, i, len(ln), MAX_LINE, ln[:60]))
+        if len(ln) > limit:
+            raise SystemExit("%s: assembled line %d is %d characters (max %d): %s" % (app_id, i, len(ln), limit, ln[:60]))
     compile(out, app_id + "/app.py", "exec")
     return out
 

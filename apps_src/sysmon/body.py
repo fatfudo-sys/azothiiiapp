@@ -132,6 +132,11 @@ class App:
                     up="" if s["up"] is None else fmt_up(s["up"]), bat=s["bat"], plugged=s["plugged"], hist=hist,
                     drive=self.reader.drive[:2].upper(), hint=time.monotonic() < self.hint_until)
 
+def attention(s):
+    """Inside the carousel: come to the front when the CPU has been at 90 % or more for ten seconds."""
+    h = s["hist"]
+    return len(h) >= 10 and min(h[-10:]) >= 90
+
 def load_col(v):
     return GREEN if v < 60 else AMBER if v < 85 else RED
 

@@ -13,6 +13,7 @@ let openId = null;
 let shotIdx = 0;
 const busy = {};             // app id -> label while a request is running
 let msg = { id: null, text: "", err: false };
+let cfg = null;              // settings being edited for an app made of pages: { id, data, ready, msg, err, can }
 
 const $ = (id) => document.getElementById(id);
 function el(tag, props, ...kids) {
@@ -176,10 +177,146 @@ async function refreshLog() {
   } catch { /* launcher gone */ }
 }
 
-function render() { renderChips(); renderPill(); renderGrid(); if ($("dlg").open) renderDetail(); }
+// ---------------------------------------------------------------- settings of an app made of pages (the carousel)
+const DAYS = ["一", "二", "三", "四", "五", "六", "日"];
+const SECS = [5, 10, 15, 20, 30, 60, 120, 300];
+const canConfig = () => !!(st && (st.features || []).includes("config"));
+
+function defaultConfig(app) {
+  return { v: 1, mode: "auto", secs: 10, pages: app.pages.map((p) => ({ id: p.id, on: !!p.default, secs: 0 })), schedules: [],
+    alerts: Object.fromEntries(app.pages.filter((p) => p.alert).map((p) => [p.id, p.alert.on !== false])),
+    idle: { on: false, mins: 5, page: app.pages[0].id } };
+}
+
+// What was saved, fitted to the pages this version of the app has: unknown pages go, new ones are added switched off.
+function mergeConfig(app, saved) {
+  const d = defaultConfig(app), known = new Set(app.pages.map((p) => p.id));
+  if (!saved || typeof saved !== "object") return d;
+  if (saved.mode === "auto" || saved.mode === "manual") d.mode = saved.mode;
+  if (Number.isInteger(saved.secs)) d.secs = saved.secs;
+  const seen = new Set(), pages = [];
+  for (const p of Array.isArray(saved.pages) ? saved.pages : []) {
+    if (p && known.has(p.id) && !seen.has(p.id)) { seen.add(p.id); pages.push({ id: p.id, on: !!p.on, secs: Number.isInteger(p.secs) ? p.secs : 0 }); }
+  }
+  if (pages.some((p) => p.on)) d.pages = pages.concat(app.pages.filter((p) => !seen.has(p.id)).map((p) => ({ id: p.id, on: false, secs: 0 })));
+  for (const s of Array.isArray(saved.schedules) ? saved.schedules : []) {
+    if (!s || !Array.isArray(s.pages) || !/^\d\d:\d\d$/.test(s.from) || !/^\d\d:\d\d$/.test(s.to)) continue;
+    d.schedules.push({ days: (Array.isArray(s.days) ? s.days : []).filter((x) => Number.isInteger(x) && x >= 0 && x <= 6),
+      from: s.from, to: s.to, pages: s.pages.filter((i) => known.has(i)) });
+  }
+  if (saved.alerts && typeof saved.alerts === "object") for (const k of Object.keys(d.alerts)) if (k in saved.alerts) d.alerts[k] = !!saved.alerts[k];
+  if (saved.idle && known.has(saved.idle.page)) d.idle = { on: !!saved.idle.on, mins: Number.isInteger(saved.idle.mins) ? saved.idle.mins : 5, page: saved.idle.page };
+  return d;
+}
+
+async function loadConfig(app) {
+  cfg = { id: app.id, data: defaultConfig(app), ready: false, msg: "", err: false, can: canConfig() };
+  renderConfig();
+  if (cfg.can) {
+    try { const r = await api("/config/" + app.id); if (cfg && cfg.id === app.id) cfg.data = mergeConfig(app, r.config); } catch { /* keep the defaults */ }
+  }
+  if (cfg && cfg.id === app.id) { cfg.ready = true; renderConfig(); }
+}
+
+async function saveConfig(app) {
+  const d = cfg.data, order = d.pages.map((p) => p.id);
+  for (const s of d.schedules) s.pages.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  try {
+    await api("/config", { id: app.id, config: d });
+    cfg.msg = "已儲存。輪播看板正在執行的話，一秒內就會套用。"; cfg.err = false;
+  } catch (e) { cfg.msg = "儲存失敗：" + e.message; cfg.err = true; }
+  renderConfig();
+}
+
+function pick(options, value, onchange, label) {
+  const s = el("select", { "aria-label": label, onchange: (e) => onchange(e.target.value) },
+    options.map(([v, t]) => el("option", { value: v, selected: String(v) === String(value) }, t)));
+  s.value = String(value);
+  return s;
+}
+
+function renderConfig() {
+  const box = $("d-config"), app = catalog.find((a) => a.id === openId);
+  if (!app || !app.pages || !cfg || cfg.id !== app.id) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  const d = cfg.data, name = (id) => (app.pages.find((p) => p.id === id) || { name: { zh: id } }).name.zh;
+  const edit = (fn) => () => { fn(); cfg.msg = ""; renderConfig(); };
+  const kids = [el("h3", {}, "輪播設定"), el("p", { class: "fine" }, "選擇要輪流顯示的頁面和換頁規則。規則由強到弱：釘住（F6）、事件插播、閒置、時段、定時輪播。")];
+  if (!st) kids.push(el("p", { class: "msg err" }, "啟動器未連線：可以先看選項，連線後才能儲存。"));
+  else if (!cfg.can) kids.push(el("p", { class: "msg err" }, "這個啟動器還不支援儲存設定。它會自動更新到新版；更新後重新打開這個介紹頁。"));
+
+  kids.push(el("h4", {}, "頁面與順序"));
+  kids.push(el("ul", { class: "cfg-pages" }, d.pages.map((p, i) => {
+    const meta = app.pages.find((x) => x.id === p.id);
+    return el("li", { class: "cfg-page" + (p.on ? "" : " off") },
+      el("input", { type: "checkbox", checked: p.on, "aria-label": "顯示 " + name(p.id), onchange: edit(() => { p.on = !p.on; }) }),
+      el("img", { src: meta.shot, alt: "", loading: "lazy" }),
+      el("span", { class: "nm" }, name(p.id)),
+      pick([[0, "預設秒數"]].concat(SECS.map((n) => [n, n + " 秒"])), p.secs, (v) => { p.secs = Number(v); cfg.msg = ""; }, name(p.id) + " 停留秒數"),
+      el("span", { class: "cfg-move" },
+        el("button", { class: "mini", type: "button", disabled: i === 0, "aria-label": name(p.id) + " 往前", onclick: edit(() => { d.pages.splice(i - 1, 0, d.pages.splice(i, 1)[0]); }) }, "↑"),
+        el("button", { class: "mini", type: "button", disabled: i === d.pages.length - 1, "aria-label": name(p.id) + " 往後", onclick: edit(() => { d.pages.splice(i + 1, 0, d.pages.splice(i, 1)[0]); }) }, "↓")));
+  })));
+
+  kids.push(el("h4", {}, "定時輪播"));
+  kids.push(el("div", { class: "cfg-row" },
+    el("label", {}, el("input", { type: "radio", name: "cfg-mode", checked: d.mode === "auto", onchange: edit(() => { d.mode = "auto"; }) }), "自動換頁"),
+    el("label", {}, el("input", { type: "radio", name: "cfg-mode", checked: d.mode === "manual", onchange: edit(() => { d.mode = "manual"; }) }), "只用按鍵換頁（F7／F8）"),
+    el("label", {}, "預設每頁", pick(SECS.map((n) => [n, n + " 秒"]), d.secs, (v) => { d.secs = Number(v); cfg.msg = ""; }, "預設停留秒數"))));
+
+  kids.push(el("h4", {}, "依時段"));
+  kids.push(el("p", { class: "fine" }, "符合的時段只播那一組頁面；結束時間早於開始時間代表跨過午夜。都不符合時播上面勾選的頁面。"));
+  d.schedules.forEach((s, si) => {
+    kids.push(el("div", { class: "cfg-rule" },
+      el("div", { class: "cfg-row" },
+        el("span", { class: "cfg-tags", role: "group", "aria-label": "星期" }, DAYS.map((t, k) =>
+          el("button", { class: "mini", type: "button", "aria-pressed": String(s.days.includes(k)), "aria-label": "星期" + t,
+            onclick: edit(() => { s.days = s.days.includes(k) ? s.days.filter((x) => x !== k) : s.days.concat(k).sort(); }) }, t))),
+        el("label", {}, "從", el("input", { type: "time", value: s.from, onchange: (e) => { s.from = e.target.value || s.from; cfg.msg = ""; } })),
+        el("label", {}, "到", el("input", { type: "time", value: s.to, onchange: (e) => { s.to = e.target.value || s.to; cfg.msg = ""; } })),
+        el("button", { class: "mini", type: "button", onclick: edit(() => { d.schedules.splice(si, 1); }) }, "刪除")),
+      el("div", { class: "cfg-tags", role: "group", "aria-label": "這個時段的頁面" }, d.pages.map((p) =>
+        el("button", { class: "mini", type: "button", "aria-pressed": String(s.pages.includes(p.id)),
+          onclick: edit(() => { s.pages = s.pages.includes(p.id) ? s.pages.filter((x) => x !== p.id) : s.pages.concat(p.id); }) }, name(p.id))))));
+  });
+  kids.push(el("button", { class: "btn", type: "button", disabled: d.schedules.length >= 12,
+    onclick: edit(() => { d.schedules.push({ days: [0, 1, 2, 3, 4], from: "09:00", to: "18:00", pages: d.pages.filter((p) => p.on).map((p) => p.id) }); }) }, "新增時段"));
+
+  const alertPages = app.pages.filter((p) => p.alert);
+  if (alertPages.length) {
+    kids.push(el("h4", {}, "事件插播"));
+    kids.push(el("p", { class: "fine" }, "事情發生時自動跳到那一頁並停住，結束後回到原本的輪播；按 F7 或 F8 可以略過。沒有勾選顯示的頁面也會在背景執行。"));
+    kids.push(el("div", { class: "cfg-row" }, alertPages.map((p) =>
+      el("label", {}, el("input", { type: "checkbox", checked: !!d.alerts[p.id], onchange: edit(() => { d.alerts[p.id] = !d.alerts[p.id]; }) }), p.alert.zh))));
+  }
+
+  kids.push(el("h4", {}, "閒置規則"));
+  kids.push(el("div", { class: "cfg-row" },
+    el("label", {}, el("input", { type: "checkbox", checked: d.idle.on, onchange: edit(() => { d.idle.on = !d.idle.on; }) }), "鍵盤沒有按鍵超過"),
+    pick([1, 2, 5, 10, 15, 30, 60].map((n) => [n, n + " 分鐘"]), d.idle.mins, (v) => { d.idle.mins = Number(v); cfg.msg = ""; }, "閒置分鐘數"),
+    el("label", {}, "就停在", pick(app.pages.map((p) => [p.id, p.name.zh]), d.idle.page, (v) => { d.idle.page = v; cfg.msg = ""; }, "閒置時的頁面"))));
+
+  const none = !d.pages.some((p) => p.on);
+  kids.push(el("div", { class: "cfg-save" },
+    el("button", { class: "btn primary", type: "button", disabled: !cfg.can || !cfg.ready || none, onclick: () => saveConfig(app) }, "儲存設定"),
+    el("button", { class: "btn", type: "button", onclick: edit(() => { cfg.data = defaultConfig(app); }) }, "恢復預設"),
+    el("span", { class: "msg" + (cfg.err ? " err" : ""), role: "status" }, none ? "至少要勾選一個頁面。" : cfg.msg)));
+  box.replaceChildren(...kids);
+}
+
+function render() {
+  renderChips(); renderPill(); renderGrid();
+  if ($("dlg").open) {
+    renderDetail();
+    if (cfg && cfg.can !== canConfig()) loadConfig(catalog.find((a) => a.id === cfg.id));   // the launcher came or went
+  }
+}
 
 function openDetail(id) {
   openId = id; shotIdx = 0;
+  const app = catalog.find((a) => a.id === id);
+  cfg = null;
+  if (app && app.pages) loadConfig(app); else renderConfig();
   renderDetail();
   $("dlg").showModal();
   history.replaceState(null, "", "#" + id);
@@ -188,7 +325,7 @@ function openDetail(id) {
 // ---------------------------------------------------------------- start
 $("d-close").addEventListener("click", () => $("dlg").close());
 $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
-$("dlg").addEventListener("close", () => { openId = null; history.replaceState(null, "", location.pathname); });
+$("dlg").addEventListener("close", () => { openId = null; cfg = null; history.replaceState(null, "", location.pathname); });
 $("d-logbox").addEventListener("toggle", refreshLog);
 $("launcher-pill").addEventListener("click", poll);
 $("q").addEventListener("input", (e) => { query = e.target.value; renderGrid(); });

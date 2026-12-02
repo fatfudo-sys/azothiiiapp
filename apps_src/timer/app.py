@@ -261,8 +261,12 @@ class App:
         over = max(0.0, -left)
         return dict(mode=1, secs=int(left + 0.999) if left > 0 else int(over), running=self.running, laps=[], nlaps=0,
                     ready=not self.running and e == 0, done=left <= 0, total=int(self.total),
-                    flash=left <= 0 and over < 10 and int(over * 2) % 2 == 0,
+                    flash=left <= 0 and over < 10 and int(over * 2) % 2 == 0, ringing=left <= 0 and over < 30,
                     frac=max(0.0, min(1.0, e / self.total)))
+
+def attention(s):
+    """Inside the carousel: come to the front for half a minute when the timer ends."""
+    return bool(s.get("ringing"))
 
 def fmt(secs):
     h, r = divmod(secs, 3600)

@@ -1,14 +1,15 @@
-"""ROG AZOTH II stopwatch and countdown timer.
+"""ROG AZOTH II countdown to a date.
 
-STOPWATCH counts up and keeps your last laps. TIMER counts down from a preset, then beeps and flashes and
-keeps counting so you can see how long ago it ended. Timing is exact; the screen only refreshes ~1.8x/s.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 start / pause   F10 lap (stopwatch) or +1 minute (timer, hold to add faster)
-  F11 reset; when already reset: switch between STOPWATCH and TIMER   F12 quit
+Shows how many days, hours and minutes are left until a date you set (three slots: for example New Year, a
+trip, a deadline). In the last day it switches to hours:minutes, in the last hour to minutes:seconds; when the
+moment arrives it beeps and flashes, then shows how long ago it was.
+Keys (only these are swallowed, normal typing is untouched; hold F10/F11 to change a value quickly):
+  F9 step through: view -> label -> year -> month -> day -> hour -> minute -> view
+  F10 / F11 in view: next / previous countdown; while setting: value up / down   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-import argparse, json, os, queue, struct, subprocess, sys, tempfile, threading, time, zlib
+import argparse, calendar, datetime, json, os, queue, struct, subprocess, sys, tempfile, threading, time, zlib
 import ctypes, ctypes.wintypes as wt
 
 import glob as _glob, os as _os
@@ -20,7 +21,7 @@ W, H = 160, 86
 X0, X1 = 21, 139              # safe area: the strips left and right of it stay black
 CX = (X0 + X1) // 2
 L, R = X0 + 2, X1 - 2         # text margins
-APP = "timer"
+APP = "countdown"
 
 # ---------------------------------------------------------------- drawing
 class Canvas:
@@ -56,6 +57,13 @@ class Canvas:
             for xx in range(cx - r, cx + r + 1):
                 if (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r + r:
                     self.pset(xx, yy, c)
+    def sprite(self, rows, x, y, ink, sc=1):
+        """Draw rows of characters as pixels: each character is looked up in `ink` (char -> colour), others are skipped."""
+        for r, row in enumerate(rows):
+            for c, ch in enumerate(row):
+                col = ink.get(ch)
+                if col:
+                    self.rect(x + c * sc, y + r * sc, sc, sc, col)
     def save_bmp(self, path):
         rows = b"".join(bytes(self.px[(H - 1 - y) * W * 3:(H - y) * W * 3]) for y in range(H))
         hdr = b"BM" + struct.pack("<IHHI", 54 + len(rows), 0, 0, 54)
@@ -129,6 +137,23 @@ def ctext(cv, s, y, sc, color, cx=CX):
     draw_text(cv, s, cx - text_width(s, sc) // 2, y, sc, color)
 def rtext(cv, s, xr, y, sc, color):
     draw_text(cv, s, xr - text_width(s, sc) + 1, y, sc, color)
+def wrap_text(s, cols):
+    """Split text into lines of at most `cols` characters, breaking at spaces (a longer word is cut)."""
+    lines, cur = [], ""
+    for word in s.split():
+        while len(word) > cols:
+            if cur:
+                lines.append(cur); cur = ""
+            lines.append(word[:cols]); word = word[cols:]
+        if not cur:
+            cur = word
+        elif len(cur) + 1 + len(word) <= cols:
+            cur += " " + word
+        else:
+            lines.append(cur); cur = word
+    if cur:
+        lines.append(cur)
+    return lines
 def big_width(s, sc):
     """Width of a string drawn with draw_big: 3x5 digits, narrow ':' and '.', '-' and space."""
     return sum((2 if ch in ":." else 4) * sc for ch in s) - sc if s else 0
@@ -186,155 +211,185 @@ def beep(*tones):
 
 # ---------------------------------------------------------------- the app
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
-REPEAT = (0x79,)
+REPEAT = (0x79, 0x7A)
+LABELS = ("EVENT", "NEW YEAR", "BIRTHDAY", "HOLIDAY", "TRIP", "DEADLINE", "LAUNCH", "EXAM", "WEDDING", "PARTY",
+          "PAYDAY", "GAME DAY", "MOVE", "MEETING", "CONCERT", "WEEKEND", "RELEASE", "VISIT")
+FIELDS = ("", "LABEL", "YEAR", "MONTH", "DAY", "HOUR", "MINUTE")
+MON = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+SLOTS = 3
+
+def defaults(now):
+    a, b = now + datetime.timedelta(days=30), now + datetime.timedelta(days=90)
+    return [[1, now.year + 1, 1, 1, 0, 0], [0, a.year, a.month, a.day, 9, 0], [4, b.year, b.month, b.day, 9, 0]]
+
+def valid(e):
+    """An event is [label index, year, month, day, hour, minute] and must be a real date."""
+    try:
+        if len(e) != 6 or any(type(v) is not int for v in e) or not 0 <= e[0] < len(LABELS):
+            return False
+        datetime.datetime(*e[1:])
+        return 1970 <= e[1] <= 2999
+    except (TypeError, ValueError):
+        return False
 
 class App:
-    def __init__(self, clock=time.monotonic, persist=True):
-        self.clock, self.persist = clock, persist
-        d = {"mode": 0, "preset": 5}                 # mode 0 = stopwatch, 1 = timer; preset in minutes
-        self.s = load_settings(d) if persist else d
-        self.s["mode"] = 1 if self.s["mode"] else 0
-        self.s["preset"] = max(1, min(180, self.s["preset"]))
-        self._reset()
+    def __init__(self, now=datetime.datetime.now, persist=True):
+        self.now, self.persist = now, persist
+        d = {"events": [], "sel": 0}
+        s = load_settings(d) if persist else d
+        evs = [list(e) for e in s["events"] if valid(e)]
+        self.events = evs[:SLOTS] if len(evs) >= SLOTS else defaults(now())
+        self.sel = s["sel"] % SLOTS
+        self.cursor, self.edit_until = 0, 0.0
+        self.hint_until = time.monotonic() + 8
+        self.armed = [self._left(i) > 0 for i in range(SLOTS)]    # still ahead: beep when it arrives
     def start(self): pass
     def stop(self): pass
-    def _reset(self):
-        self.running, self.acc, self.t0 = False, 0.0, 0.0     # acc = seconds counted before the current run
-        self.laps, self.total = [], self.s["preset"] * 60.0
-        self.rang = False
-    def _elapsed(self):
-        return self.acc + (self.clock() - self.t0 if self.running else 0.0)
+    def _left(self, i):
+        return (datetime.datetime(*self.events[i][1:]) - self.now()).total_seconds()
     def on_key(self, key):
-        timer = self.s["mode"] == 1
+        step = 1 if key == "F10" else -1
+        e = self.events[self.sel]
         if key == "F9":
-            if self.running:
-                self.acc, self.running = self._elapsed(), False
-            else:
-                self.t0, self.running = self.clock(), True
-        elif key == "F10":
-            if not timer:
-                if self.running:
-                    self.laps.append(self._elapsed())
-            elif self._elapsed() < self.total:                # still counting down (or not started): one more minute
-                self.total = min(self.total + 60, 180 * 60.0)
-                if not self.running and self.acc == 0:
-                    self.s["preset"] = int(self.total // 60)
-        elif key == "F11":
-            if not self.running and self.acc == 0 and not self.laps:
-                self.s["mode"] = 0 if timer else 1
-            self._reset()
-        if self.persist and key in ("F10", "F11"):
-            save_settings(self.s)
+            self.cursor = (self.cursor + 1) % len(FIELDS)
+        elif self.cursor == 0:
+            self.sel = (self.sel + step) % SLOTS
+        else:
+            c = self.cursor
+            if c == 1: e[0] = (e[0] + step) % len(LABELS)
+            elif c == 2: e[1] = max(1970, min(2999, e[1] + step))
+            elif c == 3: e[2] = (e[2] - 1 + step) % 12 + 1
+            elif c == 4: e[3] = (e[3] - 1 + step) % calendar.monthrange(e[1], e[2])[1] + 1
+            elif c == 5: e[4] = (e[4] + step) % 24
+            elif c == 6: e[5] = (e[5] // 5 * 5 + 5 * step) % 60
+            e[3] = min(e[3], calendar.monthrange(e[1], e[2])[1])     # 31 January -> February keeps a real date
+            self.armed[self.sel] = self._left(self.sel) > 0
+        self.edit_until = time.monotonic() + 20
+        self.hint_until = time.monotonic() + 5
+        if self.persist:
+            save_settings({"events": self.events, "sel": self.sel})
     def snapshot(self):
-        e = self._elapsed()
-        if self.s["mode"] == 0:
-            return dict(mode=0, secs=int(e), running=self.running, laps=[int(x) for x in self.laps[-2:]],
-                        nlaps=len(self.laps), ready=not self.running and e == 0, flash=False, frac=0.0)
-        left = self.total - e
-        if left <= 0 and not self.rang:
-            self.rang = True
-            beep((880, 180), (1175, 180), (1568, 260), (880, 180), (1175, 180), (1568, 260))
-        over = max(0.0, -left)
-        return dict(mode=1, secs=int(left + 0.999) if left > 0 else int(over), running=self.running, laps=[], nlaps=0,
-                    ready=not self.running and e == 0, done=left <= 0, total=int(self.total),
-                    flash=left <= 0 and over < 10 and int(over * 2) % 2 == 0,
-                    frac=max(0.0, min(1.0, e / self.total)))
+        if self.cursor and time.monotonic() > self.edit_until:
+            self.cursor = 0                                    # stop setting after 20 s without a key
+        e = self.events[self.sel]
+        base = dict(label=LABELS[e[0]], pos=self.sel + 1, cursor=self.cursor)
+        if self.cursor:
+            return dict(base, y=e[1], mo=e[2], d=e[3], hh=e[4], mi=e[5])
+        left = self._left(self.sel)
+        if left <= 0 and self.armed[self.sel]:
+            self.armed[self.sel] = False
+            beep((1047, 200), (1319, 200), (1568, 200), (2093, 400))
+        a = abs(left)
+        days, rem = int(a // 86400), int(a % 86400)
+        if days:
+            big, unit, line = str(days), "DAY" if days == 1 else "DAYS", "%02dH %02dM" % (rem // 3600, rem % 3600 // 60)
+        elif a >= 3600:
+            big, unit, line = "%02d:%02d" % (rem // 3600, rem % 3600 // 60), "HOURS  MIN", ""
+        else:
+            big, unit, line = "%02d:%02d" % (rem // 60, rem % 60), "MIN  SEC", ""
+        return dict(base, big=big, unit=unit + (" AGO" if left <= 0 else ""), line=line, past=left <= 0,
+                    when="%02d %s %d %02d:%02d" % (e[3], MON[e[2] - 1], e[1], e[4], e[5]),
+                    flash=-10 < left <= 0 and int(-left * 2) % 2 == 0, due=-30 < left <= 0,
+                    hint=time.monotonic() < self.hint_until)
 
-def fmt(secs):
-    h, r = divmod(secs, 3600)
-    return "%d:%02d:%02d" % (h, r // 60, r % 60) if h else "%02d:%02d" % (r // 60, r % 60)
+ACCENT = (255, 70, 96)
 
-STOPW, TIMER = (80, 210, 255), (255, 170, 60)
+def attention(s):
+    """Inside the carousel: come to the front for half a minute when the moment arrives."""
+    return bool(s.get("due"))
 
 def render(s):
     cv = Canvas()
-    col = STOPW if s["mode"] == 0 else TIMER
-    fg, sub = WHITE, GRAY
+    if s["cursor"]:                                            # setting a value
+        c = s["cursor"]
+        draw_text(cv, "SET " + FIELDS[c], L, 2, 1, AMBER)
+        rtext(cv, "%d/%d" % (s["pos"], SLOTS), R, 2, 1, GRAY)
+        ctext(cv, s["label"], 15, 2, AMBER if c == 1 else WHITE)
+        year, mon, day = str(s["y"]), MON[s["mo"] - 1], "%02d" % s["d"]
+        w = big_width(year, 3) + 6 + text_width(mon, 2) + 6 + big_width(day, 3)
+        x = CX - w // 2
+        draw_big(cv, year, x, 36, 3, AMBER if c == 2 else WHITE)
+        xm = x + big_width(year, 3) + 6
+        draw_text(cv, mon, xm, 36, 2, AMBER if c == 3 else WHITE)
+        xd = xm + text_width(mon, 2) + 6
+        draw_big(cv, day, xd, 36, 3, AMBER if c == 4 else WHITE)
+        hh, mi = "%02d" % s["hh"], "%02d" % s["mi"]
+        xt = CX - big_width(hh + ":" + mi, 3) // 2
+        draw_big(cv, hh, xt, 57, 3, AMBER if c == 5 else WHITE)
+        draw_big(cv, ":", xt + 24, 57, 3, GRAY)
+        draw_big(cv, mi, xt + 30, 57, 3, AMBER if c == 6 else WHITE)
+        ctext(cv, "F9 NEXT F10+ F11-", 77, 1, GRAY)
+        return cv
+    fg, sub, acc = WHITE, GRAY, ACCENT if not s["past"] else CYAN
     if s["flash"]:
-        cv.rect(X0, 0, X1 - X0 + 1, H, col)
-        fg = sub = col = BLACK
-    draw_text(cv, "STOPWATCH" if s["mode"] == 0 else "TIMER", L, 2, 1, col)
-    state = "DONE" if s.get("done") else "RUN" if s["running"] else "READY" if s["ready"] else "PAUSED"
-    rtext(cv, state, R, 2, 1, sub if state != "PAUSED" or s["flash"] else AMBER)
-    t = fmt(s["secs"])
-    if s.get("done"):
-        t = "+" + t
-    sc = 6 if len(t) <= 5 else 4
-    plus = t.startswith("+")
-    digits = t.lstrip("+")
-    w = big_width(digits, sc) + (8 if plus else 0)
-    x = CX - w // 2
-    y = 13 if sc == 6 else 18
-    if plus:
-        draw_text(cv, "+", x, y + 10, 1, sub); x += 8
-    draw_big(cv, digits, x, y, sc, fg)
-    if s["mode"] == 0:
-        n = s["nlaps"] - len(s["laps"])
-        for i, lap in enumerate(s["laps"]):
-            draw_text(cv, "LAP %d" % (n + i + 1), L, 50 + i * 10, 1, sub)
-            rtext(cv, fmt(lap), R, 50 + i * 10, 1, fg)
-        hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP F10 LAP" if s["running"] else "F9 GO  F11 RESET"
+        cv.rect(X0, 0, X1 - X0 + 1, H, ACCENT)
+        fg = sub = acc = BLACK
+    draw_text(cv, s["label"], L, 2, 1, acc)
+    rtext(cv, "%d/%d" % (s["pos"], SLOTS), R, 2, 1, sub)
+    sc = 6 if big_width(s["big"], 6) <= R - L else 5
+    if s["line"]:
+        draw_big(cv, s["big"], CX - big_width(s["big"], sc) // 2, 12, sc, fg)
+        ctext(cv, s["unit"], 46, 1, acc)
+        ctext(cv, s["line"], 57, 2, fg)
     else:
-        cv.rect(L, 50, R - L + 1, 5, BLACK if s["flash"] else DIM)
-        cv.rect(L, 50, int((R - L + 1) * s["frac"]), 5, fg if s["flash"] else col)
-        draw_text(cv, "OF " + fmt(s["total"]), L, 60, 1, sub)
-        hint = "F9 GO F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
-            "F9 STOP F10 +1M" if s["running"] else "F9 GO  F11 RESET"
-    ctext(cv, hint, 76, 1, sub if s["flash"] else DIM if s["running"] else GRAY)
+        draw_big(cv, s["big"], CX - big_width(s["big"], sc) // 2, 18, sc, fg)
+        ctext(cv, s["unit"], 54, 1, acc)
+    ctext(cv, "F9 SET  F10/11 NEXT" if s["hint"] else s["when"], 77, 1, sub)
     return cv
 
-class FakeClock:
-    def __init__(self): self.t = 1000.0
-    def __call__(self): return self.t
-
 def previews():
-    c = FakeClock(); a = App(c, persist=False)
-    a.on_key("F9"); c.t += 83; a.on_key("F10"); c.t += 126; a.on_key("F10"); c.t += 45.5
+    D = datetime.datetime
+    a = App(lambda: D(2026, 12, 2, 14, 32), persist=False)
+    a.hint_until = 0
     one = a.snapshot()
-    a = App(c, persist=False); a.on_key("F11"); a.on_key("F9"); c.t += 107
+    a.on_key("F10"); a.on_key("F9"); a.on_key("F9"); a.on_key("F9")
     two = a.snapshot()
-    c.t += 5 * 60 - 107 + 4.2
-    a.rang = True                                   # a preview must not try to beep
-    three = a.snapshot()
-    return [("1_stopwatch.png", one), ("2_timer.png", two), ("3_done.png", three)]
+    b = App(lambda: D(2026, 12, 31, 16, 28), persist=False)
+    b.hint_until = 0
+    three = b.snapshot()
+    return [("1_days.png", one), ("2_set.png", two), ("3_last_day.png", three)]
 
 def sim():
-    ok = True
+    D, ok = datetime.datetime, True
     def check(name, got, want):
         nonlocal ok
         if got != want:
             ok = False; print("FAIL", name, "got", got, "want", want)
-    c = FakeClock(); a = App(c, persist=False)
-    check("ready", (a.snapshot()["ready"], a.snapshot()["secs"]), (True, 0))
-    a.on_key("F9"); c.t += 61.4
-    check("counts up", a.snapshot()["secs"], 61)
-    a.on_key("F10"); c.t += 10; a.on_key("F9"); c.t += 500
+    t = [D(2026, 12, 2, 14, 32)]
+    a = App(lambda: t[0], persist=False)
+    a.armed = [False] * SLOTS                                  # never beep from the checks
     s = a.snapshot()
-    check("pause holds the time", (s["secs"], s["running"], s["laps"]), (71, False, [61]))
-    a.on_key("F9"); c.t += 3600
-    check("hours", fmt(a.snapshot()["secs"]), "1:01:11")
-    a.on_key("F11")
-    check("reset keeps the mode", (a.s["mode"], a.snapshot()["secs"], a.snapshot()["ready"]), (0, 0, True))
-    a.on_key("F11")
-    check("second reset switches to the timer", a.s["mode"], 1)
-    a.on_key("F10"); a.on_key("F10")
-    check("preset grows by minutes", (a.s["preset"], a.snapshot()["secs"]), (7, 420))
-    a.on_key("F9"); c.t += 0.2
-    check("rounds up while counting down", a.snapshot()["secs"], 420)
-    c.t += 418.9
-    check("last second", (a.snapshot()["secs"], a.snapshot().get("done")), (1, False))
-    a.rang = True; c.t += 1.0
-    s = a.snapshot()
-    check("done", (s["done"], s["secs"]), (True, 0))
-    c.t += 75
-    check("keeps counting after the end", fmt(a.snapshot()["secs"]), "01:15")
+    check("default is next New Year", (s["label"], s["big"], s["unit"], s["line"]), ("NEW YEAR", "29", "DAYS", "09H 28M"))
+    check("target text", s["when"], "01 JAN 2027 00:00")
+    t[0] = D(2026, 12, 31, 16, 28); s = a.snapshot()
+    check("last day", (s["big"], s["unit"]), ("07:32", "HOURS  MIN"))
+    t[0] = D(2026, 12, 31, 23, 58, 30); s = a.snapshot()
+    check("last hour", (s["big"], s["unit"]), ("01:30", "MIN  SEC"))
+    t[0] = D(2027, 1, 1, 0, 0, 4); s = a.snapshot()
+    check("just passed", (s["big"], s["unit"], s["past"], s["flash"]), ("00:04", "MIN  SEC AGO", True, True))
+    t[0] = D(2027, 1, 3, 5, 0); s = a.snapshot()
+    check("days ago", (s["big"], s["unit"]), ("2", "DAYS AGO"))
     a.on_key("F10")
-    check("no extra minute once it has ended", a.snapshot()["done"], True)
-    a.on_key("F11")
-    check("reset restores the preset", (a.snapshot()["secs"], a.s["preset"]), (420, 7))
+    check("next slot", a.sel, 1)
+    a.events[1] = [0, 2027, 1, 31, 9, 0]
+    for _ in range(3): a.on_key("F9")                          # label, year, month
+    a.on_key("F10")
+    check("31 January + 1 month is clamped", a.events[1][1:4], [2027, 2, 28])
+    a.on_key("F9"); a.on_key("F10")
+    check("day wraps inside the month", a.events[1][3], 1)
+    a.on_key("F9"); a.on_key("F11")
+    check("hour wraps", a.events[1][4], 8)
+    a.on_key("F9"); a.on_key("F11")
+    check("minute steps by five", a.events[1][5], 55)
+    a.on_key("F9")
+    check("back to view", a.cursor, 0)
+    a.on_key("F9"); a.edit_until = 0
+    check("setting times out", a.snapshot()["cursor"], 0)
+    check("valid()", [valid(x) for x in ([0, 2027, 2, 30, 0, 0], [99, 2027, 1, 1, 0, 0], [0, 2027, 1, 1, 0], "x",
+                                          [0, 2027, 1, 1, 0, 0])], [False, False, False, False, True])
     for _, sn in previews():
         render(sn)
-    print("timer sim:", "ok" if ok else "FAILED")
+    print("countdown sim:", "ok" if ok else "FAILED")
     return ok
 
 # ---------------------------------------------------------------- keyboard (low-level hook)
@@ -342,9 +397,10 @@ keys_q = queue.SimpleQueue()
 quit_flag = threading.Event()
 typing_paused = threading.Event()              # while set, only function keys are swallowed (letters reach other programs)
 
-def start_hook(swallow, repeat=()):
+def start_hook(swallow, repeat=(), watch=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
-    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere."""
+    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
+    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -356,6 +412,7 @@ def start_hook(swallow, repeat=()):
     user32.CallNextHookEx.restype = ctypes.c_ssize_t
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
+    seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
 
     def proc(n, wparam, lparam):
         if n >= 0:
@@ -363,6 +420,9 @@ def start_hook(swallow, repeat=()):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     if vk == 0x51 and ctrl and alt:
@@ -376,9 +436,11 @@ def start_hook(swallow, repeat=()):
                                 keys_q.put(swallow[vk])                # the main loop handles it: keep the hook fast
                         held.add(vk)
                         return 1
-                elif wparam in (0x101, 0x105) and vk in held:          # key up of a swallowed key
-                    held.discard(vk)
-                    return 1
+                elif wparam in (0x101, 0x105):                         # key up
+                    seen.discard(vk)
+                    if vk in held:                                     # of a swallowed key
+                        held.discard(vk)
+                        return 1
         return user32.CallNextHookEx(None, n, wparam, lparam)
     cb = HOOKPROC(proc)
 
@@ -442,7 +504,7 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT)
+        start_hook(KEYS, REPEAT, globals().get("watch_key"))
         print("Running. F12 or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:

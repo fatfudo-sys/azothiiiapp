@@ -56,7 +56,8 @@ def scan_text(label, text, terms):
     if bad:
         raise SystemExit("PRIVACY CHECK FAILED in %s: %s" % (label, "; ".join(sorted(set(bad)))))
 
-def make_shots(app_id, meta, app_py, outdir):
+def make_shots(app_id, meta, app_py, outdir, extra=()):
+    """Run the app's --preview and publish the screenshots it lists (plus `extra` files, copied under their own names)."""
     pv = meta["preview"]
     tmp = tempfile.mkdtemp(prefix="azoth_shots_")
     env = dict(os.environ, AZOTH_DATA=tmp, PYTHONIOENCODING="utf-8")
@@ -83,6 +84,10 @@ def make_shots(app_id, meta, app_py, outdir):
             if (w, h) != (W * SCALE, H * SCALE):
                 raise SystemExit("%s: screenshot %s is %dx%d, expected %dx%d" % (app_id, name, w, h, W * SCALE, H * SCALE))
             names.append(name)
+        for name in extra:
+            shutil.copyfile(os.path.join(target, name), os.path.join(outdir, name))
+            if png_size(os.path.join(outdir, name)) != (W * SCALE, H * SCALE):
+                raise SystemExit("%s: %s has the wrong size" % (app_id, name))
         return names
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -136,7 +141,12 @@ def main():
         os.makedirs(out, exist_ok=True)
         with open(os.path.join(out, "app.py"), "wb") as f:
             f.write(code)
-        shots = make_shots(app_id, meta, os.path.join(d, "app.py"), out)
+        # an app made of pages (the carousel) lists them in pages.json; each page gets a thumbnail for the store page
+        pages = []
+        if os.path.exists(os.path.join(d, "pages.json")):
+            pages = json.load(open(os.path.join(d, "pages.json"), encoding="utf-8"))
+            scan_text(app_id + "/pages.json", json.dumps(pages, ensure_ascii=False), terms)
+        shots = make_shots(app_id, meta, os.path.join(d, "app.py"), out, ["page_%s.png" % p["id"] for p in pages])
         prune(os.path.join(SITE, "apps", app_id))
         base = "apps/%s/%s/" % (app_id, meta["version"])
         apps[app_id] = {
@@ -146,6 +156,8 @@ def main():
             "file": base + "app.py", "sha256": hashlib.sha256(code).hexdigest(), "size": len(code),
             "shots": [base + n for n in shots],
         }
+        if pages:
+            apps[app_id]["pages"] = [dict(p, shot=base + "page_%s.png" % p["id"]) for p in pages]
         print("built %-9s v%s  %d shots  sha256 %s" % (app_id, meta["version"], len(shots), apps[app_id]["sha256"][:12]))
     catalog = {"schema": 1, "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "launcher": publish_launcher(terms), "apps": [apps[k] for k in sorted(apps)]}

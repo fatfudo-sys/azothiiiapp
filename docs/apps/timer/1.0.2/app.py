@@ -1,15 +1,14 @@
-"""ROG AZOTH II PC monitor.
+"""ROG AZOTH II stopwatch and countdown timer.
 
-Overview: CPU load, memory in use and how full the system drive is as bars with percentages, uptime, battery
-(laptops) and a one-minute CPU history. A second page shows the CPU load in big digits with a larger history.
+STOPWATCH counts up and keeps your last laps. TIMER counts down from a preset, then beeps and flashes and
+keeps counting so you can see how long ago it ended. Timing is exact; the screen only refreshes ~1.8x/s.
 Keys (only these are swallowed, normal typing is untouched):
-  F9 overview / big CPU page   F12 quit
-The numbers come straight from Windows (kernel32); nothing is installed and nothing leaves this PC.
-There are no temperatures or fan speeds: Windows does not offer those without extra drivers.
+  F9 start / pause   F10 lap (stopwatch) or +1 minute (timer, hold to add faster)
+  F11 reset; when already reset: switch between STOPWATCH and TIMER   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-import argparse, collections, json, os, queue, shutil, struct, subprocess, sys, tempfile, threading, time, zlib
+import argparse, json, os, queue, struct, subprocess, sys, tempfile, threading, time, zlib
 import ctypes, ctypes.wintypes as wt
 
 import glob as _glob, os as _os
@@ -21,7 +20,7 @@ W, H = 160, 86
 X0, X1 = 21, 139              # safe area: the strips left and right of it stay black
 CX = (X0 + X1) // 2
 L, R = X0 + 2, X1 - 2         # text margins
-APP = "sysmon"
+APP = "timer"
 
 # ---------------------------------------------------------------- drawing
 class Canvas:
@@ -57,6 +56,13 @@ class Canvas:
             for xx in range(cx - r, cx + r + 1):
                 if (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r + r:
                     self.pset(xx, yy, c)
+    def sprite(self, rows, x, y, ink, sc=1):
+        """Draw rows of characters as pixels: each character is looked up in `ink` (char -> colour), others are skipped."""
+        for r, row in enumerate(rows):
+            for c, ch in enumerate(row):
+                col = ink.get(ch)
+                if col:
+                    self.rect(x + c * sc, y + r * sc, sc, sc, col)
     def save_bmp(self, path):
         rows = b"".join(bytes(self.px[(H - 1 - y) * W * 3:(H - y) * W * 3]) for y in range(H))
         hdr = b"BM" + struct.pack("<IHHI", 54 + len(rows), 0, 0, 54)
@@ -130,6 +136,23 @@ def ctext(cv, s, y, sc, color, cx=CX):
     draw_text(cv, s, cx - text_width(s, sc) // 2, y, sc, color)
 def rtext(cv, s, xr, y, sc, color):
     draw_text(cv, s, xr - text_width(s, sc) + 1, y, sc, color)
+def wrap_text(s, cols):
+    """Split text into lines of at most `cols` characters, breaking at spaces (a longer word is cut)."""
+    lines, cur = [], ""
+    for word in s.split():
+        while len(word) > cols:
+            if cur:
+                lines.append(cur); cur = ""
+            lines.append(word[:cols]); word = word[cols:]
+        if not cur:
+            cur = word
+        elif len(cur) + 1 + len(word) <= cols:
+            cur += " " + word
+        else:
+            lines.append(cur); cur = word
+    if cur:
+        lines.append(cur)
+    return lines
 def big_width(s, sc):
     """Width of a string drawn with draw_big: 3x5 digits, narrow ':' and '.', '-' and space."""
     return sum((2 if ch in ":." else 4) * sc for ch in s) - sc if s else 0
@@ -186,195 +209,122 @@ def beep(*tones):
     threading.Thread(target=run, daemon=True).start()
 
 # ---------------------------------------------------------------- the app
-KEYS = {0x78: "F9"}
-REPEAT = ()
-HISTORY = 58                                                 # CPU samples kept: one per second, drawn 2 px wide
-
-# fixed-width types, so the layouts are the same wherever this file is checked
-U8, U32, U64 = ctypes.c_uint8, ctypes.c_uint32, ctypes.c_uint64
-class FILETIME(ctypes.Structure):
-    _fields_ = [("lo", U32), ("hi", U32)]
-class MEMORYSTATUSEX(ctypes.Structure):
-    _fields_ = [("dwLength", U32), ("dwMemoryLoad", U32)] + [(n, U64) for n in (
-        "ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual",
-        "ullAvailExtendedVirtual")]
-class SYSTEM_POWER_STATUS(ctypes.Structure):
-    _fields_ = [("ACLineStatus", U8), ("BatteryFlag", U8), ("BatteryLifePercent", U8), ("SystemStatusFlag", U8),
-                ("BatteryLifeTime", U32), ("BatteryFullLifeTime", U32)]
-
-def cpu_percent(prev, cur):
-    """Busy share between two (idle, kernel, user) readings of GetSystemTimes; kernel time includes idle time."""
-    di, dk, du = (c - p for c, p in zip(cur, prev))
-    total = dk + du
-    if total <= 0:
-        return None
-    return max(0.0, min(100.0, 100.0 * (1 - di / total)))
-
-def battery(st):
-    """(percent or None, plugged in) from a SYSTEM_POWER_STATUS; (None, True) on a PC without a battery."""
-    if st.BatteryFlag & 128 or st.BatteryLifePercent > 100:
-        return None, True
-    return int(st.BatteryLifePercent), st.ACLineStatus == 1
-
-class Reader:
-    """Reads the numbers from Windows. On any other system every value is None (previews and checks do not need it)."""
-    def __init__(self):
-        self.k, self.prev = None, None
-        self.drive = (os.environ.get("SystemDrive") or "C:") + "\\"
-        try:
-            k = ctypes.WinDLL("kernel32", use_last_error=True)
-            P = ctypes.POINTER
-            k.GetSystemTimes.argtypes = [P(FILETIME), P(FILETIME), P(FILETIME)]
-            k.GetSystemTimes.restype = ctypes.c_int
-            k.GlobalMemoryStatusEx.argtypes = [P(MEMORYSTATUSEX)]
-            k.GlobalMemoryStatusEx.restype = ctypes.c_int
-            k.GetTickCount64.argtypes = []
-            k.GetTickCount64.restype = U64                     # the default (a 32-bit int) would cut the value off
-            k.GetSystemPowerStatus.argtypes = [P(SYSTEM_POWER_STATUS)]
-            k.GetSystemPowerStatus.restype = ctypes.c_int
-            self.k = k
-        except (AttributeError, OSError):
-            pass
-    def _times(self):
-        i, k, u = FILETIME(), FILETIME(), FILETIME()
-        if not self.k.GetSystemTimes(ctypes.byref(i), ctypes.byref(k), ctypes.byref(u)):
-            return None
-        return tuple((f.hi << 32) | f.lo for f in (i, k, u))
-    def sample(self):
-        out = dict(cpu=None, mem=None, disk=None, up=None, bat=None, plugged=True)
-        if not self.k:
-            return out
-        try:
-            cur = self._times()
-            if cur and self.prev:
-                out["cpu"] = cpu_percent(self.prev, cur)
-            self.prev = cur or self.prev
-            m = MEMORYSTATUSEX()
-            m.dwLength = ctypes.sizeof(m)                      # the call fails unless the size is filled in first
-            if self.k.GlobalMemoryStatusEx(ctypes.byref(m)):
-                out["mem"] = float(m.dwMemoryLoad)
-            out["up"] = int(self.k.GetTickCount64() // 1000)
-            st = SYSTEM_POWER_STATUS()
-            if self.k.GetSystemPowerStatus(ctypes.byref(st)):
-                out["bat"], out["plugged"] = battery(st)
-        except Exception:
-            pass
-        try:
-            d = shutil.disk_usage(self.drive)
-            out["disk"] = 100.0 * d.used / d.total if d.total else None
-        except OSError:
-            pass
-        return out
-
-def fmt_up(secs):
-    d, r = divmod(int(secs), 86400)
-    return "%dD %02dH" % (d, r // 3600) if d else "%02dH %02dM" % (r // 3600, r % 3600 // 60)
+KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+REPEAT = (0x79,)
 
 class App:
-    def __init__(self, persist=True, reader=None):
-        self.persist = persist
-        d = {"page": 0}
+    def __init__(self, clock=time.monotonic, persist=True):
+        self.clock, self.persist = clock, persist
+        d = {"mode": 0, "preset": 5}                 # mode 0 = stopwatch, 1 = timer; preset in minutes
         self.s = load_settings(d) if persist else d
-        self.s["page"] = 1 if self.s["page"] else 0
-        self.reader = reader or Reader()
-        self.lock = threading.Lock()
-        self.last = dict(cpu=None, mem=None, disk=None, up=None, bat=None, plugged=True)
-        self.hist = collections.deque(maxlen=HISTORY)
-        self.hint_until = time.monotonic() + 8
-    def start(self):
-        threading.Thread(target=self._run, daemon=True).start()
+        self.s["mode"] = 1 if self.s["mode"] else 0
+        self.s["preset"] = max(1, min(180, self.s["preset"]))
+        self._reset()
+    def start(self): pass
     def stop(self): pass
-    def tick(self):
-        s = self.reader.sample()
-        with self.lock:
-            self.last = s
-            if s["cpu"] is not None:
-                self.hist.append(int(round(s["cpu"])))
-    def _run(self):
-        while True:
-            self.tick()
-            time.sleep(1.0)
+    def _reset(self):
+        self.running, self.acc, self.t0 = False, 0.0, 0.0     # acc = seconds counted before the current run
+        self.laps, self.total = [], self.s["preset"] * 60.0
+        self.rang = False
+    def _elapsed(self):
+        return self.acc + (self.clock() - self.t0 if self.running else 0.0)
     def on_key(self, key):
+        timer = self.s["mode"] == 1
         if key == "F9":
-            self.s["page"] ^= 1
-            if self.persist:
-                save_settings(self.s)
-        self.hint_until = time.monotonic() + 5
+            if self.running:
+                self.acc, self.running = self._elapsed(), False
+            else:
+                self.t0, self.running = self.clock(), True
+        elif key == "F10":
+            if not timer:
+                if self.running:
+                    self.laps.append(self._elapsed())
+            elif self._elapsed() < self.total:                # still counting down (or not started): one more minute
+                self.total = min(self.total + 60, 180 * 60.0)
+                if not self.running and self.acc == 0:
+                    self.s["preset"] = int(self.total // 60)
+        elif key == "F11":
+            if not self.running and self.acc == 0 and not self.laps:
+                self.s["mode"] = 0 if timer else 1
+            self._reset()
+        if self.persist and key in ("F10", "F11"):
+            save_settings(self.s)
     def snapshot(self):
-        with self.lock:
-            s, hist = dict(self.last), tuple(self.hist)
-        pct = lambda v: None if v is None else int(round(v))
-        return dict(page=self.s["page"], cpu=pct(s["cpu"]), mem=pct(s["mem"]), disk=pct(s["disk"]),
-                    up="" if s["up"] is None else fmt_up(s["up"]), bat=s["bat"], plugged=s["plugged"], hist=hist,
-                    drive=self.reader.drive[:2].upper(), hint=time.monotonic() < self.hint_until)
+        e = self._elapsed()
+        if self.s["mode"] == 0:
+            return dict(mode=0, secs=int(e), running=self.running, laps=[int(x) for x in self.laps[-2:]],
+                        nlaps=len(self.laps), ready=not self.running and e == 0, flash=False, frac=0.0)
+        left = self.total - e
+        if left <= 0 and not self.rang:
+            self.rang = True
+            beep((880, 180), (1175, 180), (1568, 260), (880, 180), (1175, 180), (1568, 260))
+        over = max(0.0, -left)
+        return dict(mode=1, secs=int(left + 0.999) if left > 0 else int(over), running=self.running, laps=[], nlaps=0,
+                    ready=not self.running and e == 0, done=left <= 0, total=int(self.total),
+                    flash=left <= 0 and over < 10 and int(over * 2) % 2 == 0, ringing=left <= 0 and over < 30,
+                    frac=max(0.0, min(1.0, e / self.total)))
 
-def load_col(v):
-    return GREEN if v < 60 else AMBER if v < 85 else RED
+def attention(s):
+    """Inside the carousel: come to the front for half a minute when the timer ends."""
+    return bool(s.get("ringing"))
 
-def bar_row(cv, label, v, y):
-    draw_text(cv, label, L, y, 1, GRAY)
-    cv.rect(L + 22, y, 62, 7, DIM)
-    if v is None:
-        rtext(cv, "--", R, y, 1, DIM)
-    else:
-        cv.rect(L + 22, y, int(62 * v / 100 + 0.5), 7, load_col(v))
-        rtext(cv, "%d%%" % v, R, y, 1, WHITE)
+def fmt(secs):
+    h, r = divmod(secs, 3600)
+    return "%d:%02d:%02d" % (h, r // 60, r % 60) if h else "%02d:%02d" % (r // 60, r % 60)
 
-def history(cv, hist, y0, h):
-    """One 2-px column per sample, newest on the right."""
-    cv.rect(X0, y0 + h, X1 - X0 + 1, 1, DIM)
-    for i, v in enumerate(hist[-HISTORY:]):
-        x = R - 2 * (len(hist[-HISTORY:]) - i) + 1
-        ph = max(1, int(h * v / 100 + 0.5))
-        cv.rect(x, y0 + h - ph, 2, ph, load_col(v))
+STOPW, TIMER = (80, 210, 255), (255, 170, 60)
 
 def render(s):
     cv = Canvas()
-    if s["page"] == 0:
-        bar_row(cv, "CPU", s["cpu"], 3)
-        bar_row(cv, "RAM", s["mem"], 15)
-        bar_row(cv, s["drive"], s["disk"], 27)
-        if s["hint"]:
-            draw_text(cv, "F9 BIG CPU", L, 39, 1, GRAY)
-        else:
-            draw_text(cv, "UP " + s["up"] if s["up"] else "UP --", L, 39, 1, GRAY)
-            if s["bat"] is not None:
-                rtext(cv, "%s %d%%" % ("AC" if s["plugged"] else "BAT", s["bat"]), R, 39, 1,
-                      WHITE if s["plugged"] or s["bat"] > 20 else RED)
-        history(cv, s["hist"], 50, 33)
+    col = STOPW if s["mode"] == 0 else TIMER
+    fg, sub = WHITE, GRAY
+    if s["flash"]:
+        cv.rect(X0, 0, X1 - X0 + 1, H, col)
+        fg = sub = col = BLACK
+    draw_text(cv, "STOPWATCH" if s["mode"] == 0 else "TIMER", L, 2, 1, col)
+    state = "DONE" if s.get("done") else "RUN" if s["running"] else "READY" if s["ready"] else "PAUSED"
+    rtext(cv, state, R, 2, 1, sub if state != "PAUSED" or s["flash"] else AMBER)
+    t = fmt(s["secs"])
+    if s.get("done"):
+        t = "+" + t
+    sc = 6 if len(t) <= 5 else 4
+    plus = t.startswith("+")
+    digits = t.lstrip("+")
+    w = big_width(digits, sc) + (8 if plus else 0)
+    x = CX - w // 2
+    y = 13 if sc == 6 else 18
+    if plus:
+        draw_text(cv, "+", x, y + 10, 1, sub); x += 8
+    draw_big(cv, digits, x, y, sc, fg)
+    if s["mode"] == 0:
+        n = s["nlaps"] - len(s["laps"])
+        for i, lap in enumerate(s["laps"]):
+            draw_text(cv, "LAP %d" % (n + i + 1), L, 50 + i * 10, 1, sub)
+            rtext(cv, fmt(lap), R, 50 + i * 10, 1, fg)
+        hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP F10 LAP" if s["running"] else "F9 GO  F11 RESET"
     else:
-        draw_text(cv, "CPU", L, 3, 1, GRAY)
-        rtext(cv, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]), R, 3, 1, GRAY)
-        t = "--" if s["cpu"] is None else str(s["cpu"])
-        w = big_width(t, 6) + 16
-        x = CX - w // 2
-        draw_big(cv, t, x, 13, 6, WHITE if s["cpu"] is None else load_col(s["cpu"]))
-        draw_text(cv, "%", x + big_width(t, 6) + 5, 29, 2, GRAY)
-        history(cv, s["hist"], 48, 35)
+        cv.rect(L, 50, R - L + 1, 5, BLACK if s["flash"] else DIM)
+        cv.rect(L, 50, int((R - L + 1) * s["frac"]), 5, fg if s["flash"] else col)
+        draw_text(cv, "OF " + fmt(s["total"]), L, 60, 1, sub)
+        hint = "F9 GO F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
+            "F9 STOP F10 +1M" if s["running"] else "F9 GO  F11 RESET"
+    ctext(cv, hint, 76, 1, sub if s["flash"] else DIM if s["running"] else GRAY)
     return cv
 
-class FakeReader:
-    drive = "C:\\"
-    def __init__(self, rows): self.rows = list(rows)
-    def sample(self): return self.rows.pop(0) if len(self.rows) > 1 else self.rows[0]
-
-def _demo(cpu, mem, disk, up, bat, plugged, wave):
-    a = App(persist=False, reader=FakeReader([dict(cpu=float(c), mem=mem, disk=disk, up=up, bat=bat, plugged=plugged)
-                                              for c in wave + [cpu]]))
-    for _ in range(len(wave) + 1):
-        a.tick()
-    a.hint_until = 0
-    return a
+class FakeClock:
+    def __init__(self): self.t = 1000.0
+    def __call__(self): return self.t
 
 def previews():
-    calm = [8 + (i * 7) % 13 + (22 if i % 17 == 9 else 0) for i in range(57)]
-    busy = [min(100, 35 + (i * 11) % 40 + (30 if 20 < i < 44 else 0)) for i in range(57)]
-    one = _demo(12, 43.0, 61.0, 277_400, None, True, calm).snapshot()
-    b = _demo(93, 78.0, 61.0, 277_460, None, True, busy)
-    b.s["page"] = 1
-    two = b.snapshot()
-    three = _demo(37, 58.0, 82.0, 15_300, 18, False, calm[20:] + busy[:20]).snapshot()
-    return [("1_overview.png", one), ("2_cpu.png", two), ("3_laptop.png", three)]
+    c = FakeClock(); a = App(c, persist=False)
+    a.on_key("F9"); c.t += 83; a.on_key("F10"); c.t += 126; a.on_key("F10"); c.t += 45.5
+    one = a.snapshot()
+    a = App(c, persist=False); a.on_key("F11"); a.on_key("F9"); c.t += 107
+    two = a.snapshot()
+    c.t += 5 * 60 - 107 + 4.2
+    a.rang = True                                   # a preview must not try to beep
+    three = a.snapshot()
+    return [("1_stopwatch.png", one), ("2_timer.png", two), ("3_done.png", three)]
 
 def sim():
     ok = True
@@ -382,41 +332,37 @@ def sim():
         nonlocal ok
         if got != want:
             ok = False; print("FAIL", name, "got", got, "want", want)
-    check("structure sizes match Windows", (ctypes.sizeof(FILETIME), ctypes.sizeof(MEMORYSTATUSEX),
-                                            ctypes.sizeof(SYSTEM_POWER_STATUS)), (8, 64, 12))
-    check("field offsets", (MEMORYSTATUSEX.ullTotalPhys.offset, MEMORYSTATUSEX.ullAvailPhys.offset,
-                            SYSTEM_POWER_STATUS.BatteryLifePercent.offset, SYSTEM_POWER_STATUS.BatteryLifeTime.offset),
-          (8, 16, 2, 4))
-    # 4 cores for 1 s = 40,000,000 ticks of 100 ns; 30,000,000 of them idle -> 25 % busy
-    check("cpu share", cpu_percent((100, 500, 300), (100 + 30_000_000, 500 + 32_000_000, 300 + 8_000_000)), 25.0)
-    check("no time passed", cpu_percent((1, 2, 3), (1, 2, 3)), None)
-    check("never outside 0..100", cpu_percent((0, 0, 0), (50, 40, 0)), 0.0)
-    st = SYSTEM_POWER_STATUS(1, 8, 87, 0, 0xFFFFFFFF, 0xFFFFFFFF)
-    check("charging laptop", battery(st), (87, True))
-    check("on battery", battery(SYSTEM_POWER_STATUS(0, 1, 42, 0, 5400, 0)), (42, False))
-    check("desktop: no battery", battery(SYSTEM_POWER_STATUS(1, 128, 255, 0, 0, 0)), (None, True))
-    check("unknown charge", battery(SYSTEM_POWER_STATUS(1, 0, 255, 0, 0, 0)), (None, True))
-    check("uptime text", [fmt_up(s) for s in (59, 3 * 3600 + 5 * 60, 86400 * 3 + 4 * 3600 + 59)], ["00H 00M", "03H 05M", "3D 04H"])
-    a = _demo(12, 43.0, 61.0, 277_400, None, True, [5.0, 99.6])
+    c = FakeClock(); a = App(c, persist=False)
+    check("ready", (a.snapshot()["ready"], a.snapshot()["secs"]), (True, 0))
+    a.on_key("F9"); c.t += 61.4
+    check("counts up", a.snapshot()["secs"], 61)
+    a.on_key("F10"); c.t += 10; a.on_key("F9"); c.t += 500
     s = a.snapshot()
-    check("snapshot", (s["cpu"], s["mem"], s["disk"], s["up"], s["bat"], s["hist"], s["drive"]),
-          (12, 43, 61, "3D 05H", None, (5, 100, 12), "C:"))
-    a.on_key("F9")
-    check("page", a.snapshot()["page"], 1)
-    if os.name != "nt":                                       # away from Windows nothing is read and nothing breaks
-        r = Reader()
-        e = App(persist=False, reader=r)
-        e.tick()
-        es = e.snapshot()
-        check("no readings away from Windows", (r.k, es["cpu"], es["mem"], es["up"], es["hist"]), (None, None, None, "", ()))
-        render(es); render(dict(es, page=1))
-    else:                                                     # on Windows: two real readings a moment apart
-        r = Reader(); r.sample(); time.sleep(0.3); live = r.sample()
-        check("live readings are in range", all(live[k] is not None and 0 <= live[k] <= 100 for k in ("cpu", "mem", "disk"))
-              and live["up"] > 0, True)
+    check("pause holds the time", (s["secs"], s["running"], s["laps"]), (71, False, [61]))
+    a.on_key("F9"); c.t += 3600
+    check("hours", fmt(a.snapshot()["secs"]), "1:01:11")
+    a.on_key("F11")
+    check("reset keeps the mode", (a.s["mode"], a.snapshot()["secs"], a.snapshot()["ready"]), (0, 0, True))
+    a.on_key("F11")
+    check("second reset switches to the timer", a.s["mode"], 1)
+    a.on_key("F10"); a.on_key("F10")
+    check("preset grows by minutes", (a.s["preset"], a.snapshot()["secs"]), (7, 420))
+    a.on_key("F9"); c.t += 0.2
+    check("rounds up while counting down", a.snapshot()["secs"], 420)
+    c.t += 418.9
+    check("last second", (a.snapshot()["secs"], a.snapshot().get("done")), (1, False))
+    a.rang = True; c.t += 1.0
+    s = a.snapshot()
+    check("done", (s["done"], s["secs"]), (True, 0))
+    c.t += 75
+    check("keeps counting after the end", fmt(a.snapshot()["secs"]), "01:15")
+    a.on_key("F10")
+    check("no extra minute once it has ended", a.snapshot()["done"], True)
+    a.on_key("F11")
+    check("reset restores the preset", (a.snapshot()["secs"], a.s["preset"]), (420, 7))
     for _, sn in previews():
         render(sn)
-    print("sysmon sim:", "ok" if ok else "FAILED")
+    print("timer sim:", "ok" if ok else "FAILED")
     return ok
 
 # ---------------------------------------------------------------- keyboard (low-level hook)
@@ -424,9 +370,10 @@ keys_q = queue.SimpleQueue()
 quit_flag = threading.Event()
 typing_paused = threading.Event()              # while set, only function keys are swallowed (letters reach other programs)
 
-def start_hook(swallow, repeat=()):
+def start_hook(swallow, repeat=(), watch=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
-    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere."""
+    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
+    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -438,6 +385,7 @@ def start_hook(swallow, repeat=()):
     user32.CallNextHookEx.restype = ctypes.c_ssize_t
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
+    seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
 
     def proc(n, wparam, lparam):
         if n >= 0:
@@ -445,6 +393,9 @@ def start_hook(swallow, repeat=()):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     if vk == 0x51 and ctrl and alt:
@@ -458,9 +409,11 @@ def start_hook(swallow, repeat=()):
                                 keys_q.put(swallow[vk])                # the main loop handles it: keep the hook fast
                         held.add(vk)
                         return 1
-                elif wparam in (0x101, 0x105) and vk in held:          # key up of a swallowed key
-                    held.discard(vk)
-                    return 1
+                elif wparam in (0x101, 0x105):                         # key up
+                    seen.discard(vk)
+                    if vk in held:                                     # of a swallowed key
+                        held.discard(vk)
+                        return 1
         return user32.CallNextHookEx(None, n, wparam, lparam)
     cb = HOOKPROC(proc)
 
@@ -524,7 +477,7 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT)
+        start_hook(KEYS, REPEAT, globals().get("watch_key"))
         print("Running. F12 or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:
