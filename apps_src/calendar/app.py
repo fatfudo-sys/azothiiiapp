@@ -478,40 +478,54 @@ class App:
                     week=t.isocalendar()[1], doy=t.timetuple().tm_yday, ydays=366 if calendar.isleap(t.year) else 365,
                     hint=time.monotonic() < self.hint_until)
 
-ACCENT, WEEKEND = (255, 70, 96), (255, 140, 150)
+ACCENT = SYS_RED
+WEEKEND = tuple((v * 2 + 255) // 3 for v in ACCENT)             # the accent, softened: Saturdays and Sundays
+HINT = "F9<  F10>  F11 TODAY"
+TOP, ROW = 22, 10                                              # first row of day numbers, row height
+
+def _centred(cv, txt, x, y, size, color, weight=0.15):
+    """Text centred in the 17 px column that starts at x; returns where it was drawn."""
+    tx = x + (COL + 1 - smooth_width(txt, size, weight)) // 2
+    draw_smooth(cv, txt, tx, y, size, color, weight)
+    return tx
 
 def render(s):
     cv = Canvas()
-    if s["hint"]:
-        draw_text(cv, "F9< F10> F11 TODAY", L, 2, 1, GRAY)
-    else:
-        draw_text(cv, "%s %d" % (MONTHS[s["m"] - 1], s["y"]), L, 2, 1, WHITE)
-        if s["today"]:
-            rtext(cv, "W%02d" % s["week"], R, 2, 1, GRAY)
-    names = "MTWTFSS" if s["monday"] else "SMTWTFS"
+    six = len(s["weeks"]) > 5                                  # a six-row month fills the screen: no caption line
+    month, year = MONTHS[s["m"] - 1], str(s["y"])
+    week = "W%02d" % s["week"] if s["today"] else ""
+    header(cv, month, ACCENT, week)
+    mw = smooth_width(month, 8, 0.17)
+    size = fit_size(year, R - L - mw - 4 - (smooth_width(week, 8, 0.14) + 5 if week else 0), (8, 7), 0.14)
+    draw_smooth(cv, year, L + mw + 5, 10 - size, size, LABEL2, 0.14)
     weekend = (5, 6) if s["monday"] else (0, 6)
-    for i, ch in enumerate(names):
-        draw_text(cv, ch, X0 + i * COL + 6, 12, 1, WEEKEND if i in weekend else GRAY)
-    cv.rect(X0, 20, X1 - X0 + 1, 1, DIM)
-    for r, week in enumerate(s["weeks"]):
-        y = 23 + r * 10
-        for i, d in enumerate(week):
+    if s["hint"] and six:                                      # nowhere else to put it: the initials give way
+        csmooth(cv, HINT, 12, 7, GRAY1, 0.15)
+    else:
+        for i, ch in enumerate("MTWTFSS" if s["monday"] else "SMTWTFS"):
+            _centred(cv, ch, X0 + i * COL, 12, 7, WEEKEND if i in weekend else GRAY1, 0.15)
+    for r, week_days in enumerate(s["weeks"]):
+        y = TOP + r * ROW
+        for i, d in enumerate(week_days):
             if not d:
                 continue
-            x = X0 + i * COL
-            txt = str(d)
-            if d == s["today"]:
-                cv.rect(x + 1, y - 1, COL - 2, 9, ACCENT)
-                rtext(cv, txt, x + COL - 4, y, 1, BLACK)
+            x, txt = X0 + i * COL, str(d)
+            if d == s["today"]:                                # a filled pill with the number in black
+                w = smooth_width(txt, 8, 0.17)
+                tx = x + (COL + 1 - w) // 2
+                cv.rrect(tx - 2 if w < 8 else tx - 1, y - 1, 10 if w < 8 else 15, 10, 5, ACCENT)
+                draw_smooth(cv, txt, tx, y, 8, BLACK, 0.17)
             else:
-                rtext(cv, txt, x + COL - 4, y, 1, WEEKEND if i in weekend else WHITE)
-    # how far the year has come: a line of text when the month leaves room for it, and a thin bar at the bottom
+                _centred(cv, txt, x, y, 8, WEEKEND if i in weekend else LABEL)
+    # how far the year has come: a thin capsule, with a line of text under it when the month leaves room
     frac = s["doy"] / s["ydays"]
-    if len(s["weeks"]) < 6:
-        draw_text(cv, "DAY %d/%d" % (s["doy"], s["ydays"]), L, 74, 1, GRAY)
-        rtext(cv, "%d%%" % int(frac * 100), R, 74, 1, GRAY)
-    cv.rect(X0, 84, X1 - X0 + 1, 2, DIM)
-    cv.rect(X0, 84, int((X1 - X0 + 1) * frac), 2, ACCENT)
+    bar(cv, L, 83 if six else 73, R - L + 1, 2, frac, ACCENT, GRAY5)
+    if not six:
+        if s["hint"]:
+            footer(cv, HINT)
+        else:
+            draw_smooth(cv, "DAY %d/%d" % (s["doy"], s["ydays"]), L, 77, 7, LABEL2, 0.15)
+            rsmooth(cv, "%d%%" % int(frac * 100), R, 77, 7, LABEL2, 0.15)
     return cv
 
 def previews():

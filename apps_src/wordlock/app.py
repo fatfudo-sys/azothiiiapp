@@ -566,8 +566,13 @@ class App:
                     letters=sorted(best.items()), msg=self.msg, answer=self.target if self.over and not won else "",
                     streak=self.s["streak"], wins=self.s["wins"], played=self.s["played"])
 
-HIT, NEAR, MISS = (80, 210, 255), (255, 120, 220), (70, 70, 80)
-CELL = 12
+HIT, NEAR = SYS_CYAN, SYS_PINK                                 # right place; in the word elsewhere
+CELL, TILE = 12, 11
+PX = L + 5 * CELL + 5                                          # left edge of the right-hand panel
+
+def tile(cv, x, y, ch, color, weight=0.17):
+    """One letter in the middle of its tile."""
+    draw_smooth(cv, ch, x + (TILE + 1 - smooth_width(ch, 7, weight)) // 2, y + 2, 7, color, weight)
 
 def render(s):
     cv = Canvas()
@@ -577,41 +582,48 @@ def render(s):
             x = L + c * CELL
             if r < len(s["rows"]):
                 ch, m = s["rows"][r][0][c], s["rows"][r][1][c]
-                if m == 2:
-                    cv.rect(x, y, 11, 11, HIT); draw_text(cv, ch, x + 3, y + 2, 1, BLACK)
-                elif m == 1:
-                    cv.frame(x, y, 11, 11, NEAR); draw_text(cv, ch, x + 3, y + 2, 1, NEAR)
-                else:
-                    draw_text(cv, ch, x + 3, y + 2, 1, MISS)
-            elif r == len(s["rows"]) and not s["over"]:
+                if m == 2:                                     # filled: right place
+                    cv.rrect(x, y, TILE, TILE, 3, HIT); tile(cv, x, y, ch, BLACK)
+                elif m == 1:                                   # outlined: elsewhere in the word
+                    cv.rframe(x, y, TILE, TILE, 3, NEAR); tile(cv, x, y, ch, NEAR)
+                else:                                          # dim: not in the word
+                    cv.rrect(x, y, TILE, TILE, 3, GRAY6); tile(cv, x, y, ch, GRAY2, 0.15)
+            elif r == len(s["rows"]) and not s["over"]:        # the row being typed
+                cv.rrect(x, y, TILE, TILE, 3, GRAY4)
                 if c < len(s["cur"]):
-                    draw_text(cv, s["cur"][c], x + 3, y + 2, 1, WHITE)
-                cv.rect(x + 1, y + 10, 9, 1, AMBER if c == len(s["cur"]) else GRAY)
+                    tile(cv, x, y, s["cur"][c], LABEL)
+                elif c == len(s["cur"]) and not s["paused"]:
+                    cv.rframe(x, y, TILE, TILE, 3, LABEL)
             else:
-                cv.rect(x + 5, y + 5, 1, 1, DIM)
-    msg = s["msg"] or ("SOLVED!" if s["won"] else "WAS " + s["answer"] if s["answer"] else "TYPE WORD")
-    draw_text(cv, msg[:12 if s["msg"] else 9], L, 77, 1, HIT if s["won"] else NEAR if s["answer"] or s["msg"] else GRAY)
-    x0 = L + 5 * CELL + 6                                      # right-hand panel
-    draw_text(cv, "WORDLOCK", x0, 2, 1, AMBER)
-    draw_text(cv, s["mode"], x0, 12, 1, GRAY)
-    if s["paused"]:
-        draw_text(cv, "PAUSED", x0, 30, 1, WHITE)
-        draw_text(cv, "KEYS ARE", x0, 44, 1, GRAY); draw_text(cv, "FREE", x0, 53, 1, GRAY)
-        draw_text(cv, "F10 PLAY", x0, 70, 1, AMBER)
+                cv.rrect(x, y, TILE, TILE, 3, GRAY6)
+    if s["msg"]:
+        draw_smooth(cv, s["msg"], L, 77, 7, SYS_ORANGE, 0.15)
     elif s["over"]:
-        draw_text(cv, "STREAK", x0, 26, 1, GRAY); draw_text(cv, str(s["streak"]), x0, 35, 1, WHITE)
-        draw_text(cv, "WON", x0, 47, 1, GRAY); draw_text(cv, "%d/%d" % (s["wins"], s["played"]), x0, 56, 1, WHITE)
-        draw_text(cv, "F9 MORE", x0, 70, 1, AMBER)
+        draw_smooth(cv, "SOLVED!" if s["won"] else "WAS " + s["answer"], L, 77, 7, HIT if s["won"] else NEAR, 0.17)
+    elif not s["paused"]:
+        draw_smooth(cv, "TYPE WORD", L, 77, 7, LABEL2, 0.15)
+    draw_smooth(cv, s["mode"], PX, 2, 8, HIT, 0.17)            # right-hand panel
+    if s["paused"]:
+        draw_smooth(cv, "PAUSED", PX, 22, 8, LABEL, 0.17)
+        draw_smooth(cv, "KEYS ARE", PX, 36, 7, LABEL2, 0.15); draw_smooth(cv, "FREE", PX, 46, 7, LABEL2, 0.15)
+        rsmooth(cv, "F10 PLAY", R, 77, 7, GRAY1, 0.15)
+    elif s["over"]:
+        for i, (name, v) in enumerate((("STREAK", str(s["streak"])), ("WON", "%d/%d" % (s["wins"], s["played"])))):
+            draw_smooth(cv, name, PX, 20 + i * 26, 7, LABEL2, 0.15)
+            size = fit_size(v, R - PX + 1, (12, 10, 9, 8, 7), 0.16)
+            draw_smooth(cv, v, PX, 30 + i * 26, size, LABEL, 0.16)
+        rsmooth(cv, "F9 MORE", R, 77, 7, GRAY1, 0.15)
     else:
-        draw_text(cv, "TRY %d/%d" % (len(s["rows"]) + 1, TRIES), x0, 22, 1, WHITE)
+        draw_smooth(cv, "TRY %d/%d" % (len(s["rows"]) + 1, TRIES), PX, 14, 8, LABEL, 0.15)
         known = dict(s["letters"])
         for i in range(26):                                    # the alphabet, coloured by what is known so far
             ch = chr(65 + i)
             v = known.get(ch)
-            draw_text(cv, ch, x0 + (i % 7) * 7, 36 + (i // 7) * 10, 1,
-                      GRAY if v is None else HIT if v == 2 else NEAR if v == 1 else DIM)
+            x = PX + (i % 7) * 7
+            draw_smooth(cv, ch, x + (8 - smooth_width(ch, 7, 0.15)) // 2, 30 + (i // 7) * 10, 7,
+                        LABEL2 if v is None else HIT if v == 2 else NEAR if v == 1 else GRAY4, 0.15 if not v else 0.17)
         if not s["msg"]:
-            rtext(cv, "F10 PAUSE", R, 77, 1, DIM)
+            rsmooth(cv, "F10 PAUSE", R, 77, 7, GRAY2, 0.15)
     return cv
 
 def previews():

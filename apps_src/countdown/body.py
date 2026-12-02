@@ -92,49 +92,54 @@ class App:
                     flash=-10 < left <= 0 and int(-left * 2) % 2 == 0, due=-30 < left <= 0,
                     hint=time.monotonic() < self.hint_until)
 
-ACCENT = (255, 70, 96)
+ACCENT, PAST = SYS_PINK, SYS_CYAN                              # still ahead; over and counting up
+CARD_H = 17
 
 def attention(s):
     """Inside the carousel: come to the front for half a minute when the moment arrives."""
     return bool(s.get("due"))
 
+def field(cv, txt, x, y, w, active):
+    """One value of the setting screen on its rounded card; the one being set is filled with the accent."""
+    cv.rrect(x, y, w, CARD_H, 5, ACCENT if active else GRAY6)
+    size = fit_size(txt, w - 8, (11, 10, 9, 8), 0.16)
+    tw = smooth_width(txt, size, 0.16)
+    draw_smooth(cv, txt, x + (w - tw + 1) // 2, y + (CARD_H - size) // 2, size, BLACK if active else LABEL, 0.16)
+
 def render(s):
     cv = Canvas()
-    if s["cursor"]:                                            # setting a value
-        c = s["cursor"]
-        draw_text(cv, "SET " + FIELDS[c], L, 2, 1, AMBER)
-        rtext(cv, "%d/%d" % (s["pos"], SLOTS), R, 2, 1, GRAY)
-        ctext(cv, s["label"], 15, 2, AMBER if c == 1 else WHITE)
-        year, mon, day = str(s["y"]), MON[s["mo"] - 1], "%02d" % s["d"]
-        w = big_width(year, 3) + 6 + text_width(mon, 2) + 6 + big_width(day, 3)
-        x = CX - w // 2
-        draw_big(cv, year, x, 36, 3, AMBER if c == 2 else WHITE)
-        xm = x + big_width(year, 3) + 6
-        draw_text(cv, mon, xm, 36, 2, AMBER if c == 3 else WHITE)
-        xd = xm + text_width(mon, 2) + 6
-        draw_big(cv, day, xd, 36, 3, AMBER if c == 4 else WHITE)
-        hh, mi = "%02d" % s["hh"], "%02d" % s["mi"]
-        xt = CX - big_width(hh + ":" + mi, 3) // 2
-        draw_big(cv, hh, xt, 57, 3, AMBER if c == 5 else WHITE)
-        draw_big(cv, ":", xt + 24, 57, 3, GRAY)
-        draw_big(cv, mi, xt + 30, 57, 3, AMBER if c == 6 else WHITE)
-        ctext(cv, "F9 NEXT F10+ F11-", 77, 1, GRAY)
+    pos = "%d/%d" % (s["pos"], SLOTS)
+    if s["cursor"]:                                            # setting a value: label, date and time on cards
+        c, x, w = s["cursor"], X0 + 1, X1 - X0 - 1
+        header(cv, "SET " + FIELDS[c], ACCENT, pos)
+        field(cv, s["label"], x, 14, w, c == 1)
+        field(cv, str(s["y"]), x, 34, 45, c == 2)
+        field(cv, MON[s["mo"] - 1], x + 48, 34, 41, c == 3)
+        field(cv, "%02d" % s["d"], x + 92, 34, 25, c == 4)
+        field(cv, "%02d" % s["hh"], x, 54, 54, c == 5)
+        field(cv, "%02d" % s["mi"], x + 63, 54, 54, c == 6)
+        cv.dot(CX + 0.5, 60, 1.2, LABEL2); cv.dot(CX + 0.5, 65, 1.2, LABEL2)
+        footer(cv, "F9 NEXT  F10 +  F11 -")
         return cv
-    fg, sub, acc = WHITE, GRAY, ACCENT if not s["past"] else CYAN
+    fg, sub = LABEL, LABEL2
+    acc = PAST if s["past"] and not s["due"] else ACCENT       # the alert keeps the page's colour while it lasts
     if s["flash"]:
-        cv.rect(X0, 0, X1 - X0 + 1, H, ACCENT)
+        cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
         fg = sub = acc = BLACK
-    draw_text(cv, s["label"], L, 2, 1, acc)
-    rtext(cv, "%d/%d" % (s["pos"], SLOTS), R, 2, 1, sub)
-    sc = 6 if big_width(s["big"], 6) <= R - L else 5
-    if s["line"]:
-        draw_big(cv, s["big"], CX - big_width(s["big"], sc) // 2, 12, sc, fg)
-        ctext(cv, s["unit"], 46, 1, acc)
-        ctext(cv, s["line"], 57, 2, fg)
-    else:
-        draw_big(cv, s["big"], CX - big_width(s["big"], sc) // 2, 18, sc, fg)
-        ctext(cv, s["unit"], 54, 1, acc)
-    ctext(cv, "F9 SET  F10/11 NEXT" if s["hint"] else s["when"], 77, 1, sub)
+    header(cv, s["label"], acc, pos, sub)
+    if s["line"]:                                              # days, with the hours and minutes below
+        size = fit_size(s["big"], R - L + 1, (30, 26, 22, 18), 0.17)
+        csmooth(cv, s["big"], 13 + (30 - size) // 2, size, fg, 0.17)
+        csmooth(cv, s["unit"], 47, 8, acc, 0.17)
+        csmooth(cv, s["line"], 60, 11, fg, 0.16)
+    else:                                                      # the last day: hours:minutes, then minutes:seconds
+        size = fit_size(s["big"], R - L + 1, (32, 30, 28), 0.17)
+        x = CX - smooth_width(s["big"], size, 0.17) // 2
+        draw_smooth(cv, s["big"], x, 17, size, fg, 0.17)
+        pair = smooth_width("00", size, 0.17)                  # each unit sits under its two digits
+        for name, cx in zip(s["unit"].split("  "), (x + pair / 2.0, x + smooth_width(s["big"], size, 0.17) - pair / 2.0)):
+            csmooth(cv, name, 56, 8, acc, 0.17, cx)
+    footer(cv, "F9 SET  F10/F11 NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
     return cv
 
 def previews():

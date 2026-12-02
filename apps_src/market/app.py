@@ -609,48 +609,89 @@ class App:
         data, err = self.feed.get()
         return self.view(data, err, time.time())
 
+ACCENT = SYS_BLUE
+
+def waiting(cv, err, source, hint):
+    """Until the first quote arrives: LOADING, or NO DATA with the name of the error ("URLError" -> URL ERROR)."""
+    if err:
+        words = "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                        for i, c in enumerate(err)).upper()
+        lines = wrap_text(words, 19)[:2]
+        y = 24 if len(lines) < 2 else 18
+        csmooth(cv, "NO DATA", y, 12, SYS_ORANGE, 0.17)
+        for i, ln in enumerate(lines):
+            size = fit_size(ln, R - L + 1, (8, 7))
+            while smooth_width(ln, size) > R - L + 1:          # last resort for one very long word
+                ln = ln[:-1]
+            csmooth(cv, ln, y + 18 + i * 11, size, LABEL2)
+        csmooth(cv, "RETRYING", y + 21 + len(lines) * 11, 7, GRAY2)
+    else:
+        csmooth(cv, "LOADING", 30, 12, LABEL2, 0.17)
+        csmooth(cv, source, 50, 7, GRAY2)
+    footer(cv, hint)
+
+def change_pill(cv, x, y, chg):
+    """The change as a rounded tag: black on green (up) or red (down), gray when it is not known."""
+    if chg is None:
+        t, fill, ink = "--", GRAY5, LABEL2
+    else:
+        t = "%+.2f%%" % (chg + 0.0)                            # + 0.0 turns a rounded -0.0 into 0.0
+        fill, ink = (SYS_GREEN if chg >= 0 else SYS_RED), BLACK
+    cv.rrect(x, y, smooth_width(t, 8, 0.17) + 10, 12, 6, fill)
+    draw_smooth(cv, t, x + 5, y + 2, 8, ink, 0.17)
+
+def draw_chart(cv, ys, level, col, y0, h):
+    """The price line across the page, h rows high from y0, with a dotted line at the row `level` and a dot at the end."""
+    k = (h - 1) / (SP_H - 1.0)                                 # ys are rows 0..SP_H-1: fit them to this height
+    if level is not None:
+        for x in range(L, R, 4):
+            cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
+    n = len(ys)
+    pts = [(L + 1 + (R - L - 3) * i / (n - 1.0), y0 + 0.5 + ys[i] * k) for i in range(n)]
+    cv.polyline(pts, 1.5, col)
+    cv.dot(pts[-1][0], pts[-1][1], 2.2, col)
+
+def page_dots(cv, page, pages, cx, y):
+    """One dot per page, the current one bright."""
+    for i in range(pages):
+        cv.dot(cx - 3 * (pages - 1) + 6 * i, y, 1.6, LABEL if i == page - 1 else GRAY3)
+
 def render(s):
     cv = Canvas()
-    if s["board"]:
+    if s["board"]:                                             # six instruments, each on its own rounded card
         for i, (name, chg, sel) in enumerate(s["rows"]):
             y = 2 + i * 12
-            if sel:
-                cv.rect(X0, y - 1, X1 - X0 + 1, 10, DIM)
-            draw_text(cv, name, L, y, 1, WHITE if sel else GRAY)
+            cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY4 if sel else GRAY6)
+            draw_smooth(cv, name, L + 3, y + 2, 8, LABEL if sel else LABEL2, 0.17 if sel else 0.15)
             if chg is None:
-                rtext(cv, "--", R, y, 1, DIM)
+                rsmooth(cv, "--", R - 3, y + 2, 8, GRAY2)
             else:
-                rtext(cv, "%+.2f%%" % chg, R, y, 1, GREEN if chg >= 0 else RED)
-        ctext(cv, "F9/F10 MOVE F11 ONE" if s["hint"] else "%d/%d" % (s["page"], s["pages"]), 77, 1, GRAY if s["hint"] else DIM)
+                rsmooth(cv, "%+.2f%%" % (chg + 0.0), R - 3, y + 2, 8, SYS_GREEN if chg >= 0 else SYS_RED, 0.16)
+        if s["hint"]:
+            footer(cv, "F9/F10 MOVE  F11 ONE")
+        else:
+            page_dots(cv, s["page"], s["pages"], CX + 0.5, 80.5)
         return cv
-    sc = 2 if text_width(s["name"], 2) <= R - L - 30 else 1
-    draw_text(cv, s["name"], L, 3 if sc == 2 else 6, sc, CYAN)
-    rtext(cv, "%d/%d" % (s["pos"], len(SYMBOLS)), R, 3, 1, DIM)
+    header(cv, s["name"], ACCENT)
+    hint = "F9/F10 NEXT  F11 LIST"
     if s["wait"]:
-        ctext(cv, ("NO DATA: " + s["err"])[:19] if s["err"] else "LOADING", 34, 1, AMBER if s["err"] else GRAY)
-        ctext(cv, "RETRYING" if s["err"] else "YAHOO FINANCE", 48, 1, DIM)
-        ctext(cv, "F9/F10 NEXT F11 LIST", 76, 1, DIM)
+        waiting(cv, s["err"], "YAHOO FINANCE", hint)
         return cv
-    psc = 3 if text_width(s["price"], 3) <= R - L else 2
-    ctext(cv, s["price"], 21 if psc == 3 else 24, psc, WHITE)
-    up = s["chg"] is None or s["chg"] >= 0
-    col = GREEN if up else RED
-    if s["chg"] is not None:
-        draw_text(cv, ("▲" if up else "▼") + " %+.2f%%" % s["chg"], L, 45, 1, col)
+    size = fit_size(s["price"], R - L + 1, (20, 18, 16, 14, 12, 10), 0.17)
+    draw_smooth(cv, s["price"], L, 33 - size, size, LABEL, 0.17)
+    change_pill(cv, L, 37, s["chg"])
     tag = "OLD" if s["old"] else "CLOSED" if s["closed"] else "TODAY"
-    rtext(cv, tag, R, 45, 1, AMBER if s["old"] else GRAY)
+    rsmooth(cv, tag, R, 39, 8, SYS_ORANGE if s["old"] else LABEL2, 0.14)
+    if len(s["ys"]) >= 2:                                      # today's chart; the dotted line is the previous close
+        col = GRAY1 if s["chg"] is None else SYS_GREEN if s["chg"] >= 0 else SYS_RED
+        draw_chart(cv, s["ys"], s["level"], col, 52, 22)
+    else:
+        csmooth(cv, "NO CHART", 59, 7, GRAY2)
     if s["hint"]:
-        ctext(cv, "F9/F10 NEXT F11 LIST", 66, 1, GRAY)
-        return cv
-    ys, n = s["ys"], len(s["ys"])
-    if n >= 2:                                                 # today's chart; the dotted line is the previous close
-        if s["level"] is not None:
-            for x in range(L, R + 1, 4):
-                cv.pset(x, 56 + s["level"], GRAY)
-        for i in range(n - 1):
-            x0 = L + (R - L) * i // (n - 1)
-            x1 = L + (R - L) * (i + 1) // (n - 1)
-            cv.line(x0, 56 + ys[i], x1, 56 + ys[i + 1], col)
+        footer(cv, hint)
+    else:
+        draw_smooth(cv, "YAHOO FINANCE", L, 77, 7, GRAY2)
+        rsmooth(cv, "%d/%d" % (s["pos"], len(SYMBOLS)), R, 77, 7, GRAY2)
     return cv
 
 # the shape of a real answer (trimmed), used by the previews and the checks

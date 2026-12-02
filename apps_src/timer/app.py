@@ -501,43 +501,45 @@ def fmt(secs):
     h, r = divmod(secs, 3600)
     return "%d:%02d:%02d" % (h, r // 60, r % 60) if h else "%02d:%02d" % (r // 60, r % 60)
 
-STOPW, TIMER = (80, 210, 255), (255, 170, 60)
+STOPW, TIMER = SYS_CYAN, SYS_ORANGE
+
+def big_time(cv, t, y, h, fg, sub):
+    """The time as large as fits, centred in the band of h pixels below y. A leading + (time since the end) stays small."""
+    digits = t.lstrip("+")
+    lead = 11 if digits != t else 0
+    size = fit_size(digits, R - L + 1 - lead, [z for z in (32, 30, 28, 26, 24, 22, 20, 18) if z <= h - 4], 0.16)
+    x, y = CX - (smooth_width(digits, size, 0.16) + lead) // 2, y + (h - size) // 2
+    if lead:
+        draw_smooth(cv, "+", x, y + size // 2 - 7, 12, sub, 0.17)
+    draw_smooth(cv, digits, x + lead, y, size, fg, 0.16)
 
 def render(s):
     cv = Canvas()
     col = STOPW if s["mode"] == 0 else TIMER
-    fg, sub = WHITE, GRAY
-    if s["flash"]:
-        cv.rect(X0, 0, X1 - X0 + 1, H, col)
+    fg, sub = LABEL, LABEL2
+    if s["flash"]:                                             # the alert: the page's colour all over, text in black
+        cv.rrect(X0, 0, X1 - X0 + 1, H, 8, col)
         fg = sub = col = BLACK
-    draw_text(cv, "STOPWATCH" if s["mode"] == 0 else "TIMER", L, 2, 1, col)
     state = "DONE" if s.get("done") else "RUN" if s["running"] else "READY" if s["ready"] else "PAUSED"
-    rtext(cv, state, R, 2, 1, sub if state != "PAUSED" or s["flash"] else AMBER)
+    header(cv, "STOPWATCH" if s["mode"] == 0 else "TIMER", col, state, SYS_ORANGE if state == "PAUSED" else sub)
     t = fmt(s["secs"])
-    if s.get("done"):
-        t = "+" + t
-    sc = 6 if len(t) <= 5 else 4
-    plus = t.startswith("+")
-    digits = t.lstrip("+")
-    w = big_width(digits, sc) + (8 if plus else 0)
-    x = CX - w // 2
-    y = 13 if sc == 6 else 18
-    if plus:
-        draw_text(cv, "+", x, y + 10, 1, sub); x += 8
-    draw_big(cv, digits, x, y, sc, fg)
     if s["mode"] == 0:
+        big_time(cv, t, 12, 33 if s["laps"] else 63, fg, sub)  # alone it sits in the middle; laps push it up
         n = s["nlaps"] - len(s["laps"])
-        for i, lap in enumerate(s["laps"]):
-            draw_text(cv, "LAP %d" % (n + i + 1), L, 50 + i * 10, 1, sub)
-            rtext(cv, fmt(lap), R, 50 + i * 10, 1, fg)
-        hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP F10 LAP" if s["running"] else "F9 GO  F11 RESET"
+        for i, lap in enumerate(s["laps"]):                    # the last two laps, each on its card
+            y = 45 + i * 16
+            cv.rrect(X0 + 1, y, X1 - X0 - 1, 14, 5, GRAY6)
+            draw_smooth(cv, "LAP %d" % (n + i + 1), L + 3, y + 3, 8, LABEL2, 0.15)
+            rsmooth(cv, fmt(lap), R - 3, y + 2, 9, LABEL, 0.16)
+        hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP  F10 LAP" if s["running"] else "F9 GO  F11 RESET"
     else:
-        cv.rect(L, 50, R - L + 1, 5, BLACK if s["flash"] else DIM)
-        cv.rect(L, 50, int((R - L + 1) * s["frac"]), 5, fg if s["flash"] else col)
-        draw_text(cv, "OF " + fmt(s["total"]), L, 60, 1, sub)
-        hint = "F9 GO F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
-            "F9 STOP F10 +1M" if s["running"] else "F9 GO  F11 RESET"
-    ctext(cv, hint, 76, 1, sub if s["flash"] else DIM if s["running"] else GRAY)
+        big_time(cv, "+" + t if s.get("done") else t, 12, 34, fg, sub)
+        bar(cv, L, 50, R - L + 1, 6, s["frac"], col, BLACK if s["flash"] else tuple(v // 5 for v in col))
+        draw_smooth(cv, "OF " + fmt(s["total"]), L, 61, 8, sub, 0.15)
+        rsmooth(cv, "%d%%" % int(s["frac"] * 100), R, 61, 8, sub, 0.15)
+        hint = "F9 GO  F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
+            "F9 STOP  F10 +1 MIN" if s["running"] else "F9 GO  F11 RESET"
+    footer(cv, hint, sub if s["flash"] else GRAY2 if s["running"] else GRAY1)
     return cv
 
 class FakeClock:
