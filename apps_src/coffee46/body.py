@@ -6,7 +6,7 @@ every 45 seconds (every 30 s when the last part has four pours, so the brew stil
 the elapsed time, which pour is due, the scale weight to pour up to, the size of this pour, a ring counting down to
 the next pour and the weights still to come. A beep sounds 3 s before each pour and at the pour itself. After the
 last pour it shows DRAWDOWN; press INS when the bed has drained (or it ends by itself at 3:30) to see the total time.
-Settings (setup screen, saved): coffee dose (10-40 g; water = dose x 15), taste (balanced 50/70, sweeter 40/80,
+Settings (setup screen, saved): coffee dose (10-40 g; water = dose x 15), taste (balanced 60/60, sweeter 50/70,
 brighter 70/50 for a 20 g dose, scaled with the dose) and strength (light / medium / strong = 4, 5 or 6 pours).
 Their defaults (and the beep) can also be set on the store page.
 Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
@@ -25,7 +25,7 @@ INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+LEFT": "F13", "INS+DOWN": "F14
 RATIO = 15                     # grams of water per gram of coffee
 DOSES = (10, 40)
 TASTES = ("BALANCED", "SWEETER", "BRIGHTER")
-TASTE_SPLIT = ((5, 7), (4, 8), (7, 5))          # the first 40 % in twelfths: 50/70, 40/80, 70/50 g for 20 g
+TASTE_SPLIT = ((6, 6), (5, 7), (7, 5))          # the first 40 % in twelfths: 60/60, 50/70, 70/50 g for 20 g
 STRENGTHS = ("LIGHT", "MEDIUM", "STRONG")
 STRENGTH_POURS = (2, 3, 4)                      # pours in the last 60 %
 OPT_TASTE = ("balanced", "sweeter", "brighter")
@@ -216,7 +216,7 @@ class App:
 def hint_line(s):
     own = INS_KEYS
     if s["phase"] == "setup":
-        return "%s GO  %s PICK  %s SET" % (ins_label("F9", own), "INS+▲▼", "INS+<>")
+        return "%s GO  INS+ARROWS SET" % ins_label("F9", own)
     if s["phase"] == "done":
         return "%s NEW BREW" % ins_label("F9", own)
     if s["phase"] == "drawdown":
@@ -276,11 +276,9 @@ def render_done(cv, s):
     if s["flash"]:
         cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
         fg = sub = col = BLACK
-    header(cv, "DONE", col, "TOTAL", sub)
-    t = fmt(s["secs"])
-    csmooth(cv, t, 17, 30, fg, 0.17)
-    line = "%d G WATER  %d G COFFEE" % (s["water"], s["dose"])
-    csmooth(cv, line, 56, fit_size(line, R - L, [8, 7]), sub, 0.15)
+    header(cv, "DONE", col, "%d G" % s["dose"], sub)
+    csmooth(cv, fmt(s["secs"]), 17, 30, fg, 0.17)
+    csmooth(cv, "TOTAL  %d G WATER" % s["water"], 56, 8, sub, 0.15)
     if s["hint"] or s["flash"]:
         footer(cv, hint_line(s), sub if s["flash"] else GRAY1)
     else:
@@ -338,19 +336,19 @@ def sim():
                 if max(rest) - min(rest) > 1 or min(g for _, g, _ in p) <= 0:
                     check("even 60 % " + tag, rest, "even")
     check("20 g balanced medium", schedule(20, 0, 1),
-          [(0, 50, 50), (45, 70, 120), (90, 60, 180), (135, 60, 240), (180, 60, 300)])
-    check("20 g sweeter", [g for _, g, _ in schedule(20, 1, 1)][:2], [40, 80])
+          [(0, 60, 60), (45, 60, 120), (90, 60, 180), (135, 60, 240), (180, 60, 300)])
+    check("20 g sweeter", [g for _, g, _ in schedule(20, 1, 1)][:2], [50, 70])
     check("20 g brighter", [g for _, g, _ in schedule(20, 2, 1)][:2], [70, 50])
-    check("light", [(t, g) for t, g, _ in schedule(20, 0, 0)], [(0, 50), (45, 70), (90, 90), (135, 90)])
+    check("light", [(t, g) for t, g, _ in schedule(20, 0, 0)], [(0, 60), (45, 60), (90, 90), (135, 90)])
     check("strong", [(t, g) for t, g, _ in schedule(20, 0, 2)],
-          [(0, 50), (45, 70), (90, 45), (120, 45), (150, 45), (180, 45)])
-    check("30 g balanced", [g for _, g, _ in schedule(30, 0, 1)], [75, 105, 90, 90, 90])
-    check("odd dose sums", [g for _, g, _ in schedule(13, 0, 0)], [32, 46, 58, 59])
+          [(0, 60), (45, 60), (90, 45), (120, 45), (150, 45), (180, 45)])
+    check("30 g balanced", [g for _, g, _ in schedule(30, 0, 1)], [90, 90, 90, 90, 90])
+    check("odd dose sums", [g for _, g, _ in schedule(13, 0, 0)], [39, 39, 58, 59])
     # setup keys
     c = FakeClock(); beeps = []
     a = App(c, persist=False, beeper=lambda *t: beeps.append(t))
     s = a.snapshot()
-    check("setup", (s["phase"], s["dose"], s["water"], s["pours"], s["plan"]), ("setup", 20, 300, 5, [50, 120, 180, 240, 300]))
+    check("setup", (s["phase"], s["dose"], s["water"], s["pours"], s["plan"]), ("setup", 20, 300, 5, [60, 120, 180, 240, 300]))
     a.on_key("F10")
     check("dose +", a.s["dose"], 21)
     a.on_key("F13"); a.on_key("F13")
@@ -378,7 +376,7 @@ def sim():
     check("start beeps the first pour", len(beeps), 1)
     s = a.snapshot()
     check("pour 1", (s["phase"], s["pour"], s["target"], s["grams"], s["left"], s["upcoming"]),
-          ("brew", 1, 50, 50, 45, [120, 180, 240, 300]))
+          ("brew", 1, 60, 60, 45, [120, 180, 240, 300]))
     a.on_key("F10"); a.on_key("F14")
     check("settings locked while brewing", (a.s["dose"], a.sel), (20, 0))
     c.t += 41.5; a.snapshot()
@@ -388,7 +386,7 @@ def sim():
     c.t += 0.6; a.snapshot()
     check("warning only once", len(beeps), 2)
     c.t += 2.5; s = a.snapshot()
-    check("pour 2", (len(beeps), s["pour"], s["target"], s["grams"], s["now"]), (3, 2, 120, 70, True))
+    check("pour 2", (len(beeps), s["pour"], s["target"], s["grams"], s["now"]), (3, 2, 120, 60, True))
     a.on_key("F9"); c.t += 300; s = a.snapshot()
     check("pause holds", (s["secs"], s["running"], len(beeps)), (45, False, 3))
     a.on_key("F9"); c.t += 46; s = a.snapshot()

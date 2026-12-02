@@ -1,0 +1,21 @@
+{
+  "id": "coffee46",
+  "name": {"zh": "4:6 沖煮計時", "en": "4:6 Pour-Over Timer"},
+  "category": "tools",
+  "tagline": {"zh": "手沖 4:6 分段注水：每一刀何時倒、倒到幾克，一眼就懂", "en": "When to pour and to what weight, for the 4:6 pour-over method"},
+  "intro": {"zh": "依 4:6 手沖法排好注水時間表：總水量是粉量的 15 倍，前 40% 分兩次注水，決定甜感與酸感；後 60% 分 2–4 次注水，決定濃淡。每 45 秒注水一次（後段四次時每 30 秒），讓整杯在約 3:30 完成。沖煮時畫面顯示大大的經過時間、第幾次注水（例如 POUR 2/5）、電子秤要倒到的累計克數、這一次要倒多少，左邊的圓環倒數到下一次注水，下方列出接下來的克數。每次注水前 3 秒與注水時各響一聲，最後一次注水後顯示 DRAWDOWN，滴完按 INS（或到 3:30 自動）顯示總時間。", "en": "Builds the pour schedule for the 4:6 method: total water is 15 times the coffee dose; the first 40% goes in two pours that tune sweetness and acidity, the last 60% in two to four pours that tune strength. A pour starts every 45 seconds (every 30 s when the last part has four pours), so the cup is done around 3:30. While brewing the screen shows the elapsed time, which pour is due (e.g. POUR 2/5), the scale weight to pour up to, the size of this pour, a ring counting down to the next pour and the weights still to come. It beeps 3 s before each pour and at the pour; after the last one it shows DRAWDOWN, and INS when the bed has drained (or 3:30) shows the total time."},
+  "keys": [["INS", "開始／暫停（DRAWDOWN 時：滴完了；完成後：再沖一杯）"], ["INS＋Backspace", "重設，回到設定頁"], ["INS＋↑ / ↓", "設定頁：選擇粉量、口味或濃度"], ["INS＋← / →", "設定頁：調整選中的設定"], ["INS＋Esc", "離開"], ["F9", "備用：開始／暫停"], ["F10", "備用：調整設定（循環）"], ["F11", "備用：設定頁選下一項；沖煮中重設"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。口味：平衡＝前兩次 60/60 克、偏甜＝50/70、偏酸亮＝70/50（以 20 克粉為例，依粉量等比例換算）；濃度：淡＝後段 2 次、中＝3 次、濃＝4 次。粉量 10–40 克，粉水比固定 1:15。設定會存檔；商店頁可設定預設值，變更後會套用，之後仍可在設定頁用按鍵調整。暫停時錯過的提示音不會補響。不連網。", "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Taste: balanced = first two pours 60/60 g, sweeter = 50/70, brighter = 70/50 (for 20 g of coffee, scaled with the dose); strength: light = 2 pours in the last 60%, medium = 3, strong = 4. Dose 10-40 g at a fixed 1:15 ratio. Settings are saved; the store page sets their defaults, a change there is applied, and the keys can still change them afterwards. Beeps missed during a pause are not played late. No network."},
+  "options": [
+    {"key": "dose", "type": "number", "min": 10, "max": 40, "default": 20, "label": {"zh": "咖啡粉量（克）", "en": "Coffee dose (g)"},
+     "help": {"zh": "總水量＝粉量 × 15", "en": "Total water = dose x 15"}},
+    {"key": "taste", "type": "choice", "choices": [["balanced", "平衡"], ["sweeter", "偏甜"], ["brighter", "偏酸亮"]],
+     "default": "balanced", "label": {"zh": "口味（前 40%）", "en": "Taste (first 40%)"}},
+    {"key": "strength", "type": "choice", "choices": [["light", "淡（共 4 次注水）"], ["medium", "中（共 5 次注水）"], ["strong", "濃（共 6 次注水）"]],
+     "default": "medium", "label": {"zh": "濃度（後 60%）", "en": "Strength (last 60%)"}},
+    {"key": "beep", "type": "bool", "default": true, "label": {"zh": "注水提示音", "en": "Pour beeps"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_setup.png", "2_pour.png", "3_done.png"]}
+}

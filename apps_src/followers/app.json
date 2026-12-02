@@ -1,0 +1,104 @@
+{
+  "id": "followers",
+  "name": {
+    "zh": "追蹤數",
+    "en": "Follower Count"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "Bluesky、Mastodon、GitHub、Reddit 的追蹤／訂閱人數與每日變化",
+    "en": "Followers on Bluesky, Mastodon, GitHub and Reddit, with daily change"
+  },
+  "intro": {
+    "zh": "在商店頁面填入想追蹤的帳號（一行一個，格式「平台:帳號」），鍵盤螢幕會一次顯示一個：平台、帳號、大字的追蹤人數（例如 12.3K）、比昨天多了多少、比第一次看到時多了多少，以及最近 14 天的小走勢圖。按 INS＋Enter 可切換成清單，一次看所有帳號。",
+    "en": "List the accounts to follow on the store page (one per line, \"platform:handle\"). The keyboard screen shows one at a time: the platform, the handle, the follower count in large print (e.g. 12.3K), the change since yesterday and since the app first saw it, and a small 14-day chart. INS+Enter switches to a list of all accounts."
+  },
+  "keys": [
+    [
+      "INS",
+      "下一個帳號"
+    ],
+    [
+      "INS＋→",
+      "下一個帳號"
+    ],
+    [
+      "INS＋←",
+      "上一個帳號"
+    ],
+    [
+      "INS＋Enter",
+      "清單／單一帳號切換"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：下一個／上一個／清單切換"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。支援（不需金鑰）：Bluesky「bsky:名稱.bsky.social」（public.api.bsky.app）、Mastodon「mastodon:@使用者@伺服器」（該伺服器的公開 API）、GitHub「github:使用者」（api.github.com，未登入每小時 60 次，所以每個帳號至少 30 分鐘更新一次）、Reddit 看板「reddit:r/看板」（www.reddit.com 的訂閱人數）。YouTube 的訂閱數需要 API 金鑰，會顯示「NEEDS KEY」。Instagram、X、Facebook、TikTok、Threads 需要登入或付費 API 金鑰，不支援。一次只送一個請求，每個帳號依設定 15／30／60 分鐘更新一次；網站回覆「請求太多」時會暫停。每日數字只存在本機，用來算「比昨天」與「比第一次」；鍵盤螢幕的字型沒有 @ 符號，Mastodon 帳號會顯示成「使用者 / 伺服器」。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Supported without a key: Bluesky \"bsky:name.bsky.social\" (public.api.bsky.app), Mastodon \"mastodon:@user@server\" (that server's public API), GitHub \"github:user\" (api.github.com, 60 requests an hour without a key, so each account is read at most every 30 minutes) and Reddit communities \"reddit:r/name\" (subscribers, www.reddit.com). YouTube subscriber counts need an API key: shown as NEEDS KEY. Instagram, X, Facebook, TikTok and Threads need a login or a paid API key and are not supported. One request at a time; each account is read every 15, 30 or 60 minutes as set, and the app pauses when a site answers \"too many requests\". The daily counts are kept only on this PC. The screen font has no @, so Mastodon accounts show as USER / SERVER."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {
+      "key": "accounts",
+      "type": "lines",
+      "label": {
+        "zh": "追蹤的帳號",
+        "en": "Accounts"
+      },
+      "help": {
+        "zh": "一行一個，格式「平台:帳號」，例如 bsky:name.bsky.social、mastodon:@user@server、github:torvalds、reddit:r/MechanicalKeyboards（最多 20 個）",
+        "en": "One per line, \"platform:handle\", e.g. bsky:name.bsky.social, mastodon:@user@server, github:torvalds, reddit:r/MechanicalKeyboards (up to 20)"
+      },
+      "default": [],
+      "max": 20
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "choices": [
+        [
+          15,
+          "15 分鐘"
+        ],
+        [
+          30,
+          "30 分鐘"
+        ],
+        [
+          60,
+          "60 分鐘"
+        ]
+      ],
+      "default": 15,
+      "label": {
+        "zh": "每個帳號的更新頻率",
+        "en": "Refresh each account every"
+      },
+      "help": {
+        "zh": "GitHub 帳號最快 30 分鐘一次",
+        "en": "GitHub accounts at most every 30 minutes"
+      }
+    }
+  ],
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_account.png",
+      "2_list.png",
+      "3_empty.png"
+    ]
+  }
+}

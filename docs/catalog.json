@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:01:04Z",
+ "updated": "2026-12-02T16:08:42Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -1767,6 +1767,146 @@
    ]
   },
   {
+   "id": "coffee46",
+   "name": {
+    "zh": "4:6 沖煮計時",
+    "en": "4:6 Pour-Over Timer"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "手沖 4:6 分段注水：每一刀何時倒、倒到幾克，一眼就懂",
+    "en": "When to pour and to what weight, for the 4:6 pour-over method"
+   },
+   "intro": {
+    "zh": "依 4:6 手沖法排好注水時間表：總水量是粉量的 15 倍，前 40% 分兩次注水，決定甜感與酸感；後 60% 分 2–4 次注水，決定濃淡。每 45 秒注水一次（後段四次時每 30 秒），讓整杯在約 3:30 完成。沖煮時畫面顯示大大的經過時間、第幾次注水（例如 POUR 2/5）、電子秤要倒到的累計克數、這一次要倒多少，左邊的圓環倒數到下一次注水，下方列出接下來的克數。每次注水前 3 秒與注水時各響一聲，最後一次注水後顯示 DRAWDOWN，滴完按 INS（或到 3:30 自動）顯示總時間。",
+    "en": "Builds the pour schedule for the 4:6 method: total water is 15 times the coffee dose; the first 40% goes in two pours that tune sweetness and acidity, the last 60% in two to four pours that tune strength. A pour starts every 45 seconds (every 30 s when the last part has four pours), so the cup is done around 3:30. While brewing the screen shows the elapsed time, which pour is due (e.g. POUR 2/5), the scale weight to pour up to, the size of this pour, a ring counting down to the next pour and the weights still to come. It beeps 3 s before each pour and at the pour; after the last one it shows DRAWDOWN, and INS when the bed has drained (or 3:30) shows the total time."
+   },
+   "keys": [
+    [
+     "INS",
+     "開始／暫停（DRAWDOWN 時：滴完了；完成後：再沖一杯）"
+    ],
+    [
+     "INS＋Backspace",
+     "重設，回到設定頁"
+    ],
+    [
+     "INS＋↑ / ↓",
+     "設定頁：選擇粉量、口味或濃度"
+    ],
+    [
+     "INS＋← / →",
+     "設定頁：調整選中的設定"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：開始／暫停"
+    ],
+    [
+     "F10",
+     "備用：調整設定（循環）"
+    ],
+    [
+     "F11",
+     "備用：設定頁選下一項；沖煮中重設"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。口味：平衡＝前兩次 60/60 克、偏甜＝50/70、偏酸亮＝70/50（以 20 克粉為例，依粉量等比例換算）；濃度：淡＝後段 2 次、中＝3 次、濃＝4 次。粉量 10–40 克，粉水比固定 1:15。設定會存檔；商店頁可設定預設值，變更後會套用，之後仍可在設定頁用按鍵調整。暫停時錯過的提示音不會補響。不連網。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Taste: balanced = first two pours 60/60 g, sweeter = 50/70, brighter = 70/50 (for 20 g of coffee, scaled with the dose); strength: light = 2 pours in the last 60%, medium = 3, strong = 4. Dose 10-40 g at a fixed 1:15 ratio. Settings are saved; the store page sets their defaults, a change there is applied, and the keys can still change them afterwards. Beeps missed during a pause are not played late. No network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/coffee46/1.0.0/app.py",
+   "sha256": "35bdfba01dbef0c1b169483bc33f9df16b1c9f958326e98b62f3a618fe4afe1b",
+   "size": 59163,
+   "shots": [
+    "apps/coffee46/1.0.0/shot1.png",
+    "apps/coffee46/1.0.0/shot2.png",
+    "apps/coffee46/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "dose",
+     "type": "number",
+     "min": 10,
+     "max": 40,
+     "default": 20,
+     "label": {
+      "zh": "咖啡粉量（克）",
+      "en": "Coffee dose (g)"
+     },
+     "help": {
+      "zh": "總水量＝粉量 × 15",
+      "en": "Total water = dose x 15"
+     }
+    },
+    {
+     "key": "taste",
+     "type": "choice",
+     "choices": [
+      [
+       "balanced",
+       "平衡"
+      ],
+      [
+       "sweeter",
+       "偏甜"
+      ],
+      [
+       "brighter",
+       "偏酸亮"
+      ]
+     ],
+     "default": "balanced",
+     "label": {
+      "zh": "口味（前 40%）",
+      "en": "Taste (first 40%)"
+     }
+    },
+    {
+     "key": "strength",
+     "type": "choice",
+     "choices": [
+      [
+       "light",
+       "淡（共 4 次注水）"
+      ],
+      [
+       "medium",
+       "中（共 5 次注水）"
+      ],
+      [
+       "strong",
+       "濃（共 6 次注水）"
+      ]
+     ],
+     "default": "medium",
+     "label": {
+      "zh": "濃度（後 60%）",
+      "en": "Strength (last 60%)"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "注水提示音",
+      "en": "Pour beeps"
+     }
+    }
+   ]
+  },
+  {
    "id": "commodities",
    "name": {
     "zh": "原物料行情",
@@ -2643,6 +2783,289 @@
    ]
   },
   {
+   "id": "followers",
+   "name": {
+    "zh": "追蹤數",
+    "en": "Follower Count"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "Bluesky、Mastodon、GitHub、Reddit 的追蹤／訂閱人數與每日變化",
+    "en": "Followers on Bluesky, Mastodon, GitHub and Reddit, with daily change"
+   },
+   "intro": {
+    "zh": "在商店頁面填入想追蹤的帳號（一行一個，格式「平台:帳號」），鍵盤螢幕會一次顯示一個：平台、帳號、大字的追蹤人數（例如 12.3K）、比昨天多了多少、比第一次看到時多了多少，以及最近 14 天的小走勢圖。按 INS＋Enter 可切換成清單，一次看所有帳號。",
+    "en": "List the accounts to follow on the store page (one per line, \"platform:handle\"). The keyboard screen shows one at a time: the platform, the handle, the follower count in large print (e.g. 12.3K), the change since yesterday and since the app first saw it, and a small 14-day chart. INS+Enter switches to a list of all accounts."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個帳號"
+    ],
+    [
+     "INS＋→",
+     "下一個帳號"
+    ],
+    [
+     "INS＋←",
+     "上一個帳號"
+    ],
+    [
+     "INS＋Enter",
+     "清單／單一帳號切換"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個／上一個／清單切換"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。支援（不需金鑰）：Bluesky「bsky:名稱.bsky.social」（public.api.bsky.app）、Mastodon「mastodon:@使用者@伺服器」（該伺服器的公開 API）、GitHub「github:使用者」（api.github.com，未登入每小時 60 次，所以每個帳號至少 30 分鐘更新一次）、Reddit 看板「reddit:r/看板」（www.reddit.com 的訂閱人數）。YouTube 的訂閱數需要 API 金鑰，會顯示「NEEDS KEY」。Instagram、X、Facebook、TikTok、Threads 需要登入或付費 API 金鑰，不支援。一次只送一個請求，每個帳號依設定 15／30／60 分鐘更新一次；網站回覆「請求太多」時會暫停。每日數字只存在本機，用來算「比昨天」與「比第一次」；鍵盤螢幕的字型沒有 @ 符號，Mastodon 帳號會顯示成「使用者 / 伺服器」。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Supported without a key: Bluesky \"bsky:name.bsky.social\" (public.api.bsky.app), Mastodon \"mastodon:@user@server\" (that server's public API), GitHub \"github:user\" (api.github.com, 60 requests an hour without a key, so each account is read at most every 30 minutes) and Reddit communities \"reddit:r/name\" (subscribers, www.reddit.com). YouTube subscriber counts need an API key: shown as NEEDS KEY. Instagram, X, Facebook, TikTok and Threads need a login or a paid API key and are not supported. One request at a time; each account is read every 15, 30 or 60 minutes as set, and the app pauses when a site answers \"too many requests\". The daily counts are kept only on this PC. The screen font has no @, so Mastodon accounts show as USER / SERVER."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/followers/1.0.0/app.py",
+   "sha256": "4a8954b3af5024bd5ea2c1ab8e0d5a95358beeb0e267651734812502cea30375",
+   "size": 76846,
+   "shots": [
+    "apps/followers/1.0.0/shot1.png",
+    "apps/followers/1.0.0/shot2.png",
+    "apps/followers/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "accounts",
+     "type": "lines",
+     "label": {
+      "zh": "追蹤的帳號",
+      "en": "Accounts"
+     },
+     "help": {
+      "zh": "一行一個，格式「平台:帳號」，例如 bsky:name.bsky.social、mastodon:@user@server、github:torvalds、reddit:r/MechanicalKeyboards（最多 20 個）",
+      "en": "One per line, \"platform:handle\", e.g. bsky:name.bsky.social, mastodon:@user@server, github:torvalds, reddit:r/MechanicalKeyboards (up to 20)"
+     },
+     "default": [],
+     "max": 20
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       15,
+       "15 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ],
+      [
+       60,
+       "60 分鐘"
+      ]
+     ],
+     "default": 15,
+     "label": {
+      "zh": "每個帳號的更新頻率",
+      "en": "Refresh each account every"
+     },
+     "help": {
+      "zh": "GitHub 帳號最快 30 分鐘一次",
+      "en": "GitHub accounts at most every 30 minutes"
+     }
+    }
+   ]
+  },
+  {
+   "id": "freeandroid",
+   "name": {
+    "zh": "Android 遊戲限免",
+    "en": "Android Free Games"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "Android（Google Play） 上限時免費的遊戲與 DLC，一個一個看",
+    "en": "Games and DLC free for a limited time on Android (Google Play)"
+   },
+   "intro": {
+    "zh": "顯示目前 Android（Google Play） 有幾個限時免費的贈送活動，再一次一個顯示：名稱、原價（劃掉）→ FREE、類型（遊戲／DLC／道具）、還剩多久結束，以及要到哪個商店領。上次執行之後才出現的會標上 NEW 並發出提示音；按 INS＋Enter 標記為已看過，之後就會跳過，只顯示已看過的數量。",
+    "en": "Shows how many limited-time giveaways are live on Android (Google Play), then one at a time: the name, the usual price (struck through) and FREE, whether it is a game, DLC or loot, how long it stays free and which store has it. Giveaways that appeared since the last run get a NEW badge and a short beep; INS+Enter marks one as seen, after which it is skipped and only counted."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個"
+    ],
+    [
+     "INS＋→",
+     "下一個"
+    ],
+    [
+     "INS＋←",
+     "上一個"
+    ],
+    [
+     "INS＋Enter",
+     "標記為已看過（全部看過時：重新顯示）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個／上一個／標記已看過"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來自 GamerPower（www.gamerpower.com，免費、不需金鑰），每 30 分鐘更新一次；它列的是限時免費的「遊戲、DLC 與遊戲內道具」，不是所有免費 App。鍵盤螢幕無法開啟連結，畫面只會顯示商店網域（例如 PLAY.GOOGLE.COM），請在電腦上自行前往領取。結束時間以 GamerPower 提供的為準。已看過的紀錄存在本機。資料提供：GamerPower.com。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: GamerPower (www.gamerpower.com, free, no key), read every 30 minutes. It lists free GAMES, DLC and in-game loot for a limited time, not every free app. The keyboard screen cannot open links: it shows only the store's domain (e.g. PLAY.GOOGLE.COM), so claim the giveaway on the PC. End times are as GamerPower reports them. What you marked as seen is kept on this PC. Data by GamerPower.com."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/freeandroid/1.0.0/app.py",
+   "sha256": "840304ec39f18186ca0b426c5d576ff67d7da411704237b031fb0da66e290fee",
+   "size": 66524,
+   "shots": [
+    "apps/freeandroid/1.0.0/shot1.png",
+    "apps/freeandroid/1.0.0/shot2.png",
+    "apps/freeandroid/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "freeios",
+   "name": {
+    "zh": "iPhone 遊戲限免",
+    "en": "iPhone Free Games"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "iPhone／iPad（App Store） 上限時免費的遊戲與 DLC，一個一個看",
+    "en": "Games and DLC free for a limited time on iPhone / iPad (App Store)"
+   },
+   "intro": {
+    "zh": "顯示目前 iPhone／iPad（App Store） 有幾個限時免費的贈送活動，再一次一個顯示：名稱、原價（劃掉）→ FREE、類型（遊戲／DLC／道具）、還剩多久結束，以及要到哪個商店領。上次執行之後才出現的會標上 NEW 並發出提示音；按 INS＋Enter 標記為已看過，之後就會跳過，只顯示已看過的數量。",
+    "en": "Shows how many limited-time giveaways are live on iPhone / iPad (App Store), then one at a time: the name, the usual price (struck through) and FREE, whether it is a game, DLC or loot, how long it stays free and which store has it. Giveaways that appeared since the last run get a NEW badge and a short beep; INS+Enter marks one as seen, after which it is skipped and only counted."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個"
+    ],
+    [
+     "INS＋→",
+     "下一個"
+    ],
+    [
+     "INS＋←",
+     "上一個"
+    ],
+    [
+     "INS＋Enter",
+     "標記為已看過（全部看過時：重新顯示）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個／上一個／標記已看過"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來自 GamerPower（www.gamerpower.com，免費、不需金鑰），每 30 分鐘更新一次；它列的是限時免費的「遊戲、DLC 與遊戲內道具」，不是所有免費 App。鍵盤螢幕無法開啟連結，畫面只會顯示商店網域（例如 APPS.APPLE.COM），請在電腦上自行前往領取。結束時間以 GamerPower 提供的為準。已看過的紀錄存在本機。資料提供：GamerPower.com。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: GamerPower (www.gamerpower.com, free, no key), read every 30 minutes. It lists free GAMES, DLC and in-game loot for a limited time, not every free app. The keyboard screen cannot open links: it shows only the store's domain (e.g. APPS.APPLE.COM), so claim the giveaway on the PC. End times are as GamerPower reports them. What you marked as seen is kept on this PC. Data by GamerPower.com."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/freeios/1.0.0/app.py",
+   "sha256": "967ab435d7a59fd2f09d3737864c4f665fcbb630d6f16bb212722fbc2c4b6a75",
+   "size": 66520,
+   "shots": [
+    "apps/freeios/1.0.0/shot1.png",
+    "apps/freeios/1.0.0/shot2.png",
+    "apps/freeios/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "freesteam",
+   "name": {
+    "zh": "Steam 遊戲限免",
+    "en": "Steam Free Games"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "Steam 上限時免費的遊戲與 DLC，一個一個看",
+    "en": "Games and DLC free for a limited time on Steam"
+   },
+   "intro": {
+    "zh": "顯示目前 Steam 有幾個限時免費的贈送活動，再一次一個顯示：名稱、原價（劃掉）→ FREE、類型（遊戲／DLC／道具）、還剩多久結束，以及要到哪個商店領。上次執行之後才出現的會標上 NEW 並發出提示音；按 INS＋Enter 標記為已看過，之後就會跳過，只顯示已看過的數量。",
+    "en": "Shows how many limited-time giveaways are live on Steam, then one at a time: the name, the usual price (struck through) and FREE, whether it is a game, DLC or loot, how long it stays free and which store has it. Giveaways that appeared since the last run get a NEW badge and a short beep; INS+Enter marks one as seen, after which it is skipped and only counted."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個"
+    ],
+    [
+     "INS＋→",
+     "下一個"
+    ],
+    [
+     "INS＋←",
+     "上一個"
+    ],
+    [
+     "INS＋Enter",
+     "標記為已看過（全部看過時：重新顯示）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個／上一個／標記已看過"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來自 GamerPower（www.gamerpower.com，免費、不需金鑰），每 30 分鐘更新一次；它列的是限時免費的「遊戲、DLC 與遊戲內道具」，不是所有免費 App。鍵盤螢幕無法開啟連結，畫面只會顯示商店網域（例如 STEAMPOWERED.COM），請在電腦上自行前往領取。結束時間以 GamerPower 提供的為準。已看過的紀錄存在本機。資料提供：GamerPower.com。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: GamerPower (www.gamerpower.com, free, no key), read every 30 minutes. It lists free GAMES, DLC and in-game loot for a limited time, not every free app. The keyboard screen cannot open links: it shows only the store's domain (e.g. STEAMPOWERED.COM), so claim the giveaway on the PC. End times are as GamerPower reports them. What you marked as seen is kept on this PC. Data by GamerPower.com."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/freesteam/1.0.0/app.py",
+   "sha256": "491dc81ae304dfcc3d19b3dbdd48ba31245f06fed9d9a0b606fceada214e25d2",
+   "size": 66522,
+   "shots": [
+    "apps/freesteam/1.0.0/shot1.png",
+    "apps/freesteam/1.0.0/shot2.png",
+    "apps/freesteam/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "fx",
    "name": {
     "zh": "匯率看板",
@@ -3124,6 +3547,109 @@
     "apps/keys/2.0.0/shot1.png",
     "apps/keys/2.0.0/shot2.png",
     "apps/keys/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "kolposts",
+   "name": {
+    "zh": "KOL 發文提示",
+    "en": "New Post Alerts"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "追蹤的創作者一發文，鍵盤螢幕就提醒你",
+    "en": "A heads-up on the keyboard when a creator you follow posts"
+   },
+   "intro": {
+    "zh": "在商店頁面填入想追蹤的創作者（一行一個，格式「平台:帳號」），鍵盤螢幕會一次顯示一位：平台、名稱、多久前發的，以及最新影片標題或貼文內容。比你上次看過的更新的貼文會標上 NEW；有人在 App 執行時發文，會跳出整面提示卡並發出提示音，按任何 INS 組合鍵關閉（90 秒後也會自動關閉）。INS＋Enter 把全部標為已看過。",
+    "en": "List the creators to follow on the store page (one per line, \"platform:handle\"). The keyboard screen shows one at a time: the platform, the name, how long ago they posted and the newest video title or post text. A post newer than the one you last saw gets a NEW badge; when someone posts while the app runs, an alert card fills the screen with a beep, closed by any INS key (or by itself after 90 seconds). INS+Enter marks everything as seen."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一位"
+    ],
+    [
+     "INS＋→",
+     "下一位"
+    ],
+    [
+     "INS＋←",
+     "上一位"
+    ],
+    [
+     "INS＋Enter",
+     "全部標為已看過"
+    ],
+    [
+     "任何 INS 組合鍵",
+     "關閉新貼文提示卡"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一位／上一位／全部已看過"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。支援（不需金鑰）：YouTube「youtube:UC 開頭的頻道 ID」或「youtube:@帳號」（讀頻道的 RSS；@帳號會先開一次頻道頁找出頻道 ID，找不到時畫面顯示 USE CHANNEL ID，請改填頻道 ID）、Bluesky「bsky:名稱.bsky.social」（public.api.bsky.app，不含轉發與置頂）、Mastodon「mastodon:@使用者@伺服器」（該伺服器的公開 API，不含回覆與轉嘟）、Reddit「reddit:u/使用者」或「reddit:r/看板」（www.reddit.com）。Instagram、X、Facebook、TikTok、Threads 需要登入或付費 API 金鑰，不支援。一次只送一個請求，每位創作者依設定 5／10／30 分鐘檢查一次；網站回覆「請求太多」時會暫停。看過的最新貼文 ID 存在本機。鍵盤字型只有大寫英數與部分符號，中文、表情符號與連結會被略過。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Supported without a key: YouTube \"youtube:UC...\" channel id or \"youtube:@handle\" (the channel's RSS feed; a @handle is looked up once on the channel page, and if that fails the screen says USE CHANNEL ID), Bluesky \"bsky:name.bsky.social\" (public.api.bsky.app, reposts and pinned posts skipped), Mastodon \"mastodon:@user@server\" (that server's public API, replies and boosts skipped) and Reddit \"reddit:u/name\" or \"reddit:r/name\" (www.reddit.com). Instagram, X, Facebook, TikTok and Threads need a login or a paid API key and are not supported. One request at a time; each creator is checked every 5, 10 or 30 minutes as set, and the app pauses when a site answers \"too many requests\". The ids of the posts you have seen are kept on this PC. The screen font has upper-case letters, digits and a few signs only: other scripts, emoji and links are left out."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/kolposts/1.0.0/app.py",
+   "sha256": "998e97aab497b847dc26d8d1409028884063079c0b2db02ea8c1302011cfcc81",
+   "size": 90814,
+   "shots": [
+    "apps/kolposts/1.0.0/shot1.png",
+    "apps/kolposts/1.0.0/shot2.png",
+    "apps/kolposts/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "creators",
+     "type": "lines",
+     "label": {
+      "zh": "追蹤的創作者",
+      "en": "Creators"
+     },
+     "help": {
+      "zh": "一行一個，格式「平台:帳號」，例如 youtube:@GoogleDevelopers、youtube:UC_x5XG1OV2P6uZZ5FSM9Ttw、bsky:name.bsky.social、mastodon:@user@server、reddit:u/name、reddit:r/MechanicalKeyboards（最多 20 位）",
+      "en": "One per line, \"platform:handle\", e.g. youtube:@GoogleDevelopers, youtube:UC_x5XG1OV2P6uZZ5FSM9Ttw, bsky:name.bsky.social, mastodon:@user@server, reddit:u/name, reddit:r/MechanicalKeyboards (up to 20)"
+     },
+     "default": [],
+     "max": 20
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ]
+     ],
+     "default": 10,
+     "label": {
+      "zh": "每位創作者的檢查頻率",
+      "en": "Check each creator every"
+     }
+    }
    ]
   },
   {
@@ -5543,6 +6069,66 @@
    ]
   },
   {
+   "id": "talkmouth",
+   "name": {
+    "zh": "會說話的嘴",
+    "en": "Talking Mouth"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "你打字，它跟著用嘴型「說」出來",
+    "en": "A face that mouths the words you type"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上有一張臉，會用嘴型「唸」出你打的字：A、E、I 張開嘴，O、U 嘟成圓形，M、B、P 雙唇緊閉，F、V 上牙咬下唇，L、T、D、N 露出舌頭，S、Z 牙齒併攏，W 小小嘟嘴，空白是休息，句號、問號與 Enter 停頓一下。打的字會排隊，以說話的速度一個一個播出，所以剛打完的字很快就被「說」出來。有笑臉、機器人、貓咪三種臉。30 秒沒打字時嘴巴閉上，臉輕輕呼吸。可開啟字幕顯示剛說完的幾個字（預設關閉）。",
+    "en": "A face on the keyboard screen mouths what you type: A, E and I open the mouth, O and U make it round, M, B and P press the lips, F and V put the teeth on the lip, L, T, D and N show the tongue, S and Z the teeth, W a small pucker, space is a rest, and . ? or Enter a short pause. Typed letters queue up and play back at a speaking pace, so a word is mouthed shortly after you type it. Three faces: smiley, robot and cat. After 30 s without typing the mouth closes and the face breathes gently. An optional subtitle (off by default) shows the last few words spoken."
+   },
+   "keys": [
+    [
+     "INS",
+     "換一張臉"
+    ],
+    [
+     "INS＋Enter",
+     "字幕開／關（預設關）"
+    ],
+    [
+     "INS＋1 / 2",
+     "同 INS／INS＋Enter"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：換一張臉"
+    ],
+    [
+     "F10",
+     "備用：字幕開／關"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "隱私：打字不會被攔截，按鍵照常送到其他程式。字母只暫存在記憶體裡（排隊中的嘴型與正在打的那個字），從不存檔、不寫入任何地方、不連網。字幕預設關閉；開啟後只顯示「已打完」的字，正在打的字不會出現。看起來像密碼的一串字（10 個字元以上、沒有空白、混合字母／數字／符號或中間按了 Shift）不會被唸出，畫面只顯示「···」；6 個字元以上、字母混著數字或符號的字也不會出現在字幕裡。30 秒沒打字字幕就清空。唯一存檔的是選的臉與字幕開關。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9、F10、F12 執行時會被攔截。螢幕每秒約更新 1.8 次，打得很快時部分嘴型會被略過，最多排 16 個，太多時丟掉最舊的。",
+    "en": "Privacy: typing is never taken; every key still reaches other programs. Letters are kept in memory only (the queued mouth shapes and the word being typed) and are never saved, written anywhere or sent over a network. The subtitle is off by default; when on it shows finished words only, never the word being typed. A password-like run (10+ characters without a space that mixes letters, digits, symbols or Shift) is not mouthed and only three dots are shown; a finished word of 6+ characters mixing letters with digits or symbols never appears in the subtitle either. The subtitle is cleared after 30 s without typing. Only the chosen face and the subtitle switch are saved. Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs. The screen refreshes about 1.8 times a second, so with fast typing some shapes are skipped; at most 16 wait in line and the oldest are dropped."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/talkmouth/1.0.0/app.py",
+   "sha256": "8fc4e6bd79f7be4a78a78f549ff36ce15325786db8d3a0fec5e941c460af2268",
+   "size": 60726,
+   "shots": [
+    "apps/talkmouth/1.0.0/shot1.png",
+    "apps/talkmouth/1.0.0/shot2.png",
+    "apps/talkmouth/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "tally",
    "name": {
     "zh": "計數器",
@@ -6036,6 +6622,70 @@
     "apps/typing/2.0.0/shot1.png",
     "apps/typing/2.0.0/shot2.png",
     "apps/typing/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "typingeyes",
+   "name": {
+    "zh": "跟著打字的眼睛",
+    "en": "Watching Eyes"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "一雙大眼睛，盯著你正在敲的那顆鍵",
+    "en": "Big cartoon eyes that look at the key you are typing"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上有一雙大大的卡通眼睛，會轉向你正在按的鍵：按左邊的鍵往左看、按功能鍵列往上看、按空白鍵往下看，數字鍵盤則看向最右邊。眼珠會分一兩格畫面滑過去，偶爾眨眼，安靜幾秒後回頭看著你。打字很快時眼睛睜大，連按 Backspace 會瞇起眼，按 Enter 會往右下瞄一眼。40 秒沒打字開始想睡，60 秒閉上眼睛睡覺，下一次按鍵會嚇醒。共有圓眼、貓眼、機器人、睏睏眼四種樣式與六種顏色。",
+    "en": "A pair of big cartoon eyes on the keyboard screen turns toward the key you are pressing: left keys make them look left, the function row up, the space bar down, the number pad far right. The pupils glide there over a frame or two, blink now and then and look back at you after a few quiet seconds. Fast typing makes them widen, a burst of Backspace makes them squint, Enter makes them glance down to the right. After 40 s without typing they get sleepy, at 60 s they close, and the next key wakes them with a start. Four styles (round, cat, robot, sleepy) and six colours."
+   },
+   "keys": [
+    [
+     "INS",
+     "換眼睛樣式"
+    ],
+    [
+     "INS＋→",
+     "下一個顏色"
+    ],
+    [
+     "INS＋←",
+     "上一個顏色"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "同 INS／下一個顏色／上一個顏色"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：換眼睛樣式"
+    ],
+    [
+     "F10 / F11",
+     "備用：下一個／上一個顏色"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "隱私：打字不會被攔截，也不會被記錄。程式只看每次按鍵的鍵碼，換算成眼睛要看的方向，再加上幾個只放在記憶體裡的計數（最近兩秒按了幾下、最近按了幾次 Backspace）；不保存、不顯示、不寫入任何按鍵、字母或文字，也不連網。唯一存檔的是選好的樣式與顏色。只有按住 INS 時才會攔截後面的方向鍵與數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。螢幕約每秒更新 1.8 次，所以眼珠是一格一格地轉過去。",
+    "en": "Privacy: typing is never taken and never recorded. The app only looks at each key's code to work out where to look, plus a few counters kept in memory (keys in the last two seconds, recent Backspaces); no key, letter or text is kept, shown or written anywhere, and there is no network. Only the chosen style and colour are saved. Arrow and digit keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The screen refreshes about 1.8 times a second, so the pupils move in steps."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/typingeyes/1.0.0/app.py",
+   "sha256": "a672f04f7ba211533bcaa0d38ad727d1864ac102892ded418eb7926712246770",
+   "size": 59896,
+   "shots": [
+    "apps/typingeyes/1.0.0/shot1.png",
+    "apps/typingeyes/1.0.0/shot2.png",
+    "apps/typingeyes/1.0.0/shot3.png"
    ]
   },
   {

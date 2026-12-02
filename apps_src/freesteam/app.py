@@ -715,7 +715,7 @@ class App:
 
 # ---------------------------------------------------------------- drawing
 TYPE = (11, 10, 9, 8, 7)
-BOX_TOP, BOX_H, BOX_W = 26, 24, R - L + 1
+BOX_TOP, BOX_H, BOX_W = 26, 25, R - L + 1
 
 def wrap_px(text, width, size, weight=0.15, cut=False):
     """Words wrapped into lines of at most `width` pixels. A word wider than a line: None, or cut in pieces if `cut`."""
@@ -770,11 +770,13 @@ def tag(cv, text, x, y, color):
 
 def hint_text(second):
     if second:
-        return "%s MARK AS SEEN" % ins_label("F11", INS_KEYS)
+        return "%s MARK SEEN" % ins_label("F11", INS_KEYS)
     return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
 
 def err_words(err):
-    """'URLError' -> 'URL ERROR'."""
+    """'URLError' -> 'URL ERROR'; a long name loses its 'Error' ('ConnectionRefusedError' -> 'CONNECTION REFUSED')."""
+    if len(err) > 14 and err.endswith("Error"):
+        err = err[:-5]
     return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
                    for i, c in enumerate(err)).upper()
 
@@ -799,12 +801,15 @@ def render(s):
             csmooth(cv, clip("%s SHOWS THEM" % ins_label("F11", INS_KEYS), R - L + 1, 7), 55, 7, ACCENT)
         else:
             csmooth(cv, "NOTHING FREE", 22, 12, LABEL, 0.17)
-            csmooth(cv, "NO %s GIVEAWAYS RIGHT NOW" % STORE_NAME, 44, 7, LABEL2)
+            csmooth(cv, "NO LIVE GIVEAWAYS", 44, 7, LABEL2)
             csmooth(cv, "CHECKED EVERY 30 MIN", 55, 7, GRAY2)
         footer(cv, hint_text(s["hint2"]) if s["hint"] else "GAMERPOWER.COM", GRAY1)
         return cv
     warn = s["old"] or s["err"]
-    header(cv, title, ACCENT, "OLD" if s["old"] else "%d/%d LIVE" % (s["i"], s["n"]), SYS_ORANGE if warn else LABEL2)
+    right = "OLD" if s["old"] else "%d/%d LIVE" % (s["i"], s["n"])
+    if smooth_width(title, 8, 0.17) + smooth_width(right, 8, 0.14) + 6 > R - L + 1:
+        right = right.replace(" LIVE", "")
+    header(cv, title, ACCENT, right, SYS_ORANGE if warn else LABEL2)
     name, col = TYPES.get(s["kind"], (s["kind"][:12], LABEL2))
     x = L + tag(cv, name, L, 13, col) + 3
     if s["new"]:

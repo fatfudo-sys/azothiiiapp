@@ -1,0 +1,12 @@
+{
+  "id": "typingeyes",
+  "name": {"zh": "跟著打字的眼睛", "en": "Watching Eyes"},
+  "category": "pets",
+  "tagline": {"zh": "一雙大眼睛，盯著你正在敲的那顆鍵", "en": "Big cartoon eyes that look at the key you are typing"},
+  "intro": {"zh": "鍵盤螢幕上有一雙大大的卡通眼睛，會轉向你正在按的鍵：按左邊的鍵往左看、按功能鍵列往上看、按空白鍵往下看，數字鍵盤則看向最右邊。眼珠會分一兩格畫面滑過去，偶爾眨眼，安靜幾秒後回頭看著你。打字很快時眼睛睜大，連按 Backspace 會瞇起眼，按 Enter 會往右下瞄一眼。40 秒沒打字開始想睡，60 秒閉上眼睛睡覺，下一次按鍵會嚇醒。共有圓眼、貓眼、機器人、睏睏眼四種樣式與六種顏色。", "en": "A pair of big cartoon eyes on the keyboard screen turns toward the key you are pressing: left keys make them look left, the function row up, the space bar down, the number pad far right. The pupils glide there over a frame or two, blink now and then and look back at you after a few quiet seconds. Fast typing makes them widen, a burst of Backspace makes them squint, Enter makes them glance down to the right. After 40 s without typing they get sleepy, at 60 s they close, and the next key wakes them with a start. Four styles (round, cat, robot, sleepy) and six colours."},
+  "keys": [["INS", "換眼睛樣式"], ["INS＋→", "下一個顏色"], ["INS＋←", "上一個顏色"], ["INS＋1 / 2 / 3", "同 INS／下一個顏色／上一個顏色"], ["INS＋Esc", "離開"], ["F9", "備用：換眼睛樣式"], ["F10 / F11", "備用：下一個／上一個顏色"], ["F12", "備用：離開"]],
+  "notes": {"zh": "隱私：打字不會被攔截，也不會被記錄。程式只看每次按鍵的鍵碼，換算成眼睛要看的方向，再加上幾個只放在記憶體裡的計數（最近兩秒按了幾下、最近按了幾次 Backspace）；不保存、不顯示、不寫入任何按鍵、字母或文字，也不連網。唯一存檔的是選好的樣式與顏色。只有按住 INS 時才會攔截後面的方向鍵與數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。螢幕約每秒更新 1.8 次，所以眼珠是一格一格地轉過去。", "en": "Privacy: typing is never taken and never recorded. The app only looks at each key's code to work out where to look, plus a few counters kept in memory (keys in the last two seconds, recent Backspaces); no key, letter or text is kept, shown or written anywhere, and there is no network. Only the chosen style and colour are saved. Arrow and digit keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The screen refreshes about 1.8 times a second, so the pupils move in steps."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_round.png", "2_cat.png", "3_asleep.png"]}
+}

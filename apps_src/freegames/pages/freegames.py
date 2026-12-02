@@ -267,11 +267,13 @@ def tag(cv, text, x, y, color):
 
 def hint_text(second):
     if second:
-        return "%s MARK AS SEEN" % ins_label("F11", INS_KEYS)
+        return "%s MARK SEEN" % ins_label("F11", INS_KEYS)
     return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
 
 def err_words(err):
-    """'URLError' -> 'URL ERROR'."""
+    """'URLError' -> 'URL ERROR'; a long name loses its 'Error' ('ConnectionRefusedError' -> 'CONNECTION REFUSED')."""
+    if len(err) > 14 and err.endswith("Error"):
+        err = err[:-5]
     return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
                    for i, c in enumerate(err)).upper()
 

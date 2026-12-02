@@ -1,0 +1,104 @@
+{
+  "id": "kolposts",
+  "name": {
+    "zh": "KOL 發文提示",
+    "en": "New Post Alerts"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "追蹤的創作者一發文，鍵盤螢幕就提醒你",
+    "en": "A heads-up on the keyboard when a creator you follow posts"
+  },
+  "intro": {
+    "zh": "在商店頁面填入想追蹤的創作者（一行一個，格式「平台:帳號」），鍵盤螢幕會一次顯示一位：平台、名稱、多久前發的，以及最新影片標題或貼文內容。比你上次看過的更新的貼文會標上 NEW；有人在 App 執行時發文，會跳出整面提示卡並發出提示音，按任何 INS 組合鍵關閉（90 秒後也會自動關閉）。INS＋Enter 把全部標為已看過。",
+    "en": "List the creators to follow on the store page (one per line, \"platform:handle\"). The keyboard screen shows one at a time: the platform, the name, how long ago they posted and the newest video title or post text. A post newer than the one you last saw gets a NEW badge; when someone posts while the app runs, an alert card fills the screen with a beep, closed by any INS key (or by itself after 90 seconds). INS+Enter marks everything as seen."
+  },
+  "keys": [
+    [
+      "INS",
+      "下一位"
+    ],
+    [
+      "INS＋→",
+      "下一位"
+    ],
+    [
+      "INS＋←",
+      "上一位"
+    ],
+    [
+      "INS＋Enter",
+      "全部標為已看過"
+    ],
+    [
+      "任何 INS 組合鍵",
+      "關閉新貼文提示卡"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：下一位／上一位／全部已看過"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。支援（不需金鑰）：YouTube「youtube:UC 開頭的頻道 ID」或「youtube:@帳號」（讀頻道的 RSS；@帳號會先開一次頻道頁找出頻道 ID，找不到時畫面顯示 USE CHANNEL ID，請改填頻道 ID）、Bluesky「bsky:名稱.bsky.social」（public.api.bsky.app，不含轉發與置頂）、Mastodon「mastodon:@使用者@伺服器」（該伺服器的公開 API，不含回覆與轉嘟）、Reddit「reddit:u/使用者」或「reddit:r/看板」（www.reddit.com）。Instagram、X、Facebook、TikTok、Threads 需要登入或付費 API 金鑰，不支援。一次只送一個請求，每位創作者依設定 5／10／30 分鐘檢查一次；網站回覆「請求太多」時會暫停。看過的最新貼文 ID 存在本機。鍵盤字型只有大寫英數與部分符號，中文、表情符號與連結會被略過。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Supported without a key: YouTube \"youtube:UC...\" channel id or \"youtube:@handle\" (the channel's RSS feed; a @handle is looked up once on the channel page, and if that fails the screen says USE CHANNEL ID), Bluesky \"bsky:name.bsky.social\" (public.api.bsky.app, reposts and pinned posts skipped), Mastodon \"mastodon:@user@server\" (that server's public API, replies and boosts skipped) and Reddit \"reddit:u/name\" or \"reddit:r/name\" (www.reddit.com). Instagram, X, Facebook, TikTok and Threads need a login or a paid API key and are not supported. One request at a time; each creator is checked every 5, 10 or 30 minutes as set, and the app pauses when a site answers \"too many requests\". The ids of the posts you have seen are kept on this PC. The screen font has upper-case letters, digits and a few signs only: other scripts, emoji and links are left out."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {
+      "key": "creators",
+      "type": "lines",
+      "label": {
+        "zh": "追蹤的創作者",
+        "en": "Creators"
+      },
+      "help": {
+        "zh": "一行一個，格式「平台:帳號」，例如 youtube:@GoogleDevelopers、youtube:UC_x5XG1OV2P6uZZ5FSM9Ttw、bsky:name.bsky.social、mastodon:@user@server、reddit:u/name、reddit:r/MechanicalKeyboards（最多 20 位）",
+        "en": "One per line, \"platform:handle\", e.g. youtube:@GoogleDevelopers, youtube:UC_x5XG1OV2P6uZZ5FSM9Ttw, bsky:name.bsky.social, mastodon:@user@server, reddit:u/name, reddit:r/MechanicalKeyboards (up to 20)"
+      },
+      "default": [],
+      "max": 20
+    },
+    {
+      "key": "every",
+      "type": "choice",
+      "choices": [
+        [
+          5,
+          "5 分鐘"
+        ],
+        [
+          10,
+          "10 分鐘"
+        ],
+        [
+          30,
+          "30 分鐘"
+        ]
+      ],
+      "default": 10,
+      "label": {
+        "zh": "每位創作者的檢查頻率",
+        "en": "Check each creator every"
+      }
+    }
+  ],
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_new_video.png",
+      "2_alert.png",
+      "3_reddit.png"
+    ]
+  }
+}
