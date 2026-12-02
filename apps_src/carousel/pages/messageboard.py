@@ -171,17 +171,23 @@ def block(lines, size):
     return sum(pitch if ln else pitch // 2 for ln in lines) - (pitch - size), pitch
 
 def cut_px(s, width, size, rows):
-    """A text without spaces (a folder) cut into at most `rows` lines of `width` pixels; the start is dropped if need be."""
+    """A folder cut into at most `rows` lines of `width` pixels, broken after a slash where possible; if it is too
+    long its start is dropped, folder by folder."""
+    bits = s.split("/")
+    parts = [b + "/" for b in bits[:-1]] + bits[-1:]
     while True:
         lines, cur = [], ""
-        for ch in s:
-            if cur and smooth_width(cur + ch, size) > width:
+        for part in parts:
+            if cur and smooth_width(cur + part, size) > width:
                 lines.append(cur); cur = ""
-            cur += ch
+            for ch in part:                                    # a name longer than a line is cut where the line ends
+                if cur and smooth_width(cur + ch, size) > width:
+                    lines.append(cur); cur = ""
+                cur += ch
         lines.append(cur)
-        if len(lines) <= rows or len(s) < 8:
-            return lines[:rows]
-        s = "..." + s[7:] if s.startswith("...") else "..." + s[4:]
+        if len(lines) <= rows or len(parts) < 3:
+            return lines[-rows:]
+        parts = [".../"] + parts[2 if parts[0] == ".../" else 1:]
 
 def wrap_px(s, width, size):
     """Words wrapped into lines of at most `width` pixels."""
@@ -221,10 +227,10 @@ def render(s):
             y += pitch if ln else pitch // 2
     else:
         header(cv, "MESSAGE BOARD", ACCENT)
-        y = 14
-        for ln in wrap_px(HELP.get(s["empty"], HELP["nofile"]), R - L + 1, 7)[:6]:
-            draw_smooth(cv, ln, L, y, 7, LABEL, 0.15)
-            y += 10
+        y, size = 14, 7 if s["where"] else 8                   # larger when no folder has to be shown below
+        for ln in wrap_px(HELP.get(s["empty"], HELP["nofile"]), R - L + 1, size)[:6]:
+            draw_smooth(cv, ln, L, y, size, LABEL, 0.15)
+            y += size + 3
         if s["where"]:                                         # the folder, on a card of its own
             cv.rrect(X0, y, X1 - X0 + 1, 73 - y, 5, GRAY6)
             for i, ln in enumerate(cut_px(s["where"], R - L - 5, 7, 2)):

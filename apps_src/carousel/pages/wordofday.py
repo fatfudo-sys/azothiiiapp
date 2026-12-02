@@ -289,7 +289,8 @@ class App:
                     off=self.off if self.off <= n // 2 else self.off - n,
                     date="%s %d %s %d" % (WD[d.weekday()], d.day, MON[d.month - 1], d.year), hint=now < self.hint_until)
 
-GOLD, SKY, TEXT = (255, 196, 70), (110, 200, 255), (214, 218, 228)
+ACCENT = SYS_YELLOW
+WORD_SIZES = (20, 18, 16, 14, 12, 11, 10, 9, 8)               # the word itself, as large as its length allows
 
 def when(off):
     """The bottom line while browsing: how far the word shown is from today's."""
@@ -297,30 +298,39 @@ def when(off):
         return "TOMORROW'S WORD" if off > 0 else "YESTERDAY'S WORD"
     return "IN %d DAYS" % off if off > 0 else "%d DAYS AGO" % -off
 
+def wrap_px(text, width, size, weight=0.15):
+    """Words wrapped into lines of at most `width` pixels."""
+    lines, cur = [], ""
+    for word in text.split():
+        if cur and smooth_width(cur + " " + word, size, weight) > width:
+            lines.append(cur); cur = word
+        else:
+            cur = cur + " " + word if cur else word
+    return lines + [cur] if cur else lines
+
 def render(s):
     cv = Canvas()
     today = s["off"] == 0
-    ctext(cv, "WORD OF THE DAY", 2, 1, GOLD if today else GRAY)
+    header(cv, "WORD OF THE DAY", ACCENT if today else LABEL2)
     word = s["word"]
-    if big_fits(word):
-        ctext(cv, word, 13, 2, WHITE)
-    else:                                                      # a long word: small letters, spaced out when there is room
-        step = 8 if len(word) * 8 <= R - L else 6
-        x = CX - (len(word) * step - (step - 5)) // 2
-        for i, ch in enumerate(word):
-            draw_text(cv, ch, x + i * step, 16, 1, WHITE)
-        cv.rect(x, 26, len(word) * step - (step - 5), 1, GOLD)
-    w = text_width(s["pos"], 1)                                # part of speech between two short rules
-    ctext(cv, s["pos"], 32, 1, SKY)
-    for x in (CX - w // 2 - 22, CX + w // 2 + 6):
-        cv.rect(x, 35, 16, 1, DIM)
-    y = 44 + (3 - len(s["lines"])) * 5
-    for i, ln in enumerate(s["lines"][:3]):
-        ctext(cv, ln, y + i * 10, 1, TEXT)
+    size = fit_size(word, R - L + 1, WORD_SIZES, 0.17)
+    csmooth(cv, word, 13 + (20 - size) // 2, size, LABEL, 0.17)
+    w = int(smooth_width(s["pos"], 7, 0.16)) + 12              # the part of speech on a small capsule
+    cv.rrect(CX - w // 2, 35, w, 11, 5.5, GRAY5)
+    csmooth(cv, s["pos"], 37, 7, SYS_CYAN, 0.16, CX - w // 2 + w / 2.0)
+    text = " ".join(s["lines"])
+    for size in (9, 8, 7):                                     # the definition: two lines large, or three small
+        lines = wrap_px(text, R - L + 1, size)
+        pitch = size + (3 if size > 7 else 2)
+        if len(lines) * pitch - (pitch - size) <= 25:
+            break
+    y = 49 + (25 - (len(lines[:3]) * pitch - (pitch - size))) // 2
+    for i, ln in enumerate(lines[:3]):
+        csmooth(cv, ln, y + i * pitch, size, LABEL, 0.15)
     if s["hint"]:
-        ctext(cv, "F9> F10< F11 TODAY", 77, 1, GRAY)
+        footer(cv, "F9> F10< F11 TODAY")
     else:
-        ctext(cv, s["date"] if today else when(s["off"]), 77, 1, GRAY if today else SKY)
+        footer(cv, s["date"] if today else when(s["off"]), GRAY2 if today else SYS_CYAN)
     return cv
 
 class FakeClock:

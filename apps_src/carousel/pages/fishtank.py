@@ -181,8 +181,8 @@ def render(s):
         cv.pset(x, y, tone(SAND[c]))
     round_off(cv, X0, TANK_Y, X1 - X0 + 1, H - TANK_Y, TANK_R)
     if s["hint"]:                                              # the other keys on a dark capsule over the gravel
-        cv.rrect(X0 + 5, 74, X1 - X0 - 9, 11, 5.5, BLACK, 0.72)
-        footer(cv, "F10 +1 FISH  F11 %s" % ("NIGHT" if lit else "LIGHT"), LABEL2)
+        cv.rrect(X0 + 5, 74, X1 - X0 - 9, 11, 5.5, BLACK, 0.88)
+        footer(cv, "F10 +1 FISH  F11 %s" % ("NIGHT" if lit else "LIGHT"), LABEL)
     return cv
 
 class FakeClock:

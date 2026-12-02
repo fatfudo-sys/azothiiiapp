@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T05:41:00Z",
+ "updated": "2026-12-02T09:10:56Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -45,15 +45,15 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。",
     "en": "Only F9-F12 are swallowed; every other key works as usual."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/calendar/1.0.1/app.py",
-   "sha256": "58f46fd7fa293b934e02fd5523c2363d8fafadbdcf7551933f207bcd4f3bace7",
-   "size": 23027,
+   "file": "apps/calendar/1.1.0/app.py",
+   "sha256": "7b1a79309d0662d5f1f7cd59776aab0238206d7fcaf356050178d8c9ef2f49f4",
+   "size": 38478,
    "shots": [
-    "apps/calendar/1.0.1/shot1.png",
-    "apps/calendar/1.0.1/shot2.png",
-    "apps/calendar/1.0.1/shot3.png"
+    "apps/calendar/1.1.0/shot1.png",
+    "apps/calendar/1.1.0/shot2.png",
+    "apps/calendar/1.1.0/shot3.png"
    ]
   },
   {
@@ -97,15 +97,15 @@
     "zh": "只攔截 F6–F12，其他按鍵照常運作。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
     "en": "Only F6-F12 are swallowed. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": true,
-   "file": "apps/carousel/1.0.0/app.py",
-   "sha256": "1cdd19b850b7de657b1f3a4b3da3e6845e3727957ee48297894c51a2bd6229a2",
-   "size": 147788,
+   "file": "apps/carousel/1.1.0/app.py",
+   "sha256": "ef12d2f435e96654f840e27eb94856ffbe3b7e0cb61a66c0ce265cd39aefabba",
+   "size": 490618,
    "shots": [
-    "apps/carousel/1.0.0/shot1.png",
-    "apps/carousel/1.0.0/shot2.png",
-    "apps/carousel/1.0.0/shot3.png"
+    "apps/carousel/1.1.0/shot1.png",
+    "apps/carousel/1.1.0/shot2.png",
+    "apps/carousel/1.1.0/shot3.png"
    ],
    "pages": [
     {
@@ -116,7 +116,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.0.0/page_clock.png"
+     "shot": "apps/carousel/1.1.0/page_clock.png"
     },
     {
      "id": "calendar",
@@ -126,7 +126,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.0.0/page_calendar.png"
+     "shot": "apps/carousel/1.1.0/page_calendar.png"
     },
     {
      "id": "weathernow",
@@ -136,7 +136,7 @@
      },
      "group": "weather",
      "default": true,
-     "shot": "apps/carousel/1.0.0/page_weathernow.png"
+     "shot": "apps/carousel/1.1.0/page_weathernow.png"
     },
     {
      "id": "sysmon",
@@ -151,7 +151,7 @@
       "en": "CPU at 90 % or more for ten seconds",
       "on": false
      },
-     "shot": "apps/carousel/1.0.0/page_sysmon.png"
+     "shot": "apps/carousel/1.1.0/page_sysmon.png"
     },
     {
      "id": "timer",
@@ -166,7 +166,7 @@
       "en": "The timer ends",
       "on": true
      },
-     "shot": "apps/carousel/1.0.0/page_timer.png"
+     "shot": "apps/carousel/1.1.0/page_timer.png"
     },
     {
      "id": "countdown",
@@ -181,7 +181,7 @@
       "en": "A countdown reaches zero",
       "on": true
      },
-     "shot": "apps/carousel/1.0.0/page_countdown.png"
+     "shot": "apps/carousel/1.1.0/page_countdown.png"
     },
     {
      "id": "crypto",
@@ -191,7 +191,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.0.0/page_crypto.png"
+     "shot": "apps/carousel/1.1.0/page_crypto.png"
     },
     {
      "id": "market",
@@ -201,7 +201,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.0.0/page_market.png"
+     "shot": "apps/carousel/1.1.0/page_market.png"
     },
     {
      "id": "fx",
@@ -211,7 +211,187 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.0.0/page_fx.png"
+     "shot": "apps/carousel/1.1.0/page_fx.png"
+    },
+    {
+     "id": "clockfaces",
+     "name": {
+      "zh": "時鐘錶面",
+      "en": "Clock Faces"
+     },
+     "group": "time",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_clockfaces.png"
+    },
+    {
+     "id": "wordclock",
+     "name": {
+      "zh": "文字時鐘",
+      "en": "Word Clock"
+     },
+     "group": "time",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_wordclock.png"
+    },
+    {
+     "id": "alarm",
+     "name": {
+      "zh": "鬧鐘",
+      "en": "Alarm"
+     },
+     "group": "time",
+     "default": false,
+     "alert": {
+      "zh": "鬧鐘響起時（最長 60 秒，或按 F9–F11 任一鍵停止）",
+      "en": "An alarm rings (for up to 60 seconds, or until F9-F11 is pressed)",
+      "on": true
+     },
+     "shot": "apps/carousel/1.1.0/page_alarm.png"
+    },
+    {
+     "id": "moonphase",
+     "name": {
+      "zh": "月相",
+      "en": "Moon Phase"
+     },
+     "group": "weather",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_moonphase.png"
+    },
+    {
+     "id": "suntimes",
+     "name": {
+      "zh": "日出日落",
+      "en": "Sun Times"
+     },
+     "group": "weather",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_suntimes.png"
+    },
+    {
+     "id": "worktimer",
+     "name": {
+      "zh": "工時計時",
+      "en": "Work Timer"
+     },
+     "group": "focus",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_worktimer.png"
+    },
+    {
+     "id": "habits",
+     "name": {
+      "zh": "習慣打卡",
+      "en": "Habits"
+     },
+     "group": "focus",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_habits.png"
+    },
+    {
+     "id": "water",
+     "name": {
+      "zh": "喝水提醒",
+      "en": "Water Reminder"
+     },
+     "group": "focus",
+     "default": false,
+     "alert": {
+      "zh": "超過設定的時間沒喝水（07:00–22:00，未達目標時）",
+      "en": "No glass of water for longer than the set interval (07:00-22:00, goal not reached)",
+      "on": true
+     },
+     "shot": "apps/carousel/1.1.0/page_water.png"
+    },
+    {
+     "id": "tally",
+     "name": {
+      "zh": "計數器",
+      "en": "Tally Counter"
+     },
+     "group": "tools",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_tally.png"
+    },
+    {
+     "id": "dice",
+     "name": {
+      "zh": "骰子與硬幣",
+      "en": "Dice & Coin"
+     },
+     "group": "tools",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_dice.png"
+    },
+    {
+     "id": "messageboard",
+     "name": {
+      "zh": "留言板",
+      "en": "Message Board"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_messageboard.png"
+    },
+    {
+     "id": "quotes",
+     "name": {
+      "zh": "每日名言",
+      "en": "Daily Quote"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_quotes.png"
+    },
+    {
+     "id": "wordofday",
+     "name": {
+      "zh": "每日一字",
+      "en": "Word of the Day"
+     },
+     "group": "info",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_wordofday.png"
+    },
+    {
+     "id": "slideshow",
+     "name": {
+      "zh": "相片輪播",
+      "en": "Slideshow"
+     },
+     "group": "tools",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_slideshow.png"
+    },
+    {
+     "id": "fishtank",
+     "name": {
+      "zh": "水族箱",
+      "en": "Fish Tank"
+     },
+     "group": "pets",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_fishtank.png"
+    },
+    {
+     "id": "plant",
+     "name": {
+      "zh": "桌上盆栽",
+      "en": "Desk Plant"
+     },
+     "group": "pets",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_plant.png"
+    },
+    {
+     "id": "life",
+     "name": {
+      "zh": "生命遊戲",
+      "en": "Game of Life"
+     },
+     "group": "pets",
+     "default": false,
+     "shot": "apps/carousel/1.1.0/page_life.png"
     }
    ]
   },
@@ -340,15 +520,15 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。",
     "en": "Only F9-F12 are swallowed; every other key works as usual."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/clock/1.0.1/app.py",
-   "sha256": "10595f732bdea0659d74c3c227abc7983959c72cd3853fa3781141ffe0b3f772",
-   "size": 32517,
+   "file": "apps/clock/1.1.0/app.py",
+   "sha256": "84819928556e323d1d6eb3bcae408797deef68b60ddd69a469962e46d923ba04",
+   "size": 46972,
    "shots": [
-    "apps/clock/1.0.1/shot1.png",
-    "apps/clock/1.0.1/shot2.png",
-    "apps/clock/1.0.1/shot3.png"
+    "apps/clock/1.1.0/shot1.png",
+    "apps/clock/1.1.0/shot2.png",
+    "apps/clock/1.1.0/shot3.png"
    ]
   },
   {
@@ -388,15 +568,15 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。20 秒沒有按鍵會自動離開設定。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. Setting ends by itself after 20 seconds without a key. The beep comes from the PC's speakers."
    },
-   "version": "1.0.2",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/countdown/1.0.2/app.py",
-   "sha256": "a773a873d30ace93381f8c1475c33ccb54d514c70858ed92b153033882ccbf5a",
-   "size": 26670,
+   "file": "apps/countdown/1.1.0/app.py",
+   "sha256": "f17f624e7e2e6a50793b583d443faa32928d6692fe91da790473c705c4a424c2",
+   "size": 41684,
    "shots": [
-    "apps/countdown/1.0.2/shot1.png",
-    "apps/countdown/1.0.2/shot2.png",
-    "apps/countdown/1.0.2/shot3.png"
+    "apps/countdown/1.1.0/shot1.png",
+    "apps/countdown/1.1.0/shot2.png",
+    "apps/countdown/1.1.0/shot3.png"
    ]
   },
   {
@@ -436,15 +616,15 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": true,
-   "file": "apps/crypto/1.0.1/app.py",
-   "sha256": "7dc3cd9d4ff254e544d151d9f727ee0029ae7e3818e059eb613397029eccacdd",
-   "size": 28881,
+   "file": "apps/crypto/1.1.0/app.py",
+   "sha256": "4a5779b6842204175ad0839583e62bd61209568a3c669eaa8185edfc3636c723",
+   "size": 45126,
    "shots": [
-    "apps/crypto/1.0.1/shot1.png",
-    "apps/crypto/1.0.1/shot2.png",
-    "apps/crypto/1.0.1/shot3.png"
+    "apps/crypto/1.1.0/shot1.png",
+    "apps/crypto/1.1.0/shot2.png",
+    "apps/crypto/1.1.0/shot3.png"
    ]
   },
   {
@@ -522,15 +702,15 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），約在歐洲中部時間 16:00 更新。連不上時改用 open.er-api.com 的最新匯率（Rates By Exchange Rate API），此時沒有漲跌與走勢。歐洲央行的資料不含新台幣。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated around 16:00 CET. If that cannot be reached, the latest rates come from open.er-api.com (Rates By Exchange Rate API), without change or history."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": true,
-   "file": "apps/fx/1.0.1/app.py",
-   "sha256": "4bdd79e8255108ac54222d141a1b2275db9390cc4379c4e2780f66d6be754caf",
-   "size": 30903,
+   "file": "apps/fx/1.1.0/app.py",
+   "sha256": "151b0d7af4ff8b858d56cd4c39494b272ad9dd61a4192de7f969d54f34de28df",
+   "size": 48251,
    "shots": [
-    "apps/fx/1.0.1/shot1.png",
-    "apps/fx/1.0.1/shot2.png",
-    "apps/fx/1.0.1/shot3.png"
+    "apps/fx/1.1.0/shot1.png",
+    "apps/fx/1.1.0/shot2.png",
+    "apps/fx/1.1.0/shot3.png"
    ]
   },
   {
@@ -604,15 +784,15 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料來自 Yahoo Finance 的圖表資料，這不是官方提供的服務，沒有任何保證：報價可能延遲，也可能哪天無法使用。不構成投資建議。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Data comes from Yahoo Finance chart data, an unofficial source without any guarantee: quotes can be delayed and it may stop working. Not investment advice."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": true,
-   "file": "apps/market/1.0.1/app.py",
-   "sha256": "8e20062582a06ebbc41ee83bcbd77c7e2f8cd15d0a3ec6d1e08ff637772aae6e",
-   "size": 31972,
+   "file": "apps/market/1.1.0/app.py",
+   "sha256": "e2af5ee66ee8a628bcd8bd3defcbc868ff2a50d4054d20506d934116117d1306",
+   "size": 48562,
    "shots": [
-    "apps/market/1.0.1/shot1.png",
-    "apps/market/1.0.1/shot2.png",
-    "apps/market/1.0.1/shot3.png"
+    "apps/market/1.1.0/shot1.png",
+    "apps/market/1.1.0/shot2.png",
+    "apps/market/1.1.0/shot3.png"
    ]
   },
   {
@@ -862,15 +1042,15 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。沒有溫度和風扇轉速：Windows 在不另外安裝驅動的情況下不提供這些數值。CPU 百分比在某些處理器上會比工作管理員略低。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. No temperatures or fan speeds: Windows does not offer those without extra drivers. On some processors the CPU percentage reads slightly lower than Task Manager."
    },
-   "version": "1.0.2",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/sysmon/1.0.2/app.py",
-   "sha256": "932af747fb4799e2871520a597495b277054643ba88cdce9b110d5aaf994da15",
-   "size": 28994,
+   "file": "apps/sysmon/1.1.0/app.py",
+   "sha256": "ba42fc834f39daa677b43cc5146edc91904901f0aa53029d961ab2389c7c03f3",
+   "size": 43836,
    "shots": [
-    "apps/sysmon/1.0.2/shot1.png",
-    "apps/sysmon/1.0.2/shot2.png",
-    "apps/sysmon/1.0.2/shot3.png"
+    "apps/sysmon/1.1.0/shot1.png",
+    "apps/sysmon/1.1.0/shot2.png",
+    "apps/sysmon/1.1.0/shot3.png"
    ]
   },
   {
@@ -910,15 +1090,15 @@
     "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。嗶聲從電腦喇叭發出。",
     "en": "Only F9-F12 are swallowed; every other key works as usual. The beep comes from the PC's speakers."
    },
-   "version": "1.0.2",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/timer/1.0.2/app.py",
-   "sha256": "1dd76bbad253c9e0ff6de111570f72b9395d1a9cd4c8356afbcb73da3101f52a",
-   "size": 24764,
+   "file": "apps/timer/1.1.0/app.py",
+   "sha256": "83b77e678ed654e228e090d8210e655d92480338b1f09e1ca64df64e0cc6c92c",
+   "size": 39708,
    "shots": [
-    "apps/timer/1.0.2/shot1.png",
-    "apps/timer/1.0.2/shot2.png",
-    "apps/timer/1.0.2/shot3.png"
+    "apps/timer/1.1.0/shot1.png",
+    "apps/timer/1.1.0/shot2.png",
+    "apps/timer/1.1.0/shot3.png"
    ]
   },
   {
@@ -1032,15 +1212,15 @@
     "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。天氣資料來自 Open-Meteo.com（免費、免金鑰，只送出座標）。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。",
     "en": "Only the listed function keys are swallowed; every other key works as usual. Weather data by Open-Meteo.com (free, no key; only coordinates are sent). Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": true,
-   "file": "apps/weathernow/1.0.1/app.py",
-   "sha256": "41c4b5137755e5c8dc531e68568a3db989f8c1027f658fcc823f25de4d5554a8",
-   "size": 34230,
+   "file": "apps/weathernow/1.1.0/app.py",
+   "sha256": "fb762ec004fe76ad69d4e3d2b97d319925404cec7e6f25879e1eb5c227910bc3",
+   "size": 49153,
    "shots": [
-    "apps/weathernow/1.0.1/shot1.png",
-    "apps/weathernow/1.0.1/shot2.png",
-    "apps/weathernow/1.0.1/shot3.png"
+    "apps/weathernow/1.1.0/shot1.png",
+    "apps/weathernow/1.1.0/shot2.png",
+    "apps/weathernow/1.1.0/shot3.png"
    ]
   },
   {
@@ -1088,15 +1268,15 @@
     "zh": "執行時 A–Z、Enter、Backspace 會被攔截，其他程式收不到；要打字請按 F10 暫停或 F12 離開。和 Ctrl、Alt 一起按的組合鍵不會被攔截。只接受英文單字，不檢查拼字。",
     "en": "While it runs, A-Z, Enter and Backspace are swallowed and do not reach other programs; press F10 to pause or F12 to quit when you need to type. Keys pressed with Ctrl or Alt are never swallowed. Guesses are not spell-checked."
    },
-   "version": "1.0.1",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/wordlock/1.0.1/app.py",
-   "sha256": "4f94ea469bec8303338f39cf527cff40c43257493750f10e2b351dd398337bb2",
-   "size": 32020,
+   "file": "apps/wordlock/1.1.0/app.py",
+   "sha256": "6aa93d870e329172aaa10ec944ac7080ce13da1fa92dc2287d576ba195774d64",
+   "size": 47188,
    "shots": [
-    "apps/wordlock/1.0.1/shot1.png",
-    "apps/wordlock/1.0.1/shot2.png",
-    "apps/wordlock/1.0.1/shot3.png"
+    "apps/wordlock/1.1.0/shot1.png",
+    "apps/wordlock/1.1.0/shot2.png",
+    "apps/wordlock/1.1.0/shot3.png"
    ]
   }
  ]

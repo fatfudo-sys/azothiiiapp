@@ -6,7 +6,7 @@
   "intro": {"zh": "一次顯示一種幣：價格、過去 24 小時的漲跌幅，以及 24 小時走勢線（虛線是 24 小時前的價位）。內建 BTC、ETH、SOL、XRP、BNB、DOGE、ADA、TRX、LTC、DOT，可用美元、歐元、英鎊或日圓計價。每兩分鐘更新一次，斷線時保留上一次的資料並標示 OLD。", "en": "One coin at a time: price, change over the last 24 hours and a 24-hour chart (the dotted line is the level 24 hours ago). BTC, ETH, SOL, XRP, BNB, DOGE, ADA, TRX, LTC and DOT are built in, priced in US dollars, euros, pounds or yen. Refreshes every two minutes; when offline the last data stays and is marked OLD."},
   "keys": [["F9", "下一種幣"], ["F10", "上一種幣"], ["F11", "切換計價貨幣（USD／EUR／GBP／JPY）"], ["F12", "離開"]],
   "notes": {"zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。", "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."},
-  "version": "1.0.1",
+  "version": "1.1.0",
   "network": true,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_btc.png", "2_eth.png", "3_yen.png"]}
 }

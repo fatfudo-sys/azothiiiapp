@@ -28,9 +28,9 @@ STAGES = (
     ("BLOOMING", 20, ((2, -1, 1), (4, 1, 2), (7, -1, 2), (10, 1, 2), (13, -1, 1), (16, 1, 0)), "flower", ()),
     ("FLOWERING", 23, ((2, 1, 1), (4, -1, 2), (7, 1, 2), (10, -1, 2), (19, 1, 0)), "flower", ((12, 1), (15, -1))),
 )
-POTS = (("CLAY", (232, 138, 92), (198, 100, 60), (146, 68, 40)), ("BLUE", (110, 170, 250), (60, 116, 214), (36, 74, 150)),
-        ("CREAM", (250, 240, 214), (216, 200, 164), (160, 144, 112)), ("SUN", (255, 222, 96), (232, 176, 40), (168, 118, 20)),
-        ("PLUM", (204, 136, 232), (150, 84, 190), (98, 50, 130)), ("MINT", (132, 232, 200), (64, 180, 150), (34, 118, 100)))
+POTS = (("CLAY", (255, 190, 110), SYS_ORANGE, (176, 96, 0)), ("BLUE", SYS_CYAN, SYS_BLUE, (4, 76, 170)),
+        ("CREAM", (250, 240, 214), (216, 200, 164), (160, 144, 112)), ("SUN", (255, 236, 130), SYS_YELLOW, (176, 140, 0)),
+        ("PLUM", (224, 160, 250), SYS_PURPLE, (120, 46, 160)), ("MINT", (190, 246, 240), SYS_MINT, (40, 150, 146)))
 
 def clean(d, today):
     """Saved values -> a state that makes sense on the day `today` (an ordinal): ranges checked, no dates in the future.
@@ -109,9 +109,9 @@ class App:
 
 # ---- the picture. Everything of the plant is drawn in 2 x 2 pixel units from the middle of the soil upwards.
 PX, SOIL_Y, TX = 48, 66, 79    # the stem's x, the top of the soil, the left edge of the text column
-INK = {"g": (30, 132, 62), "G": (92, 208, 106), "s": (44, 150, 70), "p": (224, 66, 124), "P": (255, 142, 182),
-       "y": (255, 214, 80), "e": (196, 160, 104)}
-DRY = {"g": (128, 118, 40), "G": (206, 190, 86), "s": (116, 122, 54), "p": (150, 84, 100), "P": (208, 146, 146),
+INK = {"g": (26, 132, 62), "G": SYS_GREEN, "s": (36, 150, 70), "p": SYS_PINK, "P": (255, 140, 165),
+       "y": SYS_YELLOW, "e": (196, 160, 104)}
+DRY = {"g": (120, 112, 44), "G": (196, 182, 84), "s": (112, 118, 54), "p": (150, 76, 96), "P": (204, 140, 146),
        "y": (180, 150, 70), "e": (196, 160, 104)}
 # leaves pointing right, in three sizes (the left ones are mirrored; a wilted plant hangs them upside down)
 LEAF = (("..ggg", ".gGGg", "gggg."), ("...gggg", "..gGGGg", ".gGGGg.", "gggg..."),
@@ -184,43 +184,54 @@ def draw_plant(cv, stage, wilt, ink):
     elif tip == "flower":
         at(FLOWER_DRY if wilt else FLOWER, x - 3, y - 1 if wilt else y + 7)
         if wilt:
-            cv.rect(PX + 20, SOIL_Y + 18, 4, 2, ink["P"])      # a petal has dropped beside the pot
+            cv.dot(PX + 22.0, SOIL_Y + 19.0, 1.8, ink["P"])      # a petal has dropped beside the pot
+
+ACCENT, WILTED = SYS_GREEN, (170, 160, 70)
+TONES = {"ok": SYS_CYAN, "warn": SYS_ORANGE, "bad": SYS_RED, "ask": SYS_ORANGE}
+
+def pot(cv, light, mid, dark, wet):
+    """The pot in soft shapes: soil, a round rim, a body that narrows towards the foot, and a saucer."""
+    cv.rrect(PX - 10, SOIL_Y, 22, 4, 1.5, (58, 38, 26) if wet else (112, 82, 52))   # darker when watered today
+    for i in range(13):                                        # the body, each row a little narrower
+        inset = 2.0 + i * 0.36
+        x0, x1, y = PX - 14 + inset, PX + 16 - inset, SOIL_Y + 6 + i
+        c = dark if i == 0 else mid                            # the rim's shadow
+        cv.rect(int(x0) + 1, y, int(x1) - int(x0) - 1, 1, c)
+        cv.blend(int(x0), y, c, 1 - x0 % 1); cv.blend(int(x1), y, c, x1 % 1)
+        if i > 1:
+            cv.blend(int(x0) + 3, y, light, 0.8); cv.rect(int(x1) - 4, y, 3, 1, dark)   # a highlight and a shaded side
+    cv.rrect(PX - 14, SOIL_Y + 2, 30, 5, 2.5, light)
+    cv.rrect(PX - 13, SOIL_Y + 18, 28, 3, 1.5, dark)
 
 def render(s):
     cv = Canvas()
     name, light, mid, dark = POTS[s["pot"]]
-    # the pot: rim, body with a lighter stripe, saucer; the soil is darker when it has been watered today
-    cv.rect(PX - 10, SOIL_Y, 22, 2, (58, 38, 26) if s["wet"] else (112, 82, 52))
-    cv.rect(PX - 14, SOIL_Y + 2, 30, 2, light)
-    cv.rect(PX - 14, SOIL_Y + 4, 30, 2, mid)
-    for i, inset in enumerate((2, 2, 4, 4, 6, 6)):
-        y = SOIL_Y + 6 + i * 2
-        cv.rect(PX - 14 + inset, y, 30 - 2 * inset, 2, dark if i == 0 else mid)
-        if i:
-            cv.rect(PX - 14 + inset + 2, y, 2, 2, light)
-            cv.rect(PX + 14 - inset - 2, y, 4, 2, dark)
-    cv.rect(PX - 12, SOIL_Y + 18, 26, 2, dark)
+    pot(cv, light, mid, dark, s["wet"])
     draw_plant(cv, s["stage"], s["wilt"], DRY if s["wilt"] else INK)
     if s["rain"]:
         for dx, y in RAIN[s["rain"] - 1]:
-            cv.rect(PX + dx, y, 2, 4, (90, 180, 255))
+            cv.polyline([(PX + dx + 1.0, y + 0.5), (PX + dx + 1.0, y + 3.5)], 2.0, SYS_CYAN)
     # the text column
-    draw_text(cv, "DAY", TX, 9, 1, GRAY)
+    live = WILTED if s["wilt"] else ACCENT
     num = str(min(s["day"], 99999))
-    sc = 3 if len(num) <= 3 else 2
-    draw_big(cv, num, R - big_width(num, sc) + 1, 1 + (3 - sc) * 5, sc, WHITE)
-    draw_text(cv, STAGES[s["stage"]][0], TX, 21, 1, (150, 150, 70) if s["wilt"] else GREEN)
-    for i in range(TOP + 1):                                   # one pip per stage
-        cv.rect(TX + i * 7, 31, 5, 3, (GREEN if not s["wilt"] else (150, 150, 70)) if i <= s["stage"] else DIM)
-    tone = {"ok": CYAN, "warn": AMBER, "bad": RED, "ask": AMBER}[s["tone"]]
-    draw_text(cv, s["status"][0], TX, 39, 1, tone)
-    draw_text(cv, s["status"][1], TX, 48, 1, tone if s["tone"] in ("ok", "ask") else GRAY)
+    size = fit_size(num, R - TX - 20, (16, 12, 9), 0.16)
+    draw_smooth(cv, "DAY", TX, 2 + 16 - 7, 7, LABEL2, 0.15)
+    rsmooth(cv, num, R, 2 + 16 - size, size, LABEL, 0.16)
+    stage = STAGES[s["stage"]][0]
+    draw_smooth(cv, stage, TX, 22, fit_size(stage, R - TX + 1, (8, 7), 0.17), live, 0.17)
+    bar(cv, TX, 33, R - TX + 1, 4, (s["stage"] + 1) / (TOP + 1.0), live)       # how far it has grown
+    tone = TONES[s["tone"]]
+    for i, text in enumerate(s["status"]):
+        ink = tone if i == 0 or s["tone"] in ("ok", "ask") else LABEL2
+        draw_smooth(cv, text, TX, 40 + i * 9, fit_size(text, R - TX + 1, (8, 7) if i == 0 else (7,)), ink, 0.15)
     if s["hint"]:
         for i, line in enumerate(("F9 WATER", "F10 NEW", "F11 POT")):
-            draw_text(cv, line, TX, 59 + i * 9, 1, GRAY)
+            draw_smooth(cv, line, TX, 59 + i * 9, 7, GRAY1, 0.15)
     else:                                                      # how much water is left: one drop goes each dry day
         for i in range(LOSE_DAYS):
-            cv.sprite(DROP, TX + i * 11, 64, {"#": (70, 160, 255) if i < s["drops"] else DIM})
+            x, c = TX + 4.0 + i * 11.5, SYS_BLUE if i < s["drops"] else GRAY5
+            cv.polyline([(x, 66.0), (x, 70.0)], 1.6, c)
+            cv.dot(x, 72.5, 3.4, c)
     return cv
 
 class FakeClock:

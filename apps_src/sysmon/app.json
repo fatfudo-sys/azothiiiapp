@@ -6,7 +6,7 @@
   "intro": {"zh": "總覽頁用長條和百分比顯示 CPU 負載、記憶體使用量和系統碟的使用率，下面是開機時間、筆電電量，以及最近一分鐘的 CPU 歷史。第二頁用大數字顯示 CPU 負載。顏色會隨負載變化（綠、黃、紅）。數值直接讀自 Windows，不需要安裝任何東西，資料也不會離開這台電腦。", "en": "The overview shows CPU load, memory in use and how full the system drive is as bars with percentages, then uptime, laptop battery and the last minute of CPU history. A second page shows the CPU load in big digits. Colours follow the load (green, amber, red). The numbers come straight from Windows; nothing is installed and nothing leaves this PC."},
   "keys": [["F9", "切換總覽／大字 CPU"], ["F12", "離開"]],
   "notes": {"zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。沒有溫度和風扇轉速：Windows 在不另外安裝驅動的情況下不提供這些數值。CPU 百分比在某些處理器上會比工作管理員略低。", "en": "Only the listed function keys are swallowed; every other key works as usual. No temperatures or fan speeds: Windows does not offer those without extra drivers. On some processors the CPU percentage reads slightly lower than Task Manager."},
-  "version": "1.0.2",
+  "version": "1.1.0",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_overview.png", "2_cpu.png", "3_laptop.png"]}
 }

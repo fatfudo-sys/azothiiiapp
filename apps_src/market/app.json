@@ -6,7 +6,7 @@
   "intro": {"zh": "一次顯示一個標的：價格、相對前一日收盤的漲跌幅、當日走勢線（虛線是前收盤價），休市時標示 CLOSED。另一個檢視一次列出六個標的的漲跌幅。內建 18 個：S&P 500、NASDAQ、道瓊、日經、富時 100、DAX、恆生、AAPL、MSFT、NVDA、GOOGL、AMZN、META、TSLA、黃金、WTI 原油、EUR/USD、USD/JPY。畫面上的標的每分鐘更新，其他的在背景輪流更新。", "en": "One instrument at a time: price, change since the previous close and today's chart (the dotted line is the previous close), with CLOSED shown when its market is shut. A second view lists six instruments with their change. 18 are built in: S&P 500, NASDAQ, Dow, Nikkei, FTSE 100, DAX, Hang Seng, AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA, gold, WTI oil, EUR/USD and USD/JPY. The one on screen refreshes every minute; the others take turns in the background."},
   "keys": [["F9", "下一個標的"], ["F10", "上一個標的"], ["F11", "切換單一檢視／清單"], ["F12", "離開"]],
   "notes": {"zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料來自 Yahoo Finance 的圖表資料，這不是官方提供的服務，沒有任何保證：報價可能延遲，也可能哪天無法使用。不構成投資建議。", "en": "Only the listed function keys are swallowed; every other key works as usual. Data comes from Yahoo Finance chart data, an unofficial source without any guarantee: quotes can be delayed and it may stop working. Not investment advice."},
-  "version": "1.0.1",
+  "version": "1.1.0",
   "network": true,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_index.png", "2_stock_closed.png", "3_list.png"]}
 }

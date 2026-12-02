@@ -275,11 +275,29 @@ class App:
         return dict(sc=sc, lines=lines, author=author, off=self.off if self.off <= n // 2 else self.off - n,
                     hint=now < self.hint_until)
 
-TEAL, MARK, TEXT = (90, 214, 190), (52, 134, 120), (236, 238, 244)
-# an opening quotation mark in two sizes: 12 x 8 when the saying leaves room, 8 x 5 for the long ones
-MARK_BIG = ("..##.....##.", ".##.....##..", "##.....##...", "####...####.", "#####..#####", "#####..#####", "#####..#####",
-            ".###....###.")
-MARK_SMALL = ("..#...#.", ".#...#..", "###.###.", "###.###.", "###.###.")
+ACCENT = SYS_TEAL
+TYPE = (16, 14, 12, 11, 10, 9, 8, 7)                           # sizes to try for the saying, largest first
+
+def wrap_px(text, width, size, weight=0.15):
+    """Words wrapped into lines of at most `width` pixels, or None if a single word is wider than that."""
+    lines, cur = [], ""
+    for word in text.split():
+        if smooth_width(word, size, weight) > width:
+            return None
+        if cur and smooth_width(cur + " " + word, size, weight) > width:
+            lines.append(cur); cur = word
+        else:
+            cur = cur + " " + word if cur else word
+    return lines + [cur] if cur else lines
+
+def fit_block(text, width, height, sizes, weight=0.15):
+    """(size, line pitch, lines): the largest of the sizes at which the wrapped text fits the width and the height."""
+    for size in sizes:
+        pitch = size + max(3, int(size * 0.34 + 0.5))
+        lines = wrap_px(text, width, size, weight)
+        if lines is not None and len(lines) * pitch - (pitch - size) <= height:
+            return size, pitch, lines
+    return size, pitch, (lines or text.split())[:max(1, (height + pitch - size) // pitch)]
 
 def when(off):
     """The bottom line while browsing: how far the saying shown is from today's."""
@@ -289,30 +307,21 @@ def when(off):
 
 def render(s):
     cv = Canvas()
-    sc, lines = s["sc"], s["lines"]
-    pitch = 17 if sc == 2 else 10
-    text_h = len(lines) * pitch - (pitch - 7 * sc)
-    room = 75 if s["hint"] or s["off"] else H                  # the bottom line is used only for key hints and browsing
-    mark = MARK_BIG if 13 + text_h + 9 + 7 <= room - 4 else MARK_SMALL
-    gap = 5 if mark is MARK_BIG else 4
-    total = len(mark) + gap + text_h + 9 + 7                   # mark, saying, author
-    y = max(1, (room - total) // 2)
-    cv.sprite(mark, CX - len(mark[0]) // 2, y, {"#": MARK})
-    y += len(mark) + gap
+    foot = bool(s["hint"] or s["off"])                         # the bottom line is used only for key hints and browsing
+    header(cv, "QUOTE", ACCENT if not s["off"] else LABEL2, "" if s["off"] else "TODAY", GRAY2)
+    by = 66 if foot else 77                                    # the author moves down when the bottom line is free
+    top, bottom = 14, by - 5
+    size, pitch, lines = fit_block(" ".join(s["lines"]), R - L + 1, bottom - top, TYPE)
+    y = top + (bottom - top - (len(lines) * pitch - (pitch - size))) // 2
     for ln in lines:
-        ctext(cv, ln, y, sc, TEXT)
+        csmooth(cv, ln, y, size, LABEL, 0.15)
         y += pitch
-    y += 9 - (pitch - 7 * sc)
     proverb = s["author"] == "PROVERB"
-    w = text_width(s["author"], 1)
-    ctext(cv, s["author"], y, 1, GRAY if proverb else TEAL)
-    if w <= 84:                                                # short rules beside the name when there is room
-        for x in (CX - w // 2 - 14, CX + w // 2 + 6):
-            cv.rect(x, y + 3, 8, 1, DIM)
+    csmooth(cv, s["author"], by, 7, LABEL2 if proverb else ACCENT, 0.16)
     if s["hint"]:
-        ctext(cv, "F9> F10< F11 TODAY", 77, 1, GRAY)
+        footer(cv, "F9> F10< F11 TODAY")
     elif s["off"]:
-        ctext(cv, when(s["off"]), 77, 1, GRAY)
+        footer(cv, when(s["off"]), GRAY1)
     return cv
 
 class FakeClock:

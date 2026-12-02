@@ -154,8 +154,8 @@ class App:
         return out
 
 HORIZON, ARC_RX, ARC_RY, LABEL_Y = 46, 46, 28, 28
-SUN, DUSK, MOON, NIGHT, STAR = (255, 208, 60), (255, 128, 70), (206, 216, 240), (64, 84, 150), (90, 100, 140)
-NOTE = (88, 88, 100)
+SUN, DUSK, MOON, NIGHT = SYS_YELLOW, SYS_ORANGE, (214, 222, 240), SYS_INDIGO
+# the room the sun and the moon take on the arc (the checks make sure this never reaches the text)
 SUN_ROWS = (".....y.....", ".y...y...y.", "..y.....y..", "....yyy....", "...yyyyy...", "yy.yyyyy.yy", "...yyyyy...",
             "....yyy....", "..y.....y..", ".y...y...y.", ".....y.....")
 MOON_ROWS = ("...mmm...", "..mmm....", ".mmm.....", ".mmm.....", ".mmm.....", ".mmmm...m", "..mmmmmm.", "...mmmm..")
@@ -166,37 +166,46 @@ def arc_xy(p):
     a = math.pi * p / 100.0
     return int(round(CX - ARC_RX * math.cos(a))), int(round(HORIZON - ARC_RY * math.sin(a)))
 
+def arc_line(p0, p1):
+    """The arc from p0 to p1 as points for a smooth line."""
+    n = max(1, int((p1 - p0) / 2.5 + 0.5))
+    return [(CX - ARC_RX * math.cos(math.pi * (p0 + (p1 - p0) * i / n) / 100.0) + 0.5,
+             HORIZON - ARC_RY * math.sin(math.pi * (p0 + (p1 - p0) * i / n) / 100.0) + 0.5) for i in range(n + 1)]
+
 def render(s):
     cv = Canvas()
     up = s["up"]
+    accent = SUN if up else NIGHT
     if not up:
-        for x, y in STARS:
-            cv.pset(x, y, STAR)
-    for i in range(401):                                       # the path: solid where the sun has been, dotted ahead
-        p = i / 4.0
-        if p <= s["x"] or i % 12 < 3:
-            x, y = arc_xy(p)
-            cv.pset(x, y, (SUN if up else NIGHT) if p <= s["x"] else DIM)
+        for i, (x, y) in enumerate(STARS):
+            cv.dot(x + 0.5, y + 0.5, 0.8, GRAY1 if i % 3 else LABEL, 0.8)
+    cv.polyline(arc_line(0, 100), 1.2, GRAY4)                  # the whole path, and brighter where the sun has been
+    if s["x"] > 0:
+        cv.polyline(arc_line(0, s["x"]), 1.6, accent)
     x, y = arc_xy(s["x"])
     if up:
-        cv.sprite(SUN_ROWS, x - 5, y - 5, {"y": SUN})
-    else:
-        cv.rect(x - 5, y - 5, 10, 10, BLACK)
-        cv.sprite(MOON_ROWS, x - 4, y - 4, {"m": MOON})
+        cv.dot(x + 0.5, y + 0.5, 6.0, SUN, 0.28)
+        cv.dot(x + 0.5, y + 0.5, 4.0, SUN)
+    else:                                                      # a crescent: a disc with a bite out of it
+        cv.dot(x + 0.5, y + 0.5, 5.5, BLACK)
+        cv.dot(x + 0.5, y + 0.5, 4.3, MOON)
+        cv.dot(x + 2.7, y - 1.2, 3.6, BLACK)
     cv.rect(X0, HORIZON + 1, X1 - X0 + 1, 8, BLACK)            # whatever is below the horizon is hidden
-    cv.rect(L, HORIZON, R - L + 1, 1, GRAY)
-    draw_text(cv, s["city"], L, 2, 1, CYAN)
-    rtext(cv, s["clock"], R, 2, 1, WHITE)
-    ctext(cv, "DAYLIGHT", LABEL_Y, 1, GRAY)                    # under the arc, where the sun never passes
-    ctext(cv, s["light"], LABEL_Y + 9, 1, WHITE)
+    cv.rect(L, HORIZON, R - L + 1, 1, GRAY3)
+    wide = smooth_width(s["city"], 8, 0.17) + smooth_width(s["clock"], 8, 0.14) > R - L - 7
+    draw_smooth(cv, s["city"], L, 3 if wide else 2, 7 if wide else 8, accent, 0.17)    # a long name beside a 12-hour clock
+    rsmooth(cv, s["clock"], R, 2, 8, LABEL, 0.14)
+    csmooth(cv, "DAYLIGHT", LABEL_Y - 1, 7, LABEL2, 0.15)      # under the arc, where the sun never passes
+    csmooth(cv, s["light"], LABEL_Y + 8, 9, LABEL, 0.16)
     if s["polar"]:
-        ctext(cv, "NO SUNSET" if s["polar"] == "day" else "NO SUNRISE", 51, 1, SUN if s["polar"] == "day" else MOON)
+        csmooth(cv, "NO SUNSET" if s["polar"] == "day" else "NO SUNRISE", 51, 9, SUN if s["polar"] == "day" else MOON, 0.16)
     else:
-        draw_text(cv, "▲" + s["rise"], L, 51, 1, SUN)
-        rtext(cv, "▼" + s["set"], R, 51, 1, DUSK)
+        draw_smooth(cv, "▲ " + s["rise"], L, 51, 9, SUN, 0.16)
+        rsmooth(cv, "▼ " + s["set"], R, 51, 9, DUSK, 0.16)
     if s["next"]:
-        ctext(cv, s["next"], 63, 1, DUSK if s["next"].startswith("SUNSET") else SUN)
-    ctext(cv, "F9> F10< F11 12/24H" if s["hint"] else "LOCAL TIME", 77, 1, GRAY if s["hint"] else NOTE)
+        size = fit_size(s["next"], R - L + 1, (8, 7))
+        csmooth(cv, s["next"], 65, size, DUSK if s["next"].startswith("SUNSET") else SUN, 0.15)
+    footer(cv, "F9> F10< F11 12/24H" if s["hint"] else "LOCAL TIME", GRAY1 if s["hint"] else GRAY2)
     return cv
 
 def utc(y, mo, d, h=0, mi=0):
