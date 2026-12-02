@@ -1,0 +1,69 @@
+{
+  "id": "ecosystem",
+  "name": {
+    "zh": "自然成長生態",
+    "en": "Tiny Ecosystem"
+  },
+  "category": "pets",
+  "tagline": {
+    "zh": "一個會自己長大的小世界：草地、兔子、狐狸、晝夜與四季",
+    "en": "A little world that lives by itself: grass, rabbits, foxes, days and seasons"
+  },
+  "intro": {
+    "zh": "鍵盤螢幕上有一片小草原，有池塘和幾棵樹。草會蔓延、被吃光後再長回來；兔子吃草、到處跑，吃飽了就生小兔子；狐狸追兔子，餓太久會餓死。有白天黑夜、春夏秋冬（春天草長得快，冬天幾乎不長），下雨時草長得更快。數量會在幾分鐘到幾小時之間起起落落；某種動物滅絕了，過一陣子會有新的從邊緣走進來。關掉 App 時世界也繼續運轉。",
+    "en": "A small meadow with a pond and a few trees lives on the keyboard screen. Grass spreads and grows back after it is eaten; rabbits graze, wander and have young when well fed; foxes hunt the rabbits and starve when they cannot catch any. Days turn into nights, seasons change (grass grows fast in spring and hardly at all in winter) and rain makes it grow faster. The numbers rise and fall over minutes and hours; when a species dies out, newcomers wander in from the edge after a while. The world keeps going while the app is closed."
+  },
+  "keys": [
+    [
+      "INS",
+      "資訊卡／過去一天的數量圖／關閉"
+    ],
+    [
+      "INS＋→",
+      "速度 1×／4×／16×"
+    ],
+    [
+      "INS＋Enter",
+      "在草最少的地方撒草種"
+    ],
+    [
+      "INS＋Backspace（按兩次）",
+      "開始一個新世界"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "同 INS／INS＋→／INS＋Enter"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：資訊／速度／撒草種"
+    ],
+    [
+      "F8（按兩次）",
+      "備用：新世界"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "世界在 1× 時每 2 秒前進一步，一天一夜約 10 分鐘，每季 5 天。關掉 App 的時間會在下次開啟時快速補算，最多補 90 分鐘。整個世界存在本機 azoth_ecosystem_save.json，每分鐘及離開時存檔；按兩次 INS＋Backspace 會換一個新世界，舊的就不見了。上方膠囊顯示草地覆蓋率、兔子數、狐狸數。只有按住 INS 時才會攔截後面的按鍵；F8–F12 執行時會被攔截。不連網。",
+    "en": "At 1x the world takes a step every 2 seconds; a day and night lasts about 10 minutes and a season 5 days. Time while the app is closed is made up in fast steps at the next start, at most 90 minutes. The whole world is kept on this PC in azoth_ecosystem_save.json, saved every minute and on exit; INS+Backspace twice replaces it with a new world. The capsule at the top shows grass cover, rabbits and foxes. Keys after INS are taken only while INS is held; F8-F12 are swallowed while it runs. No network."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_meadow.png",
+      "2_graph.png",
+      "3_winter.png"
+    ]
+  }
+}

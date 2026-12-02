@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:23:03Z",
+ "updated": "2026-12-02T16:35:24Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -2320,6 +2320,137 @@
    ]
   },
   {
+   "id": "dailyword",
+   "name": {
+    "zh": "每日中英單字",
+    "en": "Daily Words"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "每天一個實用英文單字，附中文意思、例句與間隔複習",
+    "en": "One useful English word a day, with its Chinese meaning and spaced review"
+   },
+   "intro": {
+    "zh": "給想學英文的中文使用者：鍵盤螢幕每天出一個（或三個、五個）英文單字，大大的單字、詞性、繁體中文意思和一句英文例句。學過的單字會進入小測驗，用萊特納盒（Leitner）間隔複習：答對的字在 1、2、4、8、16 天後再出現，還不熟的今天再問一次。統計畫面顯示學過幾個字、今天要複習幾個、連續學習天數。內建 405 個職場實用單字，分初級、中級、高級。",
+    "en": "For Chinese speakers learning English: every day the keyboard screen shows one (or three, or five) English words, big, with the part of speech, the meaning in Traditional Chinese and an example sentence. Words you have learnt go into a quiz with spaced repetition (Leitner boxes): a word you knew comes back after 1, 2, 4, 8, then 16 days, one you did not comes round again today. A stats screen shows the words learnt, how many are due today and your streak of days. 405 useful, workplace-friendly words are built in, in basic, intermediate and advanced levels."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個：今天的下一個單字→測驗；測驗中：顯示答案"
+    ],
+    [
+     "INS＋→ / INS＋Enter",
+     "測驗：我會了；其他畫面：下一個畫面"
+    ],
+    [
+     "INS＋← / INS＋Backspace",
+     "測驗：還不熟；其他畫面：上一個畫面"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "同 INS／INS＋→／INS＋←"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個／我會了／還不熟"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "單字、中文意思與例句都內建在 App 裡（例句為原創），不連網。中文用 Windows 的「微軟正黑體」繪製。學習進度存在本機 azoth_dailyword_save.json；沒開電腦的日子不會補發新單字，到期的複習會累積到下次。在商店頁可選程度、測驗方向（英→中或中→英）與每天幾個新字，改變後隔天起生效。只有按住 INS 時才會攔截後面的按鍵；F9–F12 執行時會被攔截。3 分鐘沒按鍵會回到今天的單字。",
+    "en": "Words, meanings and the (original) example sentences are built in; no network. Chinese is drawn with the Windows font Microsoft JhengHei. Progress is kept on this PC in azoth_dailyword_save.json; days the PC was off add no new words, and reviews that fall due simply wait. The level, the quiz direction (English to Chinese or Chinese to English) and the new words per day are set on the store page and apply from the next day. Keys after INS are taken only while INS is held; F9-F12 are swallowed while it runs. After 3 minutes without a key it returns to today's word."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/dailyword/1.0.0/app.py",
+   "sha256": "8babd0792d033293e472349bc3e9015802fffb08f6b784c2147ffd7b8b22a8cd",
+   "size": 94397,
+   "shots": [
+    "apps/dailyword/1.0.0/shot1.png",
+    "apps/dailyword/1.0.0/shot2.png",
+    "apps/dailyword/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "level",
+     "type": "choice",
+     "choices": [
+      [
+       "all",
+       "全部程度（混合）"
+      ],
+      [
+       "basic",
+       "初級"
+      ],
+      [
+       "intermediate",
+       "中級"
+      ],
+      [
+       "advanced",
+       "高級"
+      ]
+     ],
+     "default": "all",
+     "label": {
+      "zh": "程度",
+      "en": "Level"
+     }
+    },
+    {
+     "key": "direction",
+     "type": "choice",
+     "choices": [
+      [
+       "en2zh",
+       "英 → 中"
+      ],
+      [
+       "zh2en",
+       "中 → 英"
+      ]
+     ],
+     "default": "en2zh",
+     "label": {
+      "zh": "測驗方向",
+      "en": "Quiz direction"
+     }
+    },
+    {
+     "key": "per_day",
+     "type": "choice",
+     "choices": [
+      [
+       1,
+       "每天 1 個"
+      ],
+      [
+       3,
+       "每天 3 個"
+      ],
+      [
+       5,
+       "每天 5 個"
+      ]
+     ],
+     "default": 1,
+     "label": {
+      "zh": "每天新單字",
+      "en": "New words a day"
+     }
+    }
+   ]
+  },
+  {
    "id": "deskyoga",
    "name": {
     "zh": "桌前伸展",
@@ -2617,6 +2748,74 @@
     "apps/earthquakes/1.0.0/shot1.png",
     "apps/earthquakes/1.0.0/shot2.png",
     "apps/earthquakes/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "ecosystem",
+   "name": {
+    "zh": "自然成長生態",
+    "en": "Tiny Ecosystem"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "一個會自己長大的小世界：草地、兔子、狐狸、晝夜與四季",
+    "en": "A little world that lives by itself: grass, rabbits, foxes, days and seasons"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上有一片小草原，有池塘和幾棵樹。草會蔓延、被吃光後再長回來；兔子吃草、到處跑，吃飽了就生小兔子；狐狸追兔子，餓太久會餓死。有白天黑夜、春夏秋冬（春天草長得快，冬天幾乎不長），下雨時草長得更快。數量會在幾分鐘到幾小時之間起起落落；某種動物滅絕了，過一陣子會有新的從邊緣走進來。關掉 App 時世界也繼續運轉。",
+    "en": "A small meadow with a pond and a few trees lives on the keyboard screen. Grass spreads and grows back after it is eaten; rabbits graze, wander and have young when well fed; foxes hunt the rabbits and starve when they cannot catch any. Days turn into nights, seasons change (grass grows fast in spring and hardly at all in winter) and rain makes it grow faster. The numbers rise and fall over minutes and hours; when a species dies out, newcomers wander in from the edge after a while. The world keeps going while the app is closed."
+   },
+   "keys": [
+    [
+     "INS",
+     "資訊卡／過去一天的數量圖／關閉"
+    ],
+    [
+     "INS＋→",
+     "速度 1×／4×／16×"
+    ],
+    [
+     "INS＋Enter",
+     "在草最少的地方撒草種"
+    ],
+    [
+     "INS＋Backspace（按兩次）",
+     "開始一個新世界"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "同 INS／INS＋→／INS＋Enter"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：資訊／速度／撒草種"
+    ],
+    [
+     "F8（按兩次）",
+     "備用：新世界"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "世界在 1× 時每 2 秒前進一步，一天一夜約 10 分鐘，每季 5 天。關掉 App 的時間會在下次開啟時快速補算，最多補 90 分鐘。整個世界存在本機 azoth_ecosystem_save.json，每分鐘及離開時存檔；按兩次 INS＋Backspace 會換一個新世界，舊的就不見了。上方膠囊顯示草地覆蓋率、兔子數、狐狸數。只有按住 INS 時才會攔截後面的按鍵；F8–F12 執行時會被攔截。不連網。",
+    "en": "At 1x the world takes a step every 2 seconds; a day and night lasts about 10 minutes and a season 5 days. Time while the app is closed is made up in fast steps at the next start, at most 90 minutes. The whole world is kept on this PC in azoth_ecosystem_save.json, saved every minute and on exit; INS+Backspace twice replaces it with a new world. The capsule at the top shows grass cover, rabbits and foxes. Keys after INS are taken only while INS is held; F8-F12 are swallowed while it runs. No network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/ecosystem/1.0.0/app.py",
+   "sha256": "1093c4b6992b32ae52fba9336de31c85b5d0c7f90c719c6061af4c3b7318a19a",
+   "size": 77081,
+   "shots": [
+    "apps/ecosystem/1.0.0/shot1.png",
+    "apps/ecosystem/1.0.0/shot2.png",
+    "apps/ecosystem/1.0.0/shot3.png"
    ]
   },
   {
@@ -3516,6 +3715,146 @@
     "apps/holidays/1.0.0/shot1.png",
     "apps/holidays/1.0.0/shot2.png",
     "apps/holidays/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "horoscope",
+   "name": {
+    "zh": "星座運程",
+    "en": "Daily Horoscope"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "每天一則星座運勢：星等、幸運色與給你的一句話",
+    "en": "A fresh, light-hearted horoscope for your sign every day"
+   },
+   "intro": {
+    "zh": "在商店頁選好你的星座，鍵盤螢幕上每天就有一份新的運勢：整體星等，愛情、工作、財運、健康四項星等，一段今日小語，幸運色（色塊）、幸運數字與速配星座，還能先看明天。星座符號是這個 App 自己畫的。按 INS 換下一個畫面，也能暫時看看其他星座。",
+    "en": "Pick your sign on the store page and the keyboard screen shows a new reading every day: overall stars, stars for love, work, money and health, a short message, a lucky colour (as a swatch), a lucky number and the best-matching sign, plus a peek at tomorrow. The zodiac symbols are drawn by the app itself. Tap INS for the next screen, or peek at the other signs."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個畫面：今天、細項、小語、幸運、明天"
+    ],
+    [
+     "INS＋→",
+     "看下一個星座（暫時）"
+    ],
+    [
+     "INS＋Enter",
+     "回到自己的星座與今天"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "同 INS／INS＋→／INS＋Enter"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個畫面／下一個星座／回到自己"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "純屬娛樂，請勿當真。運勢在這台電腦上依日期與星座組合而成，文字都是為這個 App 原創撰寫的，同一天看到的內容都一樣，不連網、不蒐集任何資料。中文用 Windows 的「微軟正黑體」繪製，找不到字型時改顯示英文。只有按住 INS 時才會攔截後面的按鍵；F9–F12 執行時會被攔截。看其他星座或其他畫面時，90 秒沒按鍵會回到自己的星座。",
+    "en": "For entertainment only. Readings are put together on this PC from the date and the sign, out of text written for this app, so everyone with the same sign sees the same reading that day. No network, nothing collected. Chinese is drawn with the Windows font Microsoft JhengHei; without it the app shows English. Keys after INS are taken only while INS is held; F9-F12 are swallowed while it runs. After 90 seconds without a key it returns to your sign and today."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/horoscope/1.0.0/app.py",
+   "sha256": "03a4855ac6aef650f9b0bc17c8b5d86851c57506e8de86a895181a7129fd685e",
+   "size": 79939,
+   "shots": [
+    "apps/horoscope/1.0.0/shot1.png",
+    "apps/horoscope/1.0.0/shot2.png",
+    "apps/horoscope/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "sign",
+     "type": "choice",
+     "choices": [
+      [
+       "aries",
+       "牡羊座 Aries"
+      ],
+      [
+       "taurus",
+       "金牛座 Taurus"
+      ],
+      [
+       "gemini",
+       "雙子座 Gemini"
+      ],
+      [
+       "cancer",
+       "巨蟹座 Cancer"
+      ],
+      [
+       "leo",
+       "獅子座 Leo"
+      ],
+      [
+       "virgo",
+       "處女座 Virgo"
+      ],
+      [
+       "libra",
+       "天秤座 Libra"
+      ],
+      [
+       "scorpio",
+       "天蠍座 Scorpio"
+      ],
+      [
+       "sagittarius",
+       "射手座 Sagittarius"
+      ],
+      [
+       "capricorn",
+       "摩羯座 Capricorn"
+      ],
+      [
+       "aquarius",
+       "水瓶座 Aquarius"
+      ],
+      [
+       "pisces",
+       "雙魚座 Pisces"
+      ]
+     ],
+     "default": "aries",
+     "label": {
+      "zh": "我的星座",
+      "en": "My sign"
+     }
+    },
+    {
+     "key": "lang",
+     "type": "choice",
+     "choices": [
+      [
+       "zh",
+       "中文"
+      ],
+      [
+       "en",
+       "English"
+      ]
+     ],
+     "default": "zh",
+     "label": {
+      "zh": "顯示語言",
+      "en": "Language"
+     }
+    }
    ]
   },
   {
