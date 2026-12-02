@@ -16,8 +16,9 @@ A page that fails is skipped; the others keep running.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-import argparse, calendar, collections, contextlib, datetime, io, itertools, json, math, os, queue, random, re, shutil, struct
-import subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, urllib.request, zlib
+import argparse, base64, calendar, collections, contextlib, datetime, email.utils, io, itertools, json, math, os, queue, random, re
+import shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, urllib.request, xml.etree.ElementTree
+import zlib
 import ctypes, ctypes.wintypes as wt
 
 import glob as _glob, os as _os
@@ -8206,6 +8207,3705 @@ def _page_life():
         return ok
     return locals()
 
+def _page_rain():
+    APP = "rain"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    POLL_S, GEO_MAX_AGE = 600, 7 * 86400
+    SLOT, BARS = 900, 8                            # one bar is 15 minutes; eight of them are shown
+    WET = 0.1                                      # millimetres in 15 minutes from which a slot counts as rain
+    ALERT_S, REARM_S = 60, 3600                    # how long the page asks for attention; not again within the hour
+    CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
+              ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
+              ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
+              ("ROME", 41.90, 12.50), ("MOSCOW", 55.76, 37.62), ("ISTANBUL", 41.01, 28.98), ("CAIRO", 30.04, 31.24),
+              ("LAGOS", 6.52, 3.38), ("JO'BURG", -26.20, 28.05), ("DUBAI", 25.20, 55.27), ("DELHI", 28.61, 77.21),
+              ("BANGKOK", 13.76, 100.50), ("SINGAPORE", 1.35, 103.82), ("HONG KONG", 22.32, 114.17),
+              ("TAIPEI", 25.03, 121.56), ("TOKYO", 35.68, 139.69), ("SEOUL", 37.57, 126.98), ("SYDNEY", -33.87, 151.21),
+              ("AUCKLAND", -36.85, 174.76)]
+    LOCS = ["AUTO"] + [c[0] for c in CITIES]
+    URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&timezone=auto&timeformat=unixtime"
+           "&minutely_15=precipitation&forecast_minutely_15=16&hourly=precipitation&forecast_hours=5")
+
+    def ascii_name(s, fallback="LOCAL"):
+        """A place name in the letters this screen can draw: accents folded away, upper case."""
+        s = unicodedata.normalize("NFKD", s or "")
+        s = "".join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in " '-.")).strip().upper()
+        return s or fallback
+
+    def locate():
+        """(name, lat, lon) of this PC's internet address, city level."""
+        try:
+            j = http_json("https://ipwho.is/?fields=success,city,country_code,latitude,longitude")
+            if j.get("success") and j.get("latitude") is not None:
+                return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+        except Exception:
+            pass
+        j = http_json("https://get.geojs.io/v1/ip/geo.json")
+        return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+
+    def stamp(v, off):
+        """Seconds since 1970 of an Open-Meteo time: already a number, or local ISO text with the zone's offset."""
+        if isinstance(v, (int, float)):
+            return int(v)
+        return calendar.timegm(time.strptime(str(v)[:16], "%Y-%m-%dT%H:%M")) - off
+
+    def age_text(minutes):
+        if minutes < 60: return "UPDATED %dM AGO" % minutes
+        if minutes < 2880: return "UPDATED %dH AGO" % (minutes // 60)
+        return "UPDATED %dD AGO" % (minutes // 1440)
+
+    def _series(block, span, off):
+        """[(start, millimetres)] from one block of the answer. Open-Meteo stamps a sum with the END of its period."""
+        block = block if isinstance(block, dict) else {}
+        out = []
+        for t, p in zip(block.get("time") or [], block.get("precipitation") or []):
+            if isinstance(p, (int, float)) and not isinstance(p, bool):
+                try:
+                    out.append((stamp(t, off) - span, max(0.0, float(p))))
+                except (ValueError, TypeError, OverflowError):
+                    pass
+        return out
+
+    def parse(j):
+        """Open-Meteo JSON -> dict(slots=[(start of a quarter hour, mm in it)], src="15" or "60")."""
+        off = j.get("utc_offset_seconds")
+        off = int(off) if isinstance(off, (int, float)) else 0
+        slots, src = _series(j.get("minutely_15"), SLOT, off), "15"
+        if not slots:                              # no 15-minute model here: spread each hour over four slots
+            src = "60"
+            for t, p in _series(j.get("hourly"), 3600, off):
+                slots += [(t + k * SLOT, p / 4.0) for k in range(4)]
+        if not slots:
+            raise ValueError("no precipitation in the answer")
+        return dict(slots=sorted(slots), src=src)
+
+    def outlook(slots, now):
+        """What the next two hours look like from `now`: state is "starts" (dry, rain coming), "stops" (raining, a
+    dry slot coming), "dry", "raining" (all eight slots wet) or "none" (the forecast has run out)."""
+        cur = [(t, p) for t, p in slots if t + SLOT > now][:BARS]
+        if not cur or cur[0][0] > now + SLOT:
+            return dict(state="none", secs=0, bars=[], event=0)
+        bars = [p for _, p in cur]
+        wet_now = bars[0] >= WET
+        change = next((t for t, p in cur[1:] if (p >= WET) != wet_now), None)
+        if change is None:
+            return dict(state="raining" if wet_now else "dry", secs=0, bars=bars, event=0)
+        return dict(state="stops" if wet_now else "starts", secs=max(0, int(change - now)), bars=bars, event=change)
+
+    def minutes(secs):
+        """Shown in steps of five, rounded up: never promises more dry time than there is... and never 0."""
+        return max(5, -(-int(secs) // 300) * 5)
+
+    def headline(state, mins):
+        if state == "starts": return "RAIN IN %d MIN" % mins
+        if state == "stops": return "RAIN STOPS IN %d MIN" % mins
+        if state == "raining": return "RAIN FOR 2H+"
+        if state == "dry": return "NO RAIN 2H"
+        return "NO FORECAST"
+
+    def amount(mm, unit):
+        """A sum of rain as text in the chosen unit ("F" means inches)."""
+        return "%.2f INCH" % (mm / 25.4) if unit == "F" else "%.1f MM" % mm
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"unit": "C", "loc": "AUTO", "geo_name": "", "geo_lat": 0.0, "geo_lon": 0.0, "geo_ts": 0.0}
+            self.s = load_settings(d) if persist else d
+            if self.s["loc"] not in LOCS: self.s["loc"] = "AUTO"
+            if self.s["unit"] not in ("C", "F"): self.s["unit"] = "C"
+            self.poller = Poller(self._fetch, POLL_S)
+            self.was_soon, self.alerted, self.alert_until = False, -1e18, 0.0
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _save(self):
+            if self.persist:
+                save_settings(self.s)
+        def _fetch(self):
+            loc = self.s["loc"]
+            if loc == "AUTO":
+                if not self.s["geo_name"] or time.time() - self.s["geo_ts"] > GEO_MAX_AGE:
+                    try:
+                        name, lat, lon = locate()
+                        self.s.update(geo_name=name, geo_lat=lat, geo_lon=lon, geo_ts=time.time()); self._save()
+                    except Exception:
+                        if not self.s["geo_name"]:
+                            raise                  # never located: nothing to show yet
+                name, lat, lon = self.s["geo_name"], self.s["geo_lat"], self.s["geo_lon"]
+            else:
+                name, lat, lon = next(c for c in CITIES if c[0] == loc)
+            return dict(parse(http_json(URL % (lat, lon))), name=name, loc=loc)
+        def on_key(self, key):
+            if key == "F10":
+                self.s["unit"] = "F" if self.s["unit"] == "C" else "C"
+            elif key == "F11":
+                self.s["loc"] = LOCS[(LOCS.index(self.s["loc"]) + 1) % len(LOCS)]
+                self.was_soon = True               # rain in a city just chosen by hand is not news
+                self.poller.poke()
+            self.alert_until = 0.0                 # any key answers the alert
+            self.hint_until = self.mono() + 5
+            self._save()
+        def alert(self, o, mono):
+            """True for at most ALERT_S seconds from the moment rain comes within 15 minutes while it is dry."""
+            soon = o["state"] == "starts" and o["secs"] <= SLOT
+            if soon and not self.was_soon and mono - self.alerted >= REARM_S:
+                self.alerted, self.alert_until = mono, mono + ALERT_S
+            if not soon:
+                self.alert_until = 0.0
+            self.was_soon = soon
+            return mono < self.alert_until
+        def view(self, data, at, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            u = self.s["unit"]
+            base = dict(unit=u, hint=mono < self.hint_until, alert=False)
+            if not data or data.get("loc") != self.s["loc"]:
+                return dict(base, wait=self.s["loc"], err=err)
+            o = outlook(data["slots"], now)
+            old = now - at > 3 * POLL_S
+            return dict(base, wait="", err=err, name=data["name"], state=o["state"], mins=minutes(o["secs"]),
+                        bars=[int(round(p * 10)) for p in o["bars"]], total=amount(sum(o["bars"]), u),
+                        old=int((now - at) // 60) if old else 0, alert=self.alert(o, mono))
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err, self.now(), self.mono())
+
+    def attention(s):
+        """Inside the carousel: come to the front for a minute when rain is about to start."""
+        return bool(s.get("alert"))
+
+    ACCENT, DRY = SYS_BLUE, GRAY4
+    BAR_W, BAR_GAP, BAR_Y, BAR_H = 12, 2, 37, 28   # the chart: eight capsules standing on y = BAR_Y + BAR_H
+
+    def short(name, room, size=8, weight=0.14):
+        """The name cut to fit `room` pixels."""
+        while name and smooth_width(name, size, weight) > room:
+            name = name[:-1].rstrip()
+        return name
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "RAIN", 10, 12, ACCENT, 0.17)
+            place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
+            csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
+            if s["err"]:
+                csmooth(cv, "OFFLINE", 50, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
+            else:
+                csmooth(cv, "LOADING", 52, 8, LABEL2)
+            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        head = headline(s["state"], s["mins"])
+        if s["alert"]:                             # the minute of attention: the accent fills the page
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+            csmooth(cv, "RAIN IN", 12, 12, BLACK, 0.17)
+            csmooth(cv, "%d MIN" % s["mins"], 31, 22, BLACK, 0.17)
+            csmooth(cv, short(s["name"], R - L - 8, 8, 0.17), 64, 8, BLACK, 0.17)
+            return cv
+        header(cv, "RAIN", ACCENT, short(s["name"], R - L - 34))
+        wet = s["state"] in ("stops", "raining")
+        size = fit_size(head, R - L + 1, (12, 11, 10, 9), 0.17)
+        if smooth_width(head, size, 0.17) <= R - L + 1:
+            csmooth(cv, head, 13, size, LABEL, 0.17)
+            sub = s["total"] + " IN 2H" if any(s["bars"]) else "DRY ALL THE WAY" if s["state"] == "dry" else ""
+            csmooth(cv, sub, 27, 7, ACCENT if wet else LABEL2, 0.15)
+        else:                                      # RAIN STOPS IN 40 MIN: two lines instead of small print
+            cut = head.index(" IN ")
+            csmooth(cv, head[:cut], 12, 10, LABEL, 0.17)
+            csmooth(cv, head[cut + 1:], 24, 10, ACCENT, 0.17)
+        x0 = CX - (BARS * (BAR_W + BAR_GAP) - BAR_GAP) // 2
+        top = max(10, max(s["bars"] or [0]))       # a full-height bar is 1 mm in 15 minutes, or the wettest slot
+        for i in range(BARS):
+            x = x0 + i * (BAR_W + BAR_GAP)
+            v = s["bars"][i] if i < len(s["bars"]) else None
+            if v is None:                          # the forecast ends before the two hours do
+                cv.dot(x + BAR_W / 2.0, BAR_Y + BAR_H - 1.5, 1.0, GRAY5)
+            elif v < WET * 10:
+                cv.rrect(x, BAR_Y + BAR_H - 3, BAR_W, 3, 1.5, DRY)
+            else:
+                h = max(5, int(round(BAR_H * min(1.0, v / float(top)))))
+                cv.rrect(x, BAR_Y + BAR_H - h, BAR_W, h, 3, ACCENT)
+        for i, label in ((0, "NOW"), (4, "+1H")):
+            draw_smooth(cv, label, x0 + i * (BAR_W + BAR_GAP), 68, 7, LABEL2 if i == 0 else GRAY2, 0.15)
+        rsmooth(cv, "+2H", x0 + BARS * (BAR_W + BAR_GAP) - BAR_GAP - 1, 68, 7, GRAY2, 0.15)
+        if s["hint"]:
+            footer(cv, "F10 MM/IN  F11 CITY")
+        elif s["old"]:
+            footer(cv, age_text(s["old"]), SYS_ORANGE)
+        return cv
+
+    def sample(t0, mm, off=0):
+        """An answer in Open-Meteo's shape: 15-minute sums (stamped with the end of each period) from t0 on."""
+        return {"utc_offset_seconds": off,
+                "minutely_15": {"time": [t0 + (i + 1) * SLOT for i in range(len(mm))], "precipitation": list(mm)},
+                "hourly": {"time": [t0 + (i + 1) * 3600 for i in range(len(mm) // 4)],
+                           "precipitation": [round(sum(mm[i * 4:i * 4 + 4]), 2) for i in range(len(mm) // 4)]}}
+
+    T0 = 1796192100                                # 2026-12-02 06:15 UTC, the start of a quarter hour
+    SOON = (0.0, 0.0, 0.3, 0.9, 1.6, 1.1, 0.4, 0.2, 0.0, 0.0, 0.0, 0.0)
+    STOPS = (1.4, 2.1, 0.8, 0.2, 0.0, 0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.0)
+    DRYDAY = (0.0,) * 12
+    # the start of one real answer (London, a dry morning), as saved: ISO local times instead of numbers
+    REAL = {"utc_offset_seconds": 0, "timezone": "Europe/London",
+            "minutely_15": {"time": ["2026-12-02T06:15", "2026-12-02T06:30", "2026-12-02T06:45", "2026-12-02T07:00",
+                                     "2026-12-02T07:15", "2026-12-02T07:30", "2026-12-02T07:45", "2026-12-02T08:00"],
+                            "precipitation": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                            "precipitation_probability": [19, 21, 22, 23, 24, 26, 27, 28]}}
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(t=T0, **kw):
+        f = FakeTime(t)
+        a = App(persist=False, now=f.now, mono=f.mono)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, f
+
+    def _data(mm, name="LONDON", loc="AUTO", t0=T0):
+        return dict(parse(sample(t0, mm)), name=name, loc=loc)
+
+    def previews():
+        a, f = _app()
+        a.was_soon = True                          # a plain page, not the minute of attention
+        one = a.view(_data(SOON), T0, "", T0 + 300, f.mono())
+        b, f = _app(loc="TAIPEI")
+        two = b.view(_data(STOPS, "TAIPEI", "TAIPEI"), T0, "", T0 + 1260, f.mono())
+        c, f = _app(loc="MADRID")
+        three = c.view(_data(DRYDAY, "MADRID", "MADRID"), T0, "", T0 + 40 * 60, f.mono())
+        return [("1_soon.png", one), ("2_stops.png", two), ("3_dry_old.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse(sample(T0, SOON))
+        check("slots start where their period starts", (d["src"], len(d["slots"]), d["slots"][0], d["slots"][2]),
+              ("15", 12, (T0, 0.0), (T0 + 1800, 0.3)))
+        r = parse(REAL)
+        check("ISO times with the zone offset", (r["slots"][0][0], len(r["slots"]), r["src"]), (T0 - SLOT, 8, "15"))
+        check("offset east of Greenwich", stamp("2026-12-02T14:15", 8 * 3600), T0)
+        h = parse({"utc_offset_seconds": 0, "hourly": {"time": [T0 + 3600, T0 + 7200], "precipitation": [2.0, None]}})
+        check("hourly fallback: a quarter each", (h["src"], h["slots"]), ("60", [(T0 + k * SLOT, 0.5) for k in range(4)]))
+        h = parse({"minutely_15": {"time": [T0], "precipitation": [None]},
+                   "hourly": {"time": ["2026-12-02T07:15"], "precipitation": [0.4]}})
+        check("15-minute values that are all missing count as absent", (h["src"], len(h["slots"])), ("60", 4))
+        for bad in ({}, {"minutely_15": None, "hourly": {"time": []}}, {"minutely_15": {"time": ["x"], "precipitation": [1]}}):
+            try:
+                parse(bad); check("an empty answer is an error", "no error", "ValueError")
+            except ValueError:
+                pass
+        def look(mm, after=0):
+            o = outlook(parse(sample(T0, mm))["slots"], T0 + after)
+            return o["state"], o["secs"], headline(o["state"], minutes(o["secs"]))
+        check("rain in 25 minutes", look(SOON, 300), ("starts", 1500, "RAIN IN 25 MIN"))
+        check("minutes round up to five", look(SOON, 301), ("starts", 1499, "RAIN IN 25 MIN"))
+        check("almost there", look(SOON, 1790), ("starts", 10, "RAIN IN 5 MIN"))
+        check("it rains: until when", look(SOON, 1800), ("stops", 5400, "RAIN STOPS IN 90 MIN"))
+        check("stops in 40", look(STOPS, 1260), ("stops", 2340, "RAIN STOPS IN 40 MIN"))
+        check("a trace does not count", look((0.0, 0.05, 0.09) + (0.0,) * 9), ("dry", 0, "NO RAIN 2H"))
+        check("dry", look(DRYDAY), ("dry", 0, "NO RAIN 2H"))
+        check("rain all the way", look((0.5,) * 12), ("raining", 0, "RAIN FOR 2H+"))
+        check("only eight slots count", look((0.0,) * 8 + (2.0,) * 4), ("dry", 0, "NO RAIN 2H"))
+        check("the same forecast an hour later", look((0.0,) * 8 + (2.0,) * 4, 3600), ("starts", 3600, "RAIN IN 60 MIN"))
+        check("a forecast that has run out", look(SOON, 4 * 3600), ("none", 0, "NO FORECAST"))
+        check("amounts", (amount(2.44, "C"), amount(2.54, "F"), amount(0.0, "C")), ("2.4 MM", "0.10 INCH", "0.0 MM"))
+        check("age", [age_text(m) for m in (31, 59, 60, 150, 2880)],
+              ["UPDATED 31M AGO", "UPDATED 59M AGO", "UPDATED 1H AGO", "UPDATED 2H AGO", "UPDATED 2D AGO"])
+        # the app: attention once, for a minute, when rain is 15 minutes away
+        a, f = _app()
+        data = _data(SOON)
+        def snap():
+            return a.view(data, T0, "", f.now(), f.mono())
+        v = a.view(None, 0.0, "URLError", f.now(), f.mono())
+        check("nothing fetched yet", (v["wait"], v["err"], attention(v)), ("AUTO", "URLError", False))
+        f.go(300); v = snap()
+        check("25 minutes ahead: no alert", (v["state"], v["mins"], v["bars"][:4], v["total"], attention(v)),
+              ("starts", 25, [0, 0, 3, 9], "4.5 MM", False))
+        f.go(599); check("a second before the quarter hour", attention(snap()), False)
+        f.go(1); v = snap()
+        check("15 minutes ahead: attention", (v["mins"], v["alert"], attention(v)), (15, True, True))
+        f.go(ALERT_S - 1); check("for a minute", attention(snap()), True)
+        f.go(1); v = snap()
+        check("then no longer", (attention(v), v["mins"]), (False, 15))
+        f.go(600); check("not again for the same rain", attention(snap()), False)
+        f.go(240); v = snap()
+        check("now it rains", (v["state"], attention(v)), ("stops", False))
+        data = _data((0.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), t0=f.now())
+        check("a shower right after: not within the hour", (snap()["state"], attention(snap())), ("starts", False))
+        f.go(1800); data = _data(DRYDAY, t0=f.now()); snap()
+        f.go(REARM_S); data = _data((0.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), t0=f.now())
+        check("an hour later a new one counts", attention(snap()), True)
+        a.on_key("F10")
+        check("a key answers it, and switches to inches", (attention(snap()), snap()["total"]), (False, "0.01 INCH"))
+        b, f = _app()
+        data2 = _data(SOON)
+        f.go(900)
+        check("rain already near at the first look", attention(b.view(data2, T0, "", f.now(), f.mono())), True)
+        b.on_key("F11")
+        v = b.view(data2, T0, "", f.now(), f.mono())
+        check("another place waits for its own data", (b.s["loc"], v["wait"], attention(v)), ("NEW YORK", "NEW YORK", False))
+        v = b.view(_data(SOON, "NEW YORK", "NEW YORK"), T0, "", f.now(), f.mono())
+        check("a city picked by hand does not interrupt", (v["state"], attention(v)), ("starts", False))
+        v = b.view(_data(SOON, "NEW YORK", "NEW YORK"), T0, "TimeoutError", T0 + 2400, f.mono())
+        check("stale data is flagged", (v["old"], age_text(v["old"])), (40, "UPDATED 40M AGO"))
+        check("fresh data is not", b.view(_data(SOON, "NEW YORK", "NEW YORK"), T0, "", T0 + 1800, f.mono())["old"], 0)
+        check("url", URL % (51.512, -0.127), URL.replace("%.2f&longitude=%.2f", "51.51&longitude=-0.13"))
+        shots = [x[1] for x in previews()] + [v, snap(), a.view(None, 0.0, "", 0.0), a.view(None, 0.0, "URLError", 0.0, -1),
+                                               dict(snap(), alert=True), dict(snap(), hint=True),
+                                               a.view(_data(SOON), T0, "", T0 + 5 * 3600, 0.0)]
+        for sn in shots:
+            render(sn)
+            check("attention answers yes or no", attention(sn) in (True, False), True)
+        print("rain sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_tempgraph():
+    APP = "tempgraph"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    POLL_S, GEO_MAX_AGE = 900, 7 * 86400
+    BACK, POINTS = 2, 25                           # hours shown before the current one; points on the curve (24 hours)
+    CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
+              ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
+              ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
+              ("ROME", 41.90, 12.50), ("MOSCOW", 55.76, 37.62), ("ISTANBUL", 41.01, 28.98), ("CAIRO", 30.04, 31.24),
+              ("LAGOS", 6.52, 3.38), ("JO'BURG", -26.20, 28.05), ("DUBAI", 25.20, 55.27), ("DELHI", 28.61, 77.21),
+              ("BANGKOK", 13.76, 100.50), ("SINGAPORE", 1.35, 103.82), ("HONG KONG", 22.32, 114.17),
+              ("TAIPEI", 25.03, 121.56), ("TOKYO", 35.68, 139.69), ("SEOUL", 37.57, 126.98), ("SYDNEY", -33.87, 151.21),
+              ("AUCKLAND", -36.85, 174.76)]
+    LOCS = ["AUTO"] + [c[0] for c in CITIES]
+    URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&timezone=auto&timeformat=unixtime"
+           "&hourly=temperature_2m,apparent_temperature,precipitation_probability,is_day&past_hours=2&forecast_hours=24")
+    MODES = (("TEMP", "NEXT 24H", SYS_ORANGE), ("FEELS", "NEXT 24H", SYS_PINK), ("RAIN %", "NEXT 24H", SYS_CYAN))
+    CHART_W = 115
+
+    def ascii_name(s, fallback="LOCAL"):
+        """A place name in the letters this screen can draw: accents folded away, upper case."""
+        s = unicodedata.normalize("NFKD", s or "")
+        s = "".join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in " '-.")).strip().upper()
+        return s or fallback
+
+    def locate():
+        """(name, lat, lon) of this PC's internet address, city level."""
+        try:
+            j = http_json("https://ipwho.is/?fields=success,city,country_code,latitude,longitude")
+            if j.get("success") and j.get("latitude") is not None:
+                return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+        except Exception:
+            pass
+        j = http_json("https://get.geojs.io/v1/ip/geo.json")
+        return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+
+    def stamp(v, off):
+        """Seconds since 1970 of an Open-Meteo time: already a number, or local ISO text with the zone's offset."""
+        if isinstance(v, (int, float)):
+            return int(v)
+        return calendar.timegm(time.strptime(str(v)[:16], "%Y-%m-%dT%H:%M")) - off
+
+    def age_text(minutes):
+        if minutes < 60: return "UPDATED %dM AGO" % minutes
+        if minutes < 2880: return "UPDATED %dH AGO" % (minutes // 60)
+        return "UPDATED %dD AGO" % (minutes // 1440)
+
+    def _real(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+    def parse(j):
+        """Open-Meteo JSON -> dict(off, hours=[(time, temp C, feels C, rain chance %, is day)]) in time order.
+    An hour without a temperature is left out; a missing feels-like is the temperature, a missing chance is 0."""
+        off = j.get("utc_offset_seconds")
+        off = int(off) if _real(off) else 0
+        h = j.get("hourly") if isinstance(j.get("hourly"), dict) else {}
+        times, temps = h.get("time") or [], h.get("temperature_2m") or []
+        def col(key, i):
+            c = h.get(key) or []
+            return c[i] if i < len(c) and _real(c[i]) else None
+        hours = []
+        for i, (t, v) in enumerate(zip(times, temps)):
+            if not _real(v):
+                continue
+            try:
+                ts = stamp(t, off)
+            except (ValueError, TypeError, OverflowError):
+                continue
+            feel, pop, day = col("apparent_temperature", i), col("precipitation_probability", i), col("is_day", i)
+            hours.append((ts, float(v), float(v if feel is None else feel), max(0.0, min(100.0, float(pop or 0))),
+                          1 if day is None else int(bool(day))))
+        if len(hours) < 2:
+            raise ValueError("no hourly temperatures in the answer")
+        return dict(off=off, hours=sorted(hours))
+
+    def conv(c, unit):
+        return int(round(c * 9 / 5 + 32)) if unit == "F" else int(round(c))
+
+    def window(hours, now):
+        """The hours to draw: from BACK hours before the one that contains `now`, POINTS of them."""
+        i = next((k for k, h in enumerate(hours) if h[0] + 3600 > now), len(hours))
+        return hours[max(0, i - BACK):max(0, i - BACK) + POINTS]
+
+    def graph(d, now, mode, unit):
+        """Everything the chart needs at a moment, or None when fewer than six hours of the forecast are left."""
+        win = window(d["hours"], now)
+        if len(win) < 6 or win[-1][0] < now:
+            return None
+        vals = [int(round(h[3])) if mode == 2 else conv(h[1 + mode], unit) for h in win]
+        t0, span = win[0][0], float(win[-1][0] - win[0][0])
+        xs = [int(round((h[0] - t0) / span * (CHART_W - 1))) for h in win]
+        f = max(0.0, min(1.0, (now - t0) / span))
+        k = max(0, max(i for i, h in enumerate(win) if h[0] <= now) if win[0][0] <= now else 0)
+        k = min(k, len(win) - 2)
+        part = max(0.0, min(1.0, (now - win[k][0]) / float(win[k + 1][0] - win[k][0])))
+        raw = [h[3] if mode == 2 else h[1 + mode] for h in win]
+        cur = raw[k] + (raw[k + 1] - raw[k]) * part
+        if mode != 2 and unit == "F":
+            raw = [c * 9 / 5 + 32 for c in raw]
+        ticks = []
+        for x, h in zip(xs, win):                  # a label every six hours of local time
+            hh = (h[0] + d["off"]) // 3600 % 24
+            if hh % 6 == 0 and (h[0] + d["off"]) % 3600 == 0:
+                ticks.append((x, "%02d" % hh))
+        plot = [int(round(v * 10)) for v in raw]
+        return dict(vals=vals, plot=plot, xs=xs, night=[1 - h[4] for h in win], nowx=int(round(f * (CHART_W - 1))),
+                    cur=int(round(cur)) if mode == 2 else conv(cur, unit), hi=plot.index(max(plot)),
+                    lo=plot.index(min(plot)), ticks=ticks)
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"unit": "C", "loc": "AUTO", "mode": 0, "geo_name": "", "geo_lat": 0.0, "geo_lon": 0.0, "geo_ts": 0.0}
+            self.s = load_settings(d) if persist else d
+            if self.s["loc"] not in LOCS: self.s["loc"] = "AUTO"
+            if self.s["unit"] not in ("C", "F"): self.s["unit"] = "C"
+            if self.s["mode"] not in (0, 1, 2): self.s["mode"] = 0
+            self.poller = Poller(self._fetch, POLL_S)
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _save(self):
+            if self.persist:
+                save_settings(self.s)
+        def _fetch(self):
+            loc = self.s["loc"]
+            if loc == "AUTO":
+                if not self.s["geo_name"] or time.time() - self.s["geo_ts"] > GEO_MAX_AGE:
+                    try:
+                        name, lat, lon = locate()
+                        self.s.update(geo_name=name, geo_lat=lat, geo_lon=lon, geo_ts=time.time()); self._save()
+                    except Exception:
+                        if not self.s["geo_name"]:
+                            raise                  # never located: nothing to show yet
+                name, lat, lon = self.s["geo_name"], self.s["geo_lat"], self.s["geo_lon"]
+            else:
+                name, lat, lon = next(c for c in CITIES if c[0] == loc)
+            return dict(parse(http_json(URL % (lat, lon))), name=name, loc=loc)
+        def on_key(self, key):
+            if key == "F9":
+                self.s["mode"] = (self.s["mode"] + 1) % len(MODES)
+            elif key == "F10":
+                self.s["unit"] = "F" if self.s["unit"] == "C" else "C"
+            elif key == "F11":
+                self.s["loc"] = LOCS[(LOCS.index(self.s["loc"]) + 1) % len(LOCS)]
+                self.poller.poke()
+            self.hint_until = self.mono() + 5
+            self._save()
+        def view(self, data, at, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            u, mode = self.s["unit"], self.s["mode"]
+            base = dict(unit=u, mode=mode, hint=mono < self.hint_until)
+            if not data or data.get("loc") != self.s["loc"]:
+                return dict(base, wait=self.s["loc"], err=err)
+            g = graph(data, now - now % 300, mode, u)          # the picture moves every five minutes, not every second
+            if g is None:                                      # the forecast we hold has run out: as good as none
+                return dict(base, wait=self.s["loc"], err=err or "FORECAST TOO OLD")
+            return dict(base, wait="", err=err, name=data["name"], old=int((now - at) // 60) if now - at > 3 * POLL_S else 0, **g)
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err, self.now(), self.mono())
+
+    NIGHT = (20, 22, 40)
+    TOP, BOT = 37, 56                              # the curve lives between these lines; the labels just outside
+
+    def short(name, room, size=8, weight=0.14):
+        """The name cut to fit `room` pixels."""
+        while name and smooth_width(name, size, weight) > room:
+            name = name[:-1].rstrip()
+        return name
+
+    def smooth_path(pts, steps=4):
+        """A Catmull-Rom curve through the points, as a list of points for polyline."""
+        if len(pts) < 3:
+            return list(pts)
+        out = []
+        ext = [pts[0]] + list(pts) + [pts[-1]]
+        for i in range(1, len(ext) - 2):
+            p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+            for k in range(steps):
+                t = k / float(steps)
+                out.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t
+                                        + (3 * b - a - 3 * c + d) * t ** 3) for a, b, c, d in zip(p0, p1, p2, p3)))
+        return out + [pts[-1]]
+
+    def render(s):
+        cv = Canvas()
+        title, words, accent = MODES[s["mode"]]
+        if s["wait"]:
+            csmooth(cv, "NEXT 24 HOURS", 10, 11, accent, 0.17)
+            place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
+            csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
+            if s["err"]:
+                csmooth(cv, "OFFLINE", 50, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
+            else:
+                csmooth(cv, "LOADING", 52, 8, LABEL2)
+            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        unit = "%" if s["mode"] == 2 else "\u00b0"
+        header(cv, title, accent, "F11 CITY" if s["hint"] else short(s["name"], R - L - smooth_width(title, 8, 0.17) - 6),
+               GRAY1 if s["hint"] else LABEL2)
+        draw_smooth(cv, "NOW", L, 15, 7, LABEL2, 0.15)
+        now_text = "%d%s" % (s["cur"], unit)
+        draw_smooth(cv, now_text, L + 22, 13, 11, LABEL, 0.17)
+        end = L + 22 + smooth_width(now_text, 11, 0.17)
+        if s["mode"] != 2:
+            draw_smooth(cv, s["unit"], end + 2, 13, 7, LABEL2, 0.16)
+            end += 2 + smooth_width(s["unit"], 7, 0.16)
+        if end + 8 + smooth_width(words, 7, 0.15) <= R:      # what the curve is, in full, when there is room
+            rsmooth(cv, words, R, 15, 7, GRAY2, 0.15)
+        vals, xs = s["vals"], s["xs"]
+        lo, hi = (0, 100) if s["mode"] == 2 else (min(s["plot"]) / 10.0, max(s["plot"]) / 10.0)
+        if hi - lo < 4:                            # an even day: do not blow one degree up to the full height
+            mid = (hi + lo) / 2.0
+            lo, hi = mid - 2, mid + 2
+        def yy(v):
+            return BOT - (v - lo) * (BOT - TOP) / float(hi - lo)
+        for i, dark in enumerate(s["night"]):      # night hours as a faint band behind the curve
+            if dark:
+                a = L + (xs[i] + xs[i - 1] + 1) // 2 if i else L
+                b = L + (xs[i] + xs[i + 1] + 1) // 2 if i + 1 < len(xs) else L + CHART_W
+                cv.rect(a, 26, b - a, 41, NIGHT)
+        for yv in range(26, 67, 2):
+            cv.pset(L + s["nowx"], yv, GRAY1)
+        pts = [(L + x + 0.5, max(TOP - 0.5, min(BOT + 0.5, yy(v / 10.0)))) for x, v in zip(xs, s["plot"])]
+        path = [(x, max(TOP - 1.0, min(BOT + 1.0, y))) for x, y in smooth_path(pts)]
+        cv.polyline(path, 1.6, accent)
+        near = min(path, key=lambda p: abs(p[0] - (L + s["nowx"] + 0.5)))
+        cv.dot(L + s["nowx"] + 0.5, near[1], 3.2, BLACK)
+        cv.dot(L + s["nowx"] + 0.5, near[1], 2.2, LABEL)
+        marks = [(s["hi"], -11)] + ([(s["lo"], 5)] if s["mode"] != 2 and vals[s["lo"]] != vals[s["hi"]] else [])
+        for i, dy in marks:
+            text = "%d%s" % (vals[i], unit)
+            w = smooth_width(text, 7, 0.17)
+            x = max(L, min(R - w + 1, L + xs[i] - w // 2))
+            cv.dot(pts[i][0], pts[i][1], 1.6, LABEL)
+            draw_smooth(cv, text, x, int(round(pts[i][1])) + dy, 7, LABEL, 0.17)
+        for x, label in s["ticks"]:
+            w = smooth_width(label, 7, 0.15)
+            draw_smooth(cv, label, max(L, min(R - w + 1, L + x - w // 2)), 69, 7, GRAY2, 0.15)
+        if s["hint"]:                              # the third key is named in the top line, where the city is
+            footer(cv, "F9 VIEW  F10 C/F")
+        elif s["old"]:
+            footer(cv, age_text(s["old"]), SYS_ORANGE)
+        return cv
+
+    def sample(t0, off, temps, feels=None, pops=None, sunrise=7, sunset=17):
+        """An answer in Open-Meteo's shape: hourly values from t0 (seconds since 1970, a full local hour) on."""
+        times = [t0 + i * 3600 for i in range(len(temps))]
+        return {"utc_offset_seconds": off,
+                "hourly": {"time": times, "temperature_2m": list(temps),
+                           "apparent_temperature": list(feels or [t - 2.0 for t in temps]),
+                           "precipitation_probability": list(pops or [0] * len(temps)),
+                           "is_day": [1 if sunrise <= (t + off) // 3600 % 24 < sunset else 0 for t in times]}}
+
+    T0 = 1796184000                                # 2026-12-02 04:00 UTC
+    MILD = (12.8, 12.9, 13.0, 13.0, 12.9, 12.8, 13.0, 13.0, 13.0, 13.1, 13.4, 13.9, 12.6, 11.2, 10.3, 9.8, 9.6, 9.3, 9.1,
+            9.0, 8.8, 8.7, 8.8, 8.8, 8.9, 9.1)
+    FROST = (-9.5, -10.4, -11.0, -11.6, -11.9, -11.2, -9.0, -6.5, -4.4, -3.1, -2.6, -3.0, -4.2, -6.0, -7.4, -8.3, -9.0,
+             -9.8, -10.5, -11.1, -11.8, -12.4, -12.9, -13.3, -13.6, -13.0)
+    POPS = (5, 5, 10, 15, 20, 35, 55, 70, 85, 90, 80, 60, 45, 30, 20, 15, 10, 10, 5, 5, 0, 0, 5, 10, 20, 30)
+    # the start of one real answer as saved (London, ISO local times)
+    REAL = {"utc_offset_seconds": 0,
+            "hourly": {"time": ["2026-12-02T%02d:00" % h for h in range(6, 14)],
+                       "temperature_2m": [12.8, 12.9, 13.0, 13.0, 12.9, 12.8, 13.0, 13.0]}}
+
+    def _app(**kw):
+        a = App(persist=False, now=lambda: 1000.0, mono=lambda: 1000.0)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def _data(temps, off=0, name="LONDON", loc="AUTO", pops=None, t0=T0, **kw):
+        return dict(parse(sample(t0 - off, off, temps, pops=pops, **kw)), name=name, loc=loc)
+
+    def previews():
+        now = T0 + 2 * 3600 + 900
+        one = _app().view(_data(MILD, sunrise=8, sunset=16), now, "", now)
+        frost = _data(FROST, 7200, "HELSINKI", "AUTO", sunrise=9, sunset=15)
+        two = _app(unit="F", mode=1).view(frost, now - 7200, "", now - 7200)
+        wet = _data(MILD, 28800, "TAIPEI", "TAIPEI", POPS, sunrise=6, sunset=17)
+        three = _app(mode=2, loc="TAIPEI").view(wet, now - 28800 - 3600, "", now - 28800)
+        return [("1_temperature.png", one), ("2_feels_f.png", two), ("3_rain_old.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse(sample(T0, 0, MILD, pops=POPS))
+        check("parsed", (len(d["hours"]), d["hours"][0], d["hours"][9]),
+              (26, (T0, 12.8, 10.8, 5.0, 0), (T0 + 9 * 3600, 13.1, 11.1, 90.0, 1)))
+        r = parse(REAL)
+        check("a real answer: ISO times, columns missing", (len(r["hours"]), r["hours"][1]),
+              (8, (1796194800, 12.9, 12.9, 0.0, 1)))
+        odd = parse({"hourly": {"time": [T0, "junk", T0 + 7200, T0 + 3600], "temperature_2m": [1, 2, None, 4.4],
+                                "precipitation_probability": [None, 3], "is_day": [0]}})
+        check("odd rows are dropped, gaps filled, order restored", odd["hours"],
+              [(T0, 1.0, 1.0, 0.0, 0), (T0 + 3600, 4.4, 4.4, 0.0, 1)])
+        for bad in ({}, {"hourly": None}, {"hourly": {"time": [T0], "temperature_2m": [3]}}):
+            try:
+                parse(bad); check("too little is an error", "no error", "ValueError")
+            except ValueError:
+                pass
+        now = T0 + 2 * 3600 + 900
+        g = graph(d, now, 0, "C")
+        check("24 hours from two hours back", (len(g["vals"]), g["vals"][0], g["vals"][-1], g["xs"][0], g["xs"][-1]),
+              (25, 13, 9, 0, 114))
+        check("now sits two and a quarter hours in", (g["nowx"], g["cur"]), (11, 13))
+        check("the curve is drawn from tenths, in the unit shown", (g["plot"][:2], graph(d, now, 0, "F")["plot"][0]),
+              ([128, 129], 550))
+        check("highest and lowest", (g["vals"][g["hi"]], g["hi"], g["vals"][g["lo"]]), (14, 11, 9))
+        check("ticks every six local hours", g["ticks"], [(10, "06"), (38, "12"), (66, "18"), (95, "00")])
+        check("night from the answer", (g["night"][:5], g["night"][12:15]), ([1, 1, 1, 0, 0], [0, 1, 1]))
+        check("fahrenheit", (graph(d, now, 0, "F")["cur"], conv(-12.4, "F"), conv(-0.6, "C")), (55, 10, -1))
+        check("feels like", graph(d, now, 1, "C")["cur"], 11)
+        g2 = graph(d, now, 2, "F")
+        check("rain chance ignores the unit", (g2["cur"], g2["vals"][g2["hi"]], g2["vals"][:3]), (11, 90, [5, 5, 10]))
+        later = graph(d, T0 + 5 * 3600, 0, "C")
+        check("three hours later the window has moved and is shorter", (len(later["vals"]), later["vals"][0]), (23, 13))
+        check("a forecast that has run out", (graph(d, T0 + 23 * 3600, 0, "C"), graph(d, T0 + 40 * 3600, 0, "C")), (None, None))
+        check("before the first hour", graph(d, T0 - 1800, 0, "C")["nowx"], 0)
+        half = parse(sample(T0 - 19800, 19800, MILD))          # a zone half an hour off: hours on the local grid
+        check("half-hour zones get their ticks", [t[1] for t in graph(half, T0 - 19800 + 7200, 0, "C")["ticks"]],
+              ["06", "12", "18", "00"])
+        path = smooth_path([(0.0, 0.0), (10.0, 10.0), (20.0, 0.0)])
+        check("the curve passes through its points", (path[0], path[4], path[-1], len(path)),
+              ((0.0, 0.0), (10.0, 10.0), (20.0, 0.0), 9))
+        a = _app()
+        w = a.view(None, 0.0, "URLError", 1000.0)
+        check("nothing fetched yet", (w["wait"], w["err"]), ("AUTO", "URLError"))
+        data = dict(d, name="LONDON", loc="AUTO")
+        v = a.view(data, now, "", now)
+        check("the view", (v["mode"], v["unit"], v["cur"], v["old"], v["name"]), (0, "C", 13, 0, "LONDON"))
+        check("the same five minutes give the same picture", a.view(data, now, "", now + 299), v)
+        a.on_key("F9"); a.on_key("F10")
+        v = a.view(data, now, "", now)
+        check("F9 and F10", (v["mode"], v["unit"], v["cur"]), (1, "F", 52))
+        a.on_key("F9"); a.on_key("F9")
+        check("three views, then round", (a.s["mode"], a.view(data, now, "", now)["cur"]), (0, 55))
+        old = a.view(data, now, "TimeoutError", now + 3600)
+        gone = a.view(data, now, "", now + 30 * 3600)
+        check("stale data is flagged", (old["old"], age_text(old["old"])), (60, "UPDATED 1H AGO"))
+        check("and dropped when it no longer covers now", (gone["wait"], gone["err"]), ("AUTO", "FORECAST TOO OLD"))
+        a.on_key("F11")
+        check("another place waits for its own data", (a.s["loc"], a.view(data, now, "", now)["wait"]), ("NEW YORK", "NEW YORK"))
+        check("url", URL % (51.512, -0.127), URL.replace("%.2f&longitude=%.2f", "51.51&longitude=-0.13"))
+        b = _app()
+        flat = dict(parse(sample(T0, 0, (5.0,) * 26)), name="FLAT", loc="AUTO")
+        shots = [x[1] for x in previews()] + [w, old, gone, dict(old, hint=True), a.view(None, 0.0, "", 0.0),
+                                               b.view(flat, now, "", now), b.view(dict(odd, name="X", loc="AUTO"), T0, "", T0),
+                                               b.view(data, now, "", T0 + 20 * 3600)]
+        for m in range(3):
+            b.s["mode"] = m
+            shots += [b.view(flat, now, "", now), b.view(data, now, "", now)]
+        for sn in shots:
+            render(sn)
+        print("tempgraph sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_airquality():
+    APP = "airquality"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x7A: "F11"}
+    REPEAT = ()
+    POLL_S, GEO_MAX_AGE = 1800, 7 * 86400
+    CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
+              ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
+              ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
+              ("ROME", 41.90, 12.50), ("MOSCOW", 55.76, 37.62), ("ISTANBUL", 41.01, 28.98), ("CAIRO", 30.04, 31.24),
+              ("LAGOS", 6.52, 3.38), ("JO'BURG", -26.20, 28.05), ("DUBAI", 25.20, 55.27), ("DELHI", 28.61, 77.21),
+              ("BANGKOK", 13.76, 100.50), ("SINGAPORE", 1.35, 103.82), ("HONG KONG", 22.32, 114.17),
+              ("TAIPEI", 25.03, 121.56), ("TOKYO", 35.68, 139.69), ("SEOUL", 37.57, 126.98), ("SYDNEY", -33.87, 151.21),
+              ("AUCKLAND", -36.85, 174.76)]
+    LOCS = ["AUTO"] + [c[0] for c in CITIES]
+    URL = ("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.2f&longitude=%.2f&timezone=auto"
+           "&current=us_aqi,european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide")
+    MAROON = (190, 40, 70)
+    # upper end of each band, its name, its colour; the last value is where the ring is full
+    SCALES = {"US": (((50, "GOOD", SYS_GREEN), (100, "MODERATE", SYS_YELLOW), (150, "SENSITIVE GROUPS", SYS_ORANGE),
+                      (200, "UNHEALTHY", SYS_RED), (300, "VERY UNHEALTHY", SYS_PURPLE), (10 ** 9, "HAZARDOUS", MAROON)), 300),
+              "EU": (((20, "GOOD", SYS_CYAN), (40, "FAIR", SYS_GREEN), (60, "MODERATE", SYS_YELLOW), (80, "POOR", SYS_ORANGE),
+                      (100, "VERY POOR", SYS_RED), (10 ** 9, "EXTREMELY POOR", SYS_PURPLE)), 120)}
+    PARTS = (("pm25", "PM2.5"), ("pm10", "PM10"), ("o3", "O3"), ("no2", "NO2"))
+
+    def ascii_name(s, fallback="LOCAL"):
+        """A place name in the letters this screen can draw: accents folded away, upper case."""
+        s = unicodedata.normalize("NFKD", s or "")
+        s = "".join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in " '-.")).strip().upper()
+        return s or fallback
+
+    def locate():
+        """(name, lat, lon) of this PC's internet address, city level."""
+        try:
+            j = http_json("https://ipwho.is/?fields=success,city,country_code,latitude,longitude")
+            if j.get("success") and j.get("latitude") is not None:
+                return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+        except Exception:
+            pass
+        j = http_json("https://get.geojs.io/v1/ip/geo.json")
+        return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+
+    def age_text(minutes):
+        if minutes < 60: return "UPDATED %dM AGO" % minutes
+        if minutes < 2880: return "UPDATED %dH AGO" % (minutes // 60)
+        return "UPDATED %dD AGO" % (minutes // 1440)
+
+    def _num(v):
+        """A whole number for the screen, or None when the value is missing or not a number."""
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+            return None
+        return int(round(max(0.0, min(9999.0, v))))
+
+    def parse(j):
+        """Open-Meteo air quality JSON -> dict(us, eu, pm25, pm10, o3, no2); a missing value is None."""
+        c = j.get("current")
+        c = c if isinstance(c, dict) else {}
+        d = dict(us=_num(c.get("us_aqi")), eu=_num(c.get("european_aqi")), pm25=_num(c.get("pm2_5")),
+                 pm10=_num(c.get("pm10")), o3=_num(c.get("ozone")), no2=_num(c.get("nitrogen_dioxide")))
+        if d["us"] is None and d["eu"] is None:
+            raise ValueError("no index in the answer")
+        return d
+
+    def category(aqi, scale):
+        """Index of the band a value falls in (0 = the best)."""
+        bands = SCALES[scale][0]
+        return next(i for i, b in enumerate(bands) if aqi <= b[0])
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"scale": "US", "loc": "AUTO", "geo_name": "", "geo_lat": 0.0, "geo_lon": 0.0, "geo_ts": 0.0}
+            self.s = load_settings(d) if persist else d
+            if self.s["loc"] not in LOCS: self.s["loc"] = "AUTO"
+            if self.s["scale"] not in SCALES: self.s["scale"] = "US"
+            self.poller = Poller(self._fetch, POLL_S)
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _save(self):
+            if self.persist:
+                save_settings(self.s)
+        def _fetch(self):
+            loc = self.s["loc"]
+            if loc == "AUTO":
+                if not self.s["geo_name"] or time.time() - self.s["geo_ts"] > GEO_MAX_AGE:
+                    try:
+                        name, lat, lon = locate()
+                        self.s.update(geo_name=name, geo_lat=lat, geo_lon=lon, geo_ts=time.time()); self._save()
+                    except Exception:
+                        if not self.s["geo_name"]:
+                            raise                  # never located: nothing to show yet
+                name, lat, lon = self.s["geo_name"], self.s["geo_lat"], self.s["geo_lon"]
+            else:
+                name, lat, lon = next(c for c in CITIES if c[0] == loc)
+            return dict(parse(http_json(URL % (lat, lon))), name=name, loc=loc)
+        def on_key(self, key):
+            if key == "F9":
+                self.s["scale"] = "EU" if self.s["scale"] == "US" else "US"
+            elif key == "F11":
+                self.s["loc"] = LOCS[(LOCS.index(self.s["loc"]) + 1) % len(LOCS)]
+                self.poller.poke()
+            self.hint_until = self.mono() + 5
+            self._save()
+        def view(self, data, at, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            sc = self.s["scale"]
+            base = dict(scale=sc, hint=mono < self.hint_until)
+            if not data or data.get("loc") != self.s["loc"]:
+                return dict(base, wait=self.s["loc"], err=err)
+            aqi = data["us" if sc == "US" else "eu"]
+            return dict(base, wait="", err=err, name=data["name"], aqi=aqi, cat=-1 if aqi is None else category(aqi, sc),
+                        parts=[data[k] for k, _ in PARTS], old=int((now - at) // 60) if now - at > 3 * POLL_S else 0)
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err, self.now(), self.mono())
+
+    ACCENT = SYS_GREEN
+
+    def short(name, room, size=8, weight=0.14):
+        """The name cut to fit `room` pixels."""
+        while name and smooth_width(name, size, weight) > room:
+            name = name[:-1].rstrip()
+        return name
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "AIR QUALITY", 10, 12, ACCENT, 0.17)
+            place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
+            csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
+            if s["err"]:
+                csmooth(cv, "OFFLINE", 50, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
+            else:
+                csmooth(cv, "LOADING", 52, 8, LABEL2)
+            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        bands, full = SCALES[s["scale"]]
+        header(cv, "AIR", ACCENT, short(s["name"], R - L - 26))
+        cx, cy, rad = L + 21, 34, 18
+        if s["cat"] < 0:                           # this index is missing from the answer (the other may be there)
+            cv.ring(cx, cy, rad, 5, GRAY5)
+            csmooth(cv, "--", cy - 6, 12, GRAY2, 0.17, cx)
+            words, colour = ["NO INDEX"], LABEL2
+        else:
+            colour = bands[s["cat"]][2]
+            cv.ring(cx, cy, rad, 5, tuple(v // 5 for v in colour))
+            cv.ring(cx, cy, rad, 5, colour, max(0.03, min(1.0, s["aqi"] / float(full))))
+            num = str(s["aqi"])
+            size = fit_size(num, 25, (15, 13, 11, 9), 0.17)
+            csmooth(cv, num, cy - size // 2, size, LABEL, 0.17, cx)
+            words = bands[s["cat"]][1].split()
+        x = L + 47
+        size = min(fit_size(w, R - x + 1, (11, 10, 9, 8, 7), 0.17) for w in words)
+        y = 15 if len(words) > 1 else 20
+        for i, w in enumerate(words):
+            draw_smooth(cv, w, x, y + i * (size + 3), size, colour, 0.17)
+        draw_smooth(cv, "US AQI" if s["scale"] == "US" else "EUROPEAN AQI", x, y + len(words) * (size + 3) + 2, 7, LABEL2, 0.15)
+        for i, ((_, label), v) in enumerate(zip(PARTS, s["parts"])):
+            (x0, x1), y = ((L, CX - 5) if i % 2 == 0 else (CX + 5, R)), 57 + (i // 2) * 9
+            draw_smooth(cv, label, x0, y, 7, LABEL2, 0.15)
+            rsmooth(cv, "--" if v is None else str(v), x1, y, 7, LABEL if v is not None else GRAY2, 0.17)
+        if s["hint"]:
+            footer(cv, "F9 US/EU  F11 CITY")
+        elif s["old"]:
+            footer(cv, age_text(s["old"]), SYS_ORANGE)
+        else:
+            footer(cv, "MICROGRAMS PER M3", GRAY2)
+        return cv
+
+    # one real answer (London, a clean morning), trimmed; the others are the same shape with other numbers
+    SAMPLE = {"latitude": 51.5, "longitude": -0.1, "utc_offset_seconds": 0, "timezone": "Europe/London",
+              "current": {"time": "2026-12-02T06:00", "interval": 3600, "us_aqi": 31, "european_aqi": 25, "pm2_5": 3.3,
+                          "pm10": 9.1, "ozone": 69.0, "nitrogen_dioxide": 7.6}}
+    SMOG = {"current": {"us_aqi": 168, "european_aqi": 96, "pm2_5": 88.4, "pm10": 141.7, "ozone": 12.0,
+                        "nitrogen_dioxide": 61.3}}
+    HAZE = {"current": {"us_aqi": 112, "european_aqi": 67, "pm2_5": 39.6, "pm10": 58.2, "ozone": 104.0,
+                        "nitrogen_dioxide": 33.8}}
+
+    def _app(**kw):
+        a = App(persist=False, now=lambda: 1000.0, mono=lambda: 1000.0)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def previews():
+        one = _app().view(dict(parse(SAMPLE), name="LONDON", loc="AUTO"), 1000.0, "", 1000.0)
+        two = _app(loc="DELHI").view(dict(parse(SMOG), name="DELHI", loc="DELHI"), 1000.0, "", 1000.0)
+        three = _app(loc="BANGKOK", scale="EU").view(dict(parse(HAZE), name="BANGKOK", loc="BANGKOK"), 1000.0, "", 1000.0)
+        return [("1_good.png", one), ("2_unhealthy.png", two), ("3_european.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse(SAMPLE)
+        check("a real answer", d, dict(us=31, eu=25, pm25=3, pm10=9, o3=69, no2=8))
+        d2 = parse({"current": {"us_aqi": 40, "european_aqi": None, "pm2_5": "x", "pm10": float("nan"), "ozone": True}})
+        check("odd and missing values become None", d2, dict(us=40, eu=None, pm25=None, pm10=None, o3=None, no2=None))
+        for bad in ({}, {"current": None}, {"current": {"pm2_5": 3}}, {"current": [1]}):
+            try:
+                parse(bad); check("no index at all is an error", "no error", "ValueError")
+            except ValueError:
+                pass
+        def names(scale, values):
+            return [SCALES[scale][0][category(v, scale)][1] for v in values]
+        check("US bands", names("US", (0, 50, 51, 100, 101, 150, 151, 200, 201, 300, 301, 500, 9999)),
+              ["GOOD", "GOOD", "MODERATE", "MODERATE", "SENSITIVE GROUPS", "SENSITIVE GROUPS", "UNHEALTHY", "UNHEALTHY",
+               "VERY UNHEALTHY", "VERY UNHEALTHY", "HAZARDOUS", "HAZARDOUS", "HAZARDOUS"])
+        check("European bands", names("EU", (0, 20, 21, 40, 41, 60, 61, 80, 81, 100, 101, 250)),
+              ["GOOD", "GOOD", "FAIR", "FAIR", "MODERATE", "MODERATE", "POOR", "POOR", "VERY POOR", "VERY POOR",
+               "EXTREMELY POOR", "EXTREMELY POOR"])
+        a = _app()
+        v = a.view(None, 0.0, "URLError", 1000.0)
+        check("nothing fetched yet", (v["wait"], v["err"]), ("AUTO", "URLError"))
+        data = dict(d, name="LONDON", loc="AUTO")
+        v = a.view(data, 1000.0, "", 1000.0)
+        check("US view", (v["aqi"], v["cat"], v["parts"], v["old"], v["scale"]), (31, 0, [3, 9, 69, 8], 0, "US"))
+        a.on_key("F9")
+        v = a.view(data, 1000.0, "", 1000.0)
+        check("F9: European index, FAIR", (v["aqi"], v["cat"], v["scale"], a.s["scale"]), (25, 1, "EU", "EU"))
+        v = a.view(dict(d2, name="X", loc="AUTO"), 1000.0, "", 1000.0)
+        check("an index that is missing shows as such", (v["aqi"], v["cat"]), (None, -1))
+        a.on_key("F9")
+        old = a.view(data, 1000.0, "TimeoutError", 1000.0 + 3 * POLL_S + 60)
+        check("stale data is flagged", (old["old"], age_text(old["old"]), a.view(data, 1000.0, "", 1000.0 + POLL_S)["old"]),
+              (91, "UPDATED 1H AGO", 0))
+        a.on_key("F11")
+        check("another place waits for its own data", (a.s["loc"], a.view(data, 1000.0, "", 1000.0)["wait"]),
+              ("NEW YORK", "NEW YORK"))
+        check("url", URL % (51.512, -0.127), URL.replace("%.2f&longitude=%.2f", "51.51&longitude=-0.13"))
+        shots = [x[1] for x in previews()] + [v, old, dict(old, hint=True), a.view(None, 0.0, "", 0.0),
+                                               a.view(None, 0.0, "URLError", 0.0, -1)]
+        for scale in SCALES:
+            for top, _, _ in SCALES[scale][0]:
+                n = min(top, 500)
+                shots.append(dict(old, scale=scale, aqi=n, cat=category(n, scale), old=0))
+        for sn in shots:
+            render(sn)
+        print("airquality sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_uv():
+    APP = "uv"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x7A: "F11"}
+    REPEAT = ()
+    POLL_S, GEO_MAX_AGE = 900, 7 * 86400
+    CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
+              ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
+              ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
+              ("ROME", 41.90, 12.50), ("MOSCOW", 55.76, 37.62), ("ISTANBUL", 41.01, 28.98), ("CAIRO", 30.04, 31.24),
+              ("LAGOS", 6.52, 3.38), ("JO'BURG", -26.20, 28.05), ("DUBAI", 25.20, 55.27), ("DELHI", 28.61, 77.21),
+              ("BANGKOK", 13.76, 100.50), ("SINGAPORE", 1.35, 103.82), ("HONG KONG", 22.32, 114.17),
+              ("TAIPEI", 25.03, 121.56), ("TOKYO", 35.68, 139.69), ("SEOUL", 37.57, 126.98), ("SYDNEY", -33.87, 151.21),
+              ("AUCKLAND", -36.85, 174.76)]
+    LOCS = ["AUTO"] + [c[0] for c in CITIES]
+    URL = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&timezone=auto&timeformat=unixtime"
+           "&current=uv_index&hourly=uv_index&daily=uv_index_max&forecast_days=1")
+    # a whole-number index up to this value, the category, its colour, what to do about it
+    BANDS = ((2, "LOW", SYS_GREEN, "NO PROTECTION NEEDED"), (5, "MODERATE", SYS_YELLOW, "SUNSCREEN AT MIDDAY"),
+             (7, "HIGH", SYS_ORANGE, "SUNSCREEN AND A HAT"), (10, "VERY HIGH", SYS_RED, "AVOID THE MIDDAY SUN"),
+             (10 ** 9, "EXTREME", SYS_PURPLE, "STAY IN THE SHADE"))
+    CHART_W = 115                                  # the curve spans L..R, one pixel for 12.5 minutes
+
+    def ascii_name(s, fallback="LOCAL"):
+        """A place name in the letters this screen can draw: accents folded away, upper case."""
+        s = unicodedata.normalize("NFKD", s or "")
+        s = "".join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in " '-.")).strip().upper()
+        return s or fallback
+
+    def locate():
+        """(name, lat, lon) of this PC's internet address, city level."""
+        try:
+            j = http_json("https://ipwho.is/?fields=success,city,country_code,latitude,longitude")
+            if j.get("success") and j.get("latitude") is not None:
+                return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+        except Exception:
+            pass
+        j = http_json("https://get.geojs.io/v1/ip/geo.json")
+        return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+
+    def stamp(v, off):
+        """Seconds since 1970 of an Open-Meteo time: already a number, or local ISO text with the zone's offset."""
+        if isinstance(v, (int, float)):
+            return int(v)
+        return calendar.timegm(time.strptime(str(v)[:16], "%Y-%m-%dT%H:%M")) - off
+
+    def age_text(minutes):
+        if minutes < 60: return "UPDATED %dM AGO" % minutes
+        if minutes < 2880: return "UPDATED %dH AGO" % (minutes // 60)
+        return "UPDATED %dD AGO" % (minutes // 1440)
+
+    def _real(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+    def parse(j):
+        """Open-Meteo JSON -> dict(off, hours=[(time, uv)] in time order, cur, dmax); cur and dmax may be None."""
+        off = j.get("utc_offset_seconds")
+        off = int(off) if _real(off) else 0
+        h = j.get("hourly") if isinstance(j.get("hourly"), dict) else {}
+        hours = []
+        for t, v in zip(h.get("time") or [], h.get("uv_index") or []):
+            if _real(v):
+                try:
+                    hours.append((stamp(t, off), max(0.0, float(v))))
+                except (ValueError, TypeError, OverflowError):
+                    pass
+        c = j.get("current") if isinstance(j.get("current"), dict) else {}
+        cur = max(0.0, float(c["uv_index"])) if _real(c.get("uv_index")) else None
+        d = j.get("daily") if isinstance(j.get("daily"), dict) else {}
+        dm = (d.get("uv_index_max") or [None])[0]
+        if not hours and cur is None:
+            raise ValueError("no UV index in the answer")
+        return dict(off=off, hours=sorted(hours), cur=cur, dmax=float(dm) if _real(dm) else None)
+
+    def category(uv):
+        """Index of the band of a UV value; the bands are defined on the rounded index (2.5 counts as 3)."""
+        n = int(uv + 0.5)
+        return next(i for i, b in enumerate(BANDS) if n <= b[0])
+
+    def at_time(hours, now):
+        """The curve read at `now` (straight between the hours), or None outside it."""
+        for (t0, v0), (t1, v1) in zip(hours, hours[1:]):
+            if t0 <= now <= t1 and t1 > t0:
+                return v0 + (v1 - v0) * (now - t0) / float(t1 - t0)
+        if hours and hours[-1][0] <= now < hours[-1][0] + 3600:
+            return hours[-1][1]
+        return None
+
+    def summary(d, now):
+        """What the page shows for parsed data at a moment: the value now, the day's peak and when, the curve."""
+        hours, off = d["hours"], d["off"]
+        uv = at_time(hours, now)
+        if uv is None:                             # the day in the answer is over (or has not begun): no curve to trust
+            uv = d["cur"] if d["cur"] is not None and not hours else None
+        peak, peak_at = d["dmax"], ""
+        if hours:
+            t, v = max(hours, key=lambda x: (x[1], -x[0]))
+            peak = v if peak is None else max(peak, v)
+            if v > 0:
+                peak_at = time.strftime("%H:%M", time.gmtime(t + off))
+        span = float(hours[-1][0] - hours[0][0]) if len(hours) > 1 else 0.0
+        pts = [(int(round((t - hours[0][0]) / span * (CHART_W - 1))), int(round(v * 10))) for t, v in hours] if span else []
+        nowx = int(round((now - hours[0][0]) / span * (CHART_W - 1))) if span and hours[0][0] <= now <= hours[-1][0] else -1
+        ticks = []
+        for t, _ in hours:                         # labels at 06, 12 and 18 local time
+            hh = (t + off) // 3600 % 24
+            if span and hh in (6, 12, 18) and (t + off) % 3600 == 0:
+                ticks.append((int(round((t - hours[0][0]) / span * (CHART_W - 1))), "%02d" % hh))
+        return dict(uv=None if uv is None else int(round(uv * 10)), peak=None if peak is None else int(round(peak * 10)),
+                    peak_at=peak_at, pts=pts, nowx=nowx, ticks=ticks)
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"loc": "AUTO", "geo_name": "", "geo_lat": 0.0, "geo_lon": 0.0, "geo_ts": 0.0}
+            self.s = load_settings(d) if persist else d
+            if self.s["loc"] not in LOCS: self.s["loc"] = "AUTO"
+            self.poller = Poller(self._fetch, POLL_S)
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _save(self):
+            if self.persist:
+                save_settings(self.s)
+        def _fetch(self):
+            loc = self.s["loc"]
+            if loc == "AUTO":
+                if not self.s["geo_name"] or time.time() - self.s["geo_ts"] > GEO_MAX_AGE:
+                    try:
+                        name, lat, lon = locate()
+                        self.s.update(geo_name=name, geo_lat=lat, geo_lon=lon, geo_ts=time.time()); self._save()
+                    except Exception:
+                        if not self.s["geo_name"]:
+                            raise                  # never located: nothing to show yet
+                name, lat, lon = self.s["geo_name"], self.s["geo_lat"], self.s["geo_lon"]
+            else:
+                name, lat, lon = next(c for c in CITIES if c[0] == loc)
+            return dict(parse(http_json(URL % (lat, lon))), name=name, loc=loc)
+        def on_key(self, key):
+            if key == "F11":
+                self.s["loc"] = LOCS[(LOCS.index(self.s["loc"]) + 1) % len(LOCS)]
+                self.poller.poke()
+                self._save()
+            self.hint_until = self.mono() + 5
+        def view(self, data, at, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            base = dict(hint=mono < self.hint_until)
+            if not data or data.get("loc") != self.s["loc"]:
+                return dict(base, wait=self.s["loc"], err=err)
+            return dict(base, wait="", err=err, name=data["name"], old=int((now - at) // 60) if now - at > 3 * POLL_S else 0,
+                        **summary(data, now))
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err, self.now(), self.mono())
+
+    ACCENT = SYS_YELLOW
+    PLOT_Y, PLOT_H = 44, 21                        # the curve stands on y = PLOT_Y + PLOT_H
+
+    def short(name, room, size=8, weight=0.14):
+        """The name cut to fit `room` pixels."""
+        while name and smooth_width(name, size, weight) > room:
+            name = name[:-1].rstrip()
+        return name
+
+    def index_text(tenths):
+        """A UV value as people say it: a whole number."""
+        return str(int(tenths / 10.0 + 0.5))
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "UV INDEX", 10, 12, ACCENT, 0.17)
+            place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
+            csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
+            if s["err"]:
+                csmooth(cv, "OFFLINE", 50, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
+            else:
+                csmooth(cv, "LOADING", 52, 8, LABEL2)
+            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        header(cv, "UV", ACCENT, short(s["name"], R - L - 22))
+        band = BANDS[category(s["uv"] / 10.0)] if s["uv"] is not None else None
+        num = index_text(s["uv"]) if band else "--"
+        draw_smooth(cv, num, L, 14, 24, band[2] if band else GRAY2, 0.16)
+        x = L + smooth_width(num, 24, 0.16) + 7
+        word = band[1] if band else "NO DATA NOW"
+        draw_smooth(cv, word, x, 15, fit_size(word, R - x + 1, (11, 10, 9, 8, 7), 0.17), band[2] if band else LABEL2, 0.17)
+        if s["peak"] is not None:
+            peak = "MAX " + index_text(s["peak"])
+            tails = (" AT " + s["peak_at"], " " + s["peak_at"], "") if s["peak_at"] else (" TODAY", "")
+            peak += next(t for t in tails if smooth_width(peak + t, 7, 0.15) <= R - x + 1 or not t)
+            draw_smooth(cv, peak, x, 30, 7, LABEL2, 0.15)
+        base = PLOT_Y + PLOT_H
+        cv.rect(L, base, CHART_W, 1, GRAY5)
+        if len(s["pts"]) > 1:
+            top = max(30, max(v for _, v in s["pts"]))         # at least 0..3, so that a winter day stays a low curve
+            ys, (px, pv) = {}, s["pts"][0]
+            for qx, qv in s["pts"][1:]:                        # the value under every pixel column
+                for xx in range(px, qx + 1):
+                    ys[xx] = pv + (qv - pv) * (xx - px) / float(max(1, qx - px))
+                px, pv = qx, qv
+            for xx, v in ys.items():                           # filled in the colour of each moment's category
+                hgt = int(round(PLOT_H * v / float(top)))
+                if hgt > 0:
+                    cv.rect(L + xx, base - hgt, 1, hgt, tuple(c * 2 // 5 for c in BANDS[category(v / 10.0)][2]))
+            cv.polyline([(L + xx + 0.5, base - PLOT_H * ys[xx] / float(top)) for xx in sorted(ys)[::3] + [max(ys)]],
+                        1.3, LABEL2)
+            if s["nowx"] in ys:
+                ny = base - PLOT_H * ys[s["nowx"]] / float(top)
+                for yy in range(PLOT_Y - 2, base, 2):
+                    cv.pset(L + s["nowx"], yy, GRAY1)
+                cv.dot(L + s["nowx"] + 0.5, ny, 3.0, BLACK)
+                cv.dot(L + s["nowx"] + 0.5, ny, 2.0, LABEL)
+        for xx, label in s["ticks"]:
+            csmooth(cv, label, base + 3, 7, GRAY2, 0.15, L + xx)
+        if s["hint"]:
+            footer(cv, "F11 CITY")
+        elif s["old"]:
+            footer(cv, age_text(s["old"]), SYS_ORANGE)
+        elif band:
+            footer(cv, band[3], GRAY1)
+        return cv
+
+    def sample(day0, off, uv, cur=None):
+        """An answer in Open-Meteo's shape for one local day starting at day0 (seconds since 1970, local midnight)."""
+        return {"utc_offset_seconds": off, "current": {"time": day0, "interval": 900, "uv_index": cur},
+                "hourly": {"time": [day0 + i * 3600 for i in range(len(uv))], "uv_index": list(uv)},
+                "daily": {"time": [day0], "uv_index_max": [max(uv)]}}
+
+    DAY0 = 1796169600                              # 2026-12-02 00:00 UTC
+    SUMMER = (0, 0, 0, 0, 0, 0.1, 0.6, 1.5, 2.9, 4.6, 6.3, 7.6, 8.3, 8.2, 7.3, 5.9, 4.2, 2.6, 1.2, 0.3, 0, 0, 0, 0)
+    TROPIC = (0, 0, 0, 0, 0, 0, 0.4, 1.9, 4.6, 7.8, 10.4, 12.1, 12.6, 11.5, 9.0, 6.1, 3.2, 1.0, 0.1, 0, 0, 0, 0, 0)
+    WINTER = (0, 0, 0, 0, 0, 0, 0, 0, 0.05, 0.3, 0.6, 0.85, 0.9, 0.7, 0.4, 0.1, 0, 0, 0, 0, 0, 0, 0, 0)
+    # the start of one real answer as saved (London in December, ISO local times, a 24-hour window from 06:00)
+    REAL = {"utc_offset_seconds": 0, "current": {"time": "2026-12-02T06:15", "interval": 900, "uv_index": 0.0},
+            "hourly": {"time": ["2026-12-02T%02d:00" % h for h in range(6, 13)], "uv_index": [0.0, 0.0, 0.0, 0.0, 0.0, 0.15, 0.0]},
+            "daily": {"time": ["2026-12-02"], "uv_index_max": [0.15]}}
+
+    def _app(**kw):
+        a = App(persist=False, now=lambda: 1000.0, mono=lambda: 1000.0)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def _data(uv, off=0, name="LONDON", loc="AUTO"):
+        return dict(parse(sample(DAY0 - off, off, uv)), name=name, loc=loc)
+
+    def previews():
+        t = DAY0 + 10 * 3600 + 20 * 60                         # 10:20 local in each place
+        one = _app(loc="SYDNEY").view(_data(SUMMER, 39600, "SYDNEY", "SYDNEY"), t - 39600, "", t - 39600)
+        two = _app(loc="SINGAPORE").view(_data(TROPIC, 28800, "SINGAPORE", "SINGAPORE"), t - 28800 + 9000, "", t - 28800 + 9000)
+        three = _app().view(_data(WINTER), t, "", t + 5 * 3600 + 1800)
+        return [("1_high.png", one), ("2_extreme.png", two), ("3_winter_old.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("categories", [BANDS[category(v)][1] for v in (0, 2.4, 2.5, 5.4, 5.5, 7.4, 7.5, 10.4, 10.5, 14)],
+              ["LOW", "LOW", "MODERATE", "MODERATE", "HIGH", "HIGH", "VERY HIGH", "VERY HIGH", "EXTREME", "EXTREME"])
+        d = parse(sample(DAY0 - 39600, 39600, SUMMER, 6.5))
+        check("parsed", (d["off"], len(d["hours"]), d["hours"][12], d["cur"], d["dmax"]),
+              (39600, 24, (DAY0 - 39600 + 12 * 3600, 8.3), 6.5, 8.3))
+        v = summary(d, DAY0 - 39600 + 10 * 3600 + 1200)
+        check("10:20: a third of the way from 6.3 to 7.6", (v["uv"], BANDS[category(v["uv"] / 10.0)][1]), (67, "HIGH"))
+        check("the peak and its local hour", (v["peak"], v["peak_at"]), (83, "12:00"))
+        check("the now marker and the ticks", (v["nowx"], v["ticks"], v["pts"][0], v["pts"][-1], len(v["pts"])),
+              (51, [(30, "06"), (59, "12"), (89, "18")], (0, 0), (114, 0), 24))
+        check("before dawn", summary(d, DAY0 - 39600 + 3 * 3600)["uv"], 0)
+        v = summary(d, DAY0 - 39600 + 30 * 3600)
+        check("after the day in the answer: no value, no marker, the curve stays", (v["uv"], v["nowx"], len(v["pts"])),
+              (None, -1, 24))
+        r = parse(REAL)
+        v = summary(r, 1796192100 + 300)
+        check("a real answer with ISO times", (r["hours"][0], r["cur"], r["dmax"], v["uv"], v["peak"], v["peak_at"]),
+              ((1796191200, 0.0), 0.0, 0.15, 0, 2, "11:00"))
+        check("zero as people read it", (index_text(v["peak"]), index_text(67), index_text(125), index_text(24)),
+              ("0", "7", "13", "2"))
+        check("a dark day has no hour of maximum", summary(parse(sample(DAY0, 0, (0,) * 24)), DAY0 + 5000)["peak_at"], "")
+        odd = parse({"current": {"uv_index": 3.4}, "hourly": {"time": [DAY0, "junk"], "uv_index": [None, 2]}, "daily": None})
+        v = summary(odd, DAY0)
+        check("only the current value", (odd["hours"], v["uv"], v["peak"], v["pts"], v["nowx"]), ([], 34, None, [], -1))
+        for bad in ({}, {"hourly": {"time": [DAY0], "uv_index": [None]}}, {"current": [], "hourly": None}):
+            try:
+                parse(bad); check("nothing usable is an error", "no error", "ValueError")
+            except ValueError:
+                pass
+        a = _app()
+        w = a.view(None, 0.0, "URLError", 1000.0)
+        check("nothing fetched yet", (w["wait"], w["err"]), ("AUTO", "URLError"))
+        data = _data(SUMMER)
+        old = a.view(data, DAY0, "TimeoutError", DAY0 + 4 * POLL_S)
+        check("stale data is flagged", (old["old"], age_text(old["old"]), a.view(data, DAY0, "", DAY0 + POLL_S)["old"]),
+              (60, "UPDATED 1H AGO", 0))
+        check("the same minute gives the same picture", a.view(data, DAY0, "", DAY0 + 36000), a.view(data, DAY0, "", DAY0 + 36030))
+        a.on_key("F9")
+        check("a key that is not ours changes nothing", a.s["loc"], "AUTO")
+        a.on_key("F11")
+        check("another place waits for its own data", (a.s["loc"], a.view(data, DAY0, "", DAY0)["wait"]), ("NEW YORK", "NEW YORK"))
+        check("url", URL % (51.512, -0.127), URL.replace("%.2f&longitude=%.2f", "51.51&longitude=-0.13"))
+        b = _app()
+        shots = [x[1] for x in previews()] + [w, old, dict(old, hint=True), a.view(None, 0.0, "", 0.0),
+                                               b.view(dict(odd, name="X", loc="AUTO"), DAY0, "", DAY0),
+                                               b.view(data, DAY0, "", DAY0 + 30 * 3600),
+                                               b.view(_data((0,) * 24), DAY0, "", DAY0 + 40000)]
+        for sn in shots:
+            render(sn)
+        print("uv sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_earthquakes():
+    APP = "earthquakes"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
+    POLL_S = 300
+    MAGS = (4.5, 5.0, 6.0)                         # the choices of F11
+    BIG, ALERT_S, NEWS_S = 6.0, 60, 6 * 3600       # what interrupts, for how long, and how fresh it must be
+    BROWSE_S = 120                                 # seconds until a page left on an older entry shows the latest again
+
+    def clean(s):
+        """Text in the letters this screen can draw: accents folded away, curly quotes straightened, upper case."""
+        s = unicodedata.normalize("NFKD", str(s or "").replace("\u2019", "'").replace("\u2018", "'"))
+        s = "".join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in " '-.,/")).upper()
+        return " ".join(s.split())
+
+    def _real(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+    def parse(j):
+        """USGS GeoJSON -> [dict(id, mag, place, t, depth)], newest first. Entries without a magnitude or a time,
+    and things that are not earthquakes (blasts, collapses), are left out."""
+        out = []
+        for f in j.get("features") or []:
+            if not isinstance(f, dict):
+                continue
+            p = f.get("properties") if isinstance(f.get("properties"), dict) else {}
+            g = f.get("geometry") if isinstance(f.get("geometry"), dict) else {}
+            xyz = g.get("coordinates") if isinstance(g.get("coordinates"), list) else []
+            if not _real(p.get("mag")) or not _real(p.get("time")) or p.get("type", "earthquake") != "earthquake":
+                continue
+            depth = xyz[2] if len(xyz) > 2 and _real(xyz[2]) else None
+            out.append(dict(id=str(f.get("id") or p.get("code") or p["time"]), mag=round(float(p["mag"]), 1),
+                            place=clean(p.get("place")) or "PLACE UNKNOWN", t=int(p["time"] // 1000),
+                            depth=None if depth is None else int(round(max(0.0, depth)))))
+        out.sort(key=lambda q: -q["t"])
+        return out
+
+    def split_place(place):
+        """("156 KM S OF", "SEVERO-KURIL'SK, RUSSIA") -- the distance part apart from the name; ("", place) without one."""
+        m = re.match(r"^(\d+ ?KM [NSEW]{1,3} OF) (.+)$", place)
+        return (m.group(1), m.group(2)) if m else ("", place)
+
+    def ago(secs):
+        m = max(0, int(secs)) // 60
+        if m < 1: return "JUST NOW"
+        if m < 60: return "%d MIN AGO" % m
+        if m < 1440: return "%dH %02dM AGO" % (m // 60, m % 60)
+        return "%dD AGO" % (m // 1440)
+
+    def age_text(minutes):
+        if minutes < 60: return "UPDATED %dM AGO" % minutes
+        if minutes < 2880: return "UPDATED %dH AGO" % (minutes // 60)
+        return "UPDATED %dD AGO" % (minutes // 1440)
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"minmag": 0}
+            self.s = load_settings(d) if persist else d
+            if not 0 <= self.s["minmag"] < len(MAGS): self.s["minmag"] = 0
+            self.poller = Poller(lambda: parse(http_json(URL)), POLL_S)
+            self.sel, self.browse_until = None, 0.0           # id of the entry being looked at; None = the latest
+            self.seen, self.ver, self.alert_until = None, -1, 0.0
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def shown(self, quakes):
+            return [q for q in quakes or [] if q["mag"] >= MAGS[self.s["minmag"]]]
+        def pos(self, rows):
+            return next((i for i, q in enumerate(rows) if q["id"] == self.sel), 0)
+        def on_key(self, key, quakes=None):
+            if quakes is None:
+                quakes = self.poller.get()[0]
+            rows, now = self.shown(quakes), self.mono()
+            if key in ("F9", "F10") and rows:
+                i = (self.pos(rows) + (1 if key == "F9" else -1)) % len(rows)
+                self.sel = rows[i]["id"]
+            elif key == "F11":
+                self.s["minmag"] = (self.s["minmag"] + 1) % len(MAGS)
+                self.sel = None
+                if self.persist:
+                    save_settings(self.s)
+            self.alert_until = 0.0                 # any key answers the alert
+            self.browse_until, self.hint_until = now + BROWSE_S, now + 5
+        def notice(self, quakes, now, mono):
+            """Remember what has been reported; a strong, recent earthquake that was not there before starts the alert.
+        The first answer only fills the memory: what is already known when the page starts is not news."""
+            ids = set(q["id"] for q in quakes)
+            if self.seen is not None:
+                fresh = [q for q in quakes if q["id"] not in self.seen and q["mag"] >= BIG and now - q["t"] <= NEWS_S]
+                if fresh:
+                    self.alert_until, self.sel, self.browse_until = mono + ALERT_S, fresh[0]["id"], mono + ALERT_S
+            self.seen = ids if self.seen is None or len(self.seen) > 2000 else self.seen | ids
+        def view(self, quakes, at, err, now, mono=0.0, ver=0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            base = dict(minmag=self.s["minmag"], hint=mono < self.hint_until, alert=False)
+            if quakes is None:
+                return dict(base, wait=True, err=err)
+            if ver != self.ver:
+                self.ver = ver
+                self.notice(quakes, now, mono)
+            if self.sel is not None and mono >= self.browse_until:
+                self.sel = None
+            rows = self.shown(quakes)
+            old = int((now - at) // 60) if now - at > 3 * POLL_S else 0
+            if not rows:
+                return dict(base, wait=False, err=err, n=0, old=old)
+            i = self.pos(rows)
+            q = rows[i]
+            near, place = split_place(q["place"])
+            return dict(base, wait=False, err=err, n=len(rows), i=i, mag=int(round(q["mag"] * 10)), near=near, place=place,
+                        ago=ago(now - q["t"]), depth=q["depth"], old=old, alert=mono < self.alert_until and q["mag"] >= BIG)
+        def snapshot(self):
+            quakes, at, err, ver = self.poller.get()
+            return self.view(quakes, at, err, self.now(), self.mono(), ver)
+
+    def attention(s):
+        """Inside the carousel: come to the front for a minute when a new earthquake of magnitude 6+ is reported."""
+        return bool(s.get("alert"))
+
+    ACCENT = SYS_ORANGE
+
+    def mag_colour(tenths):
+        return SYS_YELLOW if tenths < 50 else SYS_ORANGE if tenths < 60 else SYS_RED if tenths < 70 else SYS_PURPLE
+
+    def mag_label(i):
+        return "M%g+" % MAGS[i]
+
+    def place_lines(place, width, weight=0.16):
+        """(size, lines): the place in one line as large as it fits, else in two lines, the second cut if it must be."""
+        for size in (11, 10, 9):
+            if smooth_width(place, size, weight) <= width:
+                return size, [place]
+        for marks in (" ", " -"):                  # break at spaces; only if that fails, after a hyphen too
+            for size in (9, 8, 7):
+                text, lines = place, [""]
+                for ch in marks:
+                    text = text.replace(ch, ch + "\n")
+                for w in text.split("\n"):
+                    if smooth_width((lines[-1] + w).rstrip(), size, weight) <= width or not lines[-1]:
+                        lines[-1] += w
+                    else:
+                        lines.append(w)
+                lines = [ln.rstrip() for ln in lines]
+                if len(lines) <= 2 and all(smooth_width(ln, size, weight) <= width for ln in lines):
+                    return size, lines
+        lines = lines[:2]
+        for k in range(len(lines)):
+            while lines[k] and smooth_width(lines[k], 7, weight) > width:
+                lines[k] = lines[k][:-1].rstrip()
+        return 7, lines
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "EARTHQUAKES", 10, 12, ACCENT, 0.17)
+            csmooth(cv, "PAST 24 HOURS", 30, 8, LABEL, 0.15)
+            if s["err"]:
+                csmooth(cv, "OFFLINE", 48, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, s["err"].upper()[:20], 60, 7, GRAY1)
+            else:
+                csmooth(cv, "LOADING", 50, 8, LABEL2)
+            footer(cv, "USGS.GOV", GRAY2)
+            return cv
+        if s["n"] == 0:
+            header(cv, "QUAKES", ACCENT, mag_label(s["minmag"]))
+            csmooth(cv, "NONE", 22, 16, LABEL, 0.17)
+            csmooth(cv, "OF %s IN 24 HOURS" % mag_label(s["minmag"]), 46, 8, LABEL2)
+            if s["hint"]:
+                footer(cv, "F11 MAGNITUDE")
+            elif s["old"]:
+                footer(cv, age_text(s["old"]), SYS_ORANGE)
+            return cv
+        mag = "%d.%d" % divmod(s["mag"], 10)
+        alert = s["alert"]
+        ink, soft, colour = (BLACK, BLACK, BLACK) if alert else (LABEL, LABEL2, mag_colour(s["mag"]))
+        if alert:                                  # the minute of attention: red fills the page
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, SYS_RED)
+            draw_smooth(cv, "NEW EARTHQUAKE", L + 2, 3, 8, BLACK, 0.18)
+        else:
+            header(cv, "QUAKES", ACCENT, "%d/%d  %s" % (s["i"] + 1, s["n"], mag_label(s["minmag"])))
+        draw_smooth(cv, mag, L + (2 if alert else 0), 15, 22, colour, 0.17)
+        x = L + smooth_width(mag, 22, 0.17) + 9
+        draw_smooth(cv, s["ago"], x, 15, fit_size(s["ago"], R - x - 1, (9, 8, 7), 0.16), ink, 0.16)
+        deep = "NO DEPTH" if s["depth"] is None else "%d KM DEEP" % s["depth"]
+        draw_smooth(cv, deep, x, 29, 7, soft, 0.15)
+        size, lines = place_lines(s["place"], R - L - (3 if alert else 0))
+        two = len(lines) > 1
+        y = 41 if s["near"] or two else 46
+        if s["near"]:
+            draw_smooth(cv, s["near"], L + (2 if alert else 0), y, 7, soft, 0.15)
+            y += 10 if two else 11
+        for ln in lines:
+            draw_smooth(cv, ln, L + (2 if alert else 0), y, size, ink, 0.16)
+            y += size + 3
+        if alert:
+            return cv
+        if s["hint"]:
+            footer(cv, "F9/F10 LIST  F11 MAG")
+        elif s["old"]:
+            footer(cv, age_text(s["old"]), SYS_ORANGE)
+        else:
+            footer(cv, "USGS  PAST 24 HOURS", GRAY2)
+        return cv
+
+    def feature(qid, mag, place, t, depth=10.0, kind="earthquake"):
+        """One entry in the shape of the USGS feed (only the fields that matter here)."""
+        return {"type": "Feature", "id": qid, "properties": {"mag": mag, "place": place, "time": t * 1000, "type": kind},
+                "geometry": {"type": "Point", "coordinates": [0.0, 0.0, depth]}}
+
+    T0 = 1796192135                                # when the sample below was generated (2026-12-02 06:15 UTC)
+    # the first entries of one real answer, trimmed to the fields that are read
+    SAMPLE = {"type": "FeatureCollection", "metadata": {"generated": T0 * 1000, "count": 6}, "features": [
+        {"type": "Feature", "id": "aka2026xvdqji", "geometry": {"type": "Point", "coordinates": [-150.122, 61.414, 38.1]},
+         "properties": {"mag": 4.8, "place": "9 km NW of Point MacKenzie, Alaska", "time": 1796188155116, "tsunami": 1,
+                        "type": "earthquake"}},
+        {"type": "Feature", "id": "us6000uez8", "geometry": {"type": "Point", "coordinates": [156.032, 49.2675, 40.353]},
+         "properties": {"mag": 4.8, "place": "156 km S of Severo-Kuril\u2019sk, Russia", "time": 1796184647885,
+                        "type": "earthquake"}},
+        {"type": "Feature", "id": "us6000ueyv", "geometry": {"type": "Point", "coordinates": [161.5842, -10.2983, 71.25]},
+         "properties": {"mag": 4.6, "place": "40 km WNW of Kirakira, Solomon Islands", "time": 1796181527226,
+                        "type": "earthquake"}},
+        {"type": "Feature", "id": "us6000ueys", "geometry": {"type": "Point", "coordinates": [149.7926, 45.357, 79.83]},
+         "properties": {"mag": 4.6, "place": "150 km E of Kuril\u2019sk, Russia", "time": 1796180311877,
+                        "type": "earthquake"}},
+        {"type": "Feature", "id": "aka2026xuzgkh", "geometry": {"type": "Point", "coordinates": [-152.47, 59.243, 69.7]},
+         "properties": {"mag": 5.2, "place": "33 km WSW of Nanwalek, Alaska", "time": 1796180245806, "type": "earthquake"}},
+        {"type": "Feature", "id": "us6000ueye", "geometry": {"type": "Point", "coordinates": [176.7419, 51.4991, 35]},
+         "properties": {"mag": 4.5, "place": "285 km ESE of Attu Station, Alaska", "time": 1796177729307,
+                        "type": "earthquake"}}]}
+    STRONG = feature("us7000zzzz", 6.4, "58 km SSE of Hualien City, Taiwan", T0 - 240, 22.4)
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(**kw):
+        f = FakeTime()
+        a = App(persist=False, now=f.now, mono=f.mono)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, f
+
+    def previews():
+        rows = parse(SAMPLE)
+        a, f = _app()
+        one = a.view(rows, T0, "", f.now(), f.mono(), 1)
+        b, f = _app(minmag=1)
+        two = b.view(rows, T0, "", f.now() + 3600, f.mono(), 1)
+        c, f = _app()
+        c.view(rows, T0, "", f.now(), f.mono(), 1)
+        f.go(300)
+        three = c.view(parse(dict(SAMPLE, features=[STRONG] + SAMPLE["features"])), f.now(), "", f.now(), f.mono(), 2)
+        return [("1_latest.png", one), ("2_m5_old.png", two), ("3_alert.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        rows = parse(SAMPLE)
+        check("a real answer", (len(rows), rows[0], rows[1]["place"]),
+              (6, dict(id="aka2026xvdqji", mag=4.8, place="9 KM NW OF POINT MACKENZIE, ALASKA", t=1796188155, depth=38),
+               "156 KM S OF SEVERO-KURIL'SK, RUSSIA"))
+        check("newest first", [q["id"] for q in rows] == [f["id"] for f in SAMPLE["features"]], True)
+        odd = parse({"features": [feature("a", None, "x", T0), feature("b", 5.04, "Região de Coquimbo, Chile", T0, None),
+                                  feature("c", 4.9, "x", T0, kind="explosion"), "junk", {"properties": None},
+                                  {"id": 7, "properties": {"mag": 6, "time": (T0 + 5) * 1000.0, "place": None}},
+                                  feature("d", 5.5, "x", T0 - 9, -1.2)]})
+        check("odd entries", odd, [dict(id="7", mag=6.0, place="PLACE UNKNOWN", t=T0 + 5, depth=None),
+                                   dict(id="b", mag=5.0, place="REGIAO DE COQUIMBO, CHILE", t=T0, depth=None),
+                                   dict(id="d", mag=5.5, place="X", t=T0 - 9, depth=0)])
+        check("an empty feed is an empty list", (parse({}), parse({"features": None})), ([], []))
+        check("place and distance", [split_place(p) for p in ("156 KM S OF SEVERO-KURIL'SK, RUSSIA", "SOUTH OF THE FIJI ISLANDS",
+                                                               "9 KM NW OF POINT MACKENZIE, ALASKA", "MID-INDIAN RIDGE")],
+              [("156 KM S OF", "SEVERO-KURIL'SK, RUSSIA"), ("", "SOUTH OF THE FIJI ISLANDS"),
+               ("9 KM NW OF", "POINT MACKENZIE, ALASKA"), ("", "MID-INDIAN RIDGE")])
+        check("time ago", [ago(x) for x in (-5, 59, 60, 3599, 3600, 7500, 86399, 90000)],
+              ["JUST NOW", "JUST NOW", "1 MIN AGO", "59 MIN AGO", "1H 00M AGO", "2H 05M AGO", "23H 59M AGO", "1D AGO"])
+        names = ("ALASKA", "SOUTH SANDWICH ISLANDS REGION", "SEVERO-KURIL'SK, RUSSIA", "PETROPAVLOVSK-KAMCHATSKY, RUSSIA",
+                 "CENTRAL MID-ATLANTIC RIDGE " * 3)
+        check("long places take two lines and stay inside",
+              [all(smooth_width(ln, sz, 0.16) <= 114 for ln in lines) and len(lines) <= 2
+               for sz, lines in (place_lines(p, 114) for p in names)], [True] * 5)
+        check("short ones one line, large", (place_lines("ALASKA", 114), place_lines(names[1], 114)[1]),
+              ((11, ["ALASKA"]), ["SOUTH SANDWICH", "ISLANDS REGION"]))
+        check("a long name breaks at its hyphen", place_lines(names[3], 114)[1], ["PETROPAVLOVSK-", "KAMCHATSKY, RUSSIA"])
+        check("but not when spaces are enough", place_lines("CENTRAL MID-ATLANTIC RIDGE", 114)[1],
+              ["CENTRAL", "MID-ATLANTIC RIDGE"])
+        a, f = _app()
+        w = a.view(None, 0.0, "URLError", f.now(), f.mono())
+        check("nothing fetched yet", (w["wait"], w["err"], attention(w)), (True, "URLError", False))
+        def snap(r=rows, ver=1):
+            return a.view(r, T0, "", f.now(), f.mono(), ver)
+        v = snap()
+        check("the latest first", (v["i"], v["n"], v["mag"], v["near"], v["place"], v["ago"], v["depth"], v["alert"]),
+              (0, 6, 48, "9 KM NW OF", "POINT MACKENZIE, ALASKA", "1H 06M AGO", 38, False))
+        a.on_key("F9", rows); a.on_key("F9", rows)
+        check("F9 goes to older ones", (snap()["i"], snap()["place"]), (2, "KIRAKIRA, SOLOMON ISLANDS"))
+        a.on_key("F10", rows)
+        check("F10 back", snap()["i"], 1)
+        more = parse(dict(SAMPLE, features=[feature("new1", 5.1, "Tonga", T0 + 60)] + SAMPLE["features"]))
+        v = snap(more, 2)
+        check("a new entry does not move the one being read", (v["i"], v["n"], v["place"], v["alert"]),
+              (2, 7, "SEVERO-KURIL'SK, RUSSIA", False))
+        f.go(BROWSE_S)
+        check("left alone, the latest comes back", (snap(more, 2)["i"], snap(more, 2)["place"]), (0, "TONGA"))
+        a.on_key("F10", more)
+        check("F10 from the latest wraps to the oldest", snap(more, 2)["i"], 6)
+        a.on_key("F11", more)
+        v = snap(more, 2)
+        check("F11: magnitude 5 and up", (a.s["minmag"], v["n"], v["i"], v["mag"]), (1, 2, 0, 51))
+        a.on_key("F11", more)
+        v = snap(more, 2)
+        check("magnitude 6 and up: none today", (v["n"], attention(v)), (0, False))
+        a.on_key("F9", more)
+        check("browsing an empty list is harmless", snap(more, 2)["n"], 0)
+        a.on_key("F11", more)
+        check("and round to 4.5", (a.s["minmag"], snap(more, 2)["n"]), (0, 7))
+        # attention: only for a strong earthquake that appears after the first load
+        b, f = _app()
+        first = parse(dict(SAMPLE, features=[STRONG] + SAMPLE["features"]))
+        v = b.view(first, T0, "", f.now(), f.mono(), 1)
+        check("already known at the first load: no alert", (v["mag"], attention(v)), (64, False))
+        a, f = _app()
+        snap()
+        f.go(POLL_S)
+        v = snap(more, 2)
+        check("a new 5.1 is no reason", (v["place"], attention(v)), ("TONGA", False))
+        f.go(POLL_S)
+        big = parse(dict(SAMPLE, features=[feature("big", 6.0, "12 km E of Somewhere", int(f.now()) - 400, 9.6)]
+                         + SAMPLE["features"]))
+        v = snap(big, 3)
+        check("a new 6.0: attention, and it is the one shown", (v["mag"], v["near"], v["ago"], v["depth"], attention(v)),
+              (60, "12 KM E OF", "6 MIN AGO", 10, True))
+        f.go(ALERT_S - 1); check("for a minute", attention(snap(big, 3)), True)
+        f.go(1); check("then no longer", attention(snap(big, 3)), False)
+        f.go(POLL_S); check("not again for the same one", attention(snap(big, 4)), False)
+        late = parse(dict(SAMPLE, features=[feature("late", 7.1, "Old news", int(f.now()) - NEWS_S - 60)]))
+        check("a strong one reported many hours late does not interrupt", attention(snap(late, 5)), False)
+        f.go(POLL_S)
+        two = parse({"features": [feature("x1", 6.2, "A", int(f.now()) - 100), feature("x2", 4.6, "B", int(f.now()) - 50)]})
+        v = snap(two, 6)
+        check("the strong one is shown, not the newer small one", (v["mag"], v["i"], attention(v)), (62, 1, True))
+        a.on_key("F9", two)
+        check("a key answers the alert", attention(snap(two, 6)), False)
+        old = a.view(rows, T0, "TimeoutError", T0 + 4 * POLL_S, f.mono(), 6)
+        check("stale data is flagged", (old["old"], age_text(old["old"]), a.view(rows, T0, "", T0 + POLL_S, f.mono(), 6)["old"]),
+              (20, "UPDATED 20M AGO", 0))
+        check("labels", ([mag_label(i) for i in range(3)], [mag_colour(m) for m in (45, 50, 60, 70)]),
+              (["M4.5+", "M5+", "M6+"], [SYS_YELLOW, SYS_ORANGE, SYS_RED, SYS_PURPLE]))
+        shots = [x[1] for x in previews()] + [w, v, old, dict(old, hint=True), a.view(None, 0.0, "", 0.0),
+                                               dict(v, alert=True), dict(old, n=0), dict(old, n=0, hint=True)]
+        for q in odd + parse({"features": [feature("l", 8.9, "1234 km WSW of " + "Central Mid-Atlantic Ridge " * 2, T0)]}):
+            c, f = _app()
+            shots.append(c.view([q], T0, "", T0 + 99999, 0.0, 1))
+            shots.append(dict(shots[-1], alert=True))
+        for sn in shots:
+            render(sn)
+            check("attention answers yes or no", attention(sn) in (True, False), True)
+        print("earthquakes sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_worldnews():
+    APP = "worldnews"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = (0x78, 0x79)
+    FEED = "https://feeds.bbci.co.uk/news/world/rss.xml"
+    POLL_S, ROTATE_S, MAX_ITEMS = 900, 15, 20
+    ACCENT = SYS_RED
+    TYPE = (14, 12, 11, 10, 9, 8, 7)                         # sizes to try for a headline, largest first
+    BOX_W, BOX_TOP, BOX_H = R - L + 1, 14, 59                # where the headline goes
+
+    # characters the typeface lacks, turned into ones it has (everything else unknown is dropped)
+    SWAP = {chr(0x2013): "-", chr(0x2014): "-", chr(0x2018): "'", chr(0x2019): "'", chr(0x201C): "'", chr(0x201D): "'",
+            '"': "'", chr(0xA0): " ", chr(0x2026): "...", ";": ",", "[": "(", "]": ")", chr(0xA3): "GBP ",
+            chr(0x20AC): "EUR ", "\n": " ", "\t": " ", "|": "/"}
+    DRAWABLE = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :-+./%,'!?$=<>()#&_")
+
+    def clean(s):
+        """Any text -> upper case in the characters this screen can draw: accents folded away, the rest dropped."""
+        if not isinstance(s, str):
+            return ""
+        s = unicodedata.normalize("NFKD", "".join(SWAP.get(ch, ch) for ch in s)).upper()
+        return " ".join("".join(ch for ch in s if ch in DRAWABLE).split())
+
+    def wrap_px(text, width, size, weight=0.15, cut=False):
+        """Words wrapped into lines of at most `width` pixels. A word wider than a line: None, or cut in pieces if `cut`."""
+        lines, cur = [], ""
+        for word in text.split():
+            while smooth_width(word, size, weight) > width:
+                if not cut:
+                    return None
+                n = len(word) - 1
+                while n > 1 and smooth_width(word[:n], size, weight) > width:
+                    n -= 1
+                if cur:
+                    lines.append(cur); cur = ""
+                lines.append(word[:n]); word = word[n:]
+            if cur and smooth_width(cur + " " + word, size, weight) > width:
+                lines.append(cur); cur = word
+            else:
+                cur = cur + " " + word if cur else word
+        return lines + [cur] if cur else lines
+
+    def pitch_of(size):
+        return size + max(2, int(size * 0.3 + 0.5))
+
+    def fit_block(text, width, height, sizes, weight=0.15):
+        """(size, lines, whole): the largest size at which the wrapped text fits the box. If none does, the smallest size
+    with the text cut off and '...' at the end (whole is then False)."""
+        for size in sizes:
+            lines = wrap_px(text, width, size, weight)
+            if lines is not None and len(lines) * pitch_of(size) - (pitch_of(size) - size) <= height:
+                return size, lines, True
+        size = sizes[-1]
+        lines = wrap_px(text, width, size, weight, cut=True)
+        rows = max(1, (height + pitch_of(size) - size) // pitch_of(size))
+        if len(lines) <= rows:
+            return size, lines, True
+        lines = lines[:rows]
+        last = lines[-1]
+        while last and smooth_width(last + "...", size, weight) > width:
+            last = last[:-1]
+        lines[-1] = last.rstrip(" ,.:-") + "..."
+        return size, lines, False
+
+    def clip(s, width, size, weight=0.15):
+        """The text shortened until it is at most `width` pixels wide."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def fetch_feed():
+        req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0 (azoth-%s)" % APP,
+                                                    "Accept": "application/rss+xml, application/xml, text/xml"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = r.read(1_000_001)
+        if len(data) > 1_000_000:
+            raise ValueError("response too large")
+        return data
+
+    def parse(feed, limit=MAX_ITEMS):
+        """RSS (bytes or text) -> [(headline, published as seconds since 1970 or 0)], in the feed's order."""
+        root = xml.etree.ElementTree.fromstring(feed)
+        out, seen = [], set()
+        for item in root.iter("item"):
+            title = clean(item.findtext("title"))
+            if not title or title in seen:
+                continue
+            seen.add(title)
+            ts = 0
+            try:
+                tup = email.utils.parsedate_tz(item.findtext("pubDate") or "")
+                if tup:
+                    ts = int(email.utils.mktime_tz(tup))
+            except (TypeError, ValueError, OverflowError):
+                ts = 0
+            out.append((title, ts))
+            if len(out) >= limit:
+                break
+        if not out:
+            raise ValueError("no headlines")
+        return out
+
+    def age(secs):
+        """How long ago, in the shortest form: 12M AGO, 3H AGO, 2D AGO."""
+        if secs < 60:
+            return "JUST NOW"
+        if secs < 3600:
+            return "%dM AGO" % (secs // 60)
+        if secs < 86400:
+            return "%dH AGO" % (secs // 3600)
+        return "%dD AGO" % (secs // 86400)
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, persist=True):
+            self.now, self.mono, self.persist = now, mono, persist       # nothing is saved: the page has no settings
+            self.poller = Poller(lambda: parse(fetch_feed()), POLL_S, 120)
+            self.idx, self.next_at, self.paused = 0, mono() + ROTATE_S, False
+            self.shown, self.ver, self.n = "", -1, 0
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def on_key(self, key):
+            m = self.mono()
+            n = self.n or 1                                  # how many headlines the last snapshot had
+            if key == "F9":
+                self.idx = (self.idx + 1) % n
+            elif key == "F10":
+                self.idx = (self.idx - 1) % n
+            elif key == "F11":
+                self.paused = not self.paused
+            self.next_at = m + ROTATE_S                      # the headline just chosen stays for a full turn
+            self.hint_until = m + 5
+        def view(self, data, at, err, ver=0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            m, now = self.mono(), self.now()
+            hint = m < self.hint_until
+            if not data:
+                return dict(wait=True, err=err, hint=hint)
+            n = self.n = len(data)
+            if ver != self.ver:                              # a new list: stay on the headline shown if it is still there
+                self.ver = ver
+                titles = [t for t, _ in data]
+                self.idx = titles.index(self.shown) if self.shown in titles else 0
+            if self.paused:
+                self.next_at = m + ROTATE_S
+            elif m >= self.next_at:
+                steps = int((m - self.next_at) // ROTATE_S) + 1
+                self.idx += steps; self.next_at += steps * ROTATE_S
+            self.idx %= n
+            title, ts = data[self.idx]
+            self.shown = title
+            return dict(wait=False, err=bool(err), hint=hint, title=title, i=self.idx + 1, n=n, paused=self.paused,
+                        age=age(max(0, int(now - ts)) // 60 * 60) if ts else "", old=now - at > 3 * POLL_S)
+        def snapshot(self):
+            data, at, err, ver = self.poller.get()
+            return self.view(data, at, err, ver)
+
+    HINT = "F9> F10< F11 PAUSE"
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "BBC NEWS", 10, 12, ACCENT, 0.17)
+            csmooth(cv, "WORLD", 32, 12, LABEL)
+            note = clip("NO DATA: " + s["err"].upper(), R - L, 7) if s["err"] else "LOADING"
+            csmooth(cv, note, 52, 7, SYS_ORANGE if s["err"] else LABEL2)
+            footer(cv, "FEEDS.BBCI.CO.UK", GRAY2)
+            return cv
+        warn = s["old"] or s["err"]
+        header(cv, "BBC NEWS", ACCENT, "OLD" if s["old"] else "%d/%d" % (s["i"], s["n"]), SYS_ORANGE if warn else LABEL2)
+        size, lines, _ = fit_block(s["title"], BOX_W, BOX_H, TYPE)
+        pitch = pitch_of(size)
+        y = BOX_TOP + (BOX_H - (len(lines) * pitch - (pitch - size))) // 2
+        for ln in lines:
+            csmooth(cv, ln, y, size, LABEL, 0.15)
+            y += pitch
+        if s["hint"]:
+            footer(cv, HINT)
+        else:
+            foot = "  ".join(x for x in (s["age"], "PAUSED" if s["paused"] else "") if x)
+            footer(cv, foot, SYS_ORANGE if s["paused"] else GRAY1)
+        return cv
+
+    # the head of a real feed answer (trimmed), plus items that test the parser
+    SAMPLE = """<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:atom="http://www.w3.org/2005/Atom" version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+<channel><title><![CDATA[BBC News]]></title><description><![CDATA[BBC News - World]]></description>
+<link>https://www.bbc.co.uk/news/world</link><lastBuildDate>Wed, 02 Dec 2026 06:16:41 GMT</lastBuildDate><ttl>15</ttl>
+<item><title><![CDATA[Storm brings record snowfall to northern Japan]]></title>
+<description><![CDATA[More than two metres fell in a day.]]></description>
+<link>https://www.bbc.co.uk/news/articles/a1</link><pubDate>Wed, 02 Dec 2026 06:04:41 GMT</pubDate>
+<media:thumbnail width="240" height="133" url="https://ichef.bbci.co.uk/a.png"/></item>
+<item><title><![CDATA[Leaders agree ‘historic’ ocean treaty after decade of talks – what happens next?]]></title>
+<pubDate>Wed, 02 Dec 2026 03:10:00 GMT</pubDate></item>
+<item><title>Café owner wins £2m prize &amp; gives it away</title><pubDate>Mon, 30 Nov 2026 09:00:00 +0100</pubDate></item>
+<item><title><![CDATA[Storm brings record snowfall to northern Japan]]></title>
+<pubDate>Wed, 02 Dec 2026 06:04:41 GMT</pubDate></item>
+<item><title>   </title><pubDate>Wed, 02 Dec 2026 06:04:41 GMT</pubDate></item>
+<item><description>no title at all</description></item>
+<item><title>Comet visible to naked eye this week</title><pubDate>not a date</pubDate></item>
+<item><title>Watch: Rare white whale filmed off Iceland</title></item>
+</channel></rss>"""
+    SAMPLE_NOW = 1796192201.0                                # 2026-12-02 06:16:41 GMT, when the sample was built
+
+    class FakeClock:
+        def __init__(self, wall=SAMPLE_NOW):
+            self.t, self.w0 = 1000.0, wall - 1000.0
+        def mono(self): return self.t
+        def wall(self): return self.w0 + self.t
+
+    def _app():
+        c = FakeClock()
+        a = App(now=c.wall, mono=c.mono, persist=False)
+        a.hint_until = 0
+        return a, c
+
+    def previews():
+        data = parse(SAMPLE)
+        a, c = _app()
+        one = a.view(data, c.wall(), "", 1)
+        c.t += ROTATE_S
+        two = a.view(data, c.wall(), "", 1)
+        a.on_key("F9"); a.on_key("F11"); a.hint_until = 0
+        three = a.view(data, c.wall(), "", 1)
+        return [("1_headline.png", one), ("2_long.png", two), ("3_paused.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        data = parse(SAMPLE)
+        check("headlines in feed order, without repeats and empty ones", [t for t, _ in data],
+              ["STORM BRINGS RECORD SNOWFALL TO NORTHERN JAPAN",
+               "LEADERS AGREE 'HISTORIC' OCEAN TREATY AFTER DECADE OF TALKS - WHAT HAPPENS NEXT?",
+               "CAFE OWNER WINS GBP 2M PRIZE & GIVES IT AWAY", "COMET VISIBLE TO NAKED EYE THIS WEEK",
+               "WATCH: RARE WHITE WHALE FILMED OFF ICELAND"])
+        check("dates, with a time zone, unreadable and missing", [ts for _, ts in data],
+              [1796191481, 1796181000, 1796025600, 0, 0])
+        check("bytes parse too, and the limit holds", [t for t, _ in parse(SAMPLE.encode("utf-8"), 2)], [t for t, _ in data[:2]])
+        for bad in ("", "<rss><channel></channel></rss>", "<html><body>503</body></html>", "<rss><channel><item>"):
+            try:
+                parse(bad); check("bad feed is refused: " + bad[:12], "accepted", "error")
+            except Exception:
+                pass
+        check("clean()", [clean(x) for x in ("Zürich — “quoted”; 50% [live]", None, 12, "日本 a\tb\nc", "a|b ~ c")],
+              ["ZURICH - 'QUOTED', 50% (LIVE)", "", "", "A B C", "A/B C"])
+        check("clip()", (clip("NO DATA: " + "X" * 40, 60, 7)[:10], smooth_width(clip("W" * 40, 60, 7), 7) <= 60, clip("", 9, 7),
+                         smooth_width(HINT, 7) <= R - L + 1), ("NO DATA: X", True, "", True))
+        check("age()", [age(x) for x in (0, 59, 60, 3599, 3600, 86399, 86400, 200000)],
+              ["JUST NOW", "JUST NOW", "1M AGO", "59M AGO", "1H AGO", "23H AGO", "1D AGO", "2D AGO"])
+        size, lines, whole = fit_block("SHORT ONE", BOX_W, BOX_H, TYPE)
+        check("a short headline is large", (size, lines, whole), (14, ["SHORT ONE"], True))
+        for text in [t for t, _ in data] + ["A" * 70, "WORD " * 60, "SUPERCALIFRAGILISTICEXPIALIDOCIOUS " * 3, "X"]:
+            size, lines, whole = fit_block(text, BOX_W, BOX_H, TYPE)
+            check("block fits the box: " + text[:16],
+                  (all(smooth_width(ln, size) <= BOX_W for ln in lines),
+                   len(lines) * pitch_of(size) - (pitch_of(size) - size) <= BOX_H, bool(lines)), (True, True, True))
+        check("too long: cut with dots", (fit_block("WORD " * 60, BOX_W, BOX_H, TYPE)[2],
+                                          fit_block("WORD " * 60, BOX_W, BOX_H, TYPE)[1][-1][-3:]), (False, "..."))
+        check("a long word needs cutting", (wrap_px("A" * 70, BOX_W, 7), len(wrap_px("A" * 70, BOX_W, 7, cut=True)) > 1),
+              (None, True))
+        a, c = _app()
+        v = a.view(None, 0.0, "URLError")
+        check("nothing yet", (v["wait"], v["err"]), (True, "URLError"))
+        v = a.view(data, c.wall(), "", 1)
+        check("first headline", (v["i"], v["n"], v["age"], v["old"], v["paused"]), (1, 5, "12M AGO", False, False))
+        c.t += ROTATE_S - 1
+        check("stays for its turn", a.view(data, c.wall() - ROTATE_S, "", 1)["i"], 1)
+        c.t += 1
+        check("then the next", a.view(data, c.wall(), "", 1)["i"], 2)
+        c.t += ROTATE_S * 4
+        check("round the end, also after a long gap", a.view(data, c.wall(), "", 1)["i"], 1)
+        a.on_key("F10")
+        check("F10 goes back round the start", a.view(data, c.wall(), "", 1)["i"], 5)
+        a.on_key("F9"); a.on_key("F9")
+        c.t += ROTATE_S - 1
+        v = a.view(data, c.wall(), "", 1)
+        check("F9 goes on, and a chosen headline gets a full turn", (v["i"], v["hint"]), (2, False))
+        a.on_key("F11"); c.t += ROTATE_S * 7
+        v = a.view(data, c.wall(), "", 1)
+        check("paused: it stays", (v["i"], v["paused"]), (2, True))
+        a.on_key("F9")
+        check("browsing works while paused", a.view(data, c.wall(), "", 1)["i"], 3)
+        a.on_key("F11"); c.t += ROTATE_S
+        v = a.view(data, c.wall(), "", 1)
+        check("resumed", (v["i"], v["paused"]), (4, False))
+        newer = [("FRESH STORY", 0)] + data
+        check("a new list keeps the headline on screen", a.view(newer, c.wall(), "", 2)["i"], 5)
+        check("unless it has gone", a.view(newer[:2], c.wall(), "", 3)["i"], 1)
+        c.t += 3 * POLL_S + 1
+        v = a.view(data, c.wall() - 3 * POLL_S - 1, "URLError", 4)
+        check("old data is flagged", (v["old"], v["err"], v["wait"]), (True, True, False))
+        b, c = _app()
+        b.on_key("F9"); b.on_key("F10"); b.on_key("F11"); b.on_key("F5")
+        v0 = b.view(None, 0.0, "")
+        check("keys before any data do no harm", (b.idx, v0["wait"], v0["hint"]), (0, True, True))
+        for _, sn in previews() + [("", v), ("", a.view(None, 0.0, "")), ("", a.view(None, 0.0, "HTTPError")),
+                                   ("", dict(v, hint=True)), ("", dict(v, title="A" * 300, age=""))]:
+            render(sn)
+        print("worldnews sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_onthisday():
+    APP = "onthisday"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10"}
+    REPEAT = (0x78, 0x79)
+    URL = "https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/%02d/%02d"
+    POLL_S, ROTATE_S, KEEP = 86400, 20, 8
+    ACCENT = SYS_YELLOW
+    MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+    TYPE = (10, 9, 8, 7)                                     # sizes to try for the event, largest first
+    BOX_W, BOX_TOP, BOX_H = R - L + 1, 22, 52                # where the event's text goes
+
+    # characters the typeface lacks, turned into ones it has (everything else unknown is dropped)
+    SWAP = {chr(0x2013): "-", chr(0x2014): "-", chr(0x2018): "'", chr(0x2019): "'", chr(0x201C): "'", chr(0x201D): "'",
+            '"': "'", chr(0xA0): " ", chr(0x2026): "...", ";": ",", "[": "(", "]": ")", chr(0xA3): "GBP ",
+            chr(0x20AC): "EUR ", "\n": " ", "\t": " ", "|": "/"}
+    DRAWABLE = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :-+./%,'!?$=<>()#&_")
+
+    def clean(s):
+        """Any text -> upper case in the characters this screen can draw: accents folded away, the rest dropped."""
+        if not isinstance(s, str):
+            return ""
+        s = unicodedata.normalize("NFKD", "".join(SWAP.get(ch, ch) for ch in s)).upper()
+        return " ".join("".join(ch for ch in s if ch in DRAWABLE).split())
+
+    def wrap_px(text, width, size, weight=0.15, cut=False):
+        """Words wrapped into lines of at most `width` pixels. A word wider than a line: None, or cut in pieces if `cut`."""
+        lines, cur = [], ""
+        for word in text.split():
+            while smooth_width(word, size, weight) > width:
+                if not cut:
+                    return None
+                n = len(word) - 1
+                while n > 1 and smooth_width(word[:n], size, weight) > width:
+                    n -= 1
+                if cur:
+                    lines.append(cur); cur = ""
+                lines.append(word[:n]); word = word[n:]
+            if cur and smooth_width(cur + " " + word, size, weight) > width:
+                lines.append(cur); cur = word
+            else:
+                cur = cur + " " + word if cur else word
+        return lines + [cur] if cur else lines
+
+    def pitch_of(size):
+        return size + max(2, int(size * 0.3 + 0.5))
+
+    def fit_block(text, width, height, sizes, weight=0.15):
+        """(size, lines, whole): the largest size at which the wrapped text fits the box. If none does, the smallest size
+    with the text cut off and '...' at the end (whole is then False)."""
+        for size in sizes:
+            lines = wrap_px(text, width, size, weight)
+            if lines is not None and len(lines) * pitch_of(size) - (pitch_of(size) - size) <= height:
+                return size, lines, True
+        size = sizes[-1]
+        lines = wrap_px(text, width, size, weight, cut=True)
+        rows = max(1, (height + pitch_of(size) - size) // pitch_of(size))
+        if len(lines) <= rows:
+            return size, lines, True
+        lines = lines[:rows]
+        last = lines[-1]
+        while last and smooth_width(last + "...", size, weight) > width:
+            last = last[:-1]
+        lines[-1] = last.rstrip(" ,.:-") + "..."
+        return size, lines, False
+
+    def clip(s, width, size, weight=0.15):
+        """The text shortened until it is at most `width` pixels wide."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+    def parse(j):
+        """The feed's JSON -> [(year, text)] of every usable event (text cleaned for this screen)."""
+        out, seen = [], set()
+        events = j.get("events") if isinstance(j, dict) else None
+        for e in events if isinstance(events, list) else ():
+            if not isinstance(e, dict):
+                continue
+            year, text = e.get("year"), clean(e.get("text"))
+            if type(year) is not int or not -9999 <= year <= 9999 or len(text) < 8 or (year, text) in seen:
+                continue
+            seen.add((year, text))
+            out.append((year, text))
+        return out
+
+    def fits(text):
+        return fit_block(text, BOX_W, BOX_H, TYPE)[2]
+
+    def pick(events, keep=KEEP):
+        """A handful for the day, oldest first: events short enough to be shown whole, spread over the years; if there
+    are too few of those, the shortest of the others fill up (they are shown cut off)."""
+        good = sorted(e for e in events if fits(e[1]))
+        if len(good) > keep:                                 # evenly spaced through history, always with both ends
+            good = [good[i * (len(good) - 1) // (keep - 1)] for i in range(keep)] if keep > 1 else good[:1]
+        rest = sorted((e for e in events if e not in good and not fits(e[1])), key=lambda e: (len(e[1]), e))
+        return sorted(good + rest[:max(0, keep - len(good))])
+
+    def year_text(year):
+        return "%d BC" % -year if year < 0 else str(year)
+
+    def ago_text(years):
+        return "THIS YEAR" if years <= 0 else "1 YEAR AGO" if years == 1 else "%d YEARS AGO" % years
+
+    class App:
+        def __init__(self, today=datetime.date.today, now=time.time, mono=time.monotonic, persist=True):
+            self.today, self.now, self.mono, self.persist = today, now, mono, persist     # no settings: nothing is saved
+            self.poller = Poller(self._fetch, POLL_S, 300)
+            self.idx, self.next_at, self.n = 0, mono() + ROTATE_S, 0
+            self.asked, self.ver = None, -1
+            self.hint_until = mono() + 8
+        def start(self):
+            d = self.today()
+            self.asked = (d.month, d.day)                    # the poller's first fetch is for this date
+            self.poller.start()
+        def stop(self): pass
+        def _fetch(self):
+            d = self.today()
+            events = pick(parse(http_json(URL % (d.month, d.day), limit=4_000_000)))
+            if not events:
+                raise ValueError("no events")
+            return dict(md=(d.month, d.day), events=events)
+        def on_key(self, key):
+            m, n = self.mono(), self.n or 1
+            if key == "F9":
+                self.idx = (self.idx + 1) % n
+            elif key == "F10":
+                self.idx = (self.idx - 1) % n
+            self.next_at = m + ROTATE_S                      # the event just chosen stays for a full turn
+            self.hint_until = m + 5
+        def due(self):
+            """True once for each new date: the day has changed, so the events must be fetched again."""
+            d = self.today()
+            md = (d.month, d.day)
+            if self.asked is None or md == self.asked:
+                return False
+            self.asked = md
+            return True
+        def view(self, data, at, err, ver=0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            m, d = self.mono(), self.today()
+            hint = m < self.hint_until
+            if not data or not data.get("events"):
+                return dict(wait=True, err=err, hint=hint, date="%02d %s" % (d.day, MONTHS[d.month - 1]))
+            events = data["events"]
+            n = self.n = len(events)
+            if ver != self.ver:                              # another day's list starts at its first event
+                self.ver, self.idx, self.next_at = ver, 0, m + ROTATE_S
+            if m >= self.next_at:
+                steps = int((m - self.next_at) // ROTATE_S) + 1
+                self.idx += steps; self.next_at += steps * ROTATE_S
+            self.idx %= n
+            year, text = events[self.idx]
+            mo, day = data["md"]
+            return dict(wait=False, err=bool(err), hint=hint, year=year_text(year), ago=ago_text(d.year - year), text=text,
+                        i=self.idx + 1, n=n, date="%02d %s" % (day, MONTHS[mo - 1]), old=(mo, day) != (d.month, d.day))
+        def snapshot(self):
+            if self.due():
+                self.poller.poke()
+            data, at, err, ver = self.poller.get()
+            return self.view(data, at, err, ver)
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "ON THIS DAY", 10, 12, ACCENT, 0.17)
+            csmooth(cv, s["date"], 32, 12, LABEL)
+            note = clip("NO DATA: " + s["err"].upper(), R - L, 7) if s["err"] else "LOADING"
+            csmooth(cv, note, 52, 7, SYS_ORANGE if s["err"] else LABEL2)
+            footer(cv, "EN.WIKIPEDIA.ORG", GRAY2)
+            return cv
+        # top line: the year large on the left; the page's name and the date, small, on the right
+        side = smooth_width("ON THIS DAY", 7, 0.15)
+        ysize = fit_size(s["year"], R - L - side - 5, (15, 13, 11, 9), 0.17)
+        draw_smooth(cv, s["year"], L, 2 + (15 - ysize) // 2, ysize, ACCENT, 0.17)
+        rsmooth(cv, "ON THIS DAY", R, 2, 7, LABEL2, 0.15)
+        warn = s["old"] or s["err"]
+        rsmooth(cv, "%s  %d/%d" % (s["date"], s["i"], s["n"]), R, 11, 7, SYS_ORANGE if warn else GRAY1, 0.15)
+        size, lines, _ = fit_block(s["text"], BOX_W, BOX_H, TYPE)
+        pitch = pitch_of(size)
+        y = BOX_TOP + min(4, (BOX_H - (len(lines) * pitch - (pitch - size))) // 2)
+        for ln in lines:
+            draw_smooth(cv, ln, L, y, size, LABEL, 0.15)
+            y += pitch
+        footer(cv, "F9 NEXT  F10 BACK" if s["hint"] else s["ago"], GRAY1)
+        return cv
+
+    # part of a real answer for 2 December (each event trimmed to the fields that are read), plus entries that test the parser
+    SAMPLE = {"events": [
+        {"text": "Cannabis is removed from the list of most dangerous drugs of the international drug control treaty by "
+                 "the UN Commission on Narcotic Drugs.", "year": 2020, "pages": []},
+        {"text": "Enron files for Chapter 11 bankruptcy.", "year": 2001},
+        {"text": "Colombian drug lord Pablo Escobar is shot and killed by police in Medellín.", "year": 1993},
+        {"text": "Space Shuttle Columbia is launched on STS-35, carrying the ASTRO-1 spacelab observatory.", "year": 1990},
+        {"text": "Fidel Castro becomes President of Cuba, replacing Osvaldo Dorticós Torrado.", "year": 1976},
+        {"text": "Abu Dhabi, Ajman, Fujairah, Sharjah, Dubai, and Umm al-Quwain form the United Arab Emirates.", "year": 1971},
+        {"text": "The United States Environmental Protection Agency begins operations.", "year": 1970},
+        {"text": "In a nationally broadcast speech, Cuban leader Fidel Castro declares that he is a Marxist–Leninist "
+                 "and that Cuba will adopt Communism.", "year": 1961},
+        {"text": "New York City's LaGuardia Airport opens.", "year": 1939},
+        {"text": "Puyi becomes Emperor of China at the age of two.", "year": 1908},
+        {"text": "Louis-Napoléon Bonaparte becomes Emperor of the French as Napoleon III.", "year": 1852},
+        {"text": "Franz Joseph I becomes Emperor of Austria.", "year": 1848},
+        {"text": "At Notre Dame Cathedral in Paris, Napoleon Bonaparte crowns himself Emperor of the French.", "year": 1804},
+        {"text": "The University of Leipzig opens.", "year": 1409},
+        {"text": "Pope Innocent IV arrives at Lyon for the First Council of Lyon.", "year": 1244},
+        {"text": "Enron files for Chapter 11 bankruptcy.", "year": 2001},
+        {"text": "No year here.", "year": None}, {"text": "A year as text.", "year": "1900"}, {"year": 1950},
+        {"text": "日本", "year": 1700}, "not an event", None]}
+
+    class FakeClock:
+        def __init__(self, day=datetime.date(2026, 12, 2)):
+            self.t, self.day = 1000.0, day
+        def mono(self): return self.t
+        def today(self): return self.day
+
+    def _app():
+        c = FakeClock()
+        a = App(today=c.today, now=c.mono, mono=c.mono, persist=False)
+        a.hint_until = 0
+        return a, c
+
+    def previews():
+        data = dict(md=(12, 2), events=pick(parse(SAMPLE)))
+        a, c = _app()
+        one = a.view(data, 0.0, "", 1)
+        a.idx = max(range(len(data["events"])), key=lambda i: len(data["events"][i][1]))      # the longest of them
+        two = a.view(data, 0.0, "", 1)
+        a.idx = 2
+        a.on_key("F9")
+        three = a.view(data, 0.0, "", 1)
+        return [("1_event.png", one), ("2_long.png", two), ("3_keys.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        ev = parse(SAMPLE)
+        check("usable events: no repeats, no bad years, no empty text", (len(ev), ev[1], ev[2]),
+              (15, (2001, "ENRON FILES FOR CHAPTER 11 BANKRUPTCY."),
+               (1993, "COLOMBIAN DRUG LORD PABLO ESCOBAR IS SHOT AND KILLED BY POLICE IN MEDELLIN.")))
+        check("odd answers give no events", [parse(x) for x in ({}, [], None, {"events": None}, {"events": "x"}, {"events": [1]})],
+              [[]] * 6)
+        chosen = pick(ev)
+        check("a handful, oldest first, from both ends of history", (len(chosen), chosen[0][0], chosen[-1][0],
+                                                                   chosen == sorted(chosen)), (KEEP, 1244, 2001, True))
+        check("all of them can be shown whole", all(fits(t) for _, t in chosen), True)
+        long1, long2 = (1500, "LONG " * 40 + "END"), (1600, "LONG " * 30 + "END")
+        few = pick([ev[1], long1, long2, ev[9]], 3)
+        check("too few short ones: the shortest long one fills up", few, [long2, ev[9], ev[1]])
+        check("fewer events than wanted", (pick(ev[1:3]), pick([]), pick(ev, 1)),
+              (sorted(ev[1:3]), [], [min(e for e in ev if fits(e[1]))]))
+        check("clean()", clean("Marxist–Leninist “x”  café;"), "MARXIST-LENINIST 'X' CAFE,")
+        check("years", [year_text(y) for y in (1961, 800, -44)], ["1961", "800", "44 BC"])
+        check("ago", [ago_text(y) for y in (65, 1, 0, -2, 2070)],
+              ["65 YEARS AGO", "1 YEAR AGO", "THIS YEAR", "THIS YEAR", "2070 YEARS AGO"])
+        for text in [t for _, t in ev] + [long1[1], "A" * 90, "X"]:
+            size, lines, whole = fit_block(text, BOX_W, BOX_H, TYPE)
+            check("block fits the box: " + text[:16],
+                  (all(smooth_width(ln, size) <= BOX_W for ln in lines),
+                   len(lines) * pitch_of(size) - (pitch_of(size) - size) <= BOX_H, bool(lines)), (True, True, True))
+        check("a long one is cut with dots", fit_block(long1[1], BOX_W, BOX_H, TYPE)[1][-1][-3:], "...")
+        a, c = _app()
+        v = a.view(None, 0.0, "URLError")
+        check("nothing yet", (v["wait"], v["err"], v["date"]), (True, "URLError", "02 DEC"))
+        data = dict(md=(12, 2), events=chosen)
+        v = a.view(data, 0.0, "", 1)
+        check("first event", (v["year"], v["ago"], v["i"], v["n"], v["date"], v["old"]),
+              ("1244", "782 YEARS AGO", 1, KEEP, "02 DEC", False))
+        c.t += ROTATE_S - 1
+        check("stays for its turn", a.view(data, 0.0, "", 1)["i"], 1)
+        c.t += 1
+        check("then the next", a.view(data, 0.0, "", 1)["i"], 2)
+        c.t += ROTATE_S * (KEEP + 1)
+        check("round the end after a long gap", a.view(data, 0.0, "", 1)["i"], 3)
+        a.on_key("F10"); a.on_key("F10"); a.on_key("F10")
+        check("F10 goes back round the start", a.view(data, 0.0, "", 1)["i"], KEEP)
+        a.on_key("F9"); c.t += ROTATE_S - 1
+        v = a.view(data, 0.0, "", 1)
+        check("F9 goes on; the chosen one gets a full turn; the hint has ended", (v["i"], v["hint"]), (1, False))
+        a.on_key("F11")
+        check("F11 is not this page's key", (a.view(data, 0.0, "", 1)["i"], 0x7A in KEYS), (1, False))
+        # the date changes
+        a.asked = (12, 2)
+        check("same day: nothing to fetch", a.due(), False)
+        c.day = datetime.date(2026, 12, 3)
+        check("a new day asks once", (a.due(), a.due()), (True, False))
+        v = a.view(data, 0.0, "", 1)
+        check("yesterday's list is marked until the new one arrives", (v["old"], v["date"]), (True, "02 DEC"))
+        a.on_key("F9")
+        v = a.view(dict(md=(12, 3), events=chosen[:3]), 0.0, "", 2)
+        check("the new list starts at its first event", (v["old"], v["date"], v["i"], v["n"]), (False, "03 DEC", 1, 3))
+        b, c = _app()
+        check("before start nothing is asked", b.due(), False)
+        b.on_key("F9"); b.on_key("F10")
+        check("keys before any data do no harm", (b.idx, b.view({}, 0.0, "")["wait"]), (0, True))
+        for _, sn in previews() + [("", v), ("", a.view(None, 0.0, "")), ("", a.view(None, 0.0, "HTTPError")),
+                                   ("", dict(v, old=True, year="1200 BC", text="A" * 300, hint=True))]:
+            render(sn)
+        print("onthisday sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_holidays():
+    APP = "holidays"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = (0x78, 0x79)
+    URL = "https://date.nager.at/api/v3/NextPublicHolidays/%s"
+    POLL_S = 12 * 3600
+    ACCENT = SYS_PINK
+    COUNTRIES = (("US", "UNITED STATES"), ("GB", "UNITED KINGDOM"), ("CA", "CANADA"), ("AU", "AUSTRALIA"),
+                 ("NZ", "NEW ZEALAND"), ("IE", "IRELAND"), ("DE", "GERMANY"), ("FR", "FRANCE"), ("ES", "SPAIN"),
+                 ("IT", "ITALY"), ("NL", "NETHERLANDS"), ("SE", "SWEDEN"), ("PL", "POLAND"), ("JP", "JAPAN"),
+                 ("KR", "SOUTH KOREA"), ("CN", "CHINA"), ("HK", "HONG KONG"), ("SG", "SINGAPORE"), ("BR", "BRAZIL"),
+                 ("MX", "MEXICO"), ("ZA", "SOUTH AFRICA"))
+    CODES = [c for c, _ in COUNTRIES]
+    WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+    MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+    TYPE = (14, 12, 11, 10, 9, 8, 7)                         # sizes to try for the holiday's name, largest first
+    BOX_W, BOX_TOP, BOX_H = R - L + 1, 13, 30                # where the name goes
+
+    # characters the typeface lacks, turned into ones it has (everything else unknown is dropped)
+    SWAP = {chr(0x2013): "-", chr(0x2014): "-", chr(0x2018): "'", chr(0x2019): "'", chr(0x201C): "'", chr(0x201D): "'",
+            '"': "'", chr(0xA0): " ", chr(0x2026): "...", ";": ",", "[": "(", "]": ")", chr(0xA3): "GBP ",
+            chr(0x20AC): "EUR ", "\n": " ", "\t": " ", "|": "/"}
+    DRAWABLE = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :-+./%,'!?$=<>()#&_")
+
+    def clean(s):
+        """Any text -> upper case in the characters this screen can draw: accents folded away, the rest dropped."""
+        if not isinstance(s, str):
+            return ""
+        s = unicodedata.normalize("NFKD", "".join(SWAP.get(ch, ch) for ch in s)).upper()
+        return " ".join("".join(ch for ch in s if ch in DRAWABLE).split())
+
+    def wrap_px(text, width, size, weight=0.15, cut=False):
+        """Words wrapped into lines of at most `width` pixels. A word wider than a line: None, or cut in pieces if `cut`."""
+        lines, cur = [], ""
+        for word in text.split():
+            while smooth_width(word, size, weight) > width:
+                if not cut:
+                    return None
+                n = len(word) - 1
+                while n > 1 and smooth_width(word[:n], size, weight) > width:
+                    n -= 1
+                if cur:
+                    lines.append(cur); cur = ""
+                lines.append(word[:n]); word = word[n:]
+            if cur and smooth_width(cur + " " + word, size, weight) > width:
+                lines.append(cur); cur = word
+            else:
+                cur = cur + " " + word if cur else word
+        return lines + [cur] if cur else lines
+
+    def pitch_of(size):
+        return size + max(2, int(size * 0.3 + 0.5))
+
+    def fit_block(text, width, height, sizes, weight=0.15):
+        """(size, lines, whole): the largest size at which the wrapped text fits the box. If none does, the smallest size
+    with the text cut off and '...' at the end (whole is then False)."""
+        for size in sizes:
+            lines = wrap_px(text, width, size, weight)
+            if lines is not None and len(lines) * pitch_of(size) - (pitch_of(size) - size) <= height:
+                return size, lines, True
+        size = sizes[-1]
+        lines = wrap_px(text, width, size, weight, cut=True)
+        rows = max(1, (height + pitch_of(size) - size) // pitch_of(size))
+        if len(lines) <= rows:
+            return size, lines, True
+        lines = lines[:rows]
+        last = lines[-1]
+        while last and smooth_width(last + "...", size, weight) > width:
+            last = last[:-1]
+        lines[-1] = last.rstrip(" ,.:-") + "..."
+        return size, lines, False
+
+    def clip(s, width, size, weight=0.15):
+        """The text shortened until it is at most `width` pixels wide."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+    def valid_code(cc):
+        """A saved country code as it is sent: two letters A-Z in upper case, or US for anything else."""
+        cc = cc.strip().upper() if isinstance(cc, str) else ""
+        return cc if len(cc) == 2 and cc.isascii() and cc.isalpha() else "US"
+
+    def fetch(cc):
+        """The answer for a country as parsed JSON; [] for a country the service does not know (it answers 204, empty)."""
+        req = urllib.request.Request(URL % cc, headers={"User-Agent": "Mozilla/5.0 (azoth-%s)" % APP,
+                                                        "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = r.read(1_000_001)
+        if len(data) > 1_000_000:
+            raise ValueError("response too large")
+        return json.loads(data.decode("utf-8")) if data.strip() else []
+
+    def parse(j):
+        """Nager.Date's list -> [(date as YYYY-MM-DD, name, True if only some regions keep it)], by date, no repeats."""
+        out = set()
+        for h in j if isinstance(j, list) else ():
+            if not isinstance(h, dict):
+                continue
+            name = clean(h.get("name")) or clean(h.get("localName"))
+            try:
+                day = datetime.date.fromisoformat(h.get("date")).isoformat()
+            except (TypeError, ValueError):
+                continue
+            if name:
+                out.add((day, name, h.get("global") is False))
+        return sorted(out)
+
+    def left_text(days):
+        return "TODAY" if days <= 0 else "TOMORROW" if days == 1 else "IN %d DAYS" % days
+
+    class App:
+        def __init__(self, today=datetime.date.today, now=time.time, mono=time.monotonic, persist=True):
+            self.today, self.now, self.mono, self.persist = today, now, mono, persist
+            d = {"country": "US"}
+            self.s = load_settings(d) if persist else d
+            self.s["country"] = valid_code(self.s["country"])
+            self.poller = Poller(self._fetch, POLL_S, 300)
+            self.idx, self.n = 0, 0
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _fetch(self):
+            cc = self.s["country"]
+            return dict(cc=cc, days=parse(fetch(cc)))
+        def on_key(self, key):
+            n = self.n or 1
+            if key == "F9":
+                self.idx = (self.idx + 1) % n
+            elif key == "F10":
+                self.idx = (self.idx - 1) % n
+            elif key == "F11":                               # a code set by hand in the save file is left at the first key
+                cc = self.s["country"]
+                self.s["country"] = CODES[(CODES.index(cc) + 1) % len(CODES)] if cc in CODES else CODES[0]
+                self.idx = 0
+                if self.persist:
+                    save_settings(self.s)
+                self.poller.poke()
+            self.hint_until = self.mono() + 5
+        def view(self, data, at, err):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            cc, day = self.s["country"], self.today()
+            base = dict(cc=cc, land=dict(COUNTRIES).get(cc, ""), hint=self.mono() < self.hint_until)
+            if not data or data.get("cc") != cc:             # nothing yet for the chosen country
+                self.n = 0
+                return dict(base, wait=True, err=err)
+            ahead = [h for h in data["days"] if h[0] >= day.isoformat()]      # what has passed since the fetch drops out
+            n = self.n = len(ahead)
+            base.update(wait=False, err=bool(err), old=self.now() - at > 3 * POLL_S, n=n)
+            if not n:
+                return dict(base, i=0)
+            self.idx %= n
+            iso, name, part = ahead[self.idx]
+            d = datetime.date.fromisoformat(iso)
+            return dict(base, i=self.idx + 1, name=name, part=part, left=(d - day).days,
+                        date="%s %d %s %d" % (WDAYS[d.weekday()], d.day, MONTHS[d.month - 1], d.year))
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err)
+
+    HINT = "F9> F10< F11 COUNTRY"
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "HOLIDAYS", 10, 12, ACCENT, 0.17)
+            land = s["land"] or s["cc"]
+            csmooth(cv, land, 32, fit_size(land, R - L, (12, 10, 8)), LABEL)
+            note = clip("NO DATA: " + s["err"].upper(), R - L, 7) if s["err"] else "LOADING"
+            csmooth(cv, note, 52, 7, SYS_ORANGE if s["err"] else LABEL2)
+            footer(cv, HINT if s["hint"] else "DATE.NAGER.AT", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        warn = s["old"] or s["err"]
+        right = "OLD" if s["old"] else "%s %d/%d" % (s["cc"], s["i"], s["n"]) if s["n"] else s["cc"]
+        header(cv, "HOLIDAYS", ACCENT, right, SYS_ORANGE if warn else LABEL2)
+        if not s["n"]:                                       # a country the service has nothing for
+            csmooth(cv, "NO HOLIDAYS", 26, 11, LABEL)
+            csmooth(cv, "LISTED FOR " + s["cc"], 44, 8, LABEL2)
+            footer(cv, HINT if s["hint"] else "F11 NEXT COUNTRY")
+            return cv
+        size, lines, _ = fit_block(s["name"], BOX_W, BOX_H, TYPE, 0.16)
+        pitch = pitch_of(size)
+        y = BOX_TOP + (BOX_H - (len(lines) * pitch - (pitch - size))) // 2
+        for ln in lines:
+            csmooth(cv, ln, y, size, LABEL, 0.16)
+            y += pitch
+        csmooth(cv, s["date"], 47, 8, LABEL2, 0.15)
+        left = left_text(s["left"])
+        if s["left"] <= 0:                                   # the day itself: a pill in the accent
+            w = smooth_width(left, 11, 0.17) + 16
+            cv.rrect(CX - w // 2, 58, w, 17, 8.5, ACCENT)
+            csmooth(cv, left, 61, 11, BLACK, 0.17)
+        else:
+            csmooth(cv, left, 60, 11, ACCENT, 0.17)
+        if s["hint"]:
+            footer(cv, HINT)
+        elif s["left"] > 0 or s["part"]:
+            footer(cv, "IN PARTS OF " + s["cc"] if s["part"] else s["land"], GRAY1 if s["part"] else GRAY2)
+        return cv
+
+    # a real answer for US (trimmed to the fields that are read, the long lists of states shortened)
+    SAMPLE = [
+        {"date": "2026-12-25", "localName": "Christmas Day", "name": "Christmas Day", "countryCode": "US", "global": True,
+         "counties": None, "types": ["Public", "Bank"]},
+        {"date": "2027-01-01", "localName": "New Year's Day", "name": "New Year's Day", "countryCode": "US", "global": True},
+        {"date": "2027-01-18", "localName": "Martin Luther King, Jr. Day", "name": "Martin Luther King, Jr. Day", "global": True},
+        {"date": "2027-02-15", "localName": "Presidents Day", "name": "Presidents Day", "global": True, "counties": None},
+        {"date": "2027-03-26", "localName": "Good Friday", "name": "Good Friday", "global": False, "counties": ["US-CT", "US-DE"]},
+        {"date": "2027-05-31", "localName": "Memorial Day", "name": "Memorial Day", "global": True},
+        {"date": "2027-06-18", "localName": "Juneteenth National Independence Day", "name": "Juneteenth National Independence Day",
+         "global": True},
+        {"date": "2027-07-05", "localName": "Independence Day", "name": "Independence Day", "global": True},
+        {"date": "2027-09-06", "localName": "Labour Day", "name": "Labour Day", "global": True},
+        {"date": "2027-10-11", "localName": "Columbus Day", "name": "Columbus Day", "global": False, "counties": ["US-AL"]},
+        {"date": "2027-10-11", "localName": "Indigenous Peoples' Day", "name": "Indigenous Peoples' Day", "global": False},
+        {"date": "2027-11-11", "localName": "Veterans Day", "name": "Veterans Day", "global": True},
+        {"date": "2027-11-25", "localName": "Thanksgiving Day", "name": "Thanksgiving Day", "global": True}]
+
+    class FakeClock:
+        def __init__(self, day=datetime.date(2026, 12, 2)):
+            self.t, self.day = 1000.0, day
+        def mono(self): return self.t
+        def today(self): return self.day
+
+    def _app(cc="US"):
+        c = FakeClock()
+        a = App(today=c.today, now=c.mono, mono=c.mono, persist=False)
+        a.s["country"] = cc
+        a.hint_until = 0
+        return a, c
+
+    def previews():
+        data = dict(cc="US", days=parse(SAMPLE))
+        a, c = _app()
+        one = a.view(data, 1000.0, "")
+        a.idx = 6
+        two = a.view(data, 1000.0, "")
+        b, c = _app("JP")
+        c.day = datetime.date(2027, 1, 1)
+        jp = [{"date": "2027-01-01", "localName": "元日", "name": "New Year's Day", "global": True},
+              {"date": "2027-01-11", "localName": "成人の日", "name": "Coming of Age Day", "global": True}]
+        three = b.view(dict(cc="JP", days=parse(jp)), 1000.0, "")
+        return [("1_next.png", one), ("2_browse.png", two), ("3_today.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        days = parse(SAMPLE)
+        check("all thirteen, by date", (len(days), days[0], days[2]),
+              (13, ("2026-12-25", "CHRISTMAS DAY", False), ("2027-01-18", "MARTIN LUTHER KING, JR. DAY", False)))
+        check("regional ones are marked; two on one day both stay", [h for h in days if h[2]],
+              [("2027-03-26", "GOOD FRIDAY", True), ("2027-10-11", "COLUMBUS DAY", True),
+               ("2027-10-11", "INDIGENOUS PEOPLES' DAY", True)])
+        odd = [{"date": "2027-02-30", "name": "No such day"}, {"date": None, "name": "No date"}, {"name": "Nothing"},
+               {"date": "2027-05-01", "name": "", "localName": "Fête du Travail"}, {"date": "2027-05-01", "name": None},
+               {"date": "2027-01-01", "name": "New Year"}, {"date": "2027-01-01", "name": "New Year"}, "x", None, 7,
+               {"date": "2027-08-15", "name": "光復節", "localName": "光復節"}]
+        check("odd entries: skipped, repeats merged, the local name as a fallback", parse(odd),
+              [("2027-01-01", "NEW YEAR", False), ("2027-05-01", "FETE DU TRAVAIL", False)])
+        check("odd answers", [parse(x) for x in (None, {}, "", [], {"status": 404})], [[]] * 5)
+        check("country codes", [valid_code(x) for x in ("de", " gb ", "USA", "", "1x", None, "日本", "TW")],
+              ["DE", "GB", "US", "US", "US", "US", "US", "TW"])
+        check("every built-in country is a valid code with a drawable name",
+              all(valid_code(c) == c and clean(n) == n for c, n in COUNTRIES) and len(set(CODES)) == len(CODES), True)
+        check("left_text", [left_text(n) for n in (-1, 0, 1, 2, 23, 365)],
+              ["TODAY", "TODAY", "TOMORROW", "IN 2 DAYS", "IN 23 DAYS", "IN 365 DAYS"])
+        check("the hint fits the line", smooth_width(HINT, 7) <= R - L + 1, True)
+        a, c = _app()
+        v = a.view(None, 0.0, "URLError")
+        check("nothing yet", (v["wait"], v["err"], v["cc"], v["land"]), (True, "URLError", "US", "UNITED STATES"))
+        data = dict(cc="US", days=days)
+        v = a.view(data, 1000.0, "")
+        check("the next holiday", (v["i"], v["n"], v["name"], v["date"], v["left"], v["part"], v["old"]),
+              (1, 13, "CHRISTMAS DAY", "FRI 25 DEC 2026", 23, False, False))
+        a.on_key("F10")
+        v = a.view(data, 1000.0, "")
+        check("F10 goes back round the start", (v["i"], v["name"], v["left"]), (13, "THANKSGIVING DAY", 358))
+        a.on_key("F9"); a.on_key("F9")
+        v = a.view(data, 1000.0, "")
+        check("F9 goes on", (v["i"], v["date"], v["left"], v["hint"]), (2, "FRI 1 JAN 2027", 30, True))
+        c.day = datetime.date(2027, 1, 1); a.idx = 0
+        v = a.view(data, 1000.0, "")
+        check("days that have passed drop out without a new fetch", (v["n"], v["name"], v["left"]), (12, "NEW YEAR'S DAY", 0))
+        c.day = datetime.date(2027, 11, 25); a.idx = 5
+        v = a.view(data, 1000.0, "")
+        check("the cursor stays inside a list that got shorter", (v["i"], v["n"], v["name"]), (1, 1, "THANKSGIVING DAY"))
+        c.day = datetime.date(2027, 11, 26)
+        v = a.view(data, 1000.0, "")
+        check("all passed: nothing listed", (v["n"], v["i"], v["wait"]), (0, 0, False))
+        a.on_key("F9"); a.on_key("F10")
+        check("keys on an empty list do no harm", a.idx, 0)
+        c.day = datetime.date(2026, 12, 2)
+        c.t += 3 * POLL_S + 1
+        v = a.view(data, 1000.0, "URLError")
+        check("old data is flagged", (v["old"], v["err"], v["name"]), (True, True, "CHRISTMAS DAY"))
+        a.idx = 3; a.on_key("F11")
+        v = a.view(data, 1000.0, "")
+        check("F11: next country, which waits for its own data", (a.s["country"], a.idx, v["wait"], v["land"]),
+              ("GB", 0, True, "UNITED KINGDOM"))
+        v = a.view(dict(cc="GB", days=[]), c.t, "")
+        check("a country with nothing listed", (v["wait"], v["n"]), (False, 0))
+        for _ in range(len(CODES) - 1):
+            a.on_key("F11")
+        check("the countries go round", a.s["country"], "US")
+        b, c = _app("TW")
+        check("a code from the save file is kept", b.view(None, 0.0, "")["cc"], "TW")
+        b.on_key("F11")
+        check("and F11 leaves it for the list", b.s["country"], "US")
+        for name in [h[1] for h in days] + ["A" * 60, "DAY OF THE " + "VERY " * 30 + "LONG NAME"]:
+            size, lines, whole = fit_block(name, BOX_W, BOX_H, TYPE, 0.16)
+            check("name fits its box: " + name[:16],
+                  (all(smooth_width(ln, size, 0.16) <= BOX_W for ln in lines),
+                   len(lines) * pitch_of(size) - (pitch_of(size) - size) <= BOX_H, bool(lines)), (True, True, True))
+        shots = [x[1] for x in previews()] + [v, a.view(None, 0.0, ""), a.view(None, 0.0, "HTTPError"), b.view(None, 0.0, "")]
+        one = previews()[0][1]
+        shots += [dict(one, hint=True), dict(one, part=True), dict(one, left=1), dict(one, name="A" * 200, old=True),
+                  dict(v, hint=True)]
+        for sn in shots:
+            render(sn)
+        print("holidays sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_iss():
+    APP = "iss"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9"}
+    REPEAT = ()
+    URL = "https://api.wheretheiss.at/v1/satellites/25544"
+    POLL_S, STALE_S = 20, 120
+    INCLINATION, PERIOD, SIDEREAL = math.radians(51.64), 5570.0, 86164.1      # the orbit; seconds per round; per Earth turn
+    TRAIL_MIN, PATH_MIN, STEP_MIN = 10, 46, 2      # minutes of path behind and ahead, and between its points
+    MILE = 1.609344
+    # land mask, equirectangular: MAP_W x MAP_H pixels, longitude -180..180, latitude MAP_N..MAP_S, one bit per pixel,
+    # rows from the north, packed, zlib, base64 (from Natural Earth 1:110m land)
+    MAP_W, MAP_H, MAP_N, MAP_S = 115, 42, 78.0, -60.0
+    MAP = ("eNp1kT1KxFAUhU8SmBdEyFjZBF/AwnZKi4FxKQNuYHaQiNazCTfgBsSghY2gK9A3tYIZLRKYmOt5942ghY+Q5Lvn/pybAHlmxcVIkz4BYF6f"
+           "bA+M9qRbwL4PL3cDjNsXkU3LW17mkehpSpFLE6FVGjKRlSswVXpGUYoFTm88jdhV2g4Hoa4CSvkCQp0fKTJHpkiN8RqmXZLeSPSGaFU+iqxJiXQM"
+           "nVP7mBNnwlDH0mGiYr3t6uDF1Cdciy8Be4AzNmudCOQX4B6DnSlFzqe2Z/e3ikY91ZPpieJhTcN9HKVK6L2IoqqUrCM6HAcy7F52SBYhlaN95GgZ"
+           "UrkerxhqL5EGtgHGOyrOehricxdBrFA+sN9VEBtkn7QZvBv+n4HrhzXBoOV0G0RbI2p8AxUNX6dQT8F6OFlI3RLqwo+stpTqnu5HjPVz4feJ/hDG"
+           "+Od8Aw72wHM=")
+    _cache = {}
+
+    def land_bits():
+        """The mask as bytes, unpacked once."""
+        if "bits" not in _cache:
+            try:
+                _cache["bits"] = zlib.decompress(base64.b64decode(MAP))
+            except Exception:
+                _cache["bits"] = b""
+        return _cache["bits"]
+
+    def is_land(x, y):
+        i, bits = y * MAP_W + x, land_bits()
+        return 0 <= x < MAP_W and 0 <= y < MAP_H and (i >> 3) < len(bits) and bool(bits[i >> 3] & (0x80 >> (i & 7)))
+
+    def to_xy(lat, lon):
+        """Map pixel of a place (clamped to the map: the station never leaves latitudes 52 N..52 S anyway)."""
+        x = int((lon + 180.0) % 360.0 * MAP_W / 360.0)
+        y = int((MAP_N - lat) * MAP_H / (MAP_N - MAP_S))
+        return max(0, min(MAP_W - 1, x)), max(0, min(MAP_H - 1, y))
+
+    def _real(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+    def parse(j):
+        """wheretheiss.at JSON -> dict(lat, lon, alt km, vel km/h, vis, ts); alt, vel and ts may be None, vis empty."""
+        lat, lon = j.get("latitude"), j.get("longitude")
+        if not (_real(lat) and _real(lon) and -90 <= lat <= 90 and -360 <= lon <= 360):
+            raise ValueError("no position in the answer")
+        vis = unicodedata.normalize("NFKD", j.get("visibility") if isinstance(j.get("visibility"), str) else "")
+        vis = "".join(ch for ch in vis if ch.isascii() and (ch.isalpha() or ch == " ")).strip().lower()
+        alt, vel = j.get("altitude"), j.get("velocity")
+        if j.get("units") == "miles":                          # we never ask for miles, but an answer may say so
+            alt, vel = (alt * MILE if _real(alt) else alt), (vel * MILE if _real(vel) else vel)
+        ts = j.get("timestamp")
+        return dict(lat=float(lat), lon=(float(lon) + 180.0) % 360.0 - 180.0, alt=float(alt) if _real(alt) else None,
+                    vel=float(vel) if _real(vel) else None, vis=vis, ts=float(ts) if _real(ts) else None)
+
+    def heading(prev, cur):
+        """Is the station flying north (True) or south (False)? Told from two fixes; None when there is only one."""
+        if not prev:
+            return None
+        dt = (cur.get("ts") or 0) - (prev.get("ts") or 0)
+        if 0 < dt < 900 and abs(cur["lat"] - prev["lat"]) > 0.005:
+            return cur["lat"] > prev["lat"]
+        return prev.get("asc")                                 # at the turning point, or odd clocks: keep what was known
+
+    def along(lat, lon, north, secs):
+        """(lat, lon) `secs` seconds later (or earlier, if negative) on a circular orbit over the turning Earth."""
+        s = max(-1.0, min(1.0, math.sin(math.radians(lat)) / math.sin(INCLINATION)))
+        u = math.asin(s) if north else math.pi - math.asin(s)      # angle flown since crossing the equator northwards
+        u2 = u + 2.0 * math.pi * secs / PERIOD
+        def east(a):                                               # longitude on the orbit, from that crossing
+            return math.atan2(math.cos(INCLINATION) * math.sin(a), math.cos(a))
+        lon2 = lon + math.degrees(east(u2) - east(u)) - 360.0 * secs / SIDEREAL
+        return math.degrees(math.asin(math.sin(INCLINATION) * math.sin(u2))), (lon2 + 180.0) % 360.0 - 180.0
+
+    def track(lat, lon, north, minutes_from, minutes_to):
+        """Map pixels along the orbit between two offsets in minutes, without repeats and without the fix itself."""
+        here, out = to_xy(lat, lon), []
+        for m in range(minutes_from, minutes_to + 1, STEP_MIN):
+            p = to_xy(*along(lat, lon, north, m * 60.0))
+            if m and p != here and p not in out:
+                out.append(p)
+        return out
+
+    def coord(v, pos, neg):
+        return "%.1f\u00b0%s" % (abs(v), pos if v >= 0 else neg)
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"unit": "KM"}
+            self.s = load_settings(d) if persist else d
+            if self.s["unit"] not in ("KM", "MI"): self.s["unit"] = "KM"
+            self.last = None
+            self.poller = Poller(self._fetch, POLL_S)
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _fetch(self):
+            d = parse(http_json(URL))
+            if d["ts"] is None:
+                d["ts"] = time.time()
+            d["asc"] = heading(self.last, d)
+            self.last = d
+            return d
+        def on_key(self, key):
+            if key == "F9":
+                self.s["unit"] = "MI" if self.s["unit"] == "KM" else "KM"
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = self.mono() + 5
+        def view(self, d, at, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            u = self.s["unit"]
+            base = dict(unit=u, hint=mono < self.hint_until)
+            if not d:
+                return dict(base, wait=True, err=err)
+            k = MILE if u == "MI" else 1.0
+            x, y = to_xy(d["lat"], d["lon"])
+            known = d.get("asc") is not None
+            return dict(base, wait=False, err=err, lat=coord(d["lat"], "N", "S"), lon=coord(d["lon"], "E", "W"), x=x, y=y,
+                        alt=None if d["alt"] is None else int(round(d["alt"] / k)),
+                        vel=None if d["vel"] is None else int(round(d["vel"] / k / 10.0)) * 10, vis=d["vis"],
+                        over="LAND" if is_land(x, y) else "OCEAN",
+                        trail=track(d["lat"], d["lon"], d["asc"], -TRAIL_MIN, 0) if known else [],
+                        path=track(d["lat"], d["lon"], d["asc"], 0, PATH_MIN) if known else [],
+                        old=max(1, int((now - at) // 60)) if now - at > STALE_S else 0)
+        def snapshot(self):
+            d, at, err, _ = self.poller.get()
+            return self.view(d, at, err, self.now(), self.mono())
+
+    ACCENT, LAND = SYS_MINT, (46, 54, 60)
+    MAP_X, MAP_Y = L, 12                           # the map's top left corner on the screen
+    SKY = {"daylight": ("IN SUNLIGHT", SYS_YELLOW), "eclipsed": ("IN SHADOW", LABEL2), "visible": ("VISIBLE", SYS_YELLOW)}
+
+    def age_text(minutes):
+        if minutes < 60: return "UPDATED %dM AGO" % minutes
+        if minutes < 2880: return "UPDATED %dH AGO" % (minutes // 60)
+        return "UPDATED %dD AGO" % (minutes // 1440)
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "ISS", 10, 14, ACCENT, 0.17)
+            csmooth(cv, "SPACE STATION", 32, 8, LABEL, 0.15)
+            if s["err"]:
+                csmooth(cv, "OFFLINE", 48, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, s["err"].upper()[:20], 60, 7, GRAY1)
+            else:
+                csmooth(cv, "LOADING", 50, 8, LABEL2)
+            footer(cv, "WHERETHEISS.AT", GRAY2)
+            return cv
+        sky, colour = SKY.get(s["vis"], (s["vis"].upper()[:12], LABEL2))
+        header(cv, "ISS", ACCENT, sky, colour)
+        for y in range(MAP_H):
+            for x in range(MAP_W):
+                if is_land(x, y):
+                    cv.pset(MAP_X + x, MAP_Y + y, LAND)
+        for x, y in s["trail"]:
+            cv.blend(MAP_X + x, MAP_Y + y, GRAY1, 0.8)
+        for x, y in s["path"]:
+            cv.blend(MAP_X + x, MAP_Y + y, ACCENT, 0.85)
+        dot = GRAY1 if s["old"] else ACCENT        # a position minutes old is no longer where the station is
+        cv.dot(MAP_X + s["x"] + 0.5, MAP_Y + s["y"] + 0.5, 3.6, BLACK)
+        cv.dot(MAP_X + s["x"] + 0.5, MAP_Y + s["y"] + 0.5, 2.5, dot)
+        draw_smooth(cv, s["lat"] + " " + s["lon"], L, 57, 7, LABEL, 0.17)
+        rsmooth(cv, s["over"], R, 57, 7, ACCENT if s["over"] == "LAND" else LABEL2, 0.15)
+        unit = "MI" if s["unit"] == "MI" else "KM"
+        draw_smooth(cv, "\u25b2 " + ("--" if s["alt"] is None else str(s["alt"])) + " " + unit, L, 67, 7, LABEL2, 0.15)
+        if s["vel"] is not None:
+            rsmooth(cv, "%d %s" % (s["vel"], "MPH" if unit == "MI" else "KM/H"), R, 67, 7, LABEL2, 0.15)
+        if s["hint"]:
+            footer(cv, "F9 KM / MILES")
+        elif s["old"]:
+            footer(cv, age_text(s["old"]), SYS_ORANGE)
+        return cv
+
+    # one real answer
+    SAMPLE = {"name": "iss", "id": 25544, "latitude": 11.413804206659, "longitude": -166.12673639273,
+              "altitude": 416.58461075743, "velocity": 27590.318059711, "visibility": "eclipsed", "footprint": 4490.0465164422,
+              "timestamp": 1796192202, "daynum": 2461376.7615972, "solar_lat": -21.958044747278,
+              "solar_lon": 83.14846912943, "units": "kilometers"}
+
+    def _app(**kw):
+        a = App(persist=False, now=lambda: 1000.0, mono=lambda: 1000.0)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def _fix(lat, lon, north, vis="daylight", alt=418.2, vel=27571.0):
+        return dict(lat=lat, lon=lon, alt=alt, vel=vel, vis=vis, ts=1000.0, asc=north)
+
+    def previews():
+        one = _app().view(dict(parse(SAMPLE), asc=True), 1000.0, "", 1000.0)
+        two = _app(unit="MI").view(_fix(47.3, 8.5, False), 1000.0, "", 1010.0)
+        three = _app().view(_fix(-33.9, -58.4, True, "eclipsed"), 1000.0, "URLError", 1000.0 + 260)
+        return [("1_pacific.png", one), ("2_europe_miles.png", two), ("3_old.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse(SAMPLE)
+        check("a real answer", (round(d["lat"], 3), round(d["lon"], 3), round(d["alt"]), round(d["vel"]), d["vis"], d["ts"]),
+              (11.414, -166.127, 417, 27590, "eclipsed", 1796192202.0))
+        m = parse({"latitude": 0, "longitude": 190.0, "altitude": 260.0, "velocity": "fast", "units": "miles", "visibility": 5})
+        check("odd fields", (m["lon"], round(m["alt"], 1), m["vel"], m["vis"], m["ts"]), (-170.0, 418.4, None, "", None))
+        for bad in ({}, {"latitude": "x", "longitude": 3}, {"latitude": 95, "longitude": 3}, {"latitude": None}):
+            try:
+                parse(bad); check("no position is an error", "no error", "ValueError")
+            except ValueError:
+                pass
+        # the mask: a few places everybody knows
+        check("mask size", len(land_bits()), (MAP_W * MAP_H + 7) // 8)
+        spots = (("Sahara", 23, 10), ("Amazon", -5, -62), ("Siberia", 60, 100), ("Australia", -25, 134), ("Kansas", 38, -98),
+                 ("mid Pacific", 0, -150), ("mid Atlantic", 30, -40), ("Indian Ocean", -30, 80), ("Southern Ocean", -55, 0))
+        check("land and ocean", [is_land(*to_xy(la, lo)) for _, la, lo in spots], [True] * 5 + [False] * 4)
+        check("map corners", (to_xy(78, -180), to_xy(-60, 179.9), to_xy(90, 180), to_xy(-90, 540), to_xy(0, 0)),
+              ((0, 0), (114, 41), (0, 0), (0, 41), (57, 23)))
+        # the orbit
+        lat, lon = along(0.0, 0.0, True, PERIOD / 4.0)
+        check("a quarter round after the equator: the northern turning point", (round(lat, 2), round(lon, 1)), (51.64, 84.2))
+        lat, lon = along(11.4, -166.1, True, PERIOD)
+        check("one round later: the same latitude, 23 degrees further west", (round(lat, 2), round(lon, 1)), (11.4, 170.6))
+        lat, lon = along(11.4, -166.1, False, 600.0)
+        check("flying south for ten minutes", (lat < -15, -150 < lon < -130), (True, True))
+        back = along(*along(30.0, 20.0, True, 300.0), True, -300.0)
+        check("there and back", (round(back[0], 4), round(back[1], 4)), (30.0, 20.0))
+        check("never beyond the turning latitude",
+              max(abs(along(51.0, 0.0, True, t)[0]) for t in range(0, 6000, 60)) <= 51.65, True)
+        check("heading from two fixes", [heading(p, c) for p, c in (
+            (None, dict(lat=1.0, ts=20.0)), (dict(lat=1.0, ts=0.0), dict(lat=2.0, ts=20.0)),
+            (dict(lat=1.0, ts=0.0), dict(lat=0.2, ts=20.0)), (dict(lat=51.6, ts=0.0, asc=True), dict(lat=51.6, ts=20.0)),
+            (dict(lat=1.0, ts=0.0, asc=False), dict(lat=9.0, ts=5000.0)))], [None, True, False, True, False])
+        tr, pa = track(11.4, -166.1, True, -TRAIL_MIN, 0), track(11.4, -166.1, True, 0, PATH_MIN)
+        here = to_xy(11.4, -166.1)
+        check("the path leads east and north, the trail lies behind",
+              (pa[0][0] > here[0], pa[0][1] <= here[1], tr[-1][0] <= here[0], here in tr + pa, len(pa) > 15, len(tr) >= 3),
+              (True, True, True, False, True, True))
+        check("every point is on the map", all(0 <= x < MAP_W and 0 <= y < MAP_H for x, y in tr + pa), True)
+        check("coordinates", (coord(11.41, "N", "S"), coord(-166.13, "E", "W"), coord(-0.04, "N", "S")),
+              ("11.4\u00b0N", "166.1\u00b0W", "0.0\u00b0S"))
+        a = _app()
+        w = a.view(None, 0.0, "URLError", 1000.0)
+        check("nothing fetched yet", (w["wait"], w["err"]), (True, "URLError"))
+        v = a.view(dict(d, asc=None), 1000.0, "", 1000.0)
+        check("the first fix: a dot, no path yet",
+              (v["lat"], v["lon"], v["alt"], v["vel"], v["over"], v["path"], v["trail"], v["old"]),
+              ("11.4\u00b0N", "166.1\u00b0W", 417, 27590, "OCEAN", [], [], 0))
+        v = a.view(dict(d, asc=True), 1000.0, "", 1000.0 + STALE_S)
+        check("with a heading: the path", (len(v["path"]) > 15, v["old"]), (True, 0))
+        a.on_key("F9")
+        v = a.view(dict(d, asc=True), 1000.0, "", 1000.0)
+        check("F9: miles", (v["unit"], v["alt"], v["vel"]), ("MI", 259, 17140))
+        a.on_key("F10"); a.on_key("F9")
+        check("and back; other keys do nothing", a.s["unit"], "KM")
+        old = a.view(dict(d, asc=True), 1000.0, "TimeoutError", 1000.0 + STALE_S + 1)
+        check("stale after two minutes", (old["old"], age_text(old["old"]), age_text(75)), (2, "UPDATED 2M AGO", "UPDATED 1H AGO"))
+        b = _app()
+        b.last = None
+        got = []
+        for fix in ({"latitude": 10.0, "longitude": 5.0, "timestamp": 100}, {"latitude": 11.0, "longitude": 6.0, "timestamp": 120}):
+            f = parse(fix); f["asc"] = heading(b.last, f); b.last = f; got.append(f["asc"])     # what _fetch does
+        check("the second fix gives the heading", got, [None, True])
+        shots = [x[1] for x in previews()] + [w, v, old, dict(old, hint=True), a.view(None, 0.0, "", 0.0),
+                                               a.view(dict(m, asc=False), 1000.0, "", 1000.0),
+                                               a.view(_fix(51.6, 179.9, True, "a very odd visibility word"), 1000.0, "", 1000.0),
+                                               a.view(_fix(-51.6, -180.0, False, "", None, None), 1000.0, "", 1000.0)]
+        for sn in shots:
+            render(sn)
+        print("iss sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_launches():
+    APP = "launches"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10"}
+    REPEAT = (0x78, 0x79)
+    URL = "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=10&mode=list"
+    POLL_S, ALERT_S, BACK_S = 1800, 60, 120
+    LEAD_S, AFTER_S = 120, 900                               # after lift-off a launch leads, then stays listed, this long
+    ACCENT = SYS_ORANGE
+    WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+    MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+    HINT = "F9 NEXT  F10 BACK"
+    # long words in place names, shortened so that a launch site fits one line
+    SHORT = (("PEOPLE'S REPUBLIC OF CHINA", "CHINA"), ("RUSSIAN FEDERATION", "RUSSIA"), ("UNITED STATES OF AMERICA", "USA"),
+             ("SATELLITE LAUNCH CENTER", "SLC"), ("SPACE LAUNCH COMPLEX", "SLC"), ("SPACE LAUNCH SITE", "SLS"),
+             ("LAUNCH COMPLEX", "LC"), ("SPACE FORCE STATION", "SFS"), ("SPACE FORCE BASE", "SFB"), ("SPACE CENTER", "SC"),
+             ("SPACE CENTRE", "SC"), ("KENNEDY SC", "KSC"), ("NEW ZEALAND", "NZ"), ("FRENCH GUIANA", "FR. GUIANA"))
+
+    # characters the typeface lacks, turned into ones it has (everything else unknown is dropped)
+    SWAP = {chr(0x2013): "-", chr(0x2014): "-", chr(0x2018): "'", chr(0x2019): "'", chr(0x201C): "'", chr(0x201D): "'",
+            '"': "'", chr(0xA0): " ", chr(0x2026): "...", ";": ",", "[": "(", "]": ")", chr(0xA3): "GBP ",
+            chr(0x20AC): "EUR ", "\n": " ", "\t": " ", "|": "/"}
+    DRAWABLE = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :-+./%,'!?$=<>()#&_")
+
+    def clean(s):
+        """Any text -> upper case in the characters this screen can draw: accents folded away, the rest dropped."""
+        if not isinstance(s, str):
+            return ""
+        s = unicodedata.normalize("NFKD", "".join(SWAP.get(ch, ch) for ch in s)).upper()
+        return " ".join("".join(ch for ch in s if ch in DRAWABLE).split())
+
+    def clip(s, width, size, weight=0.15):
+        """The text shortened until it is at most `width` pixels wide."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+    def when(s):
+        """An ISO time such as 2026-12-04T12:55:00Z -> seconds since 1970 (UTC when no zone is given), or None."""
+        try:
+            d = datetime.datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+        except (AttributeError, ValueError):
+            return None
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=datetime.timezone.utc)
+        return int(d.timestamp())
+
+    def place(loc, width):
+        """A launch site on one line of size 7: long terms shortened, then the middle, then the country left out."""
+        loc = clean(loc)
+        for long, short in SHORT:
+            loc = loc.replace(long, short)
+        parts = [p.strip() for p in loc.split(",") if p.strip()]
+        tries = [", ".join(parts)]
+        if len(parts) > 2:
+            tries.append(parts[0] + ", " + parts[-1])
+        tries.append(parts[0] if parts else "")
+        for t in tries:
+            if smooth_width(t, 7) <= width:
+                return t
+        return clip(tries[-1], width, 7)
+
+    def parse(j):
+        """Launch Library's answer -> launches as plain dicts, soonest first. Entries without an id or a time are skipped."""
+        out, seen = [], set()
+        results = j.get("results") if isinstance(j, dict) else None
+        for x in results if isinstance(results, list) else ():
+            if not isinstance(x, dict):
+                continue
+            net, key = when(x.get("net")), x.get("id")
+            if net is None or not isinstance(key, str) or not key or key in seen:
+                continue
+            seen.add(key)
+            name = x.get("name") if isinstance(x.get("name"), str) else ""
+            rocket, _, mission = name.partition("|")
+            status = x.get("status") if isinstance(x.get("status"), dict) else {}
+            prec = x.get("net_precision") if isinstance(x.get("net_precision"), dict) else {}
+            out.append(dict(id=key, net=net, rocket=clean(rocket) or "ROCKET", mission=clean(mission) or clean(x.get("mission")),
+                            who=clean(x.get("lsp_name")), where=place(x.get("location"), R - L + 1),
+                            status=clean(status.get("abbrev"))[:9],
+                            prec=prec.get("id") if type(prec.get("id")) is int else 1))
+        return sorted(out, key=lambda d: (d["net"], d["id"]))
+
+    def countdown(left, prec):
+        """(prefix, text) for the seconds left until lift-off. prec is how well the time is known: 0 or 1 to the second
+    or minute (a real countdown), 2 to the hour (no seconds), 3 and more only the day or worse (days only)."""
+        if left <= 0:
+            m, s = divmod(-left, 60)
+            return "T+", "%d:%02d:%02d" % (m // 60, m % 60, s) if m >= 60 else "%02d:%02d" % (m, s)
+        d, h, m, s = left // 86400, left % 86400 // 3600, left % 3600 // 60, left % 60
+        if prec >= 3:
+            return "NET", "TODAY" if left < 43200 else "1 DAY" if left < 129600 else "%d DAYS" % ((left + 43200) // 86400)
+        if d:
+            return "T-", "%dD %02dH %02dM" % (d, h, m)
+        if prec == 2:
+            return "T-", "%dH %02dM" % (h, m)
+        return "T-", "%02d:%02d:%02d" % (h, m, s)
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, local=time.localtime, persist=True):
+            self.now, self.mono, self.local, self.persist = now, mono, local, persist     # no settings: nothing is saved
+            self.poller = Poller(lambda: parse(http_json(URL)), POLL_S, 600)
+            self.sel, self.ids, self.back_at = None, [], 0.0     # the launch chosen (None: the next one) and those listed
+            self.shown, self.alerting = None, False              # the launch on screen; True during a last minute
+            self.alerts = {}                                     # launch id -> monotonic time its one alert ends
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def on_key(self, key):
+            m, ids = self.mono(), self.ids
+            if ids and key in ("F9", "F10") and not self.alerting:
+                i = ids.index(self.shown) if self.shown in ids else 0      # browsing starts from the launch on screen
+                self.sel = self.shown = ids[(i + (1 if key == "F9" else -1)) % len(ids)]
+            self.back_at = m + BACK_S
+            self.hint_until = m + 5
+        def view(self, data, at, err):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            now, m = self.now(), self.mono()
+            hint = m < self.hint_until
+            if data is None:
+                return dict(wait=True, err=err, hint=hint, alert=False)
+            live = [x for x in data if x["net"] > now - AFTER_S]
+            self.ids = [x["id"] for x in live]
+            base = dict(wait=False, err=bool(err), hint=hint, old=now - at > 3 * POLL_S, n=len(live), alert=False)
+            if not live:
+                self.alerting = False
+                return dict(base, i=0)
+            if self.sel is not None and (m > self.back_at or self.sel not in self.ids):
+                self.sel = None                                  # back to the next launch after a while without a key
+            # the alert: once for each launch, from 60 seconds before a confirmed lift-off, never longer than 60 seconds
+            ahead = [x for x in live if x["net"] > now]
+            nxt = ahead[0] if ahead else None
+            sure = bool(nxt) and nxt["status"] == "GO" and nxt["prec"] <= 1
+            if sure and nxt["net"] - now <= ALERT_S and nxt["id"] not in self.alerts:
+                if len(self.alerts) > 50:
+                    self.alerts.clear()
+                self.alerts[nxt["id"]] = m + min(ALERT_S, nxt["net"] - now)
+                self.sel = None                                  # afterwards the lift-off is shown, not what was browsed
+            alert = self.alerting = bool(nxt) and m < self.alerts.get(nxt["id"], 0.0)
+            flown = [x for x in live if now - LEAD_S < x["net"] <= now]       # just lifted off: it leads a little longer
+            x = nxt if alert else live[self.ids.index(self.sel)] if self.sel else flown[-1] if flown else (nxt or live[-1])
+            self.shown = x["id"]
+            left = int(math.ceil(x["net"] - now))
+            if alert:
+                return dict(base, alert=True, secs=left, rocket=x["rocket"], mission=x["mission"])
+            prefix, text = countdown(left, x["prec"])
+            t = self.local(x["net"])
+            return dict(base, i=self.ids.index(x["id"]) + 1, prefix=prefix, count=text, soon=left < 3600, rocket=x["rocket"],
+                        mission=x["mission"], who=x["who"], where=x["where"], status="LIFTOFF" if left <= 0 else x["status"],
+                        date="%s %d %s %02d:%02d" % (WDAYS[t.tm_wday], t.tm_mday, MONTHS[t.tm_mon - 1], t.tm_hour, t.tm_min))
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err)
+
+    def attention(s):
+        """Inside the carousel: come to the front for the last minute before a confirmed lift-off."""
+        return bool(s.get("alert"))
+
+    def chip(cv, text, xr, y):
+        """A small status pill ending at xr; returns the x where it starts."""
+        fill, ink = ((SYS_GREEN, BLACK) if text in ("GO", "LIFTOFF", "SUCCESS")
+                     else (SYS_RED, BLACK) if text in ("HOLD", "FAILURE") else (GRAY4, LABEL))
+        w = smooth_width(text, 7, 0.17) + 8
+        cv.rrect(xr - w + 1, y, w, 11, 5.5, fill)
+        draw_smooth(cv, text, xr - w + 5, y + 2, 7, ink, 0.17)
+        return xr - w + 1
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "LAUNCHES", 10, 12, ACCENT, 0.17)
+            csmooth(cv, "NEXT LIFTOFF", 32, 10, LABEL)
+            note = clip("NO DATA: " + s["err"].upper(), R - L, 7) if s["err"] else "LOADING"
+            csmooth(cv, note, 52, 7, SYS_ORANGE if s["err"] else LABEL2)
+            footer(cv, "THESPACEDEVS.COM", GRAY2)
+            return cv
+        if s["alert"]:                                           # the last minute: the whole safe area in the accent
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+            size = fit_size(s["rocket"], R - L - 4, (9, 8, 7), 0.17)
+            csmooth(cv, clip(s["rocket"], R - L - 4, size, 0.17), 6, size, BLACK, 0.17)
+            csmooth(cv, "LIFTOFF IN", 21, 7, BLACK, 0.16)
+            csmooth(cv, str(s["secs"]), 32, 30, BLACK, 0.17)
+            csmooth(cv, clip(s["mission"], R - L - 4, 8, 0.16), 70, 8, BLACK, 0.16)
+            return cv
+        warn = s["old"] or s["err"]
+        header(cv, "LAUNCHES", ACCENT, "OLD" if s["old"] else "%d/%d" % (s["i"], s["n"]) if s["n"] else "",
+               SYS_ORANGE if warn else LABEL2)
+        if not s["n"]:
+            csmooth(cv, "NO LAUNCHES", 28, 10, LABEL)
+            csmooth(cv, "ON THE LIST", 46, 8, LABEL2)
+            return cv
+        pw = smooth_width(s["prefix"], 8, 0.16)
+        size = fit_size(s["count"], R - L - pw - 3, (18, 16, 14, 12, 10), 0.17)
+        x = CX - (pw + 4 + smooth_width(s["count"], size, 0.17)) // 2
+        y = 13 + (18 - size) // 2
+        draw_smooth(cv, s["prefix"], x, y + size - 8, 8, LABEL2, 0.16)
+        draw_smooth(cv, s["count"], x + pw + 4, y, size, ACCENT if s["soon"] else LABEL, 0.17)
+        size = fit_size(s["rocket"], R - L + 1, (9, 8), 0.17)
+        csmooth(cv, clip(s["rocket"], R - L + 1, size, 0.17), 34, size, LABEL, 0.17)
+        csmooth(cv, clip(s["mission"], R - L + 1, 8), 45, 8, ACCENT, 0.15)
+        xr = chip(cv, s["status"], R, 54) - 4 if s["status"] else R
+        draw_smooth(cv, clip(s["who"], xr - L, 7), L, 56, 7, LABEL2, 0.15)
+        draw_smooth(cv, s["where"], L, 67, 7, LABEL2, 0.15)
+        footer(cv, HINT if s["hint"] else s["date"], GRAY1 if s["hint"] else GRAY2)
+        return cv
+
+    # a real answer (trimmed to the fields that are read), plus entries that test the parser
+    SAMPLE = {"count": 467, "next": "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=3&mode=list&offset=3", "results": [
+        {"id": "8bf5f61e-a7e1-41e6-aede-7b87e4beebab", "name": "Falcon 9 Block 5 | CHORUS",
+         "status": {"id": 1, "name": "Go for Launch", "abbrev": "Go"}, "net": "2026-12-04T12:55:00Z",
+         "net_precision": {"id": 1, "name": "Minute", "abbrev": "MIN"}, "lsp_name": "SpaceX", "mission": "CHORUS",
+         "mission_type": "Earth Science", "pad": "Space Launch Complex 40", "location": "Cape Canaveral SFS, FL, USA"},
+        {"id": "e2523821-9760-4cb4-ad1f-7ce2e30419bd", "name": "Kuaizhou 11 | Unknown Payload",
+         "status": {"id": 1, "name": "Go for Launch", "abbrev": "Go"}, "net": "2026-12-02T11:55:00Z",
+         "net_precision": {"id": 2, "name": "Hour", "abbrev": "HR"}, "lsp_name": "ExPace", "mission": "Unknown Payload",
+         "pad": "Launch Area 95A", "location": "Jiuquan Satellite Launch Center, People's Republic of China"},
+        {"id": "5591cfa3-6336-41ab-a37a-7c57aa28ab5f", "name": "Falcon 9 Block 5 | NROL-132",
+         "status": {"id": 1, "name": "Go for Launch", "abbrev": "Go"}, "net": "2026-12-04T20:02:00Z",
+         "net_precision": {"id": 1, "name": "Minute", "abbrev": "MIN"}, "lsp_name": "SpaceX", "mission": "NROL-132",
+         "pad": "Space Launch Complex 4E", "location": "Vandenberg SFB, CA, USA"},
+        {"id": "aaaa", "name": "Ariane 64 | Kuiper (LE-03) – Étoile", "status": {"abbrev": "TBC"},
+         "net": "2026-12-09T03:10:00Z", "net_precision": {"id": 5, "name": "Day"}, "lsp_name": "Arianespace",
+         "location": "Guiana Space Centre, French Guiana"},
+        {"id": "bbbb", "name": "Electron", "status": None, "net": "2026-12-06T07:00:00+13:00", "net_precision": None,
+         "lsp_name": None, "mission": "A Sky Full Of SARs", "location": None},
+        {"id": "aaaa", "name": "A repeat | Again", "net": "2026-12-09T03:10:00Z"},
+        {"id": "cccc", "name": "No time | X", "net": None}, {"id": "dddd", "name": "Bad time | X", "net": "soon"},
+        {"name": "No id | X", "net": "2026-12-09T03:10:00Z"}, "text", None, 5]}
+    T0 = 1796192201                                              # 2026-12-02 06:16:41 UTC, when the sample was fetched
+
+    class FakeClock:
+        def __init__(self, wall=T0):
+            self.t, self.w0 = 1000.0, wall - 1000.0
+        def mono(self): return self.t
+        def wall(self): return self.w0 + self.t
+        def to(self, wall): self.t = wall - self.w0
+
+    def _app(wall=T0):
+        c = FakeClock(wall)
+        a = App(now=c.wall, mono=c.mono, local=time.gmtime, persist=False)
+        a.hint_until = 0
+        return a, c
+
+    def previews():
+        data = parse(SAMPLE)
+        a, c = _app()
+        one = a.view(data, c.wall(), "")
+        a, c = _app(when("2026-12-04T12:13:28Z"))
+        two = a.view(data, c.wall(), "")
+        b, c = _app(when("2026-12-04T12:54:18Z"))
+        three = b.view(data, c.wall(), "")
+        return [("1_next.png", one), ("2_countdown.png", two), ("3_last_minute.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        data = parse(SAMPLE)
+        check("five launches, soonest first", [(x["rocket"], x["mission"]) for x in data],
+              [("KUAIZHOU 11", "UNKNOWN PAYLOAD"), ("FALCON 9 BLOCK 5", "CHORUS"), ("FALCON 9 BLOCK 5", "NROL-132"),
+               ("ELECTRON", "A SKY FULL OF SARS"), ("ARIANE 64", "KUIPER (LE-03) - ETOILE")])
+        check("fields", (data[1]["net"], data[1]["who"], data[1]["where"], data[1]["status"], data[1]["prec"]),
+              (1796388900, "SPACEX", "CAPE CANAVERAL SFS", "GO", 1))
+        check("missing fields", (data[3]["who"], data[3]["where"], data[3]["status"], data[3]["prec"], data[3]["net"]),
+              ("", "", "", 1, when("2026-12-05T18:00:00Z")))
+        check("places fit one line", ([x["where"] for x in data][0], [x["where"] for x in data][4],
+                                      all(smooth_width(x["where"], 7) <= R - L + 1 for x in data)),
+              ("JIUQUAN SLC, CHINA", "GUIANA SC, FR. GUIANA", True))
+        check("a long place", (place("Rocket Lab Launch Complex 1, Mahia Peninsula, New Zealand", 115),
+                               smooth_width(place("X" * 80 + ", Y", 115), 7) <= 115, place(None, 115), place(", ,", 115)),
+              ("ROCKET LAB LC 1, NZ", True, "", ""))
+        check("odd answers", [parse(x) for x in (None, {}, [], {"results": None}, {"results": "x"}, {"detail": "throttled"})],
+              [[]] * 6)
+        check("when()", [when(x) for x in ("2026-12-02T06:16:41Z", "2026-12-02T06:16:41", "2026-12-02T07:16:41+01:00", "",
+                                           None, 5)],
+              [T0, T0, T0, None, None, None])
+        check("countdown", [countdown(*x) for x in ((15332, 1), (59, 0), (86400 + 3660, 1), (86399, 1), (15332, 2), (3 * 86400, 2),
+                                                    (0, 1), (-75, 1), (-3700, 1))],
+              [("T-", "04:15:32"), ("T-", "00:00:59"), ("T-", "1D 01H 01M"), ("T-", "23:59:59"), ("T-", "4H 15M"),
+               ("T-", "3D 00H 00M"), ("T+", "00:00"), ("T+", "01:15"), ("T+", "1:01:40")])
+        check("countdown to a day only", [countdown(x, 5)[1] for x in (3600, 50000, 129599, 129600, 6 * 86400 + 50000)],
+              ["TODAY", "1 DAY", "1 DAY", "2 DAYS", "7 DAYS"])
+        a, c = _app()
+        v = a.view(None, 0.0, "URLError")
+        check("nothing yet", (v["wait"], v["err"], attention(v)), (True, "URLError", False))
+        v = a.view(data, c.wall(), "")
+        check("the next launch", (v["i"], v["n"], v["prefix"], v["count"], v["rocket"], v["status"], v["date"], v["soon"]),
+              (1, 5, "T-", "5H 38M", "KUAIZHOU 11", "GO", "WED 2 DEC 11:55", False))
+        c.t += 10
+        check("no seconds shown: the same picture ten seconds later", a.view(data, c.wall() - 10, ""), v)
+        a.on_key("F9")
+        v = a.view(data, c.wall(), "")
+        check("F9: the one after", (v["i"], v["count"], v["mission"], v["hint"]), (2, "2D 06H 38M", "CHORUS", True))
+        a.on_key("F10"); a.on_key("F10")
+        check("F10 goes back round the start", a.view(data, c.wall(), "")["i"], 5)
+        c.t += BACK_S + 1
+        check("back to the next launch after a while", a.view(data, c.wall(), "")["i"], 1)
+        a.on_key("F9"); a.on_key("F9")
+        newer = [x for x in data if x["id"] != data[2]["id"]]
+        check("the launch shown has left the list: the next one", a.view(newer, c.wall(), "")["i"], 1)
+        # lift-off of the first one: known to the hour only, so no alert
+        c.to(data[0]["net"] - 30)
+        v = a.view(data, c.wall(), "")
+        check("a time known to the hour never alerts", (v["alert"], v["count"], v["soon"]), (False, "0H 00M", True))
+        c.to(data[0]["net"] + 75)
+        v = a.view(data, c.wall(), "")
+        check("counting up after lift-off", (v["i"], v["prefix"], v["count"], v["status"]), (1, "T+", "01:15", "LIFTOFF"))
+        c.to(data[0]["net"] + LEAD_S)
+        v = a.view(data, c.wall(), "")
+        check("then the next one leads, the old one is still listed", (v["i"], v["n"], v["mission"]), (2, 5, "CHORUS"))
+        a.on_key("F10")
+        v = a.view(data, c.wall(), "")
+        check("F10 from there: the one that flew", (v["i"], v["count"], v["status"]), (1, "02:00", "LIFTOFF"))
+        c.to(data[0]["net"] + AFTER_S)
+        v = a.view(data, c.wall(), "")
+        check("then it drops out", (v["i"], v["n"], v["mission"]), (1, 4, "CHORUS"))
+        # the last minute of a confirmed launch
+        b, c = _app(data[1]["net"] - 3700)
+        v = b.view(data, c.wall(), "")
+        check("an hour before", (v["count"], v["soon"], attention(v)), ("01:01:40", False, False))
+        c.to(data[1]["net"] - 61)
+        v = b.view(data, c.wall(), "")
+        check("61 seconds before", (v["count"], v["soon"], attention(v)), ("00:01:01", True, False))
+        c.to(data[1]["net"] - 60)
+        v = b.view(data, c.wall(), "")
+        check("60 seconds before: to the front", (attention(v), v["secs"], v["rocket"]), (True, 60, "FALCON 9 BLOCK 5"))
+        b.on_key("F9")
+        c.to(data[1]["net"] - 0.5)
+        v = b.view(data, c.wall(), "")
+        check("half a second before; keys do not browse now", (attention(v), v["secs"], b.sel), (True, 1, None))
+        c.to(data[1]["net"])
+        v = b.view(data, c.wall(), "")
+        check("lift-off ends it", (attention(v), v["prefix"], v["count"], v["status"]), (False, "T+", "00:00", "LIFTOFF"))
+        slipped = [dict(x, net=x["net"] + 600) if x["id"] == data[1]["id"] else x for x in data]
+        c.to(data[1]["net"] + 600 - 20)
+        check("a launch that slips does not alert twice", attention(b.view(slipped, c.wall(), "")), False)
+        b, c = _app(data[1]["net"] - 40)
+        b.view(data, c.wall(), "")
+        late = [dict(x, net=x["net"] + 3600) if x["id"] == data[1]["id"] else x for x in data]
+        c.t += 61
+        check("an alert never lasts longer than a minute, even if the time moves", attention(b.view(late, c.wall(), "")), False)
+        b, c = _app(data[1]["net"] - 40)
+        hold = [dict(x, status="HOLD") for x in data]
+        check("no alert unless it is GO", attention(b.view(hold, c.wall(), "")), False)
+        v = b.view(data, c.wall(), "")
+        check("joining 40 seconds before: 40 seconds of alert", (attention(v), b.alerts[data[1]["id"]] - c.t), (True, 40.0))
+        e, c = _app(T0 + 10 * 86400)
+        v = e.view(data, c.wall() - 4 * POLL_S, "URLError")
+        check("everything has flown: empty, old", (v["n"], v["old"], v["err"], attention(v)), (0, True, True, False))
+        e.on_key("F9"); e.on_key("F10"); e.on_key("F11")
+        check("keys on an empty list do no harm", e.sel, None)
+        check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
+        one = previews()[0][1]
+        shots = [x[1] for x in previews()] + [v, a.view(None, 0.0, ""), a.view(None, 0.0, "HTTPError"), dict(one, hint=True),
+                                              dict(one, status="", who="W" * 40, rocket="R" * 60, mission="M" * 60, old=True),
+                                              dict(one, status="HOLD", count="12D 23H 59M"), dict(one, status="PARTIAL F")]
+        for sn in shots:
+            render(sn)
+            check("attention answers yes or no", attention(sn) in (True, False), True)
+        print("launches sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_flights():
+    APP = "flights"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = (0x78,)
+    POLL_S, GAP_S, GEO_MAX_AGE, KEEP = 300, 20, 7 * 86400, 12   # GAP_S: never two requests closer together than this
+    BOX_DEG = 1.0                                               # the box asked for reaches this far north and south
+    URL = "https://opensky-network.org/api/states/all?lamin=%.2f&lomin=%.2f&lamax=%.2f&lomax=%.2f"
+    ACCENT = SYS_BLUE
+    HINT = "F9> F10 UNIT F11 CITY"
+    CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
+              ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
+              ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
+              ("ROME", 41.90, 12.50), ("MOSCOW", 55.76, 37.62), ("ISTANBUL", 41.01, 28.98), ("CAIRO", 30.04, 31.24),
+              ("LAGOS", 6.52, 3.38), ("JO'BURG", -26.20, 28.05), ("DUBAI", 25.20, 55.27), ("DELHI", 28.61, 77.21),
+              ("BANGKOK", 13.76, 100.50), ("SINGAPORE", 1.35, 103.82), ("HONG KONG", 22.32, 114.17),
+              ("TAIPEI", 25.03, 121.56), ("TOKYO", 35.68, 139.69), ("SEOUL", 37.57, 126.98), ("SYDNEY", -33.87, 151.21),
+              ("AUCKLAND", -36.85, 174.76)]
+    LOCS = ["AUTO"] + [c[0] for c in CITIES]
+    POINTS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    # long names of countries of registration as OpenSky writes them, shortened to fit a line
+    LANDS = {"KINGDOM OF THE NETHERLANDS": "NETHERLANDS", "UNITED ARAB EMIRATES": "UAE", "RUSSIAN FEDERATION": "RUSSIA",
+             "REPUBLIC OF KOREA": "SOUTH KOREA", "REPUBLIC OF MOLDOVA": "MOLDOVA", "ISLAMIC REPUBLIC OF IRAN": "IRAN",
+             "SYRIAN ARAB REPUBLIC": "SYRIA", "LIBYAN ARAB JAMAHIRIYA": "LIBYA", "DEMOCRATIC REPUBLIC OF THE CONGO": "DR CONGO",
+             "LAO PEOPLE'S DEMOCRATIC REPUBLIC": "LAOS", "UNITED REPUBLIC OF TANZANIA": "TANZANIA", "VIET NAM": "VIETNAM",
+             "BRUNEI DARUSSALAM": "BRUNEI", "DEMOCRATIC PEOPLE'S REPUBLIC OF KOREA": "NORTH KOREA",
+             "THE FORMER YUGOSLAV REPUBLIC OF MACEDONIA": "N. MACEDONIA", "BOSNIA AND HERZEGOVINA": "BOSNIA",
+             "SAINT VINCENT AND THE GRENADINES": "ST VINCENT", "TRINIDAD AND TOBAGO": "TRINIDAD"}
+
+    def land(s):
+        """A country of registration, upper case and short enough for its row."""
+        s = ascii_name(s, "")
+        return LANDS.get(s, s)
+
+    class RateLimited(Exception):
+        """OpenSky answered 429: today's anonymous allowance is used up."""
+
+    def ascii_name(s, fallback="LOCAL"):
+        """A name in the letters this screen can draw: accents folded away, upper case."""
+        s = unicodedata.normalize("NFKD", s if isinstance(s, str) else "")
+        s = " ".join("".join(ch for ch in s if ch.isascii() and (ch.isalnum() or ch in " '-.")).upper().split())
+        return s or fallback
+
+    def clip(s, width, size, weight=0.15):
+        """The text shortened until it is at most `width` pixels wide."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def locate():
+        """(name, lat, lon) of this PC's internet address, city level."""
+        try:
+            j = http_json("https://ipwho.is/?fields=success,city,country_code,latitude,longitude")
+            if j.get("success") and j.get("latitude") is not None:
+                return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+        except Exception:
+            pass
+        j = http_json("https://get.geojs.io/v1/ip/geo.json")
+        return ascii_name(j.get("city"), j.get("country_code") or "LOCAL"), float(j["latitude"]), float(j["longitude"])
+
+    def box(lat, lon):
+        """(lamin, lomin, lamax, lomax) around a place: BOX_DEG north and south, and as many km east and west."""
+        lat = max(-89.0 + BOX_DEG, min(89.0 - BOX_DEG, lat))
+        dlon = min(3.0, BOX_DEG / max(0.2, math.cos(math.radians(lat))))
+        return lat - BOX_DEG, max(-180.0, lon - dlon), lat + BOX_DEG, min(180.0, lon + dlon)
+
+    def num(v):
+        """A JSON number as float; None for null, text, true/false and NaN."""
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
+
+    def away(lat, lon, plat, plon):
+        """(km, compass bearing in degrees) from a place to an aircraft."""
+        p1, p2, dl = math.radians(lat), math.radians(plat), math.radians(plon - lon)
+        h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+        brg = math.degrees(math.atan2(math.sin(dl) * math.cos(p2),
+                                      math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)))
+        return 6371.0 * 2 * math.asin(min(1.0, math.sqrt(h))), brg % 360
+
+    def parse(j, lat, lon, keep=KEEP):
+        """OpenSky's /states/all answer -> dict(count=aircraft in the air, planes=the `keep` nearest, nearest first).
+    A state vector is a list: 0 icao24, 1 callsign, 2 origin_country, 5 longitude, 6 latitude, 7 baro_altitude (m),
+    8 on_ground, 9 velocity (m/s), 10 true_track (degrees), 11 vertical_rate (m/s), 13 geo_altitude (m)."""
+        states = j.get("states") if isinstance(j, dict) else None
+        planes = []
+        for st in states if isinstance(states, list) else ():
+            if not isinstance(st, (list, tuple)) or len(st) < 9 or st[8] is not False:
+                continue                                         # malformed, or on the ground
+            plon, plat = num(st[5]), num(st[6])
+            if plon is None or plat is None or not (-90 <= plat <= 90 and -180 <= plon <= 180) or not isinstance(st[0], str):
+                continue                                         # no position: nothing to say about it
+            get = lambda i: num(st[i]) if len(st) > i else None
+            alt = get(7) if get(7) is not None else get(13)
+            track = get(10)
+            dist, brg = away(lat, lon, plat, plon)
+            call = ascii_name(st[1], "")
+            planes.append(dict(id=st[0].strip().lower(), call=call.replace(" ", "") or st[0].strip().upper()[:8],
+                               country=land(st[2]), alt=alt, spd=get(9), vr=get(11),
+                               track=None if track is None else track % 360, dist=dist, brg=brg))
+        planes.sort(key=lambda p: (p["dist"], p["id"]))
+        return dict(count=len(planes), planes=planes[:keep])
+
+    def retry_after(headers):
+        """Seconds to stay away after a 429, from the answer's headers; between 5 minutes and 6 hours, 15 minutes if unsaid."""
+        for name in ("X-Rate-Limit-Retry-After-Seconds", "Retry-After"):
+            try:
+                return max(POLL_S, min(6 * 3600, int(float(headers.get(name)))))
+            except (AttributeError, TypeError, ValueError):
+                pass
+        return 900
+
+    def compass(deg):
+        return POINTS[int((deg % 360) / 45.0 + 0.5) % 8]
+
+    def alt_text(m, unit):
+        if m is None:
+            return "--"
+        return "%d FT" % (int(round(m * 3.28084 / 25.0)) * 25) if unit == "FT" else "%d M" % (int(round(m / 10.0)) * 10)
+
+    def spd_text(v, unit):
+        if v is None:
+            return "--"
+        return "%d KT" % round(v * 1.943844) if unit == "FT" else "%d KM/H" % round(v * 3.6)
+
+    def dist_text(km, brg, unit):
+        d, name = (km / 1.852, "NM") if unit == "FT" else (km, "KM")
+        return "%s %s %s" % ("%.1f" % d if d < 9.95 else "%d" % round(d), name, compass(brg))
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, sleep=time.sleep, get=None, find=None):
+            self.persist, self.now, self.mono, self.sleep = persist, now, mono, sleep
+            self.get, self.find = get, find                      # stand-ins for http_json and locate (checks only)
+            d = {"unit": "FT", "loc": "AUTO", "geo_name": "", "geo_lat": 0.0, "geo_lon": 0.0, "geo_ts": 0.0}
+            self.s = load_settings(d) if persist else d
+            if self.s["loc"] not in LOCS: self.s["loc"] = "AUTO"
+            if self.s["unit"] not in ("FT", "M"): self.s["unit"] = "FT"
+            self.poller = Poller(self._fetch, POLL_S, POLL_S)    # after an error, too, never sooner than every 5 minutes
+            self.last_req, self.hold_until = 0.0, 0.0
+            self.sel, self.shown, self.ids = None, None, []      # the aircraft chosen (None: the nearest), on screen, listed
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def _save(self):
+            if self.persist:
+                save_settings(self.s)
+        def _fetch(self):
+            wait = self.last_req + GAP_S - self.now()            # F11 pressed several times: one request, for the last choice
+            if 0 < wait <= GAP_S:
+                self.sleep(wait)
+            loc = self.s["loc"]
+            if loc == "AUTO":
+                if not self.s["geo_name"] or self.now() - self.s["geo_ts"] > GEO_MAX_AGE:
+                    try:
+                        name, lat, lon = (self.find or locate)()
+                        self.s.update(geo_name=name, geo_lat=lat, geo_lon=lon, geo_ts=self.now()); self._save()
+                    except Exception:
+                        if not self.s["geo_name"]:
+                            raise                                # never located: nothing to show yet
+                name, lat, lon = self.s["geo_name"], self.s["geo_lat"], self.s["geo_lon"]
+            else:
+                name, lat, lon = next(c for c in CITIES if c[0] == loc)
+            if self.now() < self.hold_until:
+                raise RateLimited()                              # told to stay away: do not even ask
+            self.last_req = self.now()
+            try:
+                j = (self.get or http_json)(URL % box(lat, lon))
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    self.hold_until = self.now() + retry_after(e.headers)
+                    raise RateLimited() from None
+                raise
+            return dict(parse(j, lat, lon), name=name, loc=loc)
+        def on_key(self, key):
+            if key == "F9":
+                ids = self.ids
+                if ids:
+                    self.sel = self.shown = ids[((ids.index(self.shown) if self.shown in ids else -1) + 1) % len(ids)]
+            elif key == "F10":
+                self.s["unit"] = "M" if self.s["unit"] == "FT" else "FT"
+            elif key == "F11":
+                self.s["loc"] = LOCS[(LOCS.index(self.s["loc"]) + 1) % len(LOCS)]
+                self.sel = None
+                self.poller.poke()
+            self.hint_until = self.mono() + 5
+            self._save()
+        def view(self, data, at, err):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            u = self.s["unit"]
+            base = dict(unit=u, hint=self.mono() < self.hint_until)
+            if not data or data["loc"] != self.s["loc"]:         # nothing yet for the chosen place
+                self.ids = []
+                return dict(base, wait=self.s["loc"], err=err)
+            planes = data["planes"]
+            self.ids = [p["id"] for p in planes]
+            base.update(wait="", err=err, name=data["name"], count=data["count"], n=len(planes),
+                        old=self.now() - at > 3 * POLL_S)
+            if not planes:
+                return dict(base, i=0)
+            if self.sel not in self.ids:
+                self.sel = None                                  # it has flown out of range: back to the nearest
+            i = self.ids.index(self.sel) if self.sel else 0
+            p = planes[i]
+            self.shown = p["id"]
+            return dict(base, i=i + 1, call=p["call"], country=p["country"], alt=alt_text(p["alt"], u), spd=spd_text(p["spd"], u),
+                        dist=dist_text(p["dist"], p["brg"], u), track=None if p["track"] is None else int(round(p["track"])) % 360,
+                        climb=0 if p["vr"] is None or abs(p["vr"]) < 1.0 else 1 if p["vr"] > 0 else -1)
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err)
+
+    def dial(cv, cx, cy, r, track):
+        """A compass ring with north marked and an arrow showing where the aircraft is heading."""
+        cv.ring(cx, cy, r, 1.2, GRAY4)
+        cv.dot(cx, cy - r, 1.4, LABEL2)
+        if track is None:
+            return
+        a = math.radians(track)
+        dx, dy = math.sin(a), -math.cos(a)                       # 0 degrees is north, which is up
+        tip, tail = (cx + dx * (r - 3), cy + dy * (r - 3)), (cx - dx * (r - 3.5), cy - dy * (r - 3.5))
+        wing = r * 0.55
+        left = (tip[0] - dx * wing - dy * wing * 0.7, tip[1] - dy * wing + dx * wing * 0.7)
+        right = (tip[0] - dx * wing + dy * wing * 0.7, tip[1] - dy * wing - dx * wing * 0.7)
+        cv.polyline([tail, tip], 1.6, ACCENT)
+        cv.polyline([left, tip, right], 1.6, ACCENT)
+
+    def note_of(err):
+        return "QUOTA USED UP" if err == "RateLimited" else clip("NO DATA: " + err.upper(), R - L, 7)
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            csmooth(cv, "FLIGHTS", 10, 12, ACCENT, 0.17)
+            place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
+            csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
+            csmooth(cv, note_of(s["err"]) if s["err"] else "LOADING", 52, 7, SYS_ORANGE if s["err"] else LABEL2)
+            footer(cv, HINT if s["hint"] else "OPENSKY NETWORK", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        warn = s["old"] or s["err"]
+        header(cv, "FLIGHTS", ACCENT, "OLD" if s["old"] else "%d/%d" % (s["i"], s["count"]) if s["n"] else "",
+               SYS_ORANGE if warn else LABEL2)
+        over = clip("%d OVER %s" % (s["count"], s["name"]), R - L + 1, 7)
+        if not s["n"]:
+            csmooth(cv, "CLEAR SKY", 24, 12, LABEL, 0.16)
+            csmooth(cv, "NO AIRCRAFT NEAR", 44, 7, LABEL2)
+            csmooth(cv, clip(s["name"], R - L, 8, 0.16), 55, 8, ACCENT, 0.16)
+            footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] else "OPENSKY NETWORK",
+                   GRAY1 if s["hint"] else SYS_ORANGE if s["err"] else GRAY2)
+            return cv
+        size = fit_size(s["call"], R - L - 26, (16, 14, 12, 10), 0.17)
+        draw_smooth(cv, clip(s["call"], R - L - 26, size, 0.17), L, 13 + (16 - size) // 2, size, LABEL, 0.17)
+        dial(cv, R - 9.5, 22.5, 8.5, s["track"])
+        rows = (("ALT", s["alt"]), ("SPEED", s["spd"]), ("AWAY", s["dist"]), ("REG", s["country"] or "--"))
+        for k, (cap, val) in enumerate(rows):
+            y = 34 + k * 10
+            draw_smooth(cv, cap, L, y + 1, 7, LABEL2, 0.15)
+            room = R - L - smooth_width(cap, 7) - 5
+            size = fit_size(val, room, (8, 7), 0.16)
+            val = clip(val, room, size, 0.16)
+            rsmooth(cv, val, R, y + 8 - size, size, LABEL, 0.16)
+            if k == 0 and s["climb"]:                            # climbing or descending: a small triangle before the altitude
+                rsmooth(cv, chr(0x25B2) if s["climb"] > 0 else chr(0x25BC), R - smooth_width(val, 8, 0.16) - 3, y, 8, ACCENT, 0.16)
+        footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] and not s["old"] else over,
+               GRAY1 if s["hint"] else SYS_ORANGE if s["err"] and not s["old"] else GRAY2)
+        return cv
+
+    # An answer in the format OpenSky documents for /states/all (built by hand around London: the service could not be
+    # reached where this page was written), plus state vectors that test the parser.
+    SAMPLE = {"time": 1796192200, "states": [
+        ["4ca7b5", "RYR82KP ", "Ireland", 1796192199, 1796192199, -0.4611, 51.6903, 3352.8, False, 141.3, 301.2, 9.75,
+         None, 3406.14, "4553", False, 0],
+        ["400f02", "BAW117  ", "United Kingdom", 1796192198, 1796192199, -0.2104, 51.4702, 1150.62, False, 92.1, 269.8, -4.2,
+         None, 1203.96, "2231", False, 0],
+        ["3c6753", "DLH9EN  ", "Germany", 1796192190, 1796192197, 0.6123, 51.9304, 11277.6, False, 236.4, 94.5, 0.0,
+         None, 11353.8, "1000", False, 0],
+        ["a4f2c1", "", "United States", 1796192195, 1796192196, -0.9012, 51.2011, None, False, None, None, None,
+         None, 10972.8, None, False, 0],
+        ["406a93", "EZY45GX ", "United Kingdom", 1796192199, 1796192199, -0.1823, 51.1512, 0, True, 4.1, 80.0, None,
+         None, None, "7000", False, 0],
+        ["4b1805", "SWR32M  ", "Switzerland", None, 1796192100, None, None, 10058.4, False, 221.0, 130.0, 0.0,
+         None, None, None, False, 0],
+        ["48415e", "KLM1009 ", "Kingdom of the Netherlands", 1796192199, 1796192199, 0.3312, 51.3409, 5791.2, False, 180.2,
+         365.0, -9.1],
+        ["short"], "text", None, 7,
+        [None, "NOID", "Nowhere", 0, 0, 0.0, 51.5, 1000.0, False, 100.0, 10.0, 0.0],
+        ["abc123", "BAD", "Nowhere", 0, 0, "x", 51.5, 1000.0, False, 100.0, 10.0, 0.0],
+        ["abc124", "FAR", "Nowhere", 0, 0, 0.0, 951.5, 1000.0, False, 100.0, 10.0, 0.0]]}
+    LONDON = (51.51, -0.13)
+
+    class FakeClock:
+        def __init__(self):
+            self.t, self.naps = 1000.0, []
+        def mono(self): return self.t
+        def sleep(self, secs):
+            self.naps.append(secs); self.t += secs
+
+    def _app(get=None, find=None, **kw):
+        c = FakeClock()
+        a = App(persist=False, now=c.mono, mono=c.mono, sleep=c.sleep, get=get, find=find)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, c
+
+    def previews():
+        data = dict(parse(SAMPLE, *LONDON), name="LONDON", loc="AUTO")
+        a, c = _app()
+        one = a.view(data, 1000.0, "")
+        b, c = _app(unit="M")
+        b.view(data, 1000.0, ""); b.on_key("F9"); b.on_key("F9"); b.hint_until = 0
+        two = b.view(data, 1000.0, "")
+        e, c = _app(loc="AUCKLAND")
+        three = e.view(dict(count=0, planes=[], name="AUCKLAND", loc="AUCKLAND"), 1000.0, "")
+        return [("1_nearest.png", one), ("2_metric.png", two), ("3_clear.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse(SAMPLE, *LONDON)
+        check("airborne with a position, nearest first", (d["count"], [p["call"] for p in d["planes"]]),
+              (5, ["BAW117", "RYR82KP", "KLM1009", "A4F2C1", "DLH9EN"]))
+        p = d["planes"][0]
+        check("fields", (p["id"], p["country"], p["alt"], p["spd"], p["track"], p["vr"], round(p["dist"], 1), round(p["brg"])),
+              ("400f02", "UNITED KINGDOM", 1150.62, 92.1, 269.8, -4.2, 7.1, 232))
+        q = d["planes"][3]
+        check("no callsign: its address; no barometer: GPS altitude; no speed or track",
+              (q["call"], q["alt"], q["spd"], q["track"]),
+              ("A4F2C1", 10972.8, None, None))
+        check("a short state vector and a track past 360", (d["planes"][2]["vr"], d["planes"][2]["track"]), (-9.1, 5.0))
+        check("only the nearest are kept, all are counted", (len(parse(SAMPLE, *LONDON, keep=2)["planes"]),
+                                                             parse(SAMPLE, *LONDON, keep=2)["count"]), (2, 5))
+        check("odd answers", [parse(x, 0.0, 0.0) for x in (None, {}, [], {"states": None}, {"time": 1, "states": "x"})],
+              [dict(count=0, planes=[])] * 5)
+        check("distance and bearing", [(round(a), round(b)) for a, b in (away(0, 0, 1, 0), away(0, 0, 0, 1), away(51.5, 0, 50.5, 0),
+                                                                       away(0, 0, 0, -1), away(10, 10, 10, 10))],
+              [(111, 0), (111, 90), (111, 180), (111, 270), (0, 0)])
+        check("compass", [compass(x) for x in (0, 22, 23, 90, 180, 225, 337, 338, 359.9, 720)],
+              ["N", "N", "NE", "E", "S", "SW", "NW", "N", "N", "N"])
+        check("box", ([round(v, 2) for v in box(0.0, 10.0)], [round(v, 2) for v in box(60.0, 179.5)], box(89.9, 0.0)[2] <= 90,
+                      [round(v, 2) for v in box(-36.85, -179.9)][1]),
+              ([-1.0, 9.0, 1.0, 11.0], [59.0, 177.5, 61.0, 180.0], True, -180.0))
+        check("url", URL % box(51.51, -0.13),
+              "https://opensky-network.org/api/states/all?lamin=50.51&lomin=-1.74&lamax=52.51&lomax=1.48")
+        check("units", (alt_text(10668.0, "FT"), alt_text(10668.0, "M"), alt_text(None, "FT"), alt_text(-12.0, "FT"),
+                        spd_text(231.5, "FT"), spd_text(231.5, "M"), spd_text(None, "M"),
+                        dist_text(7.1, 232, "FT"), dist_text(7.1, 232, "M"), dist_text(64.4, 5, "FT"), dist_text(18.45, 90, "FT")),
+              ("35000 FT", "10670 M", "--", "-50 FT", "450 KT", "833 KM/H", "--", "3.8 NM SW", "7.1 KM SW", "35 NM N", "10 NM E"))
+        check("retry_after", [retry_after(h) for h in ({"X-Rate-Limit-Retry-After-Seconds": "4321"}, {"Retry-After": "30"},
+                                                       {"Retry-After": "999999"}, {"Retry-After": "soon"}, {}, None)],
+              [4321, POLL_S, 6 * 3600, 900, 900, 900])
+        check("names", (ascii_name("São Paulo"), ascii_name("台北", "TW"), ascii_name(None), ascii_name(" baw117  ", "")),
+              ("SAO PAULO", "TW", "LOCAL", "BAW117"))
+        check("countries", (land("Kingdom of the Netherlands"), land("Türkiye"), land(None), land(7), d["planes"][2]["country"],
+                            all(clip(v, R - L - 23, 7, 0.16) == v for v in LANDS.values())),
+              ("NETHERLANDS", "TURKIYE", "", "", "NETHERLANDS", True))
+        check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
+        # the screen
+        a, c = _app()
+        v = a.view(None, 0.0, "URLError")
+        check("nothing fetched yet", (v["wait"], v["err"]), ("AUTO", "URLError"))
+        data = dict(d, name="LONDON", loc="AUTO")
+        v = a.view(data, 1000.0, "")
+        check("the nearest",
+              (v["i"], v["n"], v["count"], v["call"], v["alt"], v["spd"], v["dist"], v["track"], v["climb"], v["old"]),
+              (1, 5, 5, "BAW117", "3775 FT", "179 KT", "3.8 NM SW", 270, -1, False))
+        a.on_key("F9")
+        v = a.view(data, 1000.0, "")
+        check("F9: the next nearest", (v["i"], v["call"], v["climb"], v["hint"]), (2, "RYR82KP", 1, True))
+        a.on_key("F10")
+        v = a.view(data, 1000.0, "")
+        check("F10: metric", (v["unit"], v["alt"], v["spd"], v["dist"]), ("M", "3350 M", "509 KM/H", "30 KM NW"))
+        gone = dict(data, planes=[p for p in data["planes"] if p["call"] != "RYR82KP"])
+        turned = dict(data, planes=data["planes"][::-1])
+        check("the same aircraft stays chosen when the list changes", a.view(turned, 1000.0, "")["i"], 4)
+        check("it has flown away: the nearest again", a.view(gone, 1000.0, "")["i"], 1)
+        a.view(data, 1000.0, "")
+        for _ in range(5):
+            a.on_key("F9")
+        check("F9 goes round", a.view(data, 1000.0, "")["i"], 1)
+        a.on_key("F9"); a.on_key("F9"); a.on_key("F9")
+        q = a.view(data, 1000.0, "")
+        check("missing values show as --", (q["call"], q["alt"], q["spd"], q["track"], q["climb"]),
+              ("A4F2C1", "10970 M", "--", None, 0))
+        c.t += 3 * POLL_S + 1
+        v = a.view(data, 1000.0, "RateLimited")
+        check("stale data is flagged", (v["old"], v["err"], v["wait"]), (True, "RateLimited", ""))
+        a.on_key("F11")
+        v = a.view(data, 1000.0, "")
+        check("another place waits for its own data", (a.s["loc"], v["wait"], a.sel), ("NEW YORK", "NEW YORK", None))
+        a.on_key("F9")
+        check("F9 with nothing listed does no harm", a.sel, None)
+        v = a.view(dict(count=0, planes=[], name="NEW YORK", loc="NEW YORK"), c.t, "")
+        check("an empty sky", (v["wait"], v["n"], v["i"], v["count"]), ("", 0, 0, 0))
+        # fetching: the box asked for, the pause between requests, and 429
+        asked = []
+        def get(url):
+            asked.append(url)
+            if len(asked) == 2:
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {"X-Rate-Limit-Retry-After-Seconds": "1800"}, None)
+            if len(asked) == 3:
+                raise urllib.error.HTTPError(url, 503, "Unavailable", {}, None)
+            return SAMPLE
+        b, c = _app(get=get, loc="LONDON")
+        r = b._fetch()
+        check("a fetch", (r["name"], r["loc"], r["count"], asked[0], c.naps), ("LONDON", "LONDON", 5, URL % box(51.51, -0.13), []))
+        def attempt():
+            try:
+                return b._fetch()["count"]
+            except Exception as e:
+                return type(e).__name__
+        c.t += 5
+        check("429 becomes RateLimited, after waiting out the gap", (attempt(), len(asked), c.naps),
+              ("RateLimited", 2, [GAP_S - 5]))
+        c.t += 1700
+        check("told to stay away: nothing is sent", (attempt(), len(asked)), ("RateLimited", 2))
+        c.t += 101
+        check("afterwards it asks again; another error keeps its name", (attempt(), len(asked)), ("HTTPError", 3))
+        c.t += POLL_S
+        check("and works again", (attempt(), len(asked), c.naps), (5, 4, [GAP_S - 5]))
+        found = []
+        def find():
+            found.append(1)
+            if len(found) == 2:
+                raise OSError("offline")
+            return "TESTVILLE", 10.0, 20.0
+        e, c = _app(get=lambda url: SAMPLE, find=find)
+        r = e._fetch()
+        check("AUTO: located once and remembered", (r["name"], r["loc"], e.s["geo_lat"], e.s["geo_ts"], len(found)),
+              ("TESTVILLE", "AUTO", 10.0, 1000.0, 1))
+        c.t += POLL_S; e._fetch()
+        check("not located again while fresh", len(found), 1)
+        c.t += GEO_MAX_AGE + 1
+        check("a failed refresh keeps the old place", (e._fetch()["name"], len(found)), ("TESTVILLE", 2))
+        def nowhere():
+            raise OSError("offline")
+        f, c = _app(get=lambda url: SAMPLE, find=nowhere)
+        try:
+            f._fetch(); check("never located", "data", "error")
+        except OSError:
+            pass
+        one = previews()[0][1]
+        shots = [x[1] for x in previews()] + [v, q, a.view(None, 0.0, ""), a.view(None, 0.0, "RateLimited"), dict(one, hint=True),
+                                              dict(one, err="RateLimited"), dict(one, err="URLError", old=True),
+                                              dict(one, call="W" * 20, country="W" * 40, alt="-99999 FT", dist="9999 KM NW"),
+                                              dict(v, err="RateLimited"), dict(v, hint=True),
+                                              dict(a.view(None, 0.0, "X" * 40), hint=True)]
+        shots += [dict(one, track=t) for t in range(0, 360, 45)]
+        for sn in shots:
+            render(sn)
+        print("flights sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
 PAGE_META = [
     {'id': 'clock', 'name': {'zh': '世界時鐘', 'en': 'World Clock'}, 'group': 'time', 'default': True},
     {'id': 'calendar', 'name': {'zh': '月曆', 'en': 'Calendar'}, 'group': 'time', 'default': True},
@@ -8257,6 +11957,29 @@ PAGE_META = [
     {'id': 'fishtank', 'name': {'zh': '水族箱', 'en': 'Fish Tank'}, 'group': 'pets', 'default': False},
     {'id': 'plant', 'name': {'zh': '桌上盆栽', 'en': 'Desk Plant'}, 'group': 'pets', 'default': False},
     {'id': 'life', 'name': {'zh': '生命遊戲', 'en': 'Game of Life'}, 'group': 'pets', 'default': False},
+    {'id': 'rain',
+     'name': {'zh': '降雨預報', 'en': 'Rain Next 2 Hours'},
+     'group': 'weather',
+     'default': False,
+     'alert': {'zh': '目前沒下雨，但 15 分鐘內即將下雨', 'en': 'It is dry now and rain starts within 15 minutes', 'on': True}},
+    {'id': 'tempgraph', 'name': {'zh': '24 小時溫度曲線', 'en': '24-Hour Temperature'}, 'group': 'weather', 'default': False},
+    {'id': 'airquality', 'name': {'zh': '空氣品質', 'en': 'Air Quality'}, 'group': 'weather', 'default': False},
+    {'id': 'uv', 'name': {'zh': '紫外線指數', 'en': 'UV Index'}, 'group': 'weather', 'default': False},
+    {'id': 'earthquakes',
+     'name': {'zh': '全球地震', 'en': 'Earthquakes'},
+     'group': 'info',
+     'default': False,
+     'alert': {'zh': '出現新的規模 6 以上地震', 'en': 'A new earthquake of magnitude 6 or more is reported', 'on': True}},
+    {'id': 'worldnews', 'name': {'zh': 'BBC 國際新聞', 'en': 'World News'}, 'group': 'info', 'default': False},
+    {'id': 'onthisday', 'name': {'zh': '歷史上的今天', 'en': 'On This Day'}, 'group': 'info', 'default': False},
+    {'id': 'holidays', 'name': {'zh': '國定假日', 'en': 'Public Holidays'}, 'group': 'time', 'default': False},
+    {'id': 'iss', 'name': {'zh': '國際太空站位置', 'en': 'ISS Tracker'}, 'group': 'info', 'default': False},
+    {'id': 'launches',
+     'name': {'zh': '火箭發射倒數', 'en': 'Rocket Launches'},
+     'group': 'info',
+     'default': False,
+     'alert': {'zh': '已確認的火箭發射前最後 60 秒', 'en': 'The last 60 seconds before a confirmed rocket launch', 'on': False}},
+    {'id': 'flights', 'name': {'zh': '頭頂航班', 'en': 'Flights Overhead'}, 'group': 'info', 'default': False},
 ]
 PAGE_FUNCS = {
     "clock": _page_clock,
@@ -8285,6 +12008,17 @@ PAGE_FUNCS = {
     "fishtank": _page_fishtank,
     "plant": _page_plant,
     "life": _page_life,
+    "rain": _page_rain,
+    "tempgraph": _page_tempgraph,
+    "airquality": _page_airquality,
+    "uv": _page_uv,
+    "earthquakes": _page_earthquakes,
+    "worldnews": _page_worldnews,
+    "onthisday": _page_onthisday,
+    "holidays": _page_holidays,
+    "iss": _page_iss,
+    "launches": _page_launches,
+    "flights": _page_flights,
 }
 
 # ---------------------------------------------------------------- the app
