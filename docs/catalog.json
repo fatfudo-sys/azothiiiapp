@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T15:40:04Z",
+ "updated": "2026-12-02T16:01:04Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -4691,6 +4691,62 @@
    ]
   },
   {
+   "id": "rogdevices",
+   "name": {
+    "zh": "已連接的 ROG 裝置",
+    "en": "ROG Devices"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "一眼看出這台電腦接了哪些 ROG／ASUS USB 裝置",
+    "en": "See which ROG / ASUS USB devices are plugged into this PC"
+   },
+   "intro": {
+    "zh": "列出這台電腦以 USB 連接的 ASUS／ROG 產品（USB 廠商代碼 0B05），標題顯示總數，每台裝置一張卡片：依名稱猜出的類型圖示（鍵盤、滑鼠、音訊、其他）、裝置名稱與 VID:PID。有多個介面的鍵盤只算一台。每 3 秒重新讀取一次，新插上的裝置會短暫標示 NEW，拔掉的標示 REMOVED。按 INS＋Enter 可切換成清單一次看全部。",
+    "en": "Lists the ASUS / ROG products connected to this PC by USB (USB vendor ID 0B05). The title shows how many there are, and each device gets a card with an icon for its kind (keyboard, mouse, audio, other), its name and its VID:PID. A keyboard with several USB interfaces counts once. The list is read again every 3 seconds: a device that is plugged in shows NEW for a moment, one that is unplugged REMOVED. INS+Enter switches to a list of all of them."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一台裝置"
+    ],
+    [
+     "INS＋Enter",
+     "卡片／清單切換"
+    ],
+    [
+     "INS＋← / →",
+     "上一台／下一台"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一台／卡片清單切換／上一台"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只讀取 Windows 的裝置清單（SetupAPI），不安裝任何東西，也不會傳送任何資料。只有按住 INS 時才會攔截 Enter 與方向鍵，放開 INS 一切照常打字；F9–F12 執行時會被攔截。名稱來自公開的 usb.ids 清單中少數已知型號、裝置本身回報的產品名稱或 Windows 的裝置描述；不認得的型號可能只顯示通用名稱，或顯示為「ASUS DEVICE」加產品代碼。只列出 USB 連接（含無線接收器）的裝置，藍牙連線的裝置不會出現。",
+    "en": "Reads the Windows device list only (SetupAPI): nothing is installed and nothing is sent. Enter and the arrow keys are taken only while INS is held; F9-F12 are swallowed while it runs. Names come from a few known models in the public usb.ids list, from the product name the device reports, or from Windows' device description, so an unknown model may get a generic name or show as ASUS DEVICE plus its product ID. Only USB devices (including wireless receivers) are listed; Bluetooth connections are not."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/rogdevices/1.0.0/app.py",
+   "sha256": "6be6f2bd4ffb122ac648de2239d8e7a5c438f43e18dc02d434fdd4fb3eac5454",
+   "size": 66835,
+   "shots": [
+    "apps/rogdevices/1.0.0/shot1.png",
+    "apps/rogdevices/1.0.0/shot2.png",
+    "apps/rogdevices/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "screentime",
    "name": {
     "zh": "螢幕使用時間",
@@ -5552,6 +5608,110 @@
     "apps/tally/1.0.0/shot1.png",
     "apps/tally/1.0.0/shot2.png",
     "apps/tally/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "teamsstatus",
+   "name": {
+    "zh": "Teams 狀態切換",
+    "en": "Teams Status"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "按一下 INS 切換 Microsoft Teams 狀態",
+    "en": "One key to set your Microsoft Teams status"
+   },
+   "intro": {
+    "zh": "在鍵盤螢幕上用大圓點與文字顯示你的 Microsoft Teams 狀態（綠色「可用」、紅色「忙碌／請勿打擾」、黃色「馬上回來／離開」），以及登入的帳號與上次切換的時間。按一下 INS 換到下一個狀態，停手 2 秒後才送出，可以連按跳過不要的狀態；每 60 秒自動重新讀取。登入使用 Microsoft 的裝置代碼流程：螢幕顯示一組短代碼，用手機或電腦瀏覽器開啟 microsoft.com/devicelogin 輸入即可，App 不會經手密碼。使用前需要先在 Azure 註冊一個應用程式：Azure 入口網站（Microsoft Entra ID）→「應用程式註冊」→「新增註冊」（帳戶類型選「僅此組織目錄中的帳戶」）→「驗證」頁面開啟「允許公用用戶端流程」→「API 權限」新增 Microsoft Graph 委派權限 Presence.ReadWrite，再把「應用程式（用戶端）識別碼」填到本頁的設定。公司 IT 可能需要核准這個應用程式；如果公司不允許註冊或核准應用程式，這個 App 就無法使用。",
+    "en": "Shows your Microsoft Teams presence on the keyboard screen as a big coloured dot and word (green AVAILABLE, red BUSY / DO NOT DISTURB, yellow BE RIGHT BACK / AWAY), with the signed-in account and when you last changed it here. A tap of INS steps to the next status; it is sent 2 seconds after your last tap, so you can tap past the ones you do not want. The status is read again every 60 seconds. Sign-in uses Microsoft's device code flow: the screen shows a short code to enter at microsoft.com/devicelogin in any browser, and the app never handles a password. First register an app in Azure: Azure portal (Microsoft Entra ID) > App registrations > New registration (accounts in this organizational directory only) > Authentication: allow public client flows > API permissions: add the Microsoft Graph delegated permission Presence.ReadWrite; then enter its Application (client) ID in the settings on this page. Your company's IT may need to approve the app; if registering or approving apps is not allowed, this app cannot work."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個狀態（未登入時：登入）"
+    ],
+    [
+     "INS＋Enter",
+     "立即重新讀取"
+    ],
+    [
+     "INS＋Backspace",
+     "登出（連按兩次）；登入中為取消"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個狀態／重新讀取／登出"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "連線到 Microsoft：login.microsoftonline.com（登入、更新權杖）與 graph.microsoft.com（GET /me/presence 讀取狀態、POST /me/presence/setUserPreferredPresence 設定狀態，效期 8 小時）。只送出狀態設定，不讀取聊天、行事曆或其他資料。需要 Microsoft Graph 委派權限 Presence.ReadWrite（另要求 offline_access 以保持登入，openid profile 以顯示帳號名稱）；只支援公司或學校帳號，個人 Microsoft 帳號不支援 Teams 狀態 API。登入後的更新權杖存在本 App 的資料夾（存檔檔案）中，在 Windows 上以目前使用者的 DPAPI 加密，畫面與記錄都不會顯示任何權杖；登出會刪除它。設定的是「偏好狀態」：Teams 必須至少在一台裝置上登入才會生效，通話或會議中 Teams 仍可能自動顯示忙碌。只有按住 INS 時才會攔截 Enter、Backspace；F9–F12 執行時會被攔截。錯誤會顯示成簡短提示，例如「ASK IT: APPROVE THE APP」（需要 IT 管理員同意）、「ASK IT: APP NOT ALLOWED」（被公司政策封鎖）、「TURN ON PUBLIC CLIENT FLOWS」（註冊時未開啟公用用戶端流程）。",
+    "en": "Talks to Microsoft: login.microsoftonline.com (sign-in, token refresh) and graph.microsoft.com (GET /me/presence to read, POST /me/presence/setUserPreferredPresence to set, for 8 hours). It only sets your status; it reads no chats, calendar or other data. Needs the Microsoft Graph delegated permission Presence.ReadWrite (plus offline_access to stay signed in and openid profile to show your account name); work or school accounts only, personal Microsoft accounts are not supported by the presence API. The refresh token is stored locally in the app's data folder (its save file), encrypted with DPAPI for the current Windows user; no token is ever shown or logged, and signing out deletes it. It sets your preferred presence: Teams must be signed in on at least one device for it to take effect, and Teams may still show Busy during calls or meetings. Enter and Backspace are taken only while INS is held; F9-F12 are swallowed while it runs. Errors appear as short screens such as ASK IT: APPROVE THE APP (admin consent needed), ASK IT: APP NOT ALLOWED (blocked by company policy) or TURN ON PUBLIC CLIENT FLOWS (the registration does not allow the device code flow)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/teamsstatus/1.0.0/app.py",
+   "sha256": "95c954d0727bbb1827db8ab53bb8659c0033798231565cd3674bfe2fd6bbf444",
+   "size": 77316,
+   "shots": [
+    "apps/teamsstatus/1.0.0/shot1.png",
+    "apps/teamsstatus/1.0.0/shot2.png",
+    "apps/teamsstatus/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "client_id",
+     "type": "text",
+     "label": {
+      "zh": "應用程式（用戶端）識別碼",
+      "en": "Application (client) ID"
+     },
+     "help": {
+      "zh": "Azure 應用程式註冊的「概觀」頁面上的 GUID，例如 11111111-2222-3333-4444-555555555555",
+      "en": "The GUID on the Overview page of your Azure app registration"
+     },
+     "default": ""
+    },
+    {
+     "key": "tenant",
+     "type": "text",
+     "label": {
+      "zh": "租用戶",
+      "en": "Tenant"
+     },
+     "help": {
+      "zh": "通常保留 organizations；也可填公司的租用戶 ID 或網域，例如 contoso.onmicrosoft.com",
+      "en": "Usually organizations; or your tenant ID or domain, e.g. contoso.onmicrosoft.com"
+     },
+     "default": "organizations"
+    },
+    {
+     "key": "statuses",
+     "type": "lines",
+     "label": {
+      "zh": "INS 輪流切換的狀態",
+      "en": "Statuses INS cycles through"
+     },
+     "help": {
+      "zh": "一行一個，可用：Available、Busy、DoNotDisturb、BeRightBack、Away",
+      "en": "One per line: Available, Busy, DoNotDisturb, BeRightBack, Away"
+     },
+     "default": [
+      "Available",
+      "Busy",
+      "DoNotDisturb",
+      "BeRightBack",
+      "Away"
+     ],
+     "max": 5
+    }
    ]
   },
   {

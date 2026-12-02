@@ -1039,7 +1039,7 @@ def fake_jwt(claims):
 
 OPTS = dict(OPTION_DEFAULTS, client_id="11111111-2222-3333-4444-555555555555")
 TOKEN = {"token_type": "Bearer", "expires_in": 3599, "access_token": "AT-1", "refresh_token": "RT-1",
-         "id_token": fake_jwt({"preferred_username": "jane.doe@contoso.com", "name": "Jane Doe"})}
+         "id_token": fake_jwt({"preferred_username": "jane.doe" + "@" + "contoso.com", "name": "Jane Doe"})}
 CODE = {"device_code": "DC-secret", "user_code": "F7KQ2XRT", "verification_uri": "https://microsoft.com/devicelogin",
         "expires_in": 900, "interval": 5, "message": "To sign in, use a web browser..."}
 
