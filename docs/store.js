@@ -259,10 +259,12 @@ function renderConfig() {
   })));
 
   kids.push(el("h4", {}, "定時輪播"));
-  kids.push(el("div", { class: "cfg-row" },
-    el("label", {}, el("input", { type: "radio", name: "cfg-mode", checked: d.mode === "auto", onchange: edit(() => { d.mode = "auto"; }) }), "自動換頁"),
-    el("label", {}, el("input", { type: "radio", name: "cfg-mode", checked: d.mode === "manual", onchange: edit(() => { d.mode = "manual"; }) }), "只用按鍵換頁（F7／F8）"),
-    el("label", {}, "預設每頁", pick(SECS.map((n) => [n, n + " 秒"]), d.secs, (v) => { d.secs = Number(v); cfg.msg = ""; }, "預設停留秒數"))));
+  kids.push(el("ul", { class: "cfg-list" },
+    el("li", {}, el("span", {}, "換頁方式"), el("span", { class: "seg", role: "group", "aria-label": "換頁方式" },
+      el("button", { type: "button", "aria-pressed": String(d.mode === "auto"), onclick: edit(() => { d.mode = "auto"; }) }, "自動換頁"),
+      el("button", { type: "button", "aria-pressed": String(d.mode === "manual"), onclick: edit(() => { d.mode = "manual"; }) }, "只用按鍵（F7／F8）"))),
+    el("li", {}, el("span", {}, "預設每頁停留"),
+      pick(SECS.map((n) => [n, n + " 秒"]), d.secs, (v) => { d.secs = Number(v); cfg.msg = ""; }, "預設停留秒數"))));
 
   kids.push(el("h4", {}, "依時段"));
   kids.push(el("p", { class: "fine" }, "符合的時段只播那一組頁面；結束時間早於開始時間代表跨過午夜。都不符合時播上面勾選的頁面。"));
@@ -274,7 +276,7 @@ function renderConfig() {
             onclick: edit(() => { s.days = s.days.includes(k) ? s.days.filter((x) => x !== k) : s.days.concat(k).sort(); }) }, t))),
         el("label", {}, "從", el("input", { type: "time", value: s.from, onchange: (e) => { s.from = e.target.value || s.from; cfg.msg = ""; } })),
         el("label", {}, "到", el("input", { type: "time", value: s.to, onchange: (e) => { s.to = e.target.value || s.to; cfg.msg = ""; } })),
-        el("button", { class: "mini", type: "button", onclick: edit(() => { d.schedules.splice(si, 1); }) }, "刪除")),
+        el("button", { class: "mini del", type: "button", onclick: edit(() => { d.schedules.splice(si, 1); }) }, "刪除")),
       el("div", { class: "cfg-tags", role: "group", "aria-label": "這個時段的頁面" }, d.pages.map((p) =>
         el("button", { class: "mini", type: "button", "aria-pressed": String(s.pages.includes(p.id)),
           onclick: edit(() => { s.pages = s.pages.includes(p.id) ? s.pages.filter((x) => x !== p.id) : s.pages.concat(p.id); }) }, name(p.id))))));
@@ -286,15 +288,18 @@ function renderConfig() {
   if (alertPages.length) {
     kids.push(el("h4", {}, "事件插播"));
     kids.push(el("p", { class: "fine" }, "事情發生時自動跳到那一頁並停住，結束後回到原本的輪播；按 F7 或 F8 可以略過。沒有勾選顯示的頁面也會在背景執行。"));
-    kids.push(el("div", { class: "cfg-row" }, alertPages.map((p) =>
-      el("label", {}, el("input", { type: "checkbox", checked: !!d.alerts[p.id], onchange: edit(() => { d.alerts[p.id] = !d.alerts[p.id]; }) }), p.alert.zh))));
+    kids.push(el("ul", { class: "cfg-list" }, alertPages.map((p) => el("li", {}, el("span", {}, p.alert.zh),
+      el("input", { type: "checkbox", "aria-label": p.alert.zh, checked: !!d.alerts[p.id], onchange: edit(() => { d.alerts[p.id] = !d.alerts[p.id]; }) })))));
   }
 
   kids.push(el("h4", {}, "閒置規則"));
-  kids.push(el("div", { class: "cfg-row" },
-    el("label", {}, el("input", { type: "checkbox", checked: d.idle.on, onchange: edit(() => { d.idle.on = !d.idle.on; }) }), "鍵盤沒有按鍵超過"),
-    pick([1, 2, 5, 10, 15, 30, 60].map((n) => [n, n + " 分鐘"]), d.idle.mins, (v) => { d.idle.mins = Number(v); cfg.msg = ""; }, "閒置分鐘數"),
-    el("label", {}, "就停在", pick(app.pages.map((p) => [p.id, p.name.zh]), d.idle.page, (v) => { d.idle.page = v; cfg.msg = ""; }, "閒置時的頁面"))));
+  kids.push(el("ul", { class: "cfg-list" },
+    el("li", {}, el("span", {}, "鍵盤閒置時停在指定頁面"),
+      el("input", { type: "checkbox", "aria-label": "啟用閒置規則", checked: d.idle.on, onchange: edit(() => { d.idle.on = !d.idle.on; }) })),
+    el("li", {}, el("span", {}, "沒有按鍵超過"),
+      pick([1, 2, 5, 10, 15, 30, 60].map((n) => [n, n + " 分鐘"]), d.idle.mins, (v) => { d.idle.mins = Number(v); cfg.msg = ""; }, "閒置分鐘數")),
+    el("li", {}, el("span", {}, "停在"),
+      pick(app.pages.map((p) => [p.id, p.name.zh]), d.idle.page, (v) => { d.idle.page = v; cfg.msg = ""; }, "閒置時的頁面"))));
 
   const none = !d.pages.some((p) => p.on);
   kids.push(el("div", { class: "cfg-save" },
