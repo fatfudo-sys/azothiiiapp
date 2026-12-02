@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:57:58Z",
+ "updated": "2026-12-02T17:03:44Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -6150,6 +6150,148 @@
    ]
   },
   {
+   "id": "praise",
+   "name": {
+    "zh": "誇誇機",
+    "en": "Cheer Machine"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "一整天不停為你加油、誇你、提醒你休息",
+    "en": "Kind words all day: cheering, praise and a nudge to rest"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上一句接一句出現溫暖的話：鼓勵、讚美、打氣、放鬆、工作與寫程式、早安晚安，三百多句都是為這個 App 原創撰寫的，最近 100 句不會重複。它也會看你的打字狀況：今天第一次打字說早安，連續打字 50 分鐘提醒你起來動一動，一直按 Backspace 時給你打氣，晚上六點後說聲今天辛苦了，離開很久回來說歡迎回來。喜歡的句子按 INS＋Enter 收進收藏，按 INS＋← 隨時翻出來看。",
+    "en": "Warm words appear on the keyboard screen one after another: encouragement, praise, pep talk, relaxing, work and coding, good morning and good night. More than 300 lines, all written for this app, and none repeats within the last 100. It also notices how you type: the first keys of the day bring a good morning, 50 minutes of non-stop typing a nudge to stand up, a burst of Backspaces a word of comfort, the evening a \"well done today\", and coming back after a long pause a welcome back. Save the lines you like with INS+Enter and read them again with INS+Left."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一句"
+    ],
+    [
+     "INS＋→",
+     "換類別：鼓勵、讚美、打氣、放鬆、工作、問候、全部"
+    ],
+    [
+     "INS＋Enter",
+     "收藏這一句（再按一次取消），愛心數＋1"
+    ],
+    [
+     "INS＋←",
+     "收藏模式開／關"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "同 INS／INS＋→／INS＋Enter"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一句／換類別／收藏"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "打字只會被「計數」（按了幾下、其中幾下是 Backspace），從來不記錄按了哪些鍵、打了什麼字，也不會存檔或傳出去；不連網。只有按住 INS 時才會攔截後面的按鍵，F9–F11 執行時會被攔截。中文用 Windows 的「微軟正黑體」繪製。暱稱會放進部分句子裡（例如「小美，你真的很厲害」），沒填就自然略過。收藏與最近看過的句子存在這台電腦上這個程式的資料夾裡。",
+    "en": "Typing is only counted (how many presses, how many of them Backspace); which keys you press and what you type is never recorded, saved or sent. No network. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs. Chinese is drawn with the Windows font Microsoft JhengHei. Your nickname goes into some lines (\"Amy, you are amazing\"); left empty, it is simply left out. Favourites and the recently shown lines are kept in this app's folder on this PC."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/praise/1.0.0/app.py",
+   "sha256": "2655099310002791747b74294fba8b68e28f5b2b1f67ea32cdf436b795642cba",
+   "size": 92967,
+   "shots": [
+    "apps/praise/1.0.0/shot1.png",
+    "apps/praise/1.0.0/shot2.png",
+    "apps/praise/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "name",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "暱稱（可不填）",
+      "en": "Nickname (optional)"
+     },
+     "help": {
+      "zh": "會放進部分句子裡，例如「小美，你真的很厲害」。最多 8 個字。",
+      "en": "Used in some lines. Up to 8 characters."
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       5,
+       "5 秒"
+      ],
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ]
+     ],
+     "default": 10,
+     "label": {
+      "zh": "換句間隔",
+      "en": "Next line every"
+     }
+    },
+    {
+     "key": "categories",
+     "type": "lines",
+     "default": [
+      "鼓勵",
+      "讚美",
+      "打氣",
+      "放鬆",
+      "工作",
+      "問候"
+     ],
+     "max": 6,
+     "label": {
+      "zh": "要看的類別",
+      "en": "Kinds of lines"
+     },
+     "help": {
+      "zh": "一行一個：鼓勵、讚美、打氣、放鬆、工作（寫程式）、問候（早安晚安）。刪掉不想看的；全部刪掉等於全選。",
+      "en": "One per line; delete the ones you do not want. Empty means all."
+     }
+    },
+    {
+     "key": "style",
+     "type": "choice",
+     "choices": [
+      [
+       "pastel",
+       "粉彩"
+      ],
+      [
+       "mono",
+       "單色"
+      ]
+     ],
+     "default": "pastel",
+     "label": {
+      "zh": "配色",
+      "en": "Colours"
+     }
+    }
+   ]
+  },
+  {
    "id": "quotes",
    "name": {
     "zh": "每日名言",
@@ -7958,6 +8100,261 @@
     "apps/topprocess/1.0.0/shot1.png",
     "apps/topprocess/1.0.0/shot2.png",
     "apps/topprocess/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "traffic",
+   "name": {
+    "zh": "附近道路路況",
+    "en": "Nearby Traffic"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "身邊的小地圖，國道即時壅塞一眼看",
+    "en": "A small map around you with live freeway congestion colours"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上顯示你附近的 OpenStreetMap 地圖（調成適合螢幕的深色），國道路段依即時車速上色：綠色順暢、黃色車多、橘色緩慢、紅色壅塞。按 INS 切換到「最慢路段」清單（例如「國1 南向 台北-三重 23 KM/H」）和圖例；按住 INS 再按方向鍵移動地圖，INS＋Enter 縮放。即時路況來自交通部 TDX 運輸資料流通服務，需要免費帳號；沒有填金鑰時仍會顯示地圖。",
+    "en": "The keyboard screen shows an OpenStreetMap map around you (darkened for the screen) with the freeway sections coloured by live speed: green flowing, yellow busy, orange slow, red jammed. Tap INS for a list of the slowest sections nearby (\"國1 南向 台北-三重 23 KM/H\") and a legend; hold INS and use the arrows to move the map, INS+Enter to zoom. Live traffic comes from Taiwan's MOTC TDX platform and needs a free account; without a key the map still shows."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個畫面：地圖、最慢路段、圖例"
+    ],
+    [
+     "INS＋← / →",
+     "地圖往西／往東移"
+    ],
+    [
+     "INS＋↑ / ↓",
+     "地圖往北／往南移"
+    ],
+    [
+     "INS＋Enter",
+     "縮放：16／8／4／2 公里寬輪流"
+    ],
+    [
+     "INS＋Backspace",
+     "回到自己的位置"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：下一個畫面／縮放／回到原位"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "即時路況需要交通部 TDX 的免費會員：到 tdx.transportdata.tw 註冊並登入，在「會員中心 → API 金鑰」取得 Client Id 與 Client Secret，填到下面的設定。金鑰只存在這台電腦上，程式用它向 TDX 換取存取權杖，權杖只放在記憶體裡、到期前才更新，不會顯示或寫進紀錄。目前只顯示國道（高速公路）路段，路況每 2–5 分鐘更新一次，出錯時會自動拉長間隔。地圖：© OpenStreetMap 貢獻者（ODbL），每張圖磚在本機保存至少 7 天、一次最多下載畫面需要的 2×2 張、不預先下載。路況資料：交通部 TDX 運輸資料流通服務。選「自動」時位置由網路位址推估（ipwho.is／geojs.io），只是大約位置，可能差好幾公里；要準確請選城市或填經緯度。只有按住 INS 時才會攔截後面的按鍵；F9–F11 執行時會被攔截。",
+    "en": "Live traffic needs a free MOTC TDX account: register and sign in at tdx.transportdata.tw, get a Client Id and Client Secret under Member Center > API keys, and enter them below. They stay on this PC; the app trades them for an access token that is kept in memory only, renewed shortly before it expires, and never shown or logged. Freeway sections only; traffic refreshes every 2-5 minutes and waits longer after errors. Map: (c) OpenStreetMap contributors (ODbL); each tile is kept on this PC for at least 7 days, at most the 2x2 tiles the view needs are fetched, nothing is prefetched. Traffic data: MOTC TDX (Transport Data eXchange). With AUTO the location is estimated from this PC's internet address (ipwho.is / geojs.io) and can be several km off; pick a city or enter lat,lon for accuracy. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/traffic/1.0.0/app.py",
+   "sha256": "e2f7dfa04ad613c00a4181d431bf4065a4e0e151bd3e8b8e2a7d25c5ad9680e1",
+   "size": 146188,
+   "shots": [
+    "apps/traffic/1.0.0/shot1.png",
+    "apps/traffic/1.0.0/shot2.png",
+    "apps/traffic/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "place",
+     "type": "choice",
+     "choices": [
+      [
+       "auto",
+       "自動（依網路位址，大約位置） Auto"
+      ],
+      [
+       "taipei",
+       "台北車站 Taipei"
+      ],
+      [
+       "neihu",
+       "台北內湖 Neihu"
+      ],
+      [
+       "banqiao",
+       "新北板橋 Banqiao"
+      ],
+      [
+       "xizhi",
+       "新北汐止 Xizhi"
+      ],
+      [
+       "linkou",
+       "新北林口 Linkou"
+      ],
+      [
+       "keelung",
+       "基隆 Keelung"
+      ],
+      [
+       "taoyuan",
+       "桃園 Taoyuan"
+      ],
+      [
+       "zhongli",
+       "中壢 Zhongli"
+      ],
+      [
+       "hsinchu",
+       "新竹 Hsinchu"
+      ],
+      [
+       "zhubei",
+       "竹北 Zhubei"
+      ],
+      [
+       "miaoli",
+       "苗栗 Miaoli"
+      ],
+      [
+       "taichung",
+       "台中 Taichung"
+      ],
+      [
+       "changhua",
+       "彰化 Changhua"
+      ],
+      [
+       "nantou",
+       "南投 Nantou"
+      ],
+      [
+       "douliu",
+       "斗六 Douliu"
+      ],
+      [
+       "chiayi",
+       "嘉義 Chiayi"
+      ],
+      [
+       "tainan",
+       "台南 Tainan"
+      ],
+      [
+       "kaohsiung",
+       "高雄 Kaohsiung"
+      ],
+      [
+       "pingtung",
+       "屏東 Pingtung"
+      ],
+      [
+       "yilan",
+       "宜蘭 Yilan"
+      ],
+      [
+       "hualien",
+       "花蓮 Hualien"
+      ],
+      [
+       "taitung",
+       "台東 Taitung"
+      ]
+     ],
+     "default": "auto",
+     "label": {
+      "zh": "位置",
+      "en": "Place"
+     }
+    },
+    {
+     "key": "latlon",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "自訂經緯度（可不填）",
+      "en": "Custom lat,lon (optional)"
+     },
+     "help": {
+      "zh": "例如 25.0478,121.5170；有填就優先使用。",
+      "en": "e.g. 25.0478,121.5170; used instead of the place when filled in."
+     }
+    },
+    {
+     "key": "zoom",
+     "type": "choice",
+     "choices": [
+      [
+       11,
+       "11（約 16 公里寬）"
+      ],
+      [
+       12,
+       "12（約 8 公里寬）"
+      ],
+      [
+       13,
+       "13（約 4 公里寬）"
+      ],
+      [
+       14,
+       "14（約 2 公里寬）"
+      ]
+     ],
+     "default": 12,
+     "label": {
+      "zh": "地圖縮放",
+      "en": "Zoom"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       2,
+       "2 分鐘"
+      ],
+      [
+       3,
+       "3 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ]
+     ],
+     "default": 3,
+     "label": {
+      "zh": "路況更新頻率",
+      "en": "Traffic refresh"
+     }
+    },
+    {
+     "key": "tdx_id",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "TDX Client Id",
+      "en": "TDX Client Id"
+     },
+     "help": {
+      "zh": "到 tdx.transportdata.tw 免費註冊，在會員中心的 API 金鑰取得。",
+      "en": "Free at tdx.transportdata.tw (Member Center > API keys)."
+     }
+    },
+    {
+     "key": "tdx_secret",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "TDX Client Secret",
+      "en": "TDX Client Secret"
+     }
+    }
    ]
   },
   {
