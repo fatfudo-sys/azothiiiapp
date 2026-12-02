@@ -437,7 +437,8 @@ def render(s):
                 draw_smooth(cv, t, L + 35, 19 + i * 11, fit_size(t, R - L - 35, (8, 7)), LABEL, 0.15)
             cv.rrect(X0, 48, X1 - X0 + 1, 22, 6, GRAY6)
             sub = {"indexing": "%s FILES SO FAR" % thousands(s["progress"]),
-                   "wait": "%d PHOTO%s FOUND" % (s["count"], "S" if s["count"] != 1 else ""), "nofolder": "ADD ONE ON STORE PAGE"}.get(st, "")
+                   "wait": "%d PHOTO%s FOUND" % (s["count"], "S" if s["count"] != 1 else ""),
+                   "nofolder": "ADD ONE ON STORE PAGE"}.get(st, "")
             csmooth(cv, sub, 55, fit_size(sub, X1 - X0 - 6, (8, 7)), SYS_CYAN if st != "nofolder" else LABEL2, 0.15)
         footer(cv, hint if s["hint"] or s["overlay"] else "NOTHING IS UPLOADED", GRAY1)
         return cv

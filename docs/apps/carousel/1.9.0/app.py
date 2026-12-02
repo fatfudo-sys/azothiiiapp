@@ -17,8 +17,8 @@ A page that fails is skipped; the others keep running.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-import argparse, base64, calendar, collections, contextlib, datetime, email.utils, io, itertools, json, math, os, queue, random, re
-import shutil, socket, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import argparse, base64, calendar, collections, contextlib, datetime, email.utils, io, json, math, os, queue, random, re, shutil
+import socket, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree, zlib
 import ctypes, ctypes.wintypes as wt
 
@@ -413,6 +413,26 @@ def bar(cv, x, y, w, h, frac, color, track=GRAY5):
     if fill > 0:
         cv.rrect(x, y, max(fill, h), h, h / 2.0, color)
 
+# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
+INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
+               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
+
+def ins_label(key, own=None):
+    """How to press one of the app's keys (e.g. "F9") with INS, for on-screen hints: "INS", "INS+>", "INS+BKSP" ...
+    Inside the carousel a page's F9/F10/F11 are reached with INS+1/2/3; on its own, the app's INS_KEYS (pass it as
+    `own`) over the kit's defaults. Falls back to the key's own name."""
+    if "PAGE_FUNCS" in globals():
+        return {"F9": "INS+1", "F10": "INS+2", "F11": "INS+3"}.get(key, key)
+    table = dict(INS_DEFAULT)
+    table.update({k: v for k, v in (own or {}).items()})
+    short = {"LEFT": "<", "RIGHT": ">", "BACKSPACE": "BKSP", "DOWN": "DN"}
+    order = list(own or {}) + [c for c in table if c not in (own or {})]       # the app's own chords first
+    chords = [c for c in order if table.get(c) == key]
+    if not chords:
+        return key
+    best = "INS" if "INS" in chords else chords[0]
+    return best if best == "INS" else "INS+" + short.get(best[4:], best[4:])
+
 # ---------------------------------------------------------------- settings (kept in the folder the store gives this app)
 SAVE = os.path.join(os.environ.get("AZOTH_DATA") or os.path.dirname(os.path.abspath(__file__)), "azoth_%s_save.json" % APP)
 
@@ -424,6 +444,22 @@ def load_settings(defaults):
             d = json.load(f)
         for k, v in defaults.items():
             if type(d.get(k)) is type(v):
+                out[k] = d[k]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+CONFIG = os.path.join(os.path.dirname(SAVE), "config.json")     # written by the store page (app.json "options")
+
+def load_options(defaults):
+    """The settings made on the store page, merged over the defaults the same way as load_settings. Cheap enough to
+    call every few seconds, so a change on the store page applies while the app runs."""
+    out = dict(defaults)
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            d = json.load(f)
+        for k, v in defaults.items():
+            if type(d.get(k)) is type(v) or (type(v) in (int, float) and type(d.get(k)) in (int, float)):
                 out[k] = d[k]
     except (OSError, ValueError, AttributeError):
         pass
@@ -485,6 +521,723 @@ class Poller:
     def get(self):
         with self.lock:
             return self.data, self.at, self.err, self.ver
+
+# ---------------------------------------------------------------- images (parts/image.py)
+# load_image(src, w, h, fit) -> rows of (red, green, blue), or None. On Windows GDI+ reads the file (JPEG, PNG, GIF,
+# BMP, TIFF); elsewhere, and whenever GDI+ fails, the standard library reads PNG, BMP and baseline JPEG.
+import itertools as _itertools
+IMG_MAX_SIDE, IMG_MAX_PIXELS, IMG_MAX_BYTES = 16384, 80000000, 40 << 20
+IMG_SAMPLES = 4                        # at most 4 x 4 pixels of a picture are averaged for one pixel of the result
+PNG_MAGIC = bytes((137, 80, 78, 71, 13, 10, 26, 10))
+PNG_CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}                  # colour type -> values per pixel
+PNG_DEPTHS = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
+
+# A reader returns (width, height, rows, pick): `rows` yields the lines of the picture from the top, in the file's
+# own pixel format, and pick(row, x) gives (red, green, blue) of one pixel. Only the pixels that are needed for the
+# small screen are ever picked. Anything wrong with a file raises an exception.
+def check_size(w, h, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    if w < 1 or h < 1:
+        raise ValueError("no pixels")
+    if w > side or h > side or w * h > pixels:
+        raise ValueError("too large")
+
+def add_bytes(a, b):
+    """Two byte strings of the same length added byte by byte (modulo 256), all at once as two huge numbers."""
+    n = len(a)
+    low, high = int.from_bytes(bytes((127,)) * n, "little"), int.from_bytes(bytes((128,)) * n, "little")
+    x, y = int.from_bytes(a, "little"), int.from_bytes(b, "little")
+    return (((x & low) + (y & low)) ^ ((x ^ y) & high)).to_bytes(n, "little")
+
+def unfilter(kind, row, prev, bpp):
+    """One line of a PNG without its filter. prev is the line above (already restored), bpp the bytes per pixel."""
+    if kind == 0:
+        return bytes(row)
+    if kind == 2:                                              # Up
+        return add_bytes(row, prev)
+    n = len(row)
+    out = bytearray(row)
+    if kind == 1:                                              # Sub: a running sum along the line, channel by channel
+        for c in range(bpp):
+            out[c::bpp] = bytes(map((255).__and__, _itertools.accumulate(row[c::bpp])))
+    elif kind == 3:                                            # Average
+        for i in range(min(bpp, n)):
+            out[i] = (row[i] + (prev[i] >> 1)) & 255
+        for i in range(bpp, n):
+            out[i] = (row[i] + ((out[i - bpp] + prev[i]) >> 1)) & 255
+    elif kind == 4:                                            # Paeth
+        for i in range(min(bpp, n)):
+            out[i] = (row[i] + prev[i]) & 255
+        for i in range(bpp, n):
+            a, b, c = out[i - bpp], prev[i], prev[i - bpp]
+            pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - c - c)
+            out[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+    else:
+        raise ValueError("unknown filter")
+    return bytes(out)
+
+def png_head(data, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    """The first bytes of a PNG file -> (width, height, bit depth, colour type), or ValueError if it cannot be shown."""
+    if data[:8] != PNG_MAGIC or data[12:16] != b"IHDR" or len(data) < 33:
+        raise ValueError("not a PNG")
+    w, h, depth, ctype, comp, filt, lace = struct.unpack(">IIBBBBB", data[16:29])
+    check_size(w, h, side, pixels)
+    if depth not in PNG_DEPTHS.get(ctype, ()) or comp or filt:
+        raise ValueError("unknown kind of PNG")
+    if lace:
+        raise ValueError("interlaced")
+    return w, h, depth, ctype
+
+def png_open(data, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    w, h, depth, ctype = png_head(data, side, pixels)
+    chunks, pos = [], 8
+    while pos + 12 <= len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        chunks.append((kind, pos + 8, n))
+        pos += 12 + n
+    part = {kind: data[at:at + n] for kind, at, n in chunks if kind in (b"PLTE", b"tRNS")}
+    step = max(1, depth // 8)                                  # bytes per value (of 16 bits the high byte is used)
+    bpp = max(1, PNG_CHANNELS[ctype] * depth // 8)
+    stride = (w * PNG_CHANNELS[ctype] * depth + 7) // 8
+    def rows():
+        z, buf, prev = zlib.decompressobj(), bytearray(), bytes(stride)
+        for kind, at, n in chunks:
+            if kind != b"IDAT":
+                continue
+            piece = data[at:at + n]
+            while piece:                                       # a little at a time: a large picture never unpacks at once
+                buf += z.decompress(piece, 1 << 16)
+                piece = z.unconsumed_tail
+                o = 0
+                while len(buf) - o > stride:
+                    prev = unfilter(buf[o], buf[o + 1:o + 1 + stride], prev, bpp)
+                    o += stride + 1
+                    yield prev
+                del buf[:o]
+    if ctype in (0, 3):                                        # one value per pixel: grey, or a number in the palette
+        top = (1 << min(depth, 8)) - 1
+        if ctype == 0:
+            table = [(v * 255 // top,) * 3 for v in range(top + 1)]
+        else:
+            pal, alpha = part.get(b"PLTE", b""), part.get(b"tRNS", b"")
+            table = [tuple(pal[i * 3:i * 3 + 3]) for i in range(len(pal) // 3)]
+            table = [tuple(v * alpha[i] // 255 for v in c) if i < len(alpha) else c for i, c in enumerate(table)]
+            table += [(0, 0, 0)] * (256 - len(table))
+        if depth >= 8:
+            pick = lambda row, x: table[row[x * step]]
+        else:
+            pick = lambda row, x: table[row[x * depth >> 3] >> (8 - depth - (x * depth & 7)) & top]
+    elif ctype == 2:
+        pick = lambda row, x: (row[x * 3 * step], row[x * 3 * step + step], row[x * 3 * step + 2 * step])
+    elif ctype == 4:                                           # grey with alpha: over black
+        def pick(row, x):
+            v = row[x * 2 * step] * row[x * 2 * step + step] // 255
+            return v, v, v
+    else:                                                      # red, green, blue, alpha: over black
+        def pick(row, x):
+            i = x * 4 * step
+            a = row[i + 3 * step]
+            return row[i] * a // 255, row[i + step] * a // 255, row[i + 2 * step] * a // 255
+    return w, h, rows(), pick
+
+def bmp_head(data, size, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    """The first bytes of a BMP file of `size` bytes -> (width, height, bottom-up?, bytes per pixel, offset, stride)."""
+    if data[:2] != b"BM" or len(data) < 54:
+        raise ValueError("not a BMP")
+    off, hsize, w, h, planes, bits, comp = struct.unpack("<IIiiHHI", data[10:34])
+    if hsize < 40:
+        raise ValueError("old kind of BMP")
+    check_size(w, abs(h), side, pixels)
+    if bits not in (24, 32) or comp not in (0, 3) or (comp == 3 and bits != 32):
+        raise ValueError("unknown kind of BMP")
+    if comp == 3 and struct.unpack("<III", data[54:66].ljust(12, bytes(1))) != (0xFF0000, 0xFF00, 0xFF):
+        raise ValueError("unusual colour order")
+    step = bits // 8
+    stride = (w * step + 3) & ~3
+    if off < 54 or off + stride * (abs(h) - 1) + w * step > size:
+        raise ValueError("cut short")
+    return w, abs(h), h > 0, step, off, stride
+
+def bmp_open(data, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    w, h, flip, step, off, stride = bmp_head(data, len(data), side, pixels)
+    def rows():
+        for y in range(h):
+            at = off + (h - 1 - y if flip else y) * stride
+            yield data[at:at + w * step]
+    return w, h, rows(), lambda row, x: (row[x * step + 2], row[x * step + 1], row[x * step])
+
+# ---- JPEG (baseline): Huffman decoding, and an inverse DCT that only makes as many pixels as the screen needs
+_ZZ = (0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
+       35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55,
+       62, 63)                                                 # zig-zag position -> place in the 8 x 8 block
+
+def exif_tags(t):
+    """The TIFF data of an EXIF block -> {"orientation": 1-8, "date": "YYYY:MM:DD HH:MM:SS"} (keys only when found).
+    The date is DateTimeOriginal, else DateTimeDigitized, else DateTime. Never raises on odd data."""
+    out = {}
+    try:
+        e = "<" if t[:2] == b"II" else ">" if t[:2] == b"MM" else ""
+        if not e or struct.unpack(e + "H", t[2:4])[0] != 42:
+            return out
+        def entries(off):
+            if off < 8 or off + 2 > len(t):
+                return []
+            n = min(struct.unpack(e + "H", t[off:off + 2])[0], 400)
+            got = []
+            for i in range(n):
+                p = off + 2 + 12 * i
+                if p + 12 > len(t):
+                    break
+                tag, typ, cnt = struct.unpack(e + "HHI", t[p:p + 8])
+                got.append((tag, typ, cnt, t[p + 8:p + 12]))
+            return got
+        def text(typ, cnt, val):
+            if typ != 2 or cnt < 19:
+                return None
+            at = struct.unpack(e + "I", val)[0]
+            s = t[at:at + min(cnt, 40)] if cnt > 4 else val
+            return s.split(b"\x00")[0].decode("latin-1").strip() or None
+        dates = {}
+        for tag, typ, cnt, val in entries(struct.unpack(e + "I", t[4:8])[0]):
+            if tag == 0x0112 and typ == 3:
+                v = struct.unpack(e + "H", val[:2])[0]
+                if 1 <= v <= 8:
+                    out["orientation"] = v
+            elif tag == 0x0132:
+                dates[3] = text(typ, cnt, val)
+            elif tag == 0x8769 and typ in (4, 13):
+                for tag2, typ2, cnt2, val2 in entries(struct.unpack(e + "I", val)[0]):
+                    if tag2 in (0x9003, 0x9004):
+                        dates[1 if tag2 == 0x9003 else 2] = text(typ2, cnt2, val2)
+        best = [dates[k] for k in sorted(dates) if dates[k]]
+        if best:
+            out["date"] = best[0]
+    except (struct.error, ValueError, IndexError):
+        pass
+    return out
+
+def read_exif(data):
+    """EXIF of a picture from the first bytes of its file (64 KB is plenty): JPEG APP1, or a PNG eXIf chunk. {} if none."""
+    try:
+        if data[:2] == b"\xff\xd8":
+            i = 2
+            while i + 4 <= len(data) and data[i] == 0xFF:
+                m = data[i + 1]
+                if m == 0xFF:
+                    i += 1; continue
+                if m == 0xDA or m == 0xD9:
+                    break
+                n = struct.unpack(">H", data[i + 2:i + 4])[0]
+                if m == 0xE1 and data[i + 4:i + 10] == b"Exif\x00\x00":
+                    return exif_tags(data[i + 10:i + 2 + n])
+                i += 2 + n
+        elif data[:8] == PNG_MAGIC:
+            pos = 8
+            while pos + 12 <= len(data):
+                n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+                if kind == b"eXIf":
+                    return exif_tags(data[pos + 8:pos + 8 + n])
+                if kind == b"IDAT":
+                    break
+                pos += 12 + n
+    except (struct.error, IndexError):
+        pass
+    return {}
+
+def _jpg_huff(counts, symbols):
+    """A Huffman table as a list of 65536: the next 16 bits -> (code length << 8) | symbol; 0 is not a code."""
+    tab, code, k = [0] * 65536, 0, 0
+    for size in range(1, 17):
+        for _ in range(counts[size - 1]):
+            span, start = 1 << (16 - size), code << (16 - size)
+            if k >= len(symbols) or start + span > 65536:
+                raise ValueError("bad Huffman table")
+            tab[start:start + span] = [(size << 8) | symbols[k]] * span
+            code += 1; k += 1
+        code <<= 1
+    return tab
+
+def _jpg_basis(n):
+    """n x n weights of the inverse DCT that give n pixels per block side (the centres of 8 / n pixel groups)."""
+    d = 8 // n
+    return [[(0.5 ** 0.5 if u == 0 else 1.0) * math.cos((2 * (x * d + (d - 1) / 2.0) + 1) * u * math.pi / 16) / 2
+             for u in range(n)] for x in range(n)]
+
+def _jpg_scan(segs, comps, mcux, mcuy, ri, n):
+    """Decode the entropy-coded data (one piece per restart interval) of an interleaved baseline scan into one plane of
+    n x n pixels per block for each component. comps: [H, V, quant (zig-zag order), DC table, AC table, plane, width]."""
+    keep = [-1] * 64                                           # zig-zag position -> index among the n x n kept ones
+    for k in range(64):
+        r, c = divmod(_ZZ[k], 8)
+        if r < n and c < n:
+            keep[k] = r * n + c
+    basis = _jpg_basis(n)
+    nn = n * n
+    preds = [0] * len(comps)
+    si, left = -1, 0
+    data, pos, acc, nb, end = b"", 0, 0, 0, 0
+    for my in range(mcuy):
+        for mx in range(mcux):
+            if left == 0:                                      # the next restart interval (or the only one)
+                si += 1
+                if si >= len(segs):
+                    raise ValueError("data ends early")
+                data, pos, acc, nb = segs[si] + bytes(8), 0, 0, 0
+                end = len(data) - 4
+                preds = [0] * len(comps)
+                left = ri or (1 << 62)
+            left -= 1
+            for ci, (ch, cv, q, dct, act, plane, pw) in enumerate(comps):
+                for by in range(cv):
+                    for bx in range(ch):
+                        if nb < 32:
+                            if pos > end:
+                                raise ValueError("data ends early")
+                            acc = (acc << 32) | int.from_bytes(data[pos:pos + 4], "big"); pos += 4; nb += 32
+                        e = dct[(acc >> (nb - 16)) & 0xFFFF]
+                        if not e:
+                            raise ValueError("bad code")
+                        nb -= e >> 8
+                        s = e & 255
+                        if s:
+                            v = (acc >> (nb - s)) & ((1 << s) - 1); nb -= s
+                            if v < (1 << (s - 1)):
+                                v -= (1 << s) - 1
+                            preds[ci] += v
+                        coef = None
+                        k = 1
+                        while k < 64:
+                            if nb < 32:
+                                if pos > end:
+                                    raise ValueError("data ends early")
+                                acc = (acc << 32) | int.from_bytes(data[pos:pos + 4], "big"); pos += 4; nb += 32
+                            e = act[(acc >> (nb - 16)) & 0xFFFF]
+                            if not e:
+                                raise ValueError("bad code")
+                            nb -= e >> 8
+                            s = e & 15
+                            if not s:
+                                if e & 0xF0 != 0xF0:
+                                    break                      # end of block
+                                k += 16
+                                continue
+                            k += (e >> 4) & 15
+                            if k < 64 and keep[k] >= 0:
+                                v = (acc >> (nb - s)) & ((1 << s) - 1)
+                                if v < (1 << (s - 1)):
+                                    v -= (1 << s) - 1
+                                if coef is None:
+                                    coef = [0.0] * nn
+                                coef[keep[k]] = v * q[k]
+                            nb -= s
+                            k += 1
+                        acc &= (1 << nb) - 1
+                        x0, y0 = (mx * ch + bx) * n, (my * cv + by) * n
+                        dc = preds[ci] * q[0]
+                        if coef is None:                       # a flat block: one value
+                            val = int(dc / 8.0 + 128.5)
+                            val = 0 if val < 0 else 255 if val > 255 else val
+                            row = bytes((val,)) * n
+                            for y in range(n):
+                                at = (y0 + y) * pw + x0
+                                plane[at:at + n] = row
+                            continue
+                        coef[0] = dc
+                        tmp = [[sum(coef[v * n + u] * bx_[u] for u in range(n)) for bx_ in basis] for v in range(n)]
+                        for y in range(n):
+                            by_ = basis[y]
+                            at = (y0 + y) * pw + x0
+                            for x in range(n):
+                                val = int(sum(by_[v] * tmp[v][x] for v in range(n)) + 128.5)
+                                plane[at + x] = 0 if val < 0 else 255 if val > 255 else val
+
+def jpeg_open(data, tw=0, th=0, side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    """A baseline JPEG -> (width, height, rows, pick) at the smallest of 1/8, 1/4, 1/2 or full size that still has at
+    least tw x th pixels, already turned upright by its EXIF orientation. Progressive JPEG raises ValueError."""
+    if data[:2] != b"\xff\xd8":
+        raise ValueError("not a JPEG")
+    qt, hts, comps, ri, orient, adobe = {}, {}, [], 0, 1, None
+    w = h = 0
+    i = 2
+    while True:
+        if i + 4 > len(data):
+            raise ValueError("no picture data")
+        if data[i] != 0xFF:
+            raise ValueError("bad marker")
+        m = data[i + 1]
+        if m == 0xFF or m == 0x01 or 0xD0 <= m <= 0xD8:
+            i += 1 if m == 0xFF else 2
+            continue
+        if m == 0xD9:
+            raise ValueError("no picture data")
+        n = struct.unpack(">H", data[i + 2:i + 4])[0]
+        seg = data[i + 4:i + 2 + n]
+        if len(seg) != n - 2:
+            raise ValueError("cut short")
+        if m == 0xDB:                                          # quantisation tables
+            p = 0
+            while p < len(seg):
+                prec, tq = seg[p] >> 4, seg[p] & 15
+                if prec:
+                    qt[tq] = list(struct.unpack(">64H", seg[p + 1:p + 129])); p += 129
+                else:
+                    qt[tq] = list(seg[p + 1:p + 65]); p += 65
+                if len(qt[tq]) != 64:
+                    raise ValueError("bad table")
+        elif m == 0xC4:                                        # Huffman tables
+            p = 0
+            while p < len(seg):
+                tc_th, counts = seg[p], seg[p + 1:p + 17]
+                total = sum(counts)
+                hts[tc_th >> 4, tc_th & 15] = _jpg_huff(counts, seg[p + 17:p + 17 + total])
+                p += 17 + total
+        elif m in (0xC0, 0xC1):                                # baseline / extended, 8 bits
+            prec, h, w, nc = struct.unpack(">BHHB", seg[:6])
+            if prec != 8 or nc not in (1, 3):
+                raise ValueError("unsupported JPEG")
+            check_size(w, h, side, pixels)
+            comps = [list(seg[6 + 3 * k:9 + 3 * k]) for k in range(nc)]     # id, sampling, table
+            if nc == 1:
+                comps[0][1] = 0x11                             # one component: never sub-sampled
+        elif 0xC2 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+            raise ValueError("progressive or other unsupported JPEG")
+        elif m == 0xDD:
+            ri = struct.unpack(">H", seg[:2])[0]
+        elif m == 0xE1 and seg[:6] == b"Exif\x00\x00":
+            orient = exif_tags(seg[6:]).get("orientation", 1)
+        elif m == 0xEE and seg[:5] == b"Adobe" and len(seg) >= 12:
+            adobe = seg[11]
+        elif m == 0xDA:
+            break
+        i += 2 + n
+    if not comps:
+        raise ValueError("no frame header")
+    ns = seg[0]
+    if ns != len(comps):
+        raise ValueError("non-interleaved scan")
+    sel = {seg[1 + 2 * k]: seg[2 + 2 * k] for k in range(ns)}
+    hmax = max(c[1] >> 4 for c in comps)
+    vmax = max(c[1] & 15 for c in comps)
+    if not (1 <= hmax <= 4 and 1 <= vmax <= 4):
+        raise ValueError("bad sampling")
+    d = 1
+    for dd in (8, 4, 2):
+        if -(-w // dd) >= tw and -(-h // dd) >= th:
+            d = dd
+            break
+    nb = 8 // d
+    mcux, mcuy = -(-w // (8 * hmax)), -(-h // (8 * vmax))
+    planes = []
+    for cid, samp, tq in comps:
+        ch, cv = samp >> 4, samp & 15
+        if not (1 <= ch <= 4 and 1 <= cv <= 4) or cid not in sel or tq not in qt:
+            raise ValueError("bad component")
+        dc, ac = (0, sel[cid] >> 4), (1, sel[cid] & 15)
+        if dc not in hts or ac not in hts:
+            raise ValueError("missing Huffman table")
+        pw = mcux * ch * nb
+        planes.append([ch, cv, qt[tq], hts[dc], hts[ac], bytearray(pw * mcuy * cv * nb), pw])
+    start = i + 2 + n
+    segs, j, piece = [], start, start
+    while True:                                                # cut the data at restart markers and at its end
+        k = data.find(b"\xff", j)
+        if k < 0 or k + 1 >= len(data):
+            segs.append(data[piece:]); break
+        nxt = data[k + 1]
+        if nxt == 0 or nxt == 0xFF:
+            j = k + (2 if nxt == 0 else 1)
+        elif 0xD0 <= nxt <= 0xD7:
+            segs.append(data[piece:k]); piece = j = k + 2
+        else:
+            segs.append(data[piece:k]); break
+    segs = [s.replace(b"\xff\x00", b"\xff") for s in segs]
+    _jpg_scan(segs, planes, mcux, mcuy, ri, nb)
+    rw, rh = -(-w // d), -(-h // d)
+    ycc = len(planes) == 3 and adobe != 0 and not (adobe is None and [c[0] for c in comps] == [82, 71, 66])
+    lines = []
+    for y in range(rh):
+        if len(planes) == 1:
+            p = planes[0]
+            at = y * p[6]
+            lines.append([(v, v, v) for v in p[5][at:at + rw]])
+            continue
+        rows3 = []
+        for ch, cv, _, _, _, plane, pw in planes:
+            at = (y * cv // vmax) * pw
+            rows3.append([plane[at + x * ch // hmax] for x in range(rw)] if (ch, cv) != (hmax, vmax)
+                         else plane[at:at + rw])
+        if not ycc:                                            # Adobe transform 0: the three are red, green, blue
+            lines.append(list(zip(*rows3)))
+            continue
+        line = []
+        for yy, cb, cr in zip(*rows3):
+            cb -= 128; cr -= 128
+            r, g, b = int(yy + 1.402 * cr + 0.5), int(yy - 0.344136 * cb - 0.714136 * cr + 0.5), int(yy + 1.772 * cb + 0.5)
+            line.append((0 if r < 0 else 255 if r > 255 else r, 0 if g < 0 else 255 if g > 255 else g,
+                         0 if b < 0 else 255 if b > 255 else b))
+        lines.append(line)
+    lines = img_orient(lines, orient)
+    return len(lines[0]), len(lines), iter(lines), lambda row, x: row[x]
+
+def img_orient(rows, orient):
+    """Rows of pixels turned upright for an EXIF orientation (1 upright, 3 upside down, 6 and 8 turned, 2/4/5/7 mirrored)."""
+    if orient == 2:
+        return [r[::-1] for r in rows]
+    if orient == 3:
+        return [r[::-1] for r in rows[::-1]]
+    if orient == 4:
+        return rows[::-1]
+    if orient == 5:
+        return [list(c) for c in zip(*rows)]
+    if orient == 6:
+        return [list(c) for c in zip(*rows[::-1])]
+    if orient == 7:
+        return [list(c)[::-1] for c in zip(*rows)][::-1]
+    if orient == 8:
+        return [list(c) for c in zip(*rows)][::-1]
+    return rows
+
+# ---- scaling: box averaging, at most IMG_SAMPLES x IMG_SAMPLES pixels of the picture per pixel of the result
+def img_place(w, h, tw, th, mode):
+    """Where a picture of w x h goes on tw x th: (the part of it that is used: x, y, w, h), (where: x, y, w, h).
+    "fill" cuts off what does not fit the shape of the target, "fit" keeps everything and leaves black bars."""
+    wide = w * th >= h * tw
+    if mode == "fit":
+        dw, dh = (tw, max(1, (h * tw + w // 2) // w)) if wide else (max(1, (w * th + h // 2) // h), th)
+        return (0, 0, w, h), ((tw - dw) // 2, (th - dh) // 2, dw, dh)
+    if wide:
+        cw = max(1, (h * tw + th // 2) // th)
+        return ((w - cw) // 2, 0, cw, h), (0, 0, tw, th)
+    ch = max(1, (w * th + tw // 2) // tw)
+    return (0, (h - ch) // 2, w, ch), (0, 0, tw, th)
+
+def img_spans(start, length, n):
+    """`length` picture pixels from `start` on, shared out over n target pixels: for each, the positions to average.
+    A target pixel covers a box of the picture; of a box wider than IMG_SAMPLES only that many positions are taken."""
+    out = []
+    for i in range(n):
+        lo = start + i * length // n
+        hi = max(lo, start + ((i + 1) * length + n - 1) // n - 1)
+        k = hi - lo + 1
+        out.append(tuple(lo + (2 * j + 1) * k // (2 * IMG_SAMPLES) for j in range(IMG_SAMPLES)) if k > IMG_SAMPLES
+                   else tuple(range(lo, hi + 1)))
+    return out
+
+def img_scale(w, h, rows, pick, tw, th, mode="fill"):
+    """A picture from a reader -> tw x th pixels of 3 bytes in the canvas's order (blue, green, red)."""
+    (sx, sy, sw, sh), (dx, dy, dw, dh) = img_place(w, h, tw, th, mode)
+    cols, lines = img_spans(sx, sw, dw), img_spans(sy, sh, dh)
+    need = {}                                                  # line of the picture -> lines of the result it goes into
+    for oy, ys in enumerate(lines):
+        for y in ys:
+            need.setdefault(y, []).append(oy)
+    last, got, sums = max(need), 0, [None] * dh
+    for y, row in enumerate(rows):
+        if y in need:
+            line = []
+            for xs in cols:
+                r = g = b = 0
+                for x in xs:
+                    p = pick(row, x)
+                    r += p[0]; g += p[1]; b += p[2]
+                line += (b, g, r)
+            for oy in need[y]:
+                sums[oy] = line if sums[oy] is None else [u + v for u, v in zip(sums[oy], line)]
+            got += 1
+        if y >= last:
+            break
+    if got < len(need):
+        raise ValueError("the picture ends early")
+    out = bytearray(tw * th * 3)
+    for oy in range(dh):
+        at, k, ny, acc = ((dy + oy) * tw + dx) * 3, 0, len(lines[oy]), sums[oy]
+        for xs in cols:
+            dd = ny * len(xs)
+            half = dd // 2
+            out[at], out[at + 1], out[at + 2] = (acc[k] + half) // dd, (acc[k + 1] + half) // dd, (acc[k + 2] + half) // dd
+            at += 3; k += 3
+    return bytes(out)
+
+def img_kind(data):
+    """"png", "bmp", "jpeg" or "" from the first bytes of a file (never from its name)."""
+    return "png" if data[:8] == PNG_MAGIC else "bmp" if data[:2] == b"BM" else "jpeg" if data[:3] == b"\xff\xd8\xff" else ""
+
+def img_frame(data, tw, th, mode="fill", side=IMG_MAX_SIDE, pixels=IMG_MAX_PIXELS):
+    """The bytes of a PNG, BMP or baseline JPEG file -> tw x th pixels as blue, green, red bytes. Raises when unreadable."""
+    kind = img_kind(data)
+    if kind == "png":
+        w, h, rows, pick = png_open(data, side, pixels)
+    elif kind == "bmp":
+        w, h, rows, pick = bmp_open(data, side, pixels)
+    elif kind == "jpeg":
+        w, h, rows, pick = jpeg_open(data, tw, th, side, pixels)
+    else:
+        raise ValueError("unknown kind of picture")
+    return img_scale(w, h, rows, pick, tw, th, mode)
+
+def img_rows(frame, tw, th):
+    """Blue, green, red bytes -> rows of (red, green, blue)."""
+    return [[(frame[i + 2], frame[i + 1], frame[i]) for i in range((y * tw) * 3, (y + 1) * tw * 3, 3)] for y in range(th)]
+
+# ---- Windows: GDI+ reads every common format (JPEG of any kind, PNG, GIF, BMP, TIFF) quickly and scales it well
+_IMG_GDIP = {}
+_GDIP_FLIP = {2: 4, 3: 2, 4: 6, 5: 5, 6: 1, 7: 7, 8: 3}         # EXIF orientation -> GDI+ RotateFlipType
+
+def _gdip():
+    """(gdiplus, shlwapi) with every function used declared, GDI+ started once; None away from Windows or on failure."""
+    if "dll" in _IMG_GDIP:
+        return _IMG_GDIP["dll"]
+    _IMG_GDIP["dll"] = None
+    if os.name != "nt":
+        return None
+    try:
+        g, shl = ctypes.WinDLL("gdiplus"), ctypes.WinDLL("shlwapi")
+        P, U, I = ctypes.c_void_p, ctypes.c_uint, ctypes.c_int
+        PP, PU = ctypes.POINTER(ctypes.c_void_p), ctypes.POINTER(ctypes.c_uint)
+        for name, args in (("GdiplusStartup", [ctypes.POINTER(ctypes.c_size_t), P, P]),
+                           ("GdipCreateBitmapFromFile", [ctypes.c_wchar_p, PP]),
+                           ("GdipCreateBitmapFromStream", [P, PP]),
+                           ("GdipGetImageWidth", [P, PU]), ("GdipGetImageHeight", [P, PU]),
+                           ("GdipGetPropertyItemSize", [P, ctypes.c_ulong, PU]),
+                           ("GdipGetPropertyItem", [P, ctypes.c_ulong, U, P]),
+                           ("GdipImageRotateFlip", [P, I]),
+                           ("GdipCreateBitmapFromScan0", [I, I, I, I, P, PP]),
+                           ("GdipGetImageGraphicsContext", [P, PP]),
+                           ("GdipSetInterpolationMode", [P, I]), ("GdipSetPixelOffsetMode", [P, I]),
+                           ("GdipGraphicsClear", [P, ctypes.c_uint32]),
+                           ("GdipCreateImageAttributes", [PP]),
+                           ("GdipSetImageAttributesWrapMode", [P, I, ctypes.c_uint32, I]),
+                           ("GdipDisposeImageAttributes", [P]),
+                           ("GdipDrawImageRectRectI", [P, P, I, I, I, I, I, I, I, I, I, P, P, P]),
+                           ("GdipBitmapLockBits", [P, P, U, I, P]), ("GdipBitmapUnlockBits", [P, P]),
+                           ("GdipDeleteGraphics", [P]), ("GdipDisposeImage", [P])):
+            f = getattr(g, name)
+            f.argtypes, f.restype = args, ctypes.c_int
+        shl.SHCreateMemStream.argtypes, shl.SHCreateMemStream.restype = [ctypes.c_char_p, ctypes.c_uint], ctypes.c_void_p
+        class StartupInput(ctypes.Structure):
+            _fields_ = [("version", ctypes.c_uint32), ("callback", ctypes.c_void_p),
+                        ("no_thread", ctypes.c_int), ("no_codecs", ctypes.c_int)]
+        token, inp = ctypes.c_size_t(0), StartupInput(1, None, 0, 0)
+        if g.GdiplusStartup(ctypes.byref(token), ctypes.byref(inp), None) == 0:
+            _IMG_GDIP["dll"] = (g, shl)
+    except Exception:
+        pass
+    return _IMG_GDIP["dll"]
+
+def _gdip_orientation(g, img):
+    """EXIF orientation (PropertyTagOrientation 0x0112) of a GDI+ image, 1 when it has none."""
+    class PropItem(ctypes.Structure):
+        _fields_ = [("id", ctypes.c_ulong), ("length", ctypes.c_ulong), ("type", ctypes.c_ushort), ("value", ctypes.c_void_p)]
+    size = ctypes.c_uint(0)
+    if g.GdipGetPropertyItemSize(img, 0x0112, ctypes.byref(size)) != 0 or size.value < ctypes.sizeof(PropItem):
+        return 1
+    buf = ctypes.create_string_buffer(size.value)
+    if g.GdipGetPropertyItem(img, 0x0112, size.value, ctypes.byref(buf)) != 0:
+        return 1
+    item = ctypes.cast(buf, ctypes.POINTER(PropItem)).contents
+    if item.type != 3 or item.length < 2 or not item.value:
+        return 1
+    return ctypes.cast(item.value, ctypes.POINTER(ctypes.c_ushort))[0]
+
+def _com_release(p):
+    """IUnknown::Release of a COM object (the third entry of its table of functions)."""
+    table = ctypes.cast(p, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p))).contents
+    ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(table[2])(p)
+
+def _gdip_load(src, tw, th, mode):
+    """A picture file or its bytes -> tw x th pixels as blue, green, red bytes, through GDI+; None if it cannot."""
+    dll = _gdip()
+    if dll is None:
+        return None
+    g, shl = dll
+    class BitmapData(ctypes.Structure):
+        _fields_ = [("w", ctypes.c_uint), ("h", ctypes.c_uint), ("stride", ctypes.c_int), ("fmt", ctypes.c_int),
+                    ("scan0", ctypes.c_void_p), ("reserved", ctypes.c_size_t)]
+    img, out, gr, attr = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p()
+    stream, locked, bd = None, False, BitmapData()
+    try:
+        if isinstance(src, (bytes, bytearray)):
+            stream = shl.SHCreateMemStream(bytes(src), len(src))
+            if not stream or g.GdipCreateBitmapFromStream(stream, ctypes.byref(img)) != 0:
+                return None
+        elif g.GdipCreateBitmapFromFile(str(src), ctypes.byref(img)) != 0:
+            return None
+        if not img.value:
+            return None
+        turn = _GDIP_FLIP.get(_gdip_orientation(g, img))
+        if turn is not None:
+            g.GdipImageRotateFlip(img, turn)
+        w, h = ctypes.c_uint(0), ctypes.c_uint(0)
+        g.GdipGetImageWidth(img, ctypes.byref(w)); g.GdipGetImageHeight(img, ctypes.byref(h))
+        if not w.value or not h.value:
+            return None
+        (sx, sy, sw, sh), (dx, dy, dw, dh) = img_place(w.value, h.value, tw, th, mode)
+        if g.GdipCreateBitmapFromScan0(tw, th, 0, 0x26200A, None, ctypes.byref(out)) != 0 or not out.value:
+            return None                                        # 0x26200A: 32 bits per pixel, ARGB
+        if g.GdipGetImageGraphicsContext(out, ctypes.byref(gr)) != 0 or not gr.value:
+            return None
+        g.GdipGraphicsClear(gr, 0xFF000000)
+        g.GdipSetInterpolationMode(gr, 7)                      # high quality bicubic
+        g.GdipSetPixelOffsetMode(gr, 4)                        # half: no half-pixel shift
+        if g.GdipCreateImageAttributes(ctypes.byref(attr)) == 0 and attr.value:
+            g.GdipSetImageAttributesWrapMode(attr, 3, 0, 0)    # mirror at the edges: no dark border from the filter
+        if g.GdipDrawImageRectRectI(gr, img, dx, dy, dw, dh, sx, sy, sw, sh, 2, attr, None, None) != 0:
+            return None
+        g.GdipDeleteGraphics(gr)
+        gr = ctypes.c_void_p()
+        rect = (ctypes.c_int * 4)(0, 0, tw, th)
+        if g.GdipBitmapLockBits(out, ctypes.byref(rect), 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
+            return None
+        locked = True
+        frame = bytearray()
+        for y in range(th):
+            line = ctypes.string_at(bd.scan0 + y * bd.stride, tw * 4)
+            row = bytearray(tw * 3)
+            row[0::3], row[1::3], row[2::3] = line[0::4], line[1::4], line[2::4]
+            frame += row
+        return bytes(frame)
+    except Exception:
+        return None
+    finally:
+        try:
+            if locked:
+                g.GdipBitmapUnlockBits(out, ctypes.byref(bd))
+            if gr.value:
+                g.GdipDeleteGraphics(gr)
+            if attr.value:
+                g.GdipDisposeImageAttributes(attr)
+            if out.value:
+                g.GdipDisposeImage(out)
+            if img.value:
+                g.GdipDisposeImage(img)
+            if stream:
+                _com_release(stream)
+        except Exception:
+            pass
+
+def load_frame(src, w, h, fit="fill"):
+    """A picture (a file's path, or its bytes) scaled to w x h as blue, green, red bytes (the canvas's order), or None.
+    fit: "fill" crops to fill, "fit" shows all of it on black. Turned upright by EXIF orientation. Never raises."""
+    try:
+        fit = fit if fit in ("fill", "fit") else "fill"
+        if os.name == "nt":
+            frame = _gdip_load(src, w, h, fit)
+            if frame is not None:
+                return frame
+        if isinstance(src, (bytes, bytearray)):
+            data = bytes(src)
+        else:
+            with open(src, "rb") as f:
+                data = f.read(IMG_MAX_BYTES + 1)
+        if len(data) > IMG_MAX_BYTES:
+            return None
+        return img_frame(data, w, h, fit)
+    except Exception:
+        return None
+
+def load_image(src, w, h, fit="fill"):
+    """A picture (a file's path, or its bytes) scaled to w x h as rows of (red, green, blue), or None. Never raises."""
+    frame = load_frame(src, w, h, fit)
+    return None if frame is None else img_rows(frame, w, h)
 
 # ---------------------------------------------------------------- the pages
 # Each page is the code of one small app, wrapped in a function so that it has its own namespace.
@@ -2610,6 +3363,7 @@ def _page_clockfaces():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+H": "F10", "INS+C": "F11"}      # H: 12/24 hour, C: colour
     FACES = ("FLIP", "BINARY", "ANALOG", "BARS")
     TICKING = (False, True, False, True)                     # faces that show seconds
     WDAYS = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
@@ -2671,8 +3425,9 @@ def _page_clockfaces():
     def top_line(cv, s, title, colour, right=""):
         """The page's top line; while the key hint shows, the first two keys stand there and the third at the bottom."""
         if s["hint"]:
-            header(cv, "F9 FACE", LABEL2, "F10 12/24H")
-            footer(cv, "F11 COLOUR")
+            draw_smooth(cv, ins_label("F9", INS_KEYS) + " FACE", L, 2, 7, LABEL2, 0.15)     # small: INS+1 is wider than F9
+            rsmooth(cv, ins_label("F10", INS_KEYS) + " 12/24", R, 2, 7, LABEL2, 0.15)
+            footer(cv, ins_label("F11", INS_KEYS) + " COLOUR")
         else:
             header(cv, title, colour, right, colour)
 
@@ -2738,7 +3493,7 @@ def _page_clockfaces():
         mid = 119                                            # the column beside the dial
         if s["hint"]:
             for i, (key, what) in enumerate((("F9", "FACE"), ("F10", "12/24H"), ("F11", "COLOUR"))):
-                csmooth(cv, key, 6 + i * 27, 7, LABEL2, 0.15, mid)
+                csmooth(cv, ins_label(key, INS_KEYS), 6 + i * 27, 7, LABEL2, 0.15, mid)
                 csmooth(cv, what, 16 + i * 27, 7, LABEL, 0.15, mid)
             return
         hour, ampm = clock_hour(s["h"], s["h24"])
@@ -2871,6 +3626,7 @@ def _page_wordclock():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = ()
+    INS_KEYS = {"INS+RIGHT": "F10"}                          # used when it runs on its own
     HOURS = ("TWELVE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN", "EIGHT", "NINE", "TEN", "ELEVEN")
     STEPS = ("", "FIVE PAST", "TEN PAST", "QUARTER PAST", "TWENTY PAST", "TWENTY FIVE PAST", "HALF PAST",
              "TWENTY FIVE TO", "TWENTY TO", "QUARTER TO", "TEN TO", "FIVE TO")
@@ -2944,7 +3700,7 @@ def _page_wordclock():
         # the room for the words, the gap between lines and where the dots go depend on the style
         top, bottom, gap, dots_y = (12, 63, 4, 69) if digits else (13, 71, 6, 78)
         if s["hint"]:
-            csmooth(cv, "F9 STYLE  F10 THEME", 2, 7, LABEL2, 0.15)
+            csmooth(cv, "%s LOOK %s THEME" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)), 2, 7, LABEL2, 0.15)
         else:
             csmooth(cv, "IT IS", 2, 8, LABEL2, 0.15)
         size = word_size(lines, digits)
@@ -3068,6 +3824,7 @@ def _page_alarm():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79, 0x7A)
+    INS_KEYS = {"INS": "F9", "INS+UP": "F10", "INS+DOWN": "F11"}
     RULES = ("EVERY DAY", "WEEKDAYS", "WEEKENDS", "ONCE")
     FIELDS = ("HOUR", "MINUTE", "ON/OFF", "REPEAT")
     WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
@@ -3218,7 +3975,7 @@ def _page_alarm():
             csmooth(cv, "ALARM %d" % (i + 1), 6, 10, fg, 0.17)
             csmooth(cv, "%02d:%02d" % (hh, mm), 22, 30, big, 0.17)
             csmooth(cv, RULES[rule], 59, 8, fg, 0.16)
-            footer(cv, "F9-F11 STOP", sub)
+            footer(cv, ins_label("F9", INS_KEYS) + " STOP", sub)
             return cv
         c, rows, nxt = s["cursor"], s["rows"], s["nxt"]
         sel, field = divmod(c - 1, 4) if c else (-1, -1)
@@ -3253,9 +4010,11 @@ def _page_alarm():
                 cv.rrect(R - 19, y + 1, 17, ROW_H - 2, 5.5, ACCENT)
             switch(cv, R - 18, y + 2, on)
         if c:
-            footer(cv, "F9 NEXT  F10 +  F11 -")
+            up, dn = ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS)
+            both = up + "/" + dn[4:] if up[:4] == dn[:4] == "INS+" else up + "/" + dn
+            footer(cv, "%s NEXT  %s +/-" % (ins_label("F9", INS_KEYS), both))
         elif s["hint"]:
-            footer(cv, "F9 SET ALARMS")
+            footer(cv, ins_label("F9", INS_KEYS) + " SET ALARMS")
         else:
             footer(cv, "%s %02d %s" % (WDAYS[s["wd"]], s["day"], MONTHS[s["month"] - 1]), GRAY2)
         return cv
@@ -3441,6 +4200,7 @@ def _page_moonphase():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79,)
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F11", "INS+UP": "F9"}
     SYNODIC = 29.530588853                                   # average days from one new moon to the next
     EPOCH = datetime.datetime(2000, 1, 6, 18, 14)            # a new moon (UTC)
     NAMES = ("NEW MOON", "WAXING CRESCENT", "FIRST QUARTER", "WAXING GIBBOUS",
@@ -3560,7 +4320,10 @@ def _page_moonphase():
             draw_smooth(cv, label, L, 57 + i * 10, 7, LABEL2, 0.15)
             rsmooth(cv, in_days(n), R, 57 + i * 10, 7, LABEL if n else ACCENT, 0.17)
         if s["hint"]:
-            footer(cv, "F10 +1 DAY  F11 NOW" if away else "F9 N/S  F10 +1 DAY")
+            day, now, side = (ins_label(k, INS_KEYS) for k in ("F10", "F11", "F9"))
+            options = ("%s NEXT DAY  %s NOW" % (day, now), "%s DAY>  %s NOW" % (day, now)) if away else \
+                      ("%s NEXT DAY  %s N/S" % (day, side), "%s DAY>  %s N/S" % (day, side))
+            footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
         else:
             footer(cv, ("SOUTHERN" if s["south"] else "NORTHERN") + " HEMISPHERE", GRAY2)
         return cv
@@ -3689,6 +4452,8 @@ def _page_suntimes():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+ENTER": "F11",
+                "INS+BACKSPACE": None}                                           # used when it runs on its own
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
               ("REYKJAVIK", 64.15, -21.94), ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41),
@@ -3880,7 +4645,8 @@ def _page_suntimes():
         if s["next"]:
             size = fit_size(s["next"], R - L + 1, (8, 7))
             csmooth(cv, s["next"], 65, size, DUSK if s["next"].startswith("SUNSET") else SUN, 0.15)
-        footer(cv, "F9> F10< F11 12/24H" if s["hint"] else "LOCAL TIME", GRAY1 if s["hint"] else GRAY2)
+        keys = "%s CITY %s 12/24H" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
+        footer(cv, keys if s["hint"] else "LOCAL TIME", GRAY1 if s["hint"] else GRAY2)
         return cv
 
     def utc(y, mo, d, h=0, mi=0):
@@ -4005,6 +4771,7 @@ def _page_worktimer():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F10", "INS+ENTER": "F10", "INS+RIGHT": "F9"}   # used when it runs on its own
     LABELS = ("WORK", "STUDY", "CODE", "MEETING", "EMAIL", "DESIGN", "WRITING", "CALLS", "ADMIN", "READING")
     SLOTS, CONFIRM_S = 4, 5
     DAY_MAX = 25 * 3600.0          # the longest local day (the clocks go back an hour)
@@ -4147,11 +4914,11 @@ def _page_worktimer():
             draw_smooth(cv, s["labels"][k], L + 11, y + 2, 7, col, 0.16)
             rsmooth(cv, fmt(s["times"][k]), R - 4, y + 2, 7, col, 0.16)
         if s["armed"]:
-            footer(cv, "RESET TODAY? F11", SYS_ORANGE)
+            footer(cv, "RESET TODAY? " + ins_label("F11", INS_KEYS), SYS_ORANGE)
         elif s["hint"] == 1:
-            footer(cv, "F9 NEXT  F10 STOP" if on else "F9 NEXT  F10 START")
+            footer(cv, "%s NEXT  %s %s" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS), "STOP" if on else "START"))
         elif s["hint"]:
-            footer(cv, "F11 RESET TODAY" if on or t else "F11 NEXT LABEL")
+            footer(cv, ins_label("F11", INS_KEYS) + (" RESET TODAY" if on or t else " NEXT LABEL"))
         else:
             past = not s["total"] and s["yday"] > 0                # nothing yet today: show what yesterday came to
             footer(cv, "%s %s" % ("YESTERDAY" if past else "TOTAL", fmt(s["yday"] if past else s["total"])),
@@ -4310,6 +5077,7 @@ def _page_habits():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F10", "INS+DOWN": "F9", "INS+L": "F11"}    # INS ticks; L: change the label
     LABELS = ("EXERCISE", "READ", "WATER", "SLEEP 8H", "MEDITATE", "WALK", "STUDY", "NO SUGAR", "STRETCH", "JOURNAL",
               "VITAMINS", "PRACTICE", "NO PHONE", "EARLY UP", "TIDY UP", "COOK", "FLOSS", "LANGUAGE", "MUSIC",
               "DRAW")                                              # eight characters at most
@@ -4434,7 +5202,10 @@ def _page_habits():
                     cv.dot(cx, y + 6.5, 1.7, GRAY3 if sel else GRAY4)
         n = len(s["rows"])
         if s["hint"]:
-            footer(cv, "F9 NEXT  F10 TICK" if s["hint"] == 1 else "F11 CHANGE LABEL")
+            if s["hint"] == 1:
+                footer(cv, "%s TICK  %s NEXT" % (ins_label("F10", INS_KEYS), ins_label("F9", INS_KEYS)))
+            else:
+                footer(cv, ins_label("F11", INS_KEYS) + " CHANGE LABEL")
         elif s["done"] == n:
             footer(cv, "ALL %d DONE TODAY" % n, ACCENT)
         else:
@@ -4578,6 +5349,7 @@ def _page_water():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS+2": "F10", "INS+BACKSPACE": "F10", "INS+3": "F11", "INS+ENTER": "F11"}   # on its own
     STEPS = (0, 30, 45, 60, 90, 120)               # minutes without a glass before the reminder; 0 = off
     GOAL_MIN, GOAL_MAX, TOP = 4, 12, 99
     QUIET_END, QUIET_START = 7 * 3600, 22 * 3600   # seconds of the day: reminders only from 07:00 to 22:00
@@ -4705,9 +5477,9 @@ def _page_water():
         glasses(cv, n, goal, 46, SYS_GREEN if done else ACCENT, GRAY5)
         csmooth(cv, last_text(s["ago"]), 63, 7, LABEL2, 0.15)
         if s["hint"] == 1:
-            footer(cv, "F9 GLASS  F10 UNDO" if n else "F9 GLASS  F10 GOAL")
+            footer(cv, "%s GLASS %s %s" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS), "UNDO" if n else "GOAL"))
         elif s["hint"]:
-            footer(cv, "F11 REMINDER TIME")
+            footer(cv, ins_label("F11", INS_KEYS) + " REMINDER TIME")
         elif s["status"] == "wait":
             footer(cv, "REMINDER IN %d MIN" % s["wait"], GRAY2)
         else:
@@ -4885,6 +5657,8 @@ def _page_tally():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79, 0x7A)
+    INS_KEYS = {"INS": "F10", "INS+UP": "F10", "INS+DOWN": "F11", "INS+RIGHT": "F9", "INS+ENTER": "F9"}
+    # INS_KEYS is used when it runs on its own: INS counts, INS+DOWN (or INS+BACKSPACE) takes one off
     LABELS = ("COUNT", "COFFEE", "WATER", "WINS", "LAPS", "REPS", "BUGS", "CALLS", "PAGES", "GOALS", "TEA", "TASKS",
               "STEPS", "ITEMS", "POINTS", "VISITS", "SALES", "ERRORS")      # six characters at most: three share a row
     SLOTS, TOP = 4, 99999
@@ -4957,7 +5731,8 @@ def _page_tally():
 
     def render(s):
         cv = Canvas()
-        header(cv, s["label"], SLOT_COL[s["sel"]], "F9 NEXT" if s["hint"] else "%d/%d" % (s["sel"] + 1, SLOTS))
+        right = ins_label("F9", INS_KEYS) + " NEXT" if s["hint"] else "%d/%d" % (s["sel"] + 1, SLOTS)
+        header(cv, s["label"], SLOT_COL[s["sel"]], right)
         num = str(s["count"])
         size = fit_size(num, R - L + 1, BIG, 0.16)
         csmooth(cv, num, 13 + (32 - size) // 2, size, LABEL, 0.16)
@@ -4967,7 +5742,7 @@ def _page_tally():
             csmooth(cv, label, 52, 7, SLOT_COL[slot], 0.16, x + 19.5)
             csmooth(cv, str(count), 62, 9, LABEL, 0.16, x + 19.5)
         if s["hint"]:
-            footer(cv, "F10 +   F11 -" if s["count"] else "F10 +   F11 LABEL")
+            footer(cv, "%s +   %s %s" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS), "-" if s["count"] else "LABEL"))
         else:
             footer(cv, "TOTAL %d" % s["total"], LABEL2)
         return cv
@@ -5063,6 +5838,7 @@ def _page_dice():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+LEFT": "F11"}
     MODES = ("1 DIE", "2 DICE", "3 DICE", "D20", "COIN", "1-100")
     COIN, KEEP = 4, 5
 
@@ -5166,9 +5942,11 @@ def _page_dice():
                 cv.rrect(x, 62, 22, 12, 4, GRAY4 if i == 0 else GRAY6)
                 csmooth(cv, v, 65, 7, LABEL if i == 0 else LABEL2, 0.16, x + 11)
         else:
-            csmooth(cv, "F9 TO FLIP" if m == COIN else "F9 TO ROLL", 64, 8, LABEL2, 0.15)
+            csmooth(cv, "%s TO %s" % (ins_label("F9", INS_KEYS), "FLIP" if m == COIN else "ROLL"), 64, 8, LABEL2, 0.15)
         if s["hint"]:
-            footer(cv, "F9 FLIP  F10/F11 MODE" if m == COIN else "F9 ROLL  F10/F11 MODE")
+            nxt, prev = ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS)      # INS+</> or INS+2/3
+            mode = "INS+" + "/".join(sorted((nxt[4:], prev[4:]))) if nxt[:4] == prev[:4] == "INS+" else nxt + "/" + prev
+            footer(cv, "%s %s  %s DIE" % (ins_label("F9", INS_KEYS), "FLIP" if m == COIN else "ROLL", mode))
         else:
             footer(cv, s["stat"], LABEL2)
         return cv
@@ -5273,6 +6051,7 @@ def _page_messageboard():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9"}
     NAME = "message.txt"
     SIZES = ((19, 8, 1, 9), (9, 4, 2, 18))         # small and large: columns, lines, text scale, line pitch
     AUTO = (0, 5, 10)                              # seconds per screen; 0 = turn with F9 only
@@ -5465,8 +6244,9 @@ def _page_messageboard():
         auto = "AUTO %dS" % s["auto"] if s["auto"] else "AUTO OFF"
         pos = "%d/%d" % (s["page"], s["pages"]) if more else ""
         room = R - L + 1 - (smooth_width(pos, 7) + 6 if more else 0)   # pixels left of the screen number
-        if s["hint"] == 1: left = ("F9 NEXT  F10 SIZE", "F9  F10 SIZE", "F10 SIZE")
-        elif s["hint"]: left = ("F11 " + auto, auto)
+        nxt, grow, turn = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+        if s["hint"] == 1: left = ("%s NEXT  %s SIZE" % (nxt, grow), "%s  %s SIZE" % (nxt, grow), grow + " SIZE")
+        elif s["hint"]: left = (turn + " " + auto, auto)
         else: left = (auto if s["auto"] and more else "",)
         left = next((t for t in left if smooth_width(t, 7) <= room), "")
         foot = bool(left or more)
@@ -5657,6 +6437,7 @@ def _page_quotes():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
     BACK_S = 120                   # browsing ends by itself after this many seconds without a key
     COLS, ROWS, MAX_LEN = 19, 5, 95
 
@@ -5965,7 +6746,10 @@ WHAT WE LEARN WITH PLEASURE WE NEVER FORGET.|ALFRED MERCIER
         proverb = s["author"] == "PROVERB"
         csmooth(cv, s["author"], by, 7, LABEL2 if proverb else ACCENT, 0.16)
         if s["hint"]:
-            footer(cv, "F9> F10< F11 TODAY")
+            nxt, back, today = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+            options = ("%s> %s< %s TODAY" % (nxt, back, today), "%s> %s< %s NOW" % (nxt, back, today),
+                       "%s> %s TODAY" % (nxt, today))
+            footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
         elif s["off"]:
             footer(cv, when(s["off"]), GRAY1)
         return cv
@@ -6067,6 +6851,8 @@ def _page_wordofday():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+ENTER": "F11",
+                "INS+BACKSPACE": None}                                           # used when it runs on its own
     BACK_S = 120                   # browsing ends by itself after this many seconds without a key
     COLS, MAX_DEF = 19, 54         # a definition is at most 54 characters and wraps to three lines of 19
     POS = {"N": "NOUN", "V": "VERB", "A": "ADJECTIVE"}
@@ -6384,7 +7170,7 @@ LUMINOUS|A|GIVING OFF LIGHT, SHINING
         for i, ln in enumerate(lines[:3]):
             csmooth(cv, ln, y + i * pitch, size, LABEL, 0.15)
         if s["hint"]:
-            footer(cv, "F9> F10< F11 TODAY")
+            footer(cv, "%s NEXT %s TODAY" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
         else:
             footer(cv, s["date"] if today else when(s["off"]), GRAY2 if today else SYS_CYAN)
         return cv
@@ -6482,225 +7268,53 @@ def _page_slideshow():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F9", "INS+3": "F11", "INS+SPACE": "F11",
+                "INS+ENTER": "F11", "INS+BACKSPACE": None}                     # used when it runs on its own
     FX, FW, FH = X0, X1 - X0 + 1, H        # where a picture goes: the safe area, so the strips beside it stay black
-    EXTS = (".png", ".bmp")
+    EXTS = (".png", ".bmp", ".jpg", ".jpeg")
     FITS = ("fill", "fit")
     MAX_SIDE, MAX_PIXELS, MAX_BYTES = 4096, 16000000, 80 << 20
-    SAMPLES = 4                            # at most 4 x 4 pixels of the picture are averaged for one pixel of the screen
     INTERVAL_MIN, INTERVAL_MAX = 2, 3600
     SCAN_S, OVERLAY_S, HINT_S, KEEP = 5, 2, 6, 6
-    PNG_MAGIC = bytes((137, 80, 78, 71, 13, 10, 26, 10))
-    PNG_CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}                  # colour type -> values per pixel
-    PNG_DEPTHS = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
-
     # ---------------------------------------------------------------- reading pictures
-    # A reader returns (width, height, rows, pick): `rows` yields the lines of the picture from the top, in the file's
-    # own pixel format, and pick(row, x) gives (red, green, blue) of one pixel. Only the pixels that are needed for the
-    # small screen are ever picked. Anything wrong with a file raises an exception; the caller skips that file.
-    def check_size(w, h):
-        if w < 1 or h < 1:
-            raise ValueError("no pixels")
-        if w > MAX_SIDE or h > MAX_SIDE or w * h > MAX_PIXELS:
-            raise ValueError("too large")
-
-    def add_bytes(a, b):
-        """Two byte strings of the same length added byte by byte (modulo 256), all at once as two huge numbers."""
-        n = len(a)
-        low, high = int.from_bytes(bytes((127,)) * n, "little"), int.from_bytes(bytes((128,)) * n, "little")
-        x, y = int.from_bytes(a, "little"), int.from_bytes(b, "little")
-        return (((x & low) + (y & low)) ^ ((x ^ y) & high)).to_bytes(n, "little")
-
-    def unfilter(kind, row, prev, bpp):
-        """One line of a PNG without its filter. prev is the line above (already restored), bpp the bytes per pixel."""
-        if kind == 0:
-            return bytes(row)
-        if kind == 2:                                              # Up
-            return add_bytes(row, prev)
-        n = len(row)
-        out = bytearray(row)
-        if kind == 1:                                              # Sub: a running sum along the line, channel by channel
-            for c in range(bpp):
-                out[c::bpp] = bytes(map((255).__and__, itertools.accumulate(row[c::bpp])))
-        elif kind == 3:                                            # Average
-            for i in range(min(bpp, n)):
-                out[i] = (row[i] + (prev[i] >> 1)) & 255
-            for i in range(bpp, n):
-                out[i] = (row[i] + ((out[i - bpp] + prev[i]) >> 1)) & 255
-        elif kind == 4:                                            # Paeth
-            for i in range(min(bpp, n)):
-                out[i] = (row[i] + prev[i]) & 255
-            for i in range(bpp, n):
-                a, b, c = out[i - bpp], prev[i], prev[i - bpp]
-                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - c - c)
-                out[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
-        else:
-            raise ValueError("unknown filter")
-        return bytes(out)
-
-    def png_head(data):
-        """The first bytes of a PNG file -> (width, height, bit depth, colour type), or ValueError if it cannot be shown."""
-        if data[:8] != PNG_MAGIC or data[12:16] != b"IHDR" or len(data) < 33:
-            raise ValueError("not a PNG")
-        w, h, depth, ctype, comp, filt, lace = struct.unpack(">IIBBBBB", data[16:29])
-        check_size(w, h)
-        if depth not in PNG_DEPTHS.get(ctype, ()) or comp or filt:
-            raise ValueError("unknown kind of PNG")
-        if lace:
-            raise ValueError("interlaced")
-        return w, h, depth, ctype
-
-    def png_open(data):
-        w, h, depth, ctype = png_head(data)
-        chunks, pos = [], 8
-        while pos + 12 <= len(data):
-            n, kind = struct.unpack(">I4s", data[pos:pos + 8])
-            chunks.append((kind, pos + 8, n))
-            pos += 12 + n
-        part = {kind: data[at:at + n] for kind, at, n in chunks if kind in (b"PLTE", b"tRNS")}
-        step = max(1, depth // 8)                                  # bytes per value (of 16 bits the high byte is used)
-        bpp = max(1, PNG_CHANNELS[ctype] * depth // 8)
-        stride = (w * PNG_CHANNELS[ctype] * depth + 7) // 8
-        def rows():
-            z, buf, prev = zlib.decompressobj(), bytearray(), bytes(stride)
-            for kind, at, n in chunks:
-                if kind != b"IDAT":
-                    continue
-                piece = data[at:at + n]
-                while piece:                                       # a little at a time: a large picture never unpacks at once
-                    buf += z.decompress(piece, 1 << 16)
-                    piece = z.unconsumed_tail
-                    o = 0
-                    while len(buf) - o > stride:
-                        prev = unfilter(buf[o], buf[o + 1:o + 1 + stride], prev, bpp)
-                        o += stride + 1
-                        yield prev
-                    del buf[:o]
-        if ctype in (0, 3):                                        # one value per pixel: grey, or a number in the palette
-            top = (1 << min(depth, 8)) - 1
-            if ctype == 0:
-                table = [(v * 255 // top,) * 3 for v in range(top + 1)]
-            else:
-                pal, alpha = part.get(b"PLTE", b""), part.get(b"tRNS", b"")
-                table = [tuple(pal[i * 3:i * 3 + 3]) for i in range(len(pal) // 3)]
-                table = [tuple(v * alpha[i] // 255 for v in c) if i < len(alpha) else c for i, c in enumerate(table)]
-                table += [(0, 0, 0)] * (256 - len(table))
-            if depth >= 8:
-                pick = lambda row, x: table[row[x * step]]
-            else:
-                pick = lambda row, x: table[row[x * depth >> 3] >> (8 - depth - (x * depth & 7)) & top]
-        elif ctype == 2:
-            pick = lambda row, x: (row[x * 3 * step], row[x * 3 * step + step], row[x * 3 * step + 2 * step])
-        elif ctype == 4:                                           # grey with alpha: over black
-            def pick(row, x):
-                v = row[x * 2 * step] * row[x * 2 * step + step] // 255
-                return v, v, v
-        else:                                                      # red, green, blue, alpha: over black
-            def pick(row, x):
-                i = x * 4 * step
-                a = row[i + 3 * step]
-                return row[i] * a // 255, row[i + step] * a // 255, row[i + 2 * step] * a // 255
-        return w, h, rows(), pick
-
-    def bmp_head(data, size):
-        """The first bytes of a BMP file of `size` bytes -> (width, height, bottom-up?, bytes per pixel, offset, stride)."""
-        if data[:2] != b"BM" or len(data) < 54:
-            raise ValueError("not a BMP")
-        off, hsize, w, h, planes, bits, comp = struct.unpack("<IIiiHHI", data[10:34])
-        if hsize < 40:
-            raise ValueError("old kind of BMP")
-        check_size(w, abs(h))
-        if bits not in (24, 32) or comp not in (0, 3) or (comp == 3 and bits != 32):
-            raise ValueError("unknown kind of BMP")
-        if comp == 3 and struct.unpack("<III", data[54:66].ljust(12, bytes(1))) != (0xFF0000, 0xFF00, 0xFF):
-            raise ValueError("unusual colour order")
-        step = bits // 8
-        stride = (w * step + 3) & ~3
-        if off < 54 or off + stride * (abs(h) - 1) + w * step > size:
-            raise ValueError("cut short")
-        return w, abs(h), h > 0, step, off, stride
-
-    def bmp_open(data):
-        w, h, flip, step, off, stride = bmp_head(data, len(data))
-        def rows():
-            for y in range(h):
-                at = off + (h - 1 - y if flip else y) * stride
-                yield data[at:at + w * step]
-        return w, h, rows(), lambda row, x: (row[x * step + 2], row[x * step + 1], row[x * step])
-
+    # The readers (PNG, BMP and baseline JPEG) and the box scaling are the kit's image part (`# uses: image`); this page
+    # keeps its own size limits and asks for frames of the safe area's size.
     def probe(path, size):
-        """A quick look at the start of a file: raises unless it is a picture this page can read."""
+        """A quick look at the start of a file: raises unless it is a picture this page can read. A JPEG is only fully
+    checked when it is read."""
         with open(path, "rb") as f:
             data = f.read(66)
         if size > MAX_BYTES:
             raise ValueError("too large")
         if data[:8] == PNG_MAGIC:
-            png_head(data)
+            png_head(data, MAX_SIDE, MAX_PIXELS)
+        elif img_kind(data) == "jpeg":
+            if len(data) < 6 or struct.unpack(">H", data[4:6])[0] < 2:
+                raise ValueError("not a JPEG")                     # the first segment after the start must have a length
         else:
-            bmp_head(data, size)
+            bmp_head(data, size, MAX_SIDE, MAX_PIXELS)
 
     # ---------------------------------------------------------------- scaling
     def placement(w, h, mode):
-        """Where a picture of w x h goes: (the part of it that is used: x, y, w, h), (where on the frame: x, y, w, h).
-    "fill" cuts off what does not fit the shape of the screen, "fit" keeps everything and leaves black bars."""
-        wide = w * FH >= h * FW
-        if mode == "fit":
-            dw, dh = (FW, max(1, (h * FW + w // 2) // w)) if wide else (max(1, (w * FH + h // 2) // h), FH)
-            return (0, 0, w, h), ((FW - dw) // 2, (FH - dh) // 2, dw, dh)
-        if wide:
-            cw = max(1, (h * FW + FH // 2) // FH)
-            return ((w - cw) // 2, 0, cw, h), (0, 0, FW, FH)
-        ch = max(1, (w * FH + FW // 2) // FW)
-        return (0, (h - ch) // 2, w, ch), (0, 0, FW, FH)
+        """Where a picture of w x h goes on the frame (see img_place)."""
+        return img_place(w, h, FW, FH, mode)
 
     def spans(start, length, n):
-        """`length` picture pixels from `start` on, shared out over n screen pixels: for each, the positions to average.
-    A screen pixel covers a box of the picture; of a box wider than SAMPLES only that many positions are taken."""
-        out = []
-        for i in range(n):
-            lo = start + i * length // n
-            hi = max(lo, start + ((i + 1) * length + n - 1) // n - 1)
-            k = hi - lo + 1
-            out.append(tuple(lo + (2 * j + 1) * k // (2 * SAMPLES) for j in range(SAMPLES)) if k > SAMPLES
-                       else tuple(range(lo, hi + 1)))
-        return out
+        return img_spans(start, length, n)
 
     def scale(w, h, rows, pick, mode="fill"):
         """A picture from a reader -> a frame: FW x FH pixels of 3 bytes in the canvas's order (blue, green, red)."""
-        (sx, sy, sw, sh), (dx, dy, dw, dh) = placement(w, h, mode)
-        cols, lines = spans(sx, sw, dw), spans(sy, sh, dh)
-        need = {}                                                  # line of the picture -> lines of the frame it goes into
-        for oy, ys in enumerate(lines):
-            for y in ys:
-                need.setdefault(y, []).append(oy)
-        last, got, sums = max(need), 0, [None] * dh
-        for y, row in enumerate(rows):
-            if y in need:
-                line = []
-                for xs in cols:
-                    r = g = b = 0
-                    for x in xs:
-                        p = pick(row, x)
-                        r += p[0]; g += p[1]; b += p[2]
-                    line += (b, g, r)
-                for oy in need[y]:
-                    sums[oy] = line if sums[oy] is None else [u + v for u, v in zip(sums[oy], line)]
-                got += 1
-            if y >= last:
-                break
-        if got < len(need):
-            raise ValueError("the picture ends early")
-        out = bytearray(FW * FH * 3)
-        for oy in range(dh):
-            at, k, ny, acc = ((dy + oy) * FW + dx) * 3, 0, len(lines[oy]), sums[oy]
-            for xs in cols:
-                d = ny * len(xs)
-                out[at], out[at + 1], out[at + 2] = (acc[k] + d // 2) // d, (acc[k + 1] + d // 2) // d, (acc[k + 2] + d // 2) // d
-                at += 3; k += 3
-        return bytes(out)
+        return img_scale(w, h, rows, pick, FW, FH, mode)
 
     def frame_of(data, mode="fill"):
-        """The bytes of a PNG or BMP file -> a frame. The kind is told from the first bytes, not from the file's name."""
-        return scale(*((png_open if data[:8] == PNG_MAGIC else bmp_open)(data) + (mode,)))
+        """The bytes of a PNG, BMP or JPEG file -> a frame. The kind is told from the first bytes, not from the file's name.
+    JPEG goes through load_frame: GDI+ on Windows (any JPEG), the standard library elsewhere (baseline JPEG)."""
+        if img_kind(data) == "jpeg":
+            frame = load_frame(data, FW, FH, mode)
+            if frame is None:
+                raise ValueError("unreadable JPEG")
+            return frame
+        return img_frame(data, FW, FH, mode, MAX_SIDE, MAX_PIXELS)
 
     def natural(name):
         """Sort key for file names: letters without case, and numbers by their value (2.png before 10.png)."""
@@ -6892,12 +7506,12 @@ def _page_slideshow():
 
     def render(s):
         cv = Canvas()
-        keys = "F9< F10> F11 %s" % ("GO ON" if s["paused"] else "PAUSE")
+        keys = "%s NEXT %s %s" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS), "GO ON" if s["paused"] else "PAUSE")
         if s["frame"] is None:                                     # no picture: say where pictures go
             wait = s["state"] == "wait"
             header(cv, "SLIDESHOW", ACCENT, "READING" if wait else "")
             icon(cv, L, 16, ACCENT if wait else GRAY1)
-            for i, text in enumerate(("ONE MOMENT", "PLEASE") if wait else ("PUT PNG OR", "BMP FILES IN")):
+            for i, text in enumerate(("ONE MOMENT", "PLEASE") if wait else ("PUT JPEG, PNG", "OR BMP FILES IN")):
                 draw_smooth(cv, text, L + 37, 18 + i * 12, fit_size(text, R - L - 36, (8, 7)), LABEL, 0.15)
             cv.rrect(X0, 44, X1 - X0 + 1, 28, 5, GRAY6)
             lines = cut_px(s["label"], R - L - 7, 7, 2) if s["label"] else ["NO FOLDER IS SET"]
@@ -6909,7 +7523,7 @@ def _page_slideshow():
             elif s["skipped"]:
                 footer(cv, "%d UNREADABLE FILE%s" % (min(s["skipped"], 999), "S" if s["skipped"] > 1 else ""), SYS_ORANGE)
             else:
-                footer(cv, "JPEG CANNOT BE READ", GRAY2)
+                footer(cv, "JPEG  PNG  BMP", GRAY2)
             return cv
         f, n = s["frame"], FW * 3
         for y in range(FH):
@@ -7008,6 +7622,15 @@ def _page_slideshow():
         return (b"BM" + struct.pack("<IHHI", off + len(body), 0, 0, off)
                 + struct.pack("<IiiHHIIiiII", 40, w, -h if top_down else h, 1, bits, comp, len(body), 2835, 2835, 0, 0)
                 + masks + body)
+
+    # A real baseline JPEG of 32 x 32 (4:2:0, a restart marker after every block row, EXIF orientation 6 = turn right):
+    # red | green over blue | white before it is turned upright.
+    JPEG_SAMPLE = ("/9j/4AAQSkZJRgABAQAAAQABAAD/4QBURXhpZgAATU0AKgAAAAgAAgESAAMAAAABAAYAAIdpAAQAAAABAAAAJgAAAAAAAZADAAIA"
+                   "AAAUAAAAOAAAAAAyMDE5OjEyOjAyIDEwOjMwOjAwAP/bAEMAAwICAwICAwMDAwQDAwQFCAUFBAQFCgcHBggMCgwMCwoLCw0OEhAN"
+                   "DhEOCwsQFhARExQVFRUMDxcYFhQYEhQVFP/bAEMBAwQEBQQFCQUFCRQNCw0UFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU"
+                   "FBQUFBQUFBQUFBQUFBQUFBQUFP/AABEIACAAIAMBIgACEQEDEQH/xAAYAAEAAwEAAAAAAAAAAAAAAAAABAcICf/EABQQAQAAAAAA"
+                   "AAAAAAAAAAAAAAD/xAAXAQADAQAAAAAAAAAAAAAAAAAABwgJ/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/dAAQAAf/aAAwDAQACEQMR"
+                   "AD8ApoApGhb/0JACd0fv/9HMQC4y0f/S6igAP//Z")
 
     def solid_png(colour, w=4, h=3):
         return png_bytes(w, h, [bytes(colour) * w] * h)
@@ -7116,6 +7739,14 @@ def _page_slideshow():
         big = png_bytes(595, 430, [bytes((9, 90, 200)) * 595] * 430, filters=(1, 2))
         f = frame_of(big)
         check("a large picture, sampled", set(pixel(f, x, y) for x in range(0, FW, 7) for y in range(0, FH, 5)), {(9, 90, 200)})
+        jpg = base64.b64decode(JPEG_SAMPLE)
+        f = frame_of(jpg, "fit")
+        near = lambda a, b: all(abs(u - v) <= 14 for u, v in zip(a, b))
+        check("JPEG, turned upright: blue red / white green", [near(pixel(f, x, y), c) for x, y, c in (
+            (30, 20, (30, 60, 220)), (88, 20, (230, 30, 30)), (30, 66, (250, 250, 250)), (88, 66, (30, 200, 40)))], [True] * 4)
+        check("JPEG, fit: a square with bars", (pixel(f, 10, 40), pixel(f, 110, 40)), ((0, 0, 0), (0, 0, 0)))
+        check("JPEG that cannot be read here", [fails(lambda d=d: img_frame(d, FW, FH)) for d in (       # GDI+ may read more
+            jpg[:300], jpg[:2] + bytes(len(jpg) - 2), jpg.replace(bytes((255, 192)), bytes((255, 194))))], [True] * 3)
         check("file names in natural order", sorted(["b.png", "10.png", "A.bmp", "2.png", "a2.png", "a10.png"], key=natural),
               ["2.png", "10.png", "A.bmp", "a2.png", "a10.png", "b.png"])
         check("the folder as the typeface can show it", folder_label("C:" + chr(92) + "Users" + chr(92) + "me~1/My pics"),
@@ -7161,7 +7792,7 @@ def _page_slideshow():
                 write(name, bmp_bytes(4, 3, [[col] * 4] * 3) if name.endswith("bmp") else solid_png(col))
             write("broken.png", b"this is not a picture at all")
             write("cut.bmp", bmp_bytes(40, 30, [[(1, 2, 3)] * 40] * 30)[:500])
-            write("photo.jpg", bytes((255, 216, 255, 224)) + bytes(100))
+            write("photo.jpg", bytes((255, 216, 255, 224)) + bytes(100))        # starts like a JPEG, is none
             write("notes.txt", b"hello")
             write("b2.png", png_bytes(5, 4, flat[:2]))            # a PNG that starts well and ends early
             os.mkdir(os.path.join(tmp, "folder.png"))
@@ -7171,14 +7802,14 @@ def _page_slideshow():
             check("the pictures in the order of their names; what is no picture is left out",
                   (a.names, s["count"], s["pos"], s["state"], shown(s)),
                   (["2.png", "10.png", "a.bmp", "b.png", "b2.png", "Z.PNG"], 6, 1, "show", "2.png"))
-            check("files that failed the first look", sorted(a.bad), ["broken.png", "cut.bmp"])
+            check("files that failed the first look", sorted(a.bad), ["broken.png", "cut.bmp", "photo.jpg"])
             check("only the pictures around the one on show are read", sorted(a.cache), ["10.png", "2.png", "Z.PNG"])
             seen = []
             for _ in range(3):
                 a.on_key("F10"); seen.append(shown(settle(a)))
             check("F10: the next picture", seen, ["10.png", "a.bmp", "b.png"])
             check("the damaged file was found on the way and dropped", (a.names, sorted(a.bad), a.snapshot()["skipped"]),
-                  (["2.png", "10.png", "a.bmp", "b.png", "Z.PNG"], ["b2.png", "broken.png", "cut.bmp"], 3))
+                  (["2.png", "10.png", "a.bmp", "b.png", "Z.PNG"], ["b2.png", "broken.png", "cut.bmp", "photo.jpg"], 4))
             a.on_key("F10"); a.on_key("F10")
             s = settle(a)
             check("F10 wraps round", (shown(s), s["pos"], s["count"], s["overlay"]), ("2.png", 1, 5, True))
@@ -7218,7 +7849,7 @@ def _page_slideshow():
             write("b2.png", solid_png((1, 1, 1)))
             colours["b2.png"] = (1, 1, 1)
             c.t += SCAN_S; settle(a); a.on_key("F10")
-            check("a repaired file joins in", (shown(settle(a)), a.snapshot()["count"], a.snapshot()["skipped"]), ("b2.png", 6, 2))
+            check("a repaired file joins in", (shown(settle(a)), a.snapshot()["count"], a.snapshot()["skipped"]), ("b2.png", 6, 3))
             os.remove(os.path.join(tmp, "b2.png"))
             c.t += SCAN_S
             s = settle(a)
@@ -7267,6 +7898,7 @@ def _page_fishtank():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+F": "F10", "INS+L": "F11"}      # F: one more fish, L: light
     MAX_FISH, FEED_S = 6, 12
     # where fish may be: inside the glass, below the title line (y 0..10) and above the gravel
     XMIN, XMAX, YMIN, YMAX = X0 + 2, X1 - 1, 12, 76
@@ -7403,7 +8035,7 @@ def _page_fishtank():
         cv = Canvas()
         t, lit = s["t"], s["light"]
         tone = (lambda c: c) if lit else night
-        if s["hint"]: right, ink = "F9 FEED", LABEL2
+        if s["hint"]: right, ink = ins_label("F9", INS_KEYS) + " FEED", LABEL2
         elif s["feeding"]: right, ink = "FEEDING", SYS_ORANGE
         else: right, ink = "%d FISH" % len(s["fish"]), LABEL2
         header(cv, "FISH TANK", SYS_CYAN if lit else SYS_INDIGO, right, ink)
@@ -7438,8 +8070,9 @@ def _page_fishtank():
             cv.pset(x, y, tone(SAND[c]))
         round_off(cv, X0, TANK_Y, X1 - X0 + 1, H - TANK_Y, TANK_R)
         if s["hint"]:                                              # the other keys on a dark capsule over the gravel
-            cv.rrect(X0 + 5, 74, X1 - X0 - 9, 11, 5.5, BLACK, 0.88)
-            footer(cv, "F10 +1 FISH  F11 %s" % ("NIGHT" if lit else "LIGHT"), LABEL)
+            cv.rrect(X0 + 1, 74, X1 - X0 - 1, 11, 5.5, BLACK, 0.88)
+            footer(cv, "%s FISH  %s %s" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS), "NIGHT" if lit else "LIGHT"),
+                   LABEL)
         return cv
 
     class FakeClock:
@@ -7568,6 +8201,7 @@ def _page_plant():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+DEL": "F10", "INS+RIGHT": "F11"}
     WILT_DAYS, LOSE_DAYS = 2, 5    # dry days until it wilts; dry days that cost one stage (again every five days)
     CONFIRM_S, RAIN_S, NOTE_S = 5, 3, 3
     TOP = 7                        # the last stage
@@ -7597,6 +8231,11 @@ def _page_plant():
             return dict(stage=0 if planted <= 0 else stage, pot=pot, planted=today, watered=today - 1, seen=today)
         watered = max(planted - 1, min(today, d["watered"]))
         return dict(stage=stage, pot=pot, planted=planted, watered=watered, seen=max(watered, min(today, d["seen"])))
+
+    def yes_text():
+        """The answer to NEW SEED?: the key for F10 as it is pressed here, short enough for the text column."""
+        yes = ins_label("F10", INS_KEYS) + " = YES"
+        return yes if smooth_width(yes, 7) <= R - TX + 1 else yes.replace(" = ", " ")
 
     class App:
         def __init__(self, today=datetime.date.today, clock=time.monotonic, persist=True):
@@ -7650,7 +8289,7 @@ def _page_plant():
             dry = t - s["watered"]
             wilt = dry >= WILT_DAYS and s["stage"] > 0
             if now < self.confirm_until:
-                status, tone = ("NEW SEED?", "F10 = YES"), "ask"
+                status, tone = ("NEW SEED?", yes_text()), "ask"
             elif now < self.note_until:
                 status, tone = ("ENOUGH", "FOR TODAY"), "ok"
             elif dry <= 0:
@@ -7781,8 +8420,9 @@ def _page_plant():
             ink = tone if i == 0 or s["tone"] in ("ok", "ask") else LABEL2
             draw_smooth(cv, text, TX, 40 + i * 9, fit_size(text, R - TX + 1, (8, 7) if i == 0 else (7,)), ink, 0.15)
         if s["hint"]:
-            for i, line in enumerate(("F9 WATER", "F10 NEW", "F11 POT")):
-                draw_smooth(cv, line, TX, 59 + i * 9, 7, GRAY1, 0.15)
+            for i, (key, word) in enumerate((("F9", " WATER"), ("F10", " NEW"), ("F11", " POT"))):
+                line = ins_label(key, INS_KEYS) + word                 # a line a little too wide moves left a pixel or two
+                draw_smooth(cv, line, min(TX, R + 1 - smooth_width(line, 7, 0.15)), 59 + i * 9, 7, GRAY1, 0.15)
         else:                                                      # how much water is left: one drop goes each dry day
             for i in range(LOSE_DAYS):
                 x, c = TX + 4.0 + i * 11.5, SYS_BLUE if i < s["drops"] else GRAY5
@@ -7880,7 +8520,7 @@ def _page_plant():
         a, day, c = grown(4)
         a.on_key("F10")
         s = a.snapshot()
-        check("F10 asks first", (s["confirm"], s["status"], s["stage"]), (True, ("NEW SEED?", "F10 = YES"), 4))
+        check("F10 asks first", (s["confirm"], s["status"], s["stage"]), (True, ("NEW SEED?", yes_text()), 4))
         c.t += CONFIRM_S + 0.5
         check("the question times out", (a.snapshot()["confirm"], a.snapshot()["stage"]), (False, 4))
         a.on_key("F10"); c.t += 2; a.on_key("F11")
@@ -7930,6 +8570,7 @@ def _page_life():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F9", "INS+DOWN": "F11"}
     GW, GH, CELL = 59, 43, 2       # 59 x 43 cells of 2 x 2 pixels: 118 x 86, the safe area
     MASK = (1 << GW) - 1
     MAX_CATCH = 4                  # after a pause (PC asleep, busy) do at most this many generations at once
@@ -8063,6 +8704,10 @@ def _page_life():
               ("ICE", (8, 100, 200), SYS_CYAN), ("PINK", (190, 40, 96), (255, 130, 160)),
               ("MONO", GRAY2, LABEL), ("SUNSET", None, None))
 
+    def fit_hint(*options):
+        """The first of the hints that fits the line (the last one if none does)."""
+        return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
+
     def sunset(y):
         """The colour of row y in the SUNSET theme: yellow at the top through red to purple at the bottom."""
         stops = (SYS_YELLOW, SYS_RED, SYS_PURPLE)
@@ -8090,8 +8735,10 @@ def _page_life():
             cv.rrect(X0, 0, X1 - X0 + 1, 12, 5, BLACK, 0.82)
             header(cv, s["name"], accent, tag, ink)
             cv.rrect(X0, 64, X1 - X0 + 1, H - 64, 5, BLACK, 0.82)
-            csmooth(cv, "F9 NEXT   F10 %s" % ("RUN" if s["paused"] else "PAUSE"), 67, 7, GRAY1, 0.15)
-            footer(cv, "F11 COLOUR: " + name)
+            run, nxt, col = (ins_label(k, INS_KEYS) for k in ("F10", "F9", "F11"))
+            act = "RUN" if s["paused"] else "PAUSE"
+            csmooth(cv, fit_hint("%s %s  %s NEXT" % (run, act, nxt), "%s %s  %s NEW" % (run, act, nxt)), 67, 7, GRAY1, 0.15)
+            footer(cv, fit_hint("%s COLOUR: %s" % (col, name), "%s %s" % (col, name)))
         else:                                                      # otherwise only a small counter in the corner
             w = int(smooth_width(tag, 7, 0.15)) + 9
             cv.rrect(X1 - w, H - 12, w, 11, 5.5, BLACK, 0.82)
@@ -8233,6 +8880,7 @@ def _page_rain():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F11", "INS+RIGHT": "F11", "INS+ENTER": "F10"}
     POLL_S, GEO_MAX_AGE = 600, 7 * 86400
     SLOT, BARS = 900, 8                            # one bar is 15 minutes; eight of them are shown
     WET = 0.1                                      # millimetres in 15 minutes from which a slot counts as rain
@@ -8418,7 +9066,7 @@ def _page_rain():
                 csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
             else:
                 csmooth(cv, "LOADING", 52, 8, LABEL2)
-            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
             return cv
         head = headline(s["state"], s["mins"])
         if s["alert"]:                             # the minute of attention: the accent fills the page
@@ -8454,7 +9102,10 @@ def _page_rain():
             draw_smooth(cv, label, x0 + i * (BAR_W + BAR_GAP), 68, 7, LABEL2 if i == 0 else GRAY2, 0.15)
         rsmooth(cv, "+2H", x0 + BARS * (BAR_W + BAR_GAP) - BAR_GAP - 1, 68, 7, GRAY2, 0.15)
         if s["hint"]:
-            footer(cv, "F10 MM/IN  F11 CITY")
+            city, unit = ins_label("F11", INS_KEYS), ins_label("F10", INS_KEYS)
+            options = [fmt % (city, unit) for fmt in
+                       ("%s CITY  %s MM/IN", "%s CITY %s MM/IN", "%s CITY  %s UNIT", "%s CITY %s UNIT")]
+            footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         return cv
@@ -8598,6 +9249,7 @@ def _page_tempgraph():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS+2": "F10", "INS+RIGHT": "F11"}          # used when it runs on its own
     POLL_S, GEO_MAX_AGE = 900, 7 * 86400
     BACK, POINTS = 2, 25                           # hours shown before the current one; points on the curve (24 hours)
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
@@ -8793,10 +9445,11 @@ def _page_tempgraph():
                 csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
             else:
                 csmooth(cv, "LOADING", 52, 8, LABEL2)
-            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
             return cv
         unit = "%" if s["mode"] == 2 else "\u00b0"
-        header(cv, title, accent, "F11 CITY" if s["hint"] else short(s["name"], R - L - smooth_width(title, 8, 0.17) - 6),
+        right = ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else short(s["name"], R - L - smooth_width(title, 8, 0.17) - 6)
+        header(cv, title, accent, right,
                GRAY1 if s["hint"] else LABEL2)
         draw_smooth(cv, "NOW", L, 15, 7, LABEL2, 0.15)
         now_text = "%d%s" % (s["cur"], unit)
@@ -8838,7 +9491,7 @@ def _page_tempgraph():
             w = smooth_width(label, 7, 0.15)
             draw_smooth(cv, label, max(L, min(R - w + 1, L + x - w // 2)), 69, 7, GRAY2, 0.15)
         if s["hint"]:                              # the third key is named in the top line, where the city is
-            footer(cv, "F9 VIEW  F10 C/F")
+            footer(cv, "%s VIEW  %s C/F" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)))
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         return cv
@@ -8964,6 +9617,7 @@ def _page_airquality():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F11"}
     POLL_S, GEO_MAX_AGE = 1800, 7 * 86400
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
@@ -9096,7 +9750,7 @@ def _page_airquality():
                 csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
             else:
                 csmooth(cv, "LOADING", 52, 8, LABEL2)
-            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
             return cv
         bands, full = SCALES[s["scale"]]
         header(cv, "AIR", ACCENT, short(s["name"], R - L - 26))
@@ -9124,7 +9778,7 @@ def _page_airquality():
             draw_smooth(cv, label, x0, y, 7, LABEL2, 0.15)
             rsmooth(cv, "--" if v is None else str(v), x1, y, 7, LABEL if v is not None else GRAY2, 0.17)
         if s["hint"]:
-            footer(cv, "F9 US/EU  F11 CITY")
+            footer(cv, "%s US/EU  %s CITY" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         else:
@@ -9211,6 +9865,7 @@ def _page_uv():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F11", "INS+RIGHT": "F11"}            # used when it runs on its own
     POLL_S, GEO_MAX_AGE = 900, 7 * 86400
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
@@ -9386,7 +10041,7 @@ def _page_uv():
                 csmooth(cv, short(s["err"].upper(), R - L, 7, 0.15), 62, 7, GRAY1)
             else:
                 csmooth(cv, "LOADING", 52, 8, LABEL2)
-            footer(cv, "F11 CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, ins_label("F11", INS_KEYS) + " CITY" if s["hint"] else "OPEN-METEO.COM", GRAY1 if s["hint"] else GRAY2)
             return cv
         header(cv, "UV", ACCENT, short(s["name"], R - L - 22))
         band = BANDS[category(s["uv"] / 10.0)] if s["uv"] is not None else None
@@ -9424,7 +10079,7 @@ def _page_uv():
         for xx, label in s["ticks"]:
             csmooth(cv, label, base + 3, 7, GRAY2, 0.15, L + xx)
         if s["hint"]:
-            footer(cv, "F11 CITY")
+            footer(cv, ins_label("F11", INS_KEYS) + " CITY")
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         elif band:
@@ -9525,6 +10180,7 @@ def _page_earthquakes():
     APP = "earthquakes"
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+M": "F11"}    # M: smallest magnitude
     REPEAT = ()
     URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson"
     POLL_S = 300
@@ -9693,7 +10349,7 @@ def _page_earthquakes():
             csmooth(cv, "NONE", 22, 16, LABEL, 0.17)
             csmooth(cv, "OF %s IN 24 HOURS" % mag_label(s["minmag"]), 46, 8, LABEL2)
             if s["hint"]:
-                footer(cv, "F11 MAGNITUDE")
+                footer(cv, ins_label("F11", INS_KEYS) + " MAGNITUDE")
             elif s["old"]:
                 footer(cv, age_text(s["old"]), SYS_ORANGE)
             return cv
@@ -9722,7 +10378,9 @@ def _page_earthquakes():
         if alert:
             return cv
         if s["hint"]:
-            footer(cv, "F9/F10 LIST  F11 MAG")
+            older, newer = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)
+            walk = older + "/" + newer[4:] + " LIST" if older[:4] == newer[:4] == "INS+" else older + " OLDER"
+            footer(cv, "%s  %s MAG" % (walk, ins_label("F11", INS_KEYS)))
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         else:
@@ -9898,6 +10556,8 @@ def _page_worldnews():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+SPACE": "F11",
+                "INS+ENTER": "F11", "INS+BACKSPACE": None}                     # used when it runs on its own
     FEED = "https://feeds.bbci.co.uk/news/world/rss.xml"
     POLL_S, ROTATE_S, MAX_ITEMS = 900, 15, 20
     ACCENT = SYS_RED
@@ -10052,7 +10712,13 @@ def _page_worldnews():
             data, at, err, ver = self.poller.get()
             return self.view(data, at, err, ver)
 
-    HINT = "F9> F10< F11 PAUSE"
+    def hint():
+        """The key hint, shortened until it fits the line (inside the carousel the chords are wider)."""
+        a, b = ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)
+        for h in ("%s NEXT  %s PAUSE" % (a, b), "%s NEXT %s PAUSE" % (a, b), "%s NEXT %s STOP" % (a, b), "%s NEXT" % a):
+            if smooth_width(h, 7) <= R - L + 1:
+                return h
+        return a
 
     def render(s):
         cv = Canvas()
@@ -10072,7 +10738,7 @@ def _page_worldnews():
             csmooth(cv, ln, y, size, LABEL, 0.15)
             y += pitch
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, hint())
         else:
             foot = "  ".join(x for x in (s["age"], "PAUSED" if s["paused"] else "") if x)
             footer(cv, foot, SYS_ORANGE if s["paused"] else GRAY1)
@@ -10144,7 +10810,7 @@ def _page_worldnews():
         check("clean()", [clean(x) for x in ("Zürich — “quoted”; 50% [live]", None, 12, "日本 a\tb\nc", "a|b ~ c")],
               ["ZURICH - 'QUOTED', 50% (LIVE)", "", "", "A B C", "A/B C"])
         check("clip()", (clip("NO DATA: " + "X" * 40, 60, 7)[:10], smooth_width(clip("W" * 40, 60, 7), 7) <= 60, clip("", 9, 7),
-                         smooth_width(HINT, 7) <= R - L + 1), ("NO DATA: X", True, "", True))
+                         smooth_width(hint(), 7) <= R - L + 1), ("NO DATA: X", True, "", True))
         check("age()", [age(x) for x in (0, 59, 60, 3599, 3600, 86399, 86400, 200000)],
               ["JUST NOW", "JUST NOW", "1M AGO", "59M AGO", "1H AGO", "23H AGO", "1D AGO", "2D AGO"])
         size, lines, whole = fit_block("SHORT ONE", BOX_W, BOX_H, TYPE)
@@ -10205,6 +10871,7 @@ def _page_onthisday():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
     URL = "https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/%02d/%02d"
     POLL_S, ROTATE_S, KEEP = 86400, 20, 8
     ACCENT = SYS_YELLOW
@@ -10383,7 +11050,8 @@ def _page_onthisday():
         for ln in lines:
             draw_smooth(cv, ln, L, y, size, LABEL, 0.15)
             y += pitch
-        footer(cv, "F9 NEXT  F10 BACK" if s["hint"] else s["ago"], GRAY1)
+        hint = "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
+        footer(cv, hint if s["hint"] else s["ago"], GRAY1)
         return cv
 
     # part of a real answer for 2 December (each event trimmed to the fields that are read), plus entries that test the parser
@@ -10509,6 +11177,7 @@ def _page_holidays():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+DOWN": "F11", "INS+ENTER": "F11"}
     URL = "https://date.nager.at/api/v3/NextPublicHolidays/%s"
     POLL_S = 12 * 3600
     ACCENT = SYS_PINK
@@ -10665,7 +11334,14 @@ def _page_holidays():
             data, at, err, _ = self.poller.get()
             return self.view(data, at, err)
 
-    HINT = "F9> F10< F11 COUNTRY"
+    def fit_hint(*options):
+        """The first of the hints that fits the footer line (the last one if none does)."""
+        return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
+
+    def hint_text():
+        """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later)."""
+        nxt, back, land = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+        return fit_hint("%s> %s< %s COUNTRY" % (nxt, back, land), "%s> %s COUNTRY" % (nxt, land))
 
     def render(s):
         cv = Canvas()
@@ -10675,7 +11351,7 @@ def _page_holidays():
             csmooth(cv, land, 32, fit_size(land, R - L, (12, 10, 8)), LABEL)
             note = clip("NO DATA: " + s["err"].upper(), R - L, 7) if s["err"] else "LOADING"
             csmooth(cv, note, 52, 7, SYS_ORANGE if s["err"] else LABEL2)
-            footer(cv, HINT if s["hint"] else "DATE.NAGER.AT", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, hint_text() if s["hint"] else "DATE.NAGER.AT", GRAY1 if s["hint"] else GRAY2)
             return cv
         warn = s["old"] or s["err"]
         right = "OLD" if s["old"] else "%s %d/%d" % (s["cc"], s["i"], s["n"]) if s["n"] else s["cc"]
@@ -10683,7 +11359,7 @@ def _page_holidays():
         if not s["n"]:                                       # a country the service has nothing for
             csmooth(cv, "NO HOLIDAYS", 26, 11, LABEL)
             csmooth(cv, "LISTED FOR " + s["cc"], 44, 8, LABEL2)
-            footer(cv, HINT if s["hint"] else "F11 NEXT COUNTRY")
+            footer(cv, hint_text() if s["hint"] else ins_label("F11", INS_KEYS) + " NEXT COUNTRY")
             return cv
         size, lines, _ = fit_block(s["name"], BOX_W, BOX_H, TYPE, 0.16)
         pitch = pitch_of(size)
@@ -10700,7 +11376,7 @@ def _page_holidays():
         else:
             csmooth(cv, left, 60, 11, ACCENT, 0.17)
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, hint_text())
         elif s["left"] > 0 or s["part"]:
             footer(cv, "IN PARTS OF " + s["cc"] if s["part"] else s["land"], GRAY1 if s["part"] else GRAY2)
         return cv
@@ -10774,7 +11450,7 @@ def _page_holidays():
               all(valid_code(c) == c and clean(n) == n for c, n in COUNTRIES) and len(set(CODES)) == len(CODES), True)
         check("left_text", [left_text(n) for n in (-1, 0, 1, 2, 23, 365)],
               ["TODAY", "TODAY", "TOMORROW", "IN 2 DAYS", "IN 23 DAYS", "IN 365 DAYS"])
-        check("the hint fits the line", smooth_width(HINT, 7) <= R - L + 1, True)
+        check("the hint fits the line", smooth_width(hint_text(), 7) <= R - L + 1, True)
         a, c = _app()
         v = a.view(None, 0.0, "URLError")
         check("nothing yet", (v["wait"], v["err"], v["cc"], v["land"]), (True, "URLError", "US", "UNITED STATES"))
@@ -11004,7 +11680,7 @@ def _page_iss():
         if s["vel"] is not None:
             rsmooth(cv, "%d %s" % (s["vel"], "MPH" if unit == "MI" else "KM/H"), R, 67, 7, LABEL2, 0.15)
         if s["hint"]:
-            footer(cv, "F9 KM / MILES")
+            footer(cv, ins_label("F9") + " KM / MILES")
         elif s["old"]:
             footer(cv, age_text(s["old"]), SYS_ORANGE)
         return cv
@@ -11113,13 +11789,18 @@ def _page_launches():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
     URL = "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=10&mode=list"
     POLL_S, ALERT_S, BACK_S = 1800, 60, 120
     LEAD_S, AFTER_S = 120, 900                               # after lift-off a launch leads, then stays listed, this long
     ACCENT = SYS_ORANGE
     WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
     MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
-    HINT = "F9 NEXT  F10 BACK"
+
+    def hint_text():
+        """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later)."""
+        return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
+
     # long words in place names, shortened so that a launch site fits one line
     SHORT = (("PEOPLE'S REPUBLIC OF CHINA", "CHINA"), ("RUSSIAN FEDERATION", "RUSSIA"), ("UNITED STATES OF AMERICA", "USA"),
              ("SATELLITE LAUNCH CENTER", "SLC"), ("SPACE LAUNCH COMPLEX", "SLC"), ("SPACE LAUNCH SITE", "SLS"),
@@ -11311,7 +11992,7 @@ def _page_launches():
         xr = chip(cv, s["status"], R, 54) - 4 if s["status"] else R
         draw_smooth(cv, clip(s["who"], xr - L, 7), L, 56, 7, LABEL2, 0.15)
         draw_smooth(cv, s["where"], L, 67, 7, LABEL2, 0.15)
-        footer(cv, HINT if s["hint"] else s["date"], GRAY1 if s["hint"] else GRAY2)
+        footer(cv, hint_text() if s["hint"] else s["date"], GRAY1 if s["hint"] else GRAY2)
         return cv
 
     # a real answer (trimmed to the fields that are read), plus entries that test the parser
@@ -11461,7 +12142,7 @@ def _page_launches():
         check("everything has flown: empty, old", (v["n"], v["old"], v["err"], attention(v)), (0, True, True, False))
         e.on_key("F9"); e.on_key("F10"); e.on_key("F11")
         check("keys on an empty list do no harm", e.sel, None)
-        check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
+        check("the hint fits", smooth_width(hint_text(), 7) <= R - L + 1, True)
         one = previews()[0][1]
         shots = [x[1] for x in previews()] + [v, a.view(None, 0.0, ""), a.view(None, 0.0, "HTTPError"), dict(one, hint=True),
                                               dict(one, status="", who="W" * 40, rocket="R" * 60, mission="M" * 60, old=True),
@@ -11478,11 +12159,11 @@ def _page_flights():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78,)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+U": "F10", "INS+C": "F11"}    # U: units, C: city
     POLL_S, GAP_S, GEO_MAX_AGE, KEEP = 300, 20, 7 * 86400, 12   # GAP_S: never two requests closer together than this
     BOX_DEG = 1.0                                               # the box asked for reaches this far north and south
     URL = "https://opensky-network.org/api/states/all?lamin=%.2f&lomin=%.2f&lamax=%.2f&lomax=%.2f"
     ACCENT = SYS_BLUE
-    HINT = "F9> F10 UNIT F11 CITY"
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
               ("LONDON", 51.51, -0.13), ("PARIS", 48.86, 2.35), ("BERLIN", 52.52, 13.41), ("MADRID", 40.42, -3.70),
@@ -11698,6 +12379,11 @@ def _page_flights():
         cv.polyline([tail, tip], 1.6, ACCENT)
         cv.polyline([left, tip, right], 1.6, ACCENT)
 
+    def hint_text():
+        """The keys, short: the first chord in full, the others as +key ("INS> +U UNIT +C CITY", "INS+1> +2 UNIT +3 CITY")."""
+        nxt, unit, city = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+        return "%s> %s UNIT %s CITY" % (nxt, unit[3:] if unit[:4] == "INS+" else unit, city[3:] if city[:4] == "INS+" else city)
+
     def note_of(err):
         return "QUOTA USED UP" if err == "RateLimited" else clip("NO DATA: " + err.upper(), R - L, 7)
 
@@ -11708,7 +12394,7 @@ def _page_flights():
             place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
             csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
             csmooth(cv, note_of(s["err"]) if s["err"] else "LOADING", 52, 7, SYS_ORANGE if s["err"] else LABEL2)
-            footer(cv, HINT if s["hint"] else "OPENSKY NETWORK", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, hint_text() if s["hint"] else "OPENSKY NETWORK", GRAY1 if s["hint"] else GRAY2)
             return cv
         warn = s["old"] or s["err"]
         header(cv, "FLIGHTS", ACCENT, "OLD" if s["old"] else "%d/%d" % (s["i"], s["count"]) if s["n"] else "",
@@ -11718,7 +12404,7 @@ def _page_flights():
             csmooth(cv, "CLEAR SKY", 24, 12, LABEL, 0.16)
             csmooth(cv, "NO AIRCRAFT NEAR", 44, 7, LABEL2)
             csmooth(cv, clip(s["name"], R - L, 8, 0.16), 55, 8, ACCENT, 0.16)
-            footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] else "OPENSKY NETWORK",
+            footer(cv, hint_text() if s["hint"] else note_of(s["err"]) if s["err"] else "OPENSKY NETWORK",
                    GRAY1 if s["hint"] else SYS_ORANGE if s["err"] else GRAY2)
             return cv
         size = fit_size(s["call"], R - L - 26, (16, 14, 12, 10), 0.17)
@@ -11734,7 +12420,7 @@ def _page_flights():
             rsmooth(cv, val, R, y + 8 - size, size, LABEL, 0.16)
             if k == 0 and s["climb"]:                            # climbing or descending: a small triangle before the altitude
                 rsmooth(cv, chr(0x25B2) if s["climb"] > 0 else chr(0x25BC), R - smooth_width(val, 8, 0.16) - 3, y, 8, ACCENT, 0.16)
-        footer(cv, HINT if s["hint"] else note_of(s["err"]) if s["err"] and not s["old"] else over,
+        footer(cv, hint_text() if s["hint"] else note_of(s["err"]) if s["err"] and not s["old"] else over,
                GRAY1 if s["hint"] else SYS_ORANGE if s["err"] and not s["old"] else GRAY2)
         return cv
 
@@ -11829,7 +12515,7 @@ def _page_flights():
         check("countries", (land("Kingdom of the Netherlands"), land("Türkiye"), land(None), land(7), d["planes"][2]["country"],
                             all(clip(v, R - L - 23, 7, 0.16) == v for v in LANDS.values())),
               ("NETHERLANDS", "TURKIYE", "", "", "NETHERLANDS", True))
-        check("the hint fits", smooth_width(HINT, 7) <= R - L + 1, True)
+        check("the hint fits", smooth_width(hint_text(), 7) <= R - L + 1, True)
         # the screen
         a, c = _app()
         v = a.view(None, 0.0, "URLError")
@@ -11932,6 +12618,7 @@ def _page_commodities():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+DOWN": "F11", "INS+ENTER": "F11"}
     # name, Yahoo symbol, what one price is for, short name for the board
     ITEMS = [("GOLD", "GC=F", "$/OZ", "GOLD"), ("SILVER", "SI=F", "$/OZ", "SILVER"), ("WTI OIL", "CL=F", "$/BBL", "WTI"),
              ("BRENT", "BZ=F", "$/BBL", "BRENT"), ("NAT GAS", "NG=F", "$/MMBTU", "GAS"), ("COPPER", "HG=F", "$/LB", "COPPER")]
@@ -12133,14 +12820,14 @@ def _page_commodities():
                 rsmooth(cv, price, R - 39, y + 2, 8, LABEL if sel else LABEL2, 0.15)
                 rsmooth(cv, pct(chg), R - 3, y + 3, 7, trend(chg, GRAY2), 0.16)
             if s["hint"]:
-                footer(cv, "F9 OPEN  F10 NEXT")
+                footer(cv, "%s NEXT  %s OPEN" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS)))
             elif s["state"]:
                 footer(cv, s["state"] + (" - YAHOO FINANCE" if s["state"] != "OLD" else " DATA"),
                        GRAY2 if s["state"] == "LOADING" else SYS_ORANGE)
             else:
                 footer(cv, "YAHOO FINANCE", GRAY2)
             return cv
-        hint = "F9/F10 MOVE  F11 BOARD"
+        hint = "%s NEXT  %s LIST" % (ins_label("F10", INS_KEYS), ins_label("F11", INS_KEYS))
         header(cv, s["name"], ACCENT, s["unit"])
         if s["wait"]:
             waiting(cv, s["err"], "YAHOO FINANCE", hint)
@@ -12333,7 +13020,6 @@ def _page_feargreed():
             return self.view(data, at, err, time.time())
 
     ACCENT = SYS_ORANGE
-    HINT = "F9 GAUGE / CHART"
 
     def colour(v):
         """Red at 0 through orange and yellow to green at 100."""
@@ -12396,7 +13082,7 @@ def _page_feargreed():
         if s["wait"]:
             header(cv, "FEAR & GREED", ACCENT)
             waiting(cv, s["err"])
-            footer(cv, HINT if s["hint"] else "")
+            footer(cv, ins_label("F9") + " GAUGE / CHART" if s["hint"] else "")
             return cv
         col = colour(s["value"])
         tag = "OLD" if s["old"] else ""
@@ -12422,7 +13108,7 @@ def _page_feargreed():
             draw_smooth(cv, s["word"], L, 72 - size, size, col, 0.17)
             spark(cv, s["hist"], 92, R - 3, 51, 58, GRAY1, 1.3, s["lo"], s["hi"])
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, ins_label("F9") + " GAUGE / CHART")
         else:
             footer(cv, "ALTERNATIVE.ME", GRAY2)
         return cv
@@ -12508,6 +13194,7 @@ def _page_livescores():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+DOWN": "F11", "INS+ENTER": "F11"}
     URL = "https://site.api.espn.com/apis/site/v2/sports/%s/%s/scoreboard"
     LEAGUES = [("NBA", "basketball", "nba"), ("NFL", "football", "nfl"), ("MLB", "baseball", "mlb"), ("NHL", "hockey", "nhl"),
                ("EPL", "soccer", "eng.1"), ("LA LIGA", "soccer", "esp.1"), ("UCL", "soccer", "uefa.champions")]
@@ -12672,7 +13359,13 @@ def _page_livescores():
             return self.view(data, err, self.now(), self.mono())
 
     ACCENT = SYS_ORANGE
-    HINT = "F9 NEXT  F11 LEAGUE"                   # F10 (previous) does not fit the line
+
+    def hint_text():
+        """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later).
+    The longest that fits the line: with the key for the previous game if there is room."""
+        nxt, back, league = (ins_label(k, INS_KEYS) for k in ("F9", "F10", "F11"))
+        options = ("%s> %s< %s LEAGUE" % (nxt, back, league), "%s NEXT  %s LEAGUE" % (nxt, league), "%s> %s LEAGUE" % (nxt, league))
+        return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
 
     def clip(s, width, size, weight=0.15):
         """The text cut at the right until it fits the width."""
@@ -12699,7 +13392,7 @@ def _page_livescores():
 
     def render(s):
         cv = Canvas()
-        hint = HINT
+        hint = hint_text()
         if s["wait"]:
             header(cv, s["league"], ACCENT)
             if s["err"]:
@@ -12919,6 +13612,8 @@ def _page_standings():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+3": "F11", "INS+ENTER": "F11",
+                "INS+BACKSPACE": None}                                           # used when it runs on its own
     URL = "https://site.api.espn.com/apis/v2/sports/%s/%s/standings"
     LEAGUES = [("NBA", "basketball", "nba"), ("NFL", "football", "nfl"), ("MLB", "baseball", "mlb"), ("NHL", "hockey", "nhl"),
                ("EPL", "soccer", "eng.1"), ("LA LIGA", "soccer", "esp.1"), ("UCL", "soccer", "uefa.champions")]
@@ -13056,7 +13751,9 @@ def _page_standings():
             return self.view(data, err, self.now(), self.mono())
 
     ACCENT = SYS_MINT
-    HINT = "F9 PAGE  F11 LEAGUE"                   # F10 (page back) does not fit the line
+    def hint():
+        """The key hint (F10, page back, does not fit the line)."""
+        return "%s PG %s LEAGUE" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
 
     def clip(s, width, size, weight=0.15):
         """The text cut at the right until it fits the width."""
@@ -13087,7 +13784,7 @@ def _page_standings():
             else:
                 message(cv, "LOADING", LABEL2, [("ESPN STANDINGS", GRAY2)])
             if s["hint"]:
-                footer(cv, HINT)
+                footer(cv, hint())
             return cv
         count = "%d/%d" % (s["page"], s["pages"])
         room = R - L - 8 - smooth_width(s["league"], 8, 0.17) - smooth_width(count, 8, 0.14)
@@ -13102,7 +13799,7 @@ def _page_standings():
             rsmooth(cv, val, R - 3, y + 2, 8, LABEL, 0.16)
             size = fit_size(rec, R - L - 62 - wide, (8, 7))
             rsmooth(cv, clip(rec, R - L - 62 - wide, size), R - 9 - wide, y + 10 - size, size, LABEL2)
-        footer(cv, HINT if s["hint"] else s["caption"], GRAY1 if s["hint"] else GRAY2)
+        footer(cv, hint() if s["hint"] else s["caption"], GRAY1 if s["hint"] else GRAY2)
         return cv
 
     # the shape of a real answer (trimmed to what the page reads, plus a little it must ignore)
@@ -13278,6 +13975,7 @@ def _page_f1():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10"}
     HOST = "https://api.jolpi.ca/ergast/f1/current/"
     PATHS = ("next.json", "driverstandings.json", "constructorstandings.json")
     POLL_S, ROWS = 3600, 5
@@ -13468,7 +14166,10 @@ def _page_f1():
 
     def render(s):
         cv = Canvas()
-        hint = "F9 VIEW  F10 PAGE" if s["view"] else "F9 VIEW  F10 SESSION"
+        view = ins_label("F9", INS_KEYS) + " VIEW"
+        hint = "%s  %s %s" % (view, ins_label("F10", INS_KEYS), "PAGE" if s["view"] else "SESSION")
+        if smooth_width(hint, 7) > R - L + 1:          # INS+1/2 inside the carousel
+            hint = hint.replace("SESSION", "NEXT")
         if s["wait"]:
             header(cv, TITLES[s["view"]], ACCENT)
             if s["err"]:
@@ -13476,7 +14177,7 @@ def _page_f1():
             else:
                 message(cv, "LOADING", LABEL2, [("API.JOLPI.CA", GRAY2)])
             if s["hint"]:
-                footer(cv, "F9 VIEW")
+                footer(cv, view)
             return cv
         if s["view"]:                                  # a championship table: five rows on rounded cards
             right = "OLD" if s["old"] else "%d/%d" % (s["page"], s["pages"])
@@ -13498,9 +14199,9 @@ def _page_f1():
         if s["off"]:
             header(cv, "F1", ACCENT, "OLD" if s["old"] else "", SYS_ORANGE)
             message(cv, "OFF SEASON", LABEL, [("NO RACE ON THE CALENDAR", LABEL2)] +
-                    ([("F9: FINAL %s STANDINGS" % s["season"], GRAY2)] if s["season"] else []))
+                    ([("%s: %s STANDINGS" % (ins_label("F9", INS_KEYS), s["season"]), GRAY2)] if s["season"] else []))
             if s["hint"]:
-                footer(cv, "F9 VIEW")
+                footer(cv, view)
             return cv
         right = "OLD" if s["old"] else "ROUND %s" % s["round"] if s["round"] else ""
         header(cv, "F1", ACCENT, right, SYS_ORANGE if s["old"] else LABEL2)
@@ -13677,6 +14378,8 @@ def _page_steam():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+DOWN": "F9", "INS+UP": "F10", "INS+RIGHT": "F9", "INS+LEFT": "F10",
+                "INS+3": "F11", "INS+ENTER": "F11", "INS+BACKSPACE": None}      # used when it runs on its own
     URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=%d"
     DEFAULT_GAMES = [[730, "CS2"], [570, "Dota 2"], [578080, "PUBG"], [1172470, "Apex Legends"],
                      [252490, "Rust"], [271590, "GTA V"]]
@@ -13833,7 +14536,8 @@ def _page_steam():
             return self.view(data, err, time.time())
 
     ACCENT = SYS_CYAN
-    HINT = "F9/F10 GAME  F11 LIST"
+    def hint(what="LIST"):
+        return "%s GAME  %s %s" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS), what)
 
     def trend(chg, unknown):
         """Green for up, red for down, the given gray when the change is not known."""
@@ -13906,7 +14610,7 @@ def _page_steam():
                             LABEL if sel else LABEL2, weight)
                 rsmooth(cv, count, R - 3, y + 2, 8, ACCENT if count != "--" else GRAY2, 0.16)
             if s["hint"]:
-                footer(cv, "F9/F10 MOVE  F11 ONE")
+                footer(cv, hint("ONE"))
             elif s["pages"] > 1:
                 page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
             else:
@@ -13917,7 +14621,7 @@ def _page_steam():
         draw_smooth(cv, short(s["name"], room, size, 0.17), L, 10 - size, size, ACCENT, 0.17)
         rsmooth(cv, s["pos"], R, 2, 8, LABEL2, 0.14)
         if s["wait"]:
-            waiting(cv, s["err"], "STEAM PLAYERS IN GAME", HINT)
+            waiting(cv, s["err"], "STEAM PLAYERS IN GAME", hint())
             return cv
         big_number(cv, s["count"])
         change_pill(cv, s["chg"], "OLD" if s["old"] else "SINCE START" if s["chg"] is not None else "PLAYERS NOW",
@@ -13927,7 +14631,7 @@ def _page_steam():
         else:
             csmooth(cv, "TREND AFTER THE NEXT POLL", 59, 7, GRAY2)
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, hint())
         else:
             draw_smooth(cv, "LOW " + s["lo"], L, 77, 7, GRAY1)
             rsmooth(cv, "HIGH " + s["hi"], R, 77, 7, GRAY1)
@@ -14043,6 +14747,7 @@ def _page_github():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
     API = "https://api.github.com/repos/%s"
     DEFAULT = ["python/cpython", "microsoft/vscode", "torvalds/linux"]
     MAX_REPOS = 8                                  # 8 repositories every 30 minutes = 16 of the 60 requests an hour
@@ -14207,7 +14912,8 @@ def _page_github():
             return self.view(self.feed.get(), self.now(), self.mono())
 
     ACCENT = SYS_PURPLE
-    HINT = "F9 NEXT  F10 BACK"
+    def hint_text():
+        return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
 
     def clip(s, width, size, weight=0.15):
         """The text cut at the right until it fits the width."""
@@ -14248,7 +14954,7 @@ def _page_github():
             else:
                 message(cv, "LOADING", LABEL2, [("API.GITHUB.COM", GRAY2)])
             if s["hint"]:
-                footer(cv, HINT)
+                footer(cv, hint_text())
             return cv
         if s["old"]:
             cv.rect(R - 40, 0, 41, 12, BLACK)
@@ -14267,7 +14973,7 @@ def _page_github():
             x = L + i * 40
             draw_smooth(cv, cap, x, 53, 7, GRAY1)
             fitted(cv, val, x, 63, 37, (9, 8, 7), LABEL, 0.16)
-        footer(cv, HINT if s["hint"] else s["pushed"] or "API.GITHUB.COM", GRAY1 if s["hint"] else LABEL2)
+        footer(cv, hint_text() if s["hint"] else s["pushed"] or "API.GITHUB.COM", GRAY1 if s["hint"] else LABEL2)
         return cv
 
     # the documented shape of an answer (trimmed); api.github.com fields that the page does not read are left out
@@ -14424,6 +15130,7 @@ def _page_cistatus():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+DOWN": "F11"}
     API = "https://api.github.com/repos/%s/actions/runs?per_page=1"
     DEFAULT = ["python/cpython", "microsoft/vscode", "rust-lang/rust"]
     MAX_REPOS = 5                                  # 5 repositories every 10 minutes = 30 of the 60 requests an hour
@@ -14645,6 +15352,11 @@ def _page_cistatus():
         for i, (text, col) in enumerate(lines):
             csmooth(cv, clip(text, R - L + 1, 7), 48 + i * 11, 7, col)
 
+    def move_hint(what):
+        """The keys that move between repositories: INS+1/2 PICK inside the carousel, else the next key alone (INS NEXT)."""
+        nxt, back = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)
+        return nxt + "/" + back[4:] + " PICK" if nxt[:4] == back[:4] == "INS+" else nxt + " " + what
+
     def render(s):
         cv = Canvas()
         if s["board"]:                                 # every repository on its own rounded card, with its dot
@@ -14658,9 +15370,9 @@ def _page_cistatus():
                 fitted(cv, name, L + 13, y + 2, R - L - 21 - smooth_width(word, 7, 0.16), (8, 7), LABEL if sel else LABEL2,
                        0.17 if sel else 0.15)
             if s["hint"]:
-                footer(cv, "F9/F10 MOVE  F11 ONE")
+                footer(cv, "%s  %s ONE" % (move_hint("NEXT"), ins_label("F11", INS_KEYS)))
             return cv
-        hint = "F9/F10 NEXT  F11 LIST"
+        hint = "%s  %s LIST" % (move_hint("NEXT"), ins_label("F11", INS_KEYS))
         if s["alert"]:                                 # the minute of attention: red fills the page
             cv.rrect(X0, 0, X1 - X0 + 1, H, 8, SYS_RED)
             csmooth(cv, "CI FAILED", 8, 15, BLACK, 0.18)
@@ -14896,6 +15608,7 @@ def _page_packages():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10"}
     NPM_URL = "https://api.npmjs.org/downloads/point/last-%s/%s"
     PYPI_URL = "https://pypistats.org/api/packages/%s/recent"
     DEFAULT = ["npm:react", "npm:typescript", "npm:vue", "pypi:requests", "pypi:numpy", "pypi:django"]
@@ -15078,7 +15791,10 @@ def _page_packages():
             return self.view(data, err, self.now())
 
     ACCENT = SYS_PURPLE
-    HINT = "F9 NEXT  F10 PREVIOUS"
+
+    def hint_text():
+        """The key hint, with the chords as they are pressed here (worked out when drawn: the kit's INS table comes later)."""
+        return "%s NEXT  %s BACK" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS))
 
     def short(s, width, size, weight=0.15):
         """The text cut to at most `width` pixels."""
@@ -15119,7 +15835,7 @@ def _page_packages():
         draw_smooth(cv, short(s["name"], room, size, 0.17), L, 10 - size, size, ACCENT, 0.17)
         if s["wait"]:
             waiting(cv, s["err"])
-            footer(cv, HINT if s["hint"] else s["pos"])
+            footer(cv, hint_text() if s["hint"] else s["pos"])
             return cv
         size = fit_size(s["week"], R - L - smooth_width("DOWNLOADS", 7) - 5, range(20, 11, -1), 0.17)
         draw_smooth(cv, s["week"], L, 35 - size, size, LABEL, 0.17)
@@ -15129,7 +15845,7 @@ def _page_packages():
         _cell(cv, X0 + 1, half, "DAY", s["day"])
         _cell(cv, X1 - half, half, "MONTH", s["month"])
         if s["hint"]:
-            footer(cv, HINT)
+            footer(cv, hint_text())
         else:
             draw_smooth(cv, TAGS[s["reg"]][2], L, 77, 7, GRAY2)
             rsmooth(cv, s["pos"], R, 77, 7, GRAY2)
@@ -15248,6 +15964,8 @@ def _page_sitemonitor():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+DOWN": "F9", "INS+UP": "F10", "INS+RIGHT": "F9", "INS+LEFT": "F10",
+                "INS+3": "F11", "INS+ENTER": "F11", "INS+BACKSPACE": None}      # used when it runs on its own
     DEFAULT_SITES = ["https://example.com", "https://www.wikipedia.org"]
     MAX_SITES, ROWS, KEEP = 10, 5, 30                 # sites kept; rows per list page; results kept per site
     TIMEOUT, MIN_EVERY, MAX_EVERY = 8, 30, 3600
@@ -15522,7 +16240,7 @@ def _page_sitemonitor():
             rsmooth(cv, s["ms"], R, 53, 8, LABEL, 0.16)
             draw_smooth(cv, s["since"] or "FIRST CHECK COMING", L, 65, 7, GRAY1)
             if s["hint"]:
-                footer(cv, "F9/F10 SITE  F11 LIST")
+                footer(cv, "%s SITE  %s LIST" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
             else:
                 footer(cv, "LAST %d CHECKS   %s" % (KEEP, s["pos"]), GRAY2)
             return cv
@@ -15536,7 +16254,7 @@ def _page_sitemonitor():
             fitted(cv, host, L + 12, y + 10, R - L - 19 - wt, (8, 7), LABEL if sel else LABEL2, weight)
             rsmooth(cv, text, R - 3, y + 3, 7, COLOURS[kind] if kind != "up" else LABEL if sel else LABEL2, 0.16)
         if s["hint"]:
-            footer(cv, "F9/F10 SITE  F11 DETAIL")
+            footer(cv, "%s SITE %s DETAIL" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS)))
         elif s["pages"] > 1:
             page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
         else:
@@ -15718,6 +16436,7 @@ def _page_netspeed():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+BACKSPACE": "F10"}
     HISTORY = 60                                             # one sample a second
     IF_LOOPBACK, IF_TUNNEL, OPER_UP = 24, 131, 1             # MIB_IF_ROW2.Type and .OperStatus values
     FLAG_HARDWARE, FLAG_FILTER = 1, 2                        # bits of InterfaceAndOperStatusFlags
@@ -15905,7 +16624,10 @@ def _page_netspeed():
         rate_row(cv, 32, "UP", s["up"], s["bits"], False, UP_C)
         chart(cv, s["hist"])
         if s["hint"]:
-            footer(cv, "F9 BITS  F10 RESET" if not s["bits"] else "F9 BYTES  F10 RESET")
+            unit, reset = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)
+            options = ("%s %s  %s RESET" % (unit, "BYTES" if s["bits"] else "BITS", reset), "%s UNIT  %s RESET" % (unit, reset),
+                       "%s UNIT %s RESET" % (unit, reset))                # the last may use the whole safe area
+            footer(cv, next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1]))
         else:
             csmooth(cv, "▼ " + s["total"][0], 77, 7, GRAY1, 0.15, L + 29)
             csmooth(cv, "▲ " + s["total"][1], 77, 7, GRAY1, 0.15, R - 28)
@@ -16206,7 +16928,7 @@ def _page_ping():
             rsmooth(cv, v, R, 15 + i * 10, 7, LABEL if v != "--" else GRAY2, 0.16)
         bars(cv, s["hist"])
         if s["hint"] and s["many"]:
-            footer(cv, "F9 NEXT HOST")
+            footer(cv, ins_label("F9") + " NEXT HOST")
         elif not s["n"]:
             footer(cv, "MEASURING")
         else:
@@ -16445,7 +17167,7 @@ def _page_online():
             csmooth(cv, "INTERNET", 10, 9, BLACK, 0.19)
             csmooth(cv, "IS BACK" if on else "IS DOWN", 28, 20, BLACK, 0.19)
             csmooth(cv, "ONLINE AGAIN" if on else "SINCE " + s["last"], 57, 8, BLACK, 0.18)
-            csmooth(cv, "ANY KEY: OK", 73, 7, BLACK, 0.17)
+            csmooth(cv, ins_label("F9") + ": OK", 73, 7, BLACK, 0.17)      # F10 and F11 do it too
             return cv
         header(cv, "INTERNET", col if not wait else SYS_GREEN, "")
         size = fit_size(word, R - L - 16, (20, 18, 16), 0.18)
@@ -16587,6 +17309,7 @@ def _page_netinfo():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F11"}
     URL = "https://api.ipify.org?format=json"
     POLL_S, LOCAL_S = 1800, 30.0
     KINDS = {6: "ETHERNET", 71: "WI-FI", 23: "PPP", 243: "MOBILE", 244: "MOBILE"}     # IP_ADAPTER_INFO.Type
@@ -16735,7 +17458,8 @@ def _page_netinfo():
             with self.lock:
                 d = self.local
             d = d or dict(name="", ip="", gateway="", adapter="", kind="")
-            pub = "TAP F11" if not self.shown else public if public else "NO ANSWER" if err else "ASKING"
+            tap = "TAP " + ins_label("F11", INS_KEYS)                # the key as it is pressed here
+            pub = tap if not self.shown else public if public else "NO ANSWER" if err else "ASKING"
             return dict(wait=self.local is None, name=clean(d["name"]), ip=d["ip"], gateway=d["gateway"],
                         adapter=clean(d["adapter"]), kind=d["kind"], public=pub, shown=self.shown,
                         hint=self.mono() < self.hint_until)
@@ -16763,7 +17487,7 @@ def _page_netinfo():
             size = fit_size(value, room, (9, 8, 7), 0.15)
             rsmooth(cv, short(value, room, size, 0.15), R, y + (9 - size) // 2, size, col if value != "--" else GRAY2, 0.15)
         if s["hint"]:
-            footer(cv, "F11 HIDE PUBLIC IP" if s["shown"] else "F11 SHOW PUBLIC IP")
+            footer(cv, ins_label("F11", INS_KEYS) + (" HIDE PUBLIC IP" if s["shown"] else " SHOW PUBLIC IP"))
         elif s["adapter"]:
             footer(cv, short(s["adapter"], R - L, 7, 0.15))
         return cv
@@ -16827,16 +17551,17 @@ def _page_netinfo():
                 pass
         check("clean", [clean(v) for v in ("Intel(R) Wi-Fi 6 AX200 160MHz", "Realtek® USB GbE [#2]", None)],
               ["INTEL WI-FI 6 AX200 160MHZ", "REALTEK USB GBE #2", ""])
+        tap = "TAP " + ins_label("F11", INS_KEYS)
         asked = []
         a = App(persist=False, reader=lambda: HOME, mono=lambda: 0.0, fetch=lambda: asked.append(1) or "203.0.113.47")
         s = a.snapshot()
-        check("before the first reading", (s["wait"], s["public"], s["ip"]), (True, "TAP F11", ""))
+        check("before the first reading", (s["wait"], s["public"], s["ip"]), (True, tap, ""))
         render(s)
         a.tick()
         s = a.snapshot()
         check("local values", (s["name"], s["ip"], s["gateway"], s["adapter"], s["kind"], s["public"], s["shown"]),
-              ("DESKTOP-7K2M9QF", "192.168.1.23", "192.168.1.1", "INTEL WI-FI 6 AX200 160MHZ", "WI-FI", "TAP F11", False))
-        check("hidden even when the address is known", a.view("203.0.113.47", "")["public"], "TAP F11")
+              ("DESKTOP-7K2M9QF", "192.168.1.23", "192.168.1.1", "INTEL WI-FI 6 AX200 160MHZ", "WI-FI", tap, False))
+        check("hidden even when the address is known", a.view("203.0.113.47", "")["public"], tap)
         render(s)
         a.on_key("F11")
         check("F11 shows", [a.view(p, e)["public"] for p, e in ((None, ""), (None, "URLError"), ("203.0.113.47", ""),
@@ -16846,7 +17571,7 @@ def _page_netinfo():
         for p, e in ((None, ""), (None, "URLError"), ("203.0.113.47", ""), ("2001:DB8:85A3:8D3:1319:8A2E:370:7348", "")):
             render(a.view(p, e))
         a.on_key("F11")
-        check("F11 hides again", a.snapshot()["public"], "TAP F11")
+        check("F11 hides again", a.snapshot()["public"], tap)
         def boom():
             raise OSError("no")
         b = App(persist=False, reader=boom, mono=lambda: 0.0)
@@ -17007,7 +17732,7 @@ def _page_diskspace():
                 rsmooth(cv, "%d%%" % d["pct"], 101, y + 1, 8, col, 0.16)
                 rsmooth(cv, d["short"], R, y + 1, 8, LABEL2, 0.14)
         if s["hint"] and s["pages"] > 1:
-            footer(cv, "F9 NEXT PAGE")
+            footer(cv, ins_label("F9") + " NEXT PAGE")
         elif s["count"] > 2:
             footer(cv, "%s FREE OF %s" % (s["free"], s["size"]))
         return cv
@@ -17335,7 +18060,7 @@ def _page_topprocess():
             rsmooth(cv, value, R, y, 8, col, 0.16)
             bar(cv, L, y + 10, R - L + 1, 3, amount / scale, col)
         if s["hint"]:
-            footer(cv, "F9 CPU" if s["mem"] else "F9 MEMORY")
+            footer(cv, ins_label("F9") + (" CPU" if s["mem"] else " MEMORY"))
         return cv
 
     MB = 1024 ** 2
@@ -17576,7 +18301,7 @@ def _page_battery():
             csmooth(cv, "LOW BATTERY", 9, 10, BLACK, 0.19)
             csmooth(cv, "%d%%" % s["pct"], 27, 28, BLACK, 0.18)
             csmooth(cv, s["left"] or "PLUG IN SOON", 63, 8, BLACK, 0.18)
-            csmooth(cv, "ANY KEY: OK", 75, 7, BLACK, 0.17)
+            csmooth(cv, ins_label("F9") + ": OK", 75, 7, BLACK, 0.17)
             return cv
         if s["wait"] or s["failed"]:
             header(cv, "BATTERY", ACCENT)
@@ -17704,6 +18429,7 @@ def _page_uptime():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x79: "F10"}
     REPEAT = ()
+    INS_KEYS = {"INS+2": "F10", "INS+BACKSPACE": "F10", "INS+ENTER": None}   # on its own; INS+2 first: the hint fits
     SAVE_EVERY_S = 600                                           # a growing record is written this often at most
     WDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
     MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
@@ -17806,7 +18532,7 @@ def _page_uptime():
 
     def render(s):
         cv = Canvas()
-        header(cv, "UPTIME", ACCENT, "F10 NEW RECORD" if s["hint"] else "")
+        header(cv, "UPTIME", ACCENT, ins_label("F10", INS_KEYS) + " CLEAR" if s["hint"] else "")
         if s["up"] is None:
             csmooth(cv, "--", 18, 20, GRAY2, 0.17)
             csmooth(cv, "CANNOT READ UPTIME", 44, 7, LABEL2, 0.15)
@@ -17889,6 +18615,7 @@ def _page_breakreminder():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+T": "F10", "INS+L": "F11"}      # T: work time, L: later (snooze)
     WORKS = (20, 25, 30, 45, 50, 60)
     SNOOZE_S, ALERT_S = 300, 60    # F11 puts the break off this long; the page asks for attention at most this long
     ACTIVE_S, AWAY_S, GAP_S = 60, 180, 30   # input within 60 s = active; 180 s without = away; a longer tick = PC slept
@@ -18076,7 +18803,8 @@ def _page_breakreminder():
             csmooth(cv, "%d" % left if s["brk"] < 60 else "%d:%02d" % divmod(left, 60), 26, 28, ink if s["alert"] else LABEL,
                     0.16)
             csmooth(cv, "RELAX YOUR EYES" if eyes else "STAND UP AND STRETCH", 60, 7, ink if s["alert"] else LABEL2, 0.16)
-            csmooth(cv, "F9 SKIP  F11 SNOOZE", 73, 7, ink if s["alert"] else GRAY1, 0.16)
+            keys = "%s SKIP  %s LATER" % (ins_label("F9", INS_KEYS), ins_label("F11", INS_KEYS))
+            csmooth(cv, keys, 73, 7, ink if s["alert"] else GRAY1, 0.16)
             return cv
         header(cv, "BREAK", ACCENT, "20-20-20" if eyes else "%d MIN" % s["work"])
         cx, cy = 51, 43
@@ -18090,7 +18818,7 @@ def _page_breakreminder():
         csmooth(cv, "TODAY", 50, 7, LABEL2, 0.16, rx)
         csmooth(cv, "AWAY" if s["away"] else "ACTIVE", 63, 7, GRAY2 if s["away"] else SYS_GREEN, 0.16, rx)
         if s["hint"]:
-            footer(cv, "F9 BREAK  F10 LENGTH")
+            footer(cv, "%s BREAK  %s TIME" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)))
         else:
             footer(cv, "THEN LOOK AWAY 20 S" if eyes else "THEN A %s BREAK" % brk_text(s["brk"]), GRAY2)
         return cv
@@ -18259,6 +18987,7 @@ def _page_focustree():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+T": "F10", "INS+DEL": "F11"}    # T: session time, DEL (twice): give up
     LENGTHS = (15, 25, 45, 60)
     ALERT_S, CONFIRM_S, LATE_S, ROW = 60, 5, 120, 8   # LATE_S: a session that ended longer ago finishes without a call
 
@@ -18422,7 +19151,7 @@ def _page_focustree():
                 csmooth(cv, cap, 48, 7, LABEL2, 0.15, x + 28)
                 csmooth(cv, "%d" % v, 59, 10, ACCENT if v else GRAY2, 0.17, x + 28)
             if s["hint"]:
-                footer(cv, "F9 PLANT  F10 LENGTH")
+                footer(cv, "%s PLANT  %s TIME" % (ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS)))
             return cv
         dead = view == "dead"
         draw_tree(cv, 50, 68, 4 if dead and s["stage"] > 4 else s["stage"], dead)
@@ -18432,9 +19161,9 @@ def _page_focustree():
             bar(cv, rx - 26, 42, 52, 5, s["pct"] / 100.0, ACCENT, tuple(v // 5 for v in ACCENT))
             csmooth(cv, "GROWING", 53, 7, LABEL2, 0.15, rx)
             if s["armed"]:
-                footer(cv, "GIVE UP? F11 AGAIN", SYS_ORANGE)
+                footer(cv, "GIVE UP? %s AGAIN" % ins_label("F11", INS_KEYS), SYS_ORANGE)
             elif s["hint"]:
-                footer(cv, "F11 TWICE: GIVE UP")
+                footer(cv, ins_label("F11", INS_KEYS) + " TWICE: GIVE UP")
             else:
                 footer(cv, "STAY FOCUSED", GRAY2)
         elif dead:
@@ -18721,7 +19450,7 @@ def _page_screentime():
             csmooth(cv, hm(s["mins"]), 15, 28, LABEL if on else GRAY1, 0.16)
             card(cv, X0 + 1, 57, "FIRST", s["first"])
             card(cv, X0 + 61, 57, "AVERAGE", hm(s["avg"]) if s["avg"] else "-:--")
-            footer(cv, "F9 WEEK" if s["hint"] else "HOURS AT THE PC TODAY", GRAY1 if s["hint"] else GRAY2)
+            footer(cv, ins_label("F9") + " WEEK" if s["hint"] else "HOURS AT THE PC TODAY", GRAY1 if s["hint"] else GRAY2)
             return cv
         header(cv, "SCREEN TIME", ACCENT, "7 DAYS")
         draw_smooth(cv, "AVG " + hm(s["avg"]), L, 14, 8, LABEL, 0.16)
@@ -18736,7 +19465,7 @@ def _page_screentime():
                 cv.rrect(bx, y1 - h, 12, h, 3, ACCENT if i == 6 else GRAY2)
             csmooth(cv, c, 67, 7, LABEL if i == 6 else LABEL2, 0.16, bx + 6)
         if s["hint"]:
-            footer(cv, "F9 TODAY")
+            footer(cv, ins_label("F9") + " TODAY")
         return cv
 
     class Fake:
@@ -18863,6 +19592,7 @@ def _page_typingstats():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS+3": "F11", "INS+BACKSPACE": "F11"}       # on its own; INS+3 first so the hint fits
     CONFIRM_S, KEEP = 5, 8
     TAPS = [0, 0]                  # [keys, typing characters] since the start: two counters, written only by the hook
 
@@ -19027,9 +19757,9 @@ def _page_typingstats():
                     cv.rrect(bx, y1 - h, 12, h, 3, ACCENT if i == 6 else GRAY2)
                 csmooth(cv, c, 67, 7, LABEL if i == 6 else LABEL2, 0.16, bx + 6)
         if s["armed"]:
-            footer(cv, "RESET TODAY? F11", SYS_ORANGE)
+            footer(cv, "RESET TODAY? " + ins_label("F11", INS_KEYS), SYS_ORANGE)
         elif s["hint"]:
-            footer(cv, "F9 WEEK  F11 RESET" if s["view"] == 0 else "F9 TODAY  F11 RESET")
+            footer(cv, "%s %s %s RESET" % (ins_label("F9", INS_KEYS), "WEEK" if s["view"] == 0 else "DAY", ins_label("F11", INS_KEYS)))
         elif s["view"] == 0:
             footer(cv, "NO TEXT IS RECORDED", GRAY2)
         return cv
@@ -19223,6 +19953,10 @@ def _page_onair():
             return "ANY MINUTE"
         return "%d MIN" % mins if mins < 60 else "%d:%02d H" % divmod(mins, 60)
 
+    def fit_hint(*options):
+        """The first of the hints that fits the footer line (the last one if none does)."""
+        return next((h for h in options if smooth_width(h, 7) <= R - L + 1), options[-1])
+
     def render(s):
         cv = Canvas()
         lines, colour = STATES[s["state"] if 0 <= s["state"] < len(STATES) else FREE]
@@ -19240,10 +19974,11 @@ def _page_onair():
         else:
             csmooth(cv, lines[0], 21, 14, colour, 0.18)
             csmooth(cv, lines[1], 43, fit_size(lines[1], w - 14, (22, 20, 18, 16), 0.19), colour, 0.19)
+        nxt, back, free = (ins_label(k) for k in ("F9", "F10", "F11"))
         if s["hint"] == 1:
-            footer(cv, "F9 NEXT  F11 FREE")
+            footer(cv, fit_hint("%s NEXT  %s FREE" % (nxt, free), "%s NEXT %s FREE" % (nxt, free)))
         elif s["hint"]:
-            footer(cv, "F10 BACK SOON +5")
+            footer(cv, fit_hint("%s BACK SOON +5" % back, "%s BACK +5 MIN" % back))
         return cv
 
     class Fake:
@@ -19338,6 +20073,7 @@ def _page_mediaremote():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F10", "INS+LEFT": "F9", "INS+RIGHT": "F11"}
     # key -> (button, virtual-key code, what the footer says)
     ACTIONS = {"F9": (0, 0xB1, "PREVIOUS TRACK"), "F10": (1, 0xB3, "PLAY / PAUSE"), "F11": (2, 0xB0, "NEXT TRACK")}
     LIT_S, NOTE_S = 1.5, 4.0       # how long the pressed button stays lit, and how long the footer names the action
@@ -19403,7 +20139,7 @@ def _page_mediaremote():
             x, lit = X0 + 1 + i * 40, s["lit"] == i
             cv.rrect(x, 15, 37, 43, 6, (ACCENT if s["ok"] else SYS_ORANGE) if lit else GRAY6)
             icon(cv, i, x + 18, 36, BLACK if lit else LABEL)
-            csmooth(cv, name, 63, 7, LABEL if lit else LABEL2, 0.16, x + 18)
+            csmooth(cv, ins_label(name, INS_KEYS), 63, 7, LABEL if lit else LABEL2, 0.16, x + 18)
         if s["note"] < 0:
             for i, name in enumerate(("PREV", "PLAY", "NEXT")):
                 csmooth(cv, name, 77, 7, GRAY2, 0.15, X0 + 19 + i * 40)
@@ -19470,6 +20206,7 @@ def _page_clipboard():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x7A: "F11"}
     REPEAT = ()
+    INS_KEYS = {"INS": "F11", "INS+DEL": "F9"}    # a plain INS only shows or hides the preview; clearing needs INS+DEL twice
     POLL_S, CONFIRM_S = 0.5, 5
     CAP = 2000000                  # characters read at most; a longer text is shown as "2M+"
     HEAD = 600                     # the preview only ever looks at this much of the start of the text
@@ -19664,7 +20401,7 @@ def _page_clipboard():
             cv.rrect(X0 + 1, 42, X1 - X0 - 1, 32, 5, GRAY6)
             if not s["preview"]:
                 csmooth(cv, "PREVIEW OFF", 48, 8, GRAY1, 0.16)
-                csmooth(cv, "F11 SHOWS 2 LINES", 61, 7, GRAY2, 0.15)
+                csmooth(cv, ins_label("F11", INS_KEYS) + " SHOWS 2 LINES", 61, 7, GRAY2, 0.15)
             elif s["secret"]:
                 csmooth(cv, "HIDDEN", 48, 8, SYS_ORANGE, 0.17)
                 csmooth(cv, "LOOKS LIKE A SECRET", 61, 7, LABEL2, 0.15)
@@ -19678,11 +20415,11 @@ def _page_clipboard():
             csmooth(cv, big, 26, 20, GRAY1 if kind in ("empty", "na") else LABEL, 0.17)
             csmooth(cv, small, 56, 7, LABEL2, 0.15)
         if s["armed"]:
-            footer(cv, "CLEAR IT? F9 AGAIN", SYS_ORANGE)
+            footer(cv, "CLEAR? %s AGAIN" % ins_label("F9", INS_KEYS), SYS_ORANGE)
         elif s["note"]:
             footer(cv, s["note"], LABEL2)
         elif s["hint"]:
-            footer(cv, "F9 CLEAR  F11 PREVIEW")
+            footer(cv, "%s VIEW  %s CLEAR" % (ins_label("F11", INS_KEYS), ins_label("F9", INS_KEYS)))
         elif kind == "text":
             footer(cv, "NOTHING IS SAVED", GRAY2)
         return cv
@@ -21814,8 +22551,8 @@ PAGE_META = [
      'name': {'zh': '鬧鐘', 'en': 'Alarm'},
      'group': 'time',
      'default': False,
-     'alert': {'zh': '鬧鐘響起時（最長 60 秒，或按 F9–F11 任一鍵停止）',
-               'en': 'An alarm rings (for up to 60 seconds, or until F9-F11 is pressed)',
+     'alert': {'zh': '鬧鐘響起時（最長 60 秒，或按 INS＋1／2／3 停止）',
+               'en': 'An alarm rings (for up to 60 seconds, or until INS+1/2/3 is pressed)',
                'on': True}},
     {'id': 'moonphase', 'name': {'zh': '月相', 'en': 'Moon Phase'}, 'group': 'weather', 'default': False},
     {'id': 'suntimes', 'name': {'zh': '日出日落', 'en': 'Sun Times'}, 'group': 'weather', 'default': False},
@@ -22483,10 +23220,6 @@ INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER
 INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
 INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
-# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
-INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
-               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
-
 def ins_table(keys, own=None):
     """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
     names = set(dict.values(keys))

@@ -1088,7 +1088,7 @@ def _gdip_orientation(g, img):
     if g.GdipGetPropertyItemSize(img, 0x0112, ctypes.byref(size)) != 0 or size.value < ctypes.sizeof(PropItem):
         return 1
     buf = ctypes.create_string_buffer(size.value)
-    if g.GdipGetPropertyItem(img, 0x0112, size.value, buf) != 0:
+    if g.GdipGetPropertyItem(img, 0x0112, size.value, ctypes.byref(buf)) != 0:
         return 1
     item = ctypes.cast(buf, ctypes.POINTER(PropItem)).contents
     if item.type != 3 or item.length < 2 or not item.value:
@@ -1142,7 +1142,7 @@ def _gdip_load(src, tw, th, mode):
         g.GdipDeleteGraphics(gr)
         gr = ctypes.c_void_p()
         rect = (ctypes.c_int * 4)(0, 0, tw, th)
-        if g.GdipBitmapLockBits(out, rect, 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
+        if g.GdipBitmapLockBits(out, ctypes.byref(rect), 1, 0x26200A, ctypes.byref(bd)) != 0 or not bd.scan0:
             return None
         locked = True
         frame = bytearray()
@@ -1618,7 +1618,8 @@ def render(s):
                 draw_smooth(cv, t, L + 35, 19 + i * 11, fit_size(t, R - L - 35, (8, 7)), LABEL, 0.15)
             cv.rrect(X0, 48, X1 - X0 + 1, 22, 6, GRAY6)
             sub = {"indexing": "%s FILES SO FAR" % thousands(s["progress"]),
-                   "wait": "%d PHOTOS TODAY" % s["count"], "nofolder": "ADD ONE ON STORE PAGE"}.get(st, "")
+                   "wait": "%d PHOTO%s FOUND" % (s["count"], "S" if s["count"] != 1 else ""),
+                   "nofolder": "ADD ONE ON STORE PAGE"}.get(st, "")
             csmooth(cv, sub, 55, fit_size(sub, X1 - X0 - 6, (8, 7)), SYS_CYAN if st != "nofolder" else LABEL2, 0.15)
         footer(cv, hint if s["hint"] or s["overlay"] else "NOTHING IS UPLOADED", GRAY1)
         return cv

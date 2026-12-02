@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:21:16Z",
+ "updated": "2026-12-02T16:23:03Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -714,15 +714,15 @@
     "zh": "按住 INS 時才會攔截方向鍵、Enter 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F6–F12 仍可使用。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
     "en": "Arrow keys, Enter and digits are taken only while INS is held; Ctrl, Shift or Alt+INS (copy, paste) are left alone. F6-F12 still work. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
    },
-   "version": "1.8.0",
+   "version": "1.9.0",
    "network": true,
-   "file": "apps/carousel/1.8.0/app.py",
-   "sha256": "8b6ff49c81323324bd8f01786fe2e10f8e109874de34d83e3354b53da03ae8bb",
-   "size": 1264766,
+   "file": "apps/carousel/1.9.0/app.py",
+   "sha256": "53dc68f592f486779d0ad358f31ce7ed0d0f0ab28fa363dbf644d06af9d048e4",
+   "size": 1293288,
    "shots": [
-    "apps/carousel/1.8.0/shot1.png",
-    "apps/carousel/1.8.0/shot2.png",
-    "apps/carousel/1.8.0/shot3.png"
+    "apps/carousel/1.9.0/shot1.png",
+    "apps/carousel/1.9.0/shot2.png",
+    "apps/carousel/1.9.0/shot3.png"
    ],
    "pages": [
     {
@@ -733,7 +733,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.8.0/page_clock.png"
+     "shot": "apps/carousel/1.9.0/page_clock.png"
     },
     {
      "id": "calendar",
@@ -743,7 +743,7 @@
      },
      "group": "time",
      "default": true,
-     "shot": "apps/carousel/1.8.0/page_calendar.png"
+     "shot": "apps/carousel/1.9.0/page_calendar.png"
     },
     {
      "id": "weathernow",
@@ -753,7 +753,7 @@
      },
      "group": "weather",
      "default": true,
-     "shot": "apps/carousel/1.8.0/page_weathernow.png"
+     "shot": "apps/carousel/1.9.0/page_weathernow.png"
     },
     {
      "id": "sysmon",
@@ -768,7 +768,7 @@
       "en": "CPU at 90 % or more for ten seconds",
       "on": false
      },
-     "shot": "apps/carousel/1.8.0/page_sysmon.png"
+     "shot": "apps/carousel/1.9.0/page_sysmon.png"
     },
     {
      "id": "timer",
@@ -783,7 +783,7 @@
       "en": "The timer ends",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_timer.png"
+     "shot": "apps/carousel/1.9.0/page_timer.png"
     },
     {
      "id": "countdown",
@@ -798,7 +798,7 @@
       "en": "A countdown reaches zero",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_countdown.png"
+     "shot": "apps/carousel/1.9.0/page_countdown.png"
     },
     {
      "id": "crypto",
@@ -808,7 +808,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_crypto.png"
+     "shot": "apps/carousel/1.9.0/page_crypto.png"
     },
     {
      "id": "market",
@@ -818,7 +818,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_market.png"
+     "shot": "apps/carousel/1.9.0/page_market.png"
     },
     {
      "id": "fx",
@@ -828,7 +828,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_fx.png"
+     "shot": "apps/carousel/1.9.0/page_fx.png"
     },
     {
      "id": "clockfaces",
@@ -838,7 +838,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_clockfaces.png"
+     "shot": "apps/carousel/1.9.0/page_clockfaces.png"
     },
     {
      "id": "wordclock",
@@ -848,7 +848,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_wordclock.png"
+     "shot": "apps/carousel/1.9.0/page_wordclock.png"
     },
     {
      "id": "alarm",
@@ -863,7 +863,7 @@
       "en": "An alarm rings (for up to 60 seconds, or until INS+1/2/3 is pressed)",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_alarm.png"
+     "shot": "apps/carousel/1.9.0/page_alarm.png"
     },
     {
      "id": "moonphase",
@@ -873,7 +873,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_moonphase.png"
+     "shot": "apps/carousel/1.9.0/page_moonphase.png"
     },
     {
      "id": "suntimes",
@@ -883,7 +883,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_suntimes.png"
+     "shot": "apps/carousel/1.9.0/page_suntimes.png"
     },
     {
      "id": "worktimer",
@@ -893,7 +893,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_worktimer.png"
+     "shot": "apps/carousel/1.9.0/page_worktimer.png"
     },
     {
      "id": "habits",
@@ -903,7 +903,7 @@
      },
      "group": "focus",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_habits.png"
+     "shot": "apps/carousel/1.9.0/page_habits.png"
     },
     {
      "id": "water",
@@ -918,7 +918,7 @@
       "en": "No glass of water for longer than the set interval (07:00-22:00, goal not reached)",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_water.png"
+     "shot": "apps/carousel/1.9.0/page_water.png"
     },
     {
      "id": "tally",
@@ -928,7 +928,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_tally.png"
+     "shot": "apps/carousel/1.9.0/page_tally.png"
     },
     {
      "id": "dice",
@@ -938,7 +938,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_dice.png"
+     "shot": "apps/carousel/1.9.0/page_dice.png"
     },
     {
      "id": "messageboard",
@@ -948,7 +948,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_messageboard.png"
+     "shot": "apps/carousel/1.9.0/page_messageboard.png"
     },
     {
      "id": "quotes",
@@ -958,7 +958,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_quotes.png"
+     "shot": "apps/carousel/1.9.0/page_quotes.png"
     },
     {
      "id": "wordofday",
@@ -968,7 +968,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_wordofday.png"
+     "shot": "apps/carousel/1.9.0/page_wordofday.png"
     },
     {
      "id": "slideshow",
@@ -978,7 +978,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_slideshow.png"
+     "shot": "apps/carousel/1.9.0/page_slideshow.png"
     },
     {
      "id": "fishtank",
@@ -988,7 +988,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_fishtank.png"
+     "shot": "apps/carousel/1.9.0/page_fishtank.png"
     },
     {
      "id": "plant",
@@ -998,7 +998,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_plant.png"
+     "shot": "apps/carousel/1.9.0/page_plant.png"
     },
     {
      "id": "life",
@@ -1008,7 +1008,7 @@
      },
      "group": "pets",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_life.png"
+     "shot": "apps/carousel/1.9.0/page_life.png"
     },
     {
      "id": "rain",
@@ -1023,7 +1023,7 @@
       "en": "It is dry now and rain starts within 15 minutes",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_rain.png"
+     "shot": "apps/carousel/1.9.0/page_rain.png"
     },
     {
      "id": "tempgraph",
@@ -1033,7 +1033,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_tempgraph.png"
+     "shot": "apps/carousel/1.9.0/page_tempgraph.png"
     },
     {
      "id": "airquality",
@@ -1043,7 +1043,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_airquality.png"
+     "shot": "apps/carousel/1.9.0/page_airquality.png"
     },
     {
      "id": "uv",
@@ -1053,7 +1053,7 @@
      },
      "group": "weather",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_uv.png"
+     "shot": "apps/carousel/1.9.0/page_uv.png"
     },
     {
      "id": "earthquakes",
@@ -1068,7 +1068,7 @@
       "en": "A new earthquake of magnitude 6 or more is reported",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_earthquakes.png"
+     "shot": "apps/carousel/1.9.0/page_earthquakes.png"
     },
     {
      "id": "worldnews",
@@ -1078,7 +1078,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_worldnews.png"
+     "shot": "apps/carousel/1.9.0/page_worldnews.png"
     },
     {
      "id": "onthisday",
@@ -1088,7 +1088,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_onthisday.png"
+     "shot": "apps/carousel/1.9.0/page_onthisday.png"
     },
     {
      "id": "holidays",
@@ -1098,7 +1098,7 @@
      },
      "group": "time",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_holidays.png"
+     "shot": "apps/carousel/1.9.0/page_holidays.png"
     },
     {
      "id": "iss",
@@ -1108,7 +1108,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_iss.png"
+     "shot": "apps/carousel/1.9.0/page_iss.png"
     },
     {
      "id": "launches",
@@ -1123,7 +1123,7 @@
       "en": "The last 60 seconds before a confirmed rocket launch",
       "on": false
      },
-     "shot": "apps/carousel/1.8.0/page_launches.png"
+     "shot": "apps/carousel/1.9.0/page_launches.png"
     },
     {
      "id": "flights",
@@ -1133,7 +1133,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_flights.png"
+     "shot": "apps/carousel/1.9.0/page_flights.png"
     },
     {
      "id": "commodities",
@@ -1143,7 +1143,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_commodities.png"
+     "shot": "apps/carousel/1.9.0/page_commodities.png"
     },
     {
      "id": "feargreed",
@@ -1153,7 +1153,7 @@
      },
      "group": "finance",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_feargreed.png"
+     "shot": "apps/carousel/1.9.0/page_feargreed.png"
     },
     {
      "id": "livescores",
@@ -1163,7 +1163,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_livescores.png"
+     "shot": "apps/carousel/1.9.0/page_livescores.png"
     },
     {
      "id": "standings",
@@ -1173,7 +1173,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_standings.png"
+     "shot": "apps/carousel/1.9.0/page_standings.png"
     },
     {
      "id": "f1",
@@ -1183,7 +1183,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_f1.png"
+     "shot": "apps/carousel/1.9.0/page_f1.png"
     },
     {
      "id": "steam",
@@ -1193,7 +1193,7 @@
      },
      "group": "info",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_steam.png"
+     "shot": "apps/carousel/1.9.0/page_steam.png"
     },
     {
      "id": "github",
@@ -1203,7 +1203,7 @@
      },
      "group": "dev",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_github.png"
+     "shot": "apps/carousel/1.9.0/page_github.png"
     },
     {
      "id": "cistatus",
@@ -1218,7 +1218,7 @@
       "en": "A repository's latest GitHub Actions run goes from passing to failing",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_cistatus.png"
+     "shot": "apps/carousel/1.9.0/page_cistatus.png"
     },
     {
      "id": "packages",
@@ -1228,7 +1228,7 @@
      },
      "group": "dev",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_packages.png"
+     "shot": "apps/carousel/1.9.0/page_packages.png"
     },
     {
      "id": "sitemonitor",
@@ -1243,7 +1243,7 @@
       "en": "A site that was up fails two checks in a row",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_sitemonitor.png"
+     "shot": "apps/carousel/1.9.0/page_sitemonitor.png"
     },
     {
      "id": "netspeed",
@@ -1253,7 +1253,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_netspeed.png"
+     "shot": "apps/carousel/1.9.0/page_netspeed.png"
     },
     {
      "id": "ping",
@@ -1263,7 +1263,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_ping.png"
+     "shot": "apps/carousel/1.9.0/page_ping.png"
     },
     {
      "id": "online",
@@ -1278,7 +1278,7 @@
       "en": "The internet drops or comes back",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_online.png"
+     "shot": "apps/carousel/1.9.0/page_online.png"
     },
     {
      "id": "netinfo",
@@ -1288,7 +1288,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_netinfo.png"
+     "shot": "apps/carousel/1.9.0/page_netinfo.png"
     },
     {
      "id": "diskspace",
@@ -1298,7 +1298,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_diskspace.png"
+     "shot": "apps/carousel/1.9.0/page_diskspace.png"
     },
     {
      "id": "topprocess",
@@ -1308,7 +1308,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_topprocess.png"
+     "shot": "apps/carousel/1.9.0/page_topprocess.png"
     },
     {
      "id": "battery",
@@ -1323,7 +1323,7 @@
       "en": "The charge falls to 20% and to 10% while on battery",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_battery.png"
+     "shot": "apps/carousel/1.9.0/page_battery.png"
     },
     {
      "id": "uptime",
@@ -1333,7 +1333,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_uptime.png"
+     "shot": "apps/carousel/1.9.0/page_uptime.png"
     },
     {
      "id": "breakreminder",
@@ -1348,7 +1348,7 @@
       "en": "A break is due (for up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_breakreminder.png"
+     "shot": "apps/carousel/1.9.0/page_breakreminder.png"
     },
     {
      "id": "focustree",
@@ -1363,7 +1363,7 @@
       "en": "A focus session completes (for up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_focustree.png"
+     "shot": "apps/carousel/1.9.0/page_focustree.png"
     },
     {
      "id": "screentime",
@@ -1373,7 +1373,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_screentime.png"
+     "shot": "apps/carousel/1.9.0/page_screentime.png"
     },
     {
      "id": "typingstats",
@@ -1383,7 +1383,7 @@
      },
      "group": "system",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_typingstats.png"
+     "shot": "apps/carousel/1.9.0/page_typingstats.png"
     },
     {
      "id": "onair",
@@ -1393,7 +1393,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_onair.png"
+     "shot": "apps/carousel/1.9.0/page_onair.png"
     },
     {
      "id": "mediaremote",
@@ -1403,7 +1403,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_mediaremote.png"
+     "shot": "apps/carousel/1.9.0/page_mediaremote.png"
     },
     {
      "id": "clipboard",
@@ -1413,7 +1413,7 @@
      },
      "group": "tools",
      "default": false,
-     "shot": "apps/carousel/1.8.0/page_clipboard.png"
+     "shot": "apps/carousel/1.9.0/page_clipboard.png"
     },
     {
      "id": "sprout",
@@ -1428,7 +1428,7 @@
       "en": "No glass for longer than the reminder interval (07:00-22:00, up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_sprout.png"
+     "shot": "apps/carousel/1.9.0/page_sprout.png"
     },
     {
      "id": "deskyoga",
@@ -1443,7 +1443,7 @@
       "en": "Time to move after the set keyboard time (50 minutes by default; up to 60 seconds)",
       "on": true
      },
-     "shot": "apps/carousel/1.8.0/page_deskyoga.png"
+     "shot": "apps/carousel/1.9.0/page_deskyoga.png"
     }
    ]
   },
@@ -5042,6 +5042,167 @@
    ]
   },
   {
+   "id": "photomemories",
+   "name": {
+    "zh": "當年今日",
+    "en": "On This Day Photos"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "往年的今天你拍了什麼？在鍵盤螢幕上重溫照片回憶",
+    "en": "What you photographed on this day in past years, on the keyboard screen"
+   },
+   "intro": {
+    "zh": "像手機的「回憶」功能：從你電腦裡的「圖片」資料夾（也可以加入其他資料夾）找出往年同一天拍的照片，一張一張輪流顯示，下方標出「3 YEARS AGO · 2023」和第幾張。照片日期取自 EXIF 拍攝時間，沒有時才用檔案日期。今天沒有照片時，會告訴你最近哪一天有，按 INS＋→ 就跳過去。",
+    "en": "Like a phone's memories: photos from your Pictures folder (and any folders you add) taken on today's date in past years, one after another, with \"3 YEARS AGO · 2023\" and which photo of how many. The date comes from the photo's EXIF data, or else from the file. With no photos from today it tells you the nearest date that has some, and INS+RIGHT jumps there."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一張照片"
+    ],
+    [
+     "INS＋←",
+     "上一張照片"
+    ],
+    [
+     "INS＋→",
+     "跳到下一個有照片的日期"
+    ],
+    [
+     "INS＋Enter",
+     "回到今天"
+    ],
+    [
+     "INS＋1／INS＋2／INS＋3",
+     "下一張／下一個日期／上一張"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一張照片"
+    ],
+    [
+     "F10",
+     "備用：下一個日期"
+    ],
+    [
+     "F11",
+     "備用：上一張照片"
+    ],
+    [
+     "F8",
+     "備用：回到今天"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。隱私：照片只在這台電腦上讀取，不會上傳，也不連網；照片索引（檔案路徑、大小、時間與拍攝日期）存成一個檔案，放在這個 App 自己的資料夾裡。支援 JPEG、PNG、BMP（在 Windows 上用系統內建的 GDI+ 讀取，手機照片會依 EXIF 方向轉正）；不支援 HEIC，iPhone 照片請先轉成 JPEG（或在 iPhone 設定「相機 → 格式 → 最相容」）。第一次執行要掃描整個資料夾、讀取每張照片的拍攝日期，照片很多時可能要幾分鐘；之後只讀新加入或改動過的檔案，並且每天重新查看一次。會略過隱藏與系統檔案、捷徑連結，單次最多查看 20 萬個檔案。2 月 29 日的照片在非閏年會在 2 月 28 日出現。在商店頁面可以加入其他資料夾、只看最近 5 或 10 年、每張照片顯示幾秒，以及畫面要裁切填滿還是完整顯示。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. Privacy: photos are only read on this PC, nothing is uploaded and it never goes online; the index of photos (file paths, sizes, times and the dates they were taken) is one file in this app's own data folder. JPEG, PNG and BMP are shown (read with Windows GDI+; phone photos are turned upright by their EXIF orientation). HEIC is not supported: convert iPhone photos to JPEG (or set the iPhone's Camera > Formats to Most Compatible). The first start scans the folders and reads the date of every photo, which can take a few minutes for a large collection; after that only new or changed files are read, and the folders are looked at again once a day. Hidden and system files and links are skipped, and at most 200,000 files are looked at in one scan. Photos from 29 February show on 28 February in other years. On the store page add more folders, limit it to the last 5 or 10 years, choose the seconds per photo, and whether photos are cropped to fill the screen or shown whole."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/photomemories/1.0.0/app.py",
+   "sha256": "2fbff397631ff88f6fd5d6b2adc426cf99279600380bfddea9bcd8dfd568da6b",
+   "size": 116773,
+   "shots": [
+    "apps/photomemories/1.0.0/shot1.png",
+    "apps/photomemories/1.0.0/shot2.png",
+    "apps/photomemories/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "folders",
+     "type": "lines",
+     "label": {
+      "zh": "其他照片資料夾",
+      "en": "More photo folders"
+     },
+     "help": {
+      "zh": "一行一個完整路徑，例如 D:\\照片 或 E:\\手機備份；「圖片」資料夾一律包含在內",
+      "en": "One full path per line, e.g. D:\\Photos; your Pictures folder is always included"
+     },
+     "default": [],
+     "max": 20
+    },
+    {
+     "key": "years",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "全部年份"
+      ],
+      [
+       5,
+       "最近 5 年"
+      ],
+      [
+       10,
+       "最近 10 年"
+      ]
+     ],
+     "default": 0,
+     "label": {
+      "zh": "回顧幾年",
+      "en": "Years back"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       20,
+       "20 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ],
+      [
+       60,
+       "60 秒"
+      ]
+     ],
+     "default": 20,
+     "label": {
+      "zh": "每張照片顯示",
+      "en": "Seconds per photo"
+     }
+    },
+    {
+     "key": "fit",
+     "type": "choice",
+     "choices": [
+      [
+       "fill",
+       "裁切填滿"
+      ],
+      [
+       "fit",
+       "完整顯示（加黑邊）"
+      ]
+     ],
+     "default": "fill",
+     "label": {
+      "zh": "畫面比例",
+      "en": "Fit"
+     }
+    }
+   ]
+  },
+  {
    "id": "ping",
    "name": {
     "zh": "Ping 延遲",
@@ -5601,8 +5762,8 @@
     "en": "Your own pictures on the keyboard screen, one after another"
    },
    "intro": {
-    "zh": "把 PNG 或 BMP 圖片放進資料夾裡的 slideshow 資料夾（第一次執行時自動建立），每張圖片佔滿螢幕 10 秒，依檔名順序播放。程式每隔幾秒會重新查看資料夾，新加入的圖片會自動排進去。可以暫停在喜歡的那一張，也可以手動往前、往後翻。",
-    "en": "Put PNG or BMP files in the slideshow folder inside the app's data folder (made on the first start): each picture fills the screen for ten seconds, in the order of the file names. The folder is looked at every few seconds, so new pictures join in by themselves. Pause on a favourite, or step forward and back by hand."
+    "zh": "把 JPEG、PNG 或 BMP 圖片放進資料夾裡的 slideshow 資料夾（第一次執行時自動建立），每張圖片佔滿螢幕 10 秒，依檔名順序播放。程式每隔幾秒會重新查看資料夾，新加入的圖片會自動排進去。可以暫停在喜歡的那一張，也可以手動往前、往後翻。",
+    "en": "Put JPEG, PNG or BMP files in the slideshow folder inside the app's data folder (made on the first start): each picture fills the screen for ten seconds, in the order of the file names. The folder is looked at every few seconds, so new pictures join in by themselves. Pause on a favourite, or step forward and back by hand."
    },
    "keys": [
     [
@@ -5643,18 +5804,18 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。只用 Python 標準函式庫讀圖：BMP 須為 24 或 32 位元、未壓縮；PNG 須為非交錯格式；不支援 JPEG。讀不到的檔案和邊長超過 4096 像素的圖片會略過，畫面上會顯示略過幾個檔案。存檔中可設定 folder（改用其他資料夾）、interval（每張 2–3600 秒）與 fit（fill 裁切填滿，fit 完整顯示加黑邊）。圖片只在本機讀取，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。獨立 App 與輪播使用各自資料夾裡的 slideshow 資料夾。",
-    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Pictures are read with the Python standard library only: BMP with 24 or 32 bits and no compression, and PNG that is not interlaced. JPEG cannot be read. Files that cannot be read, and pictures larger than 4096 pixels a side, are left out and counted on screen. The save file takes `folder` (another folder), `interval` (2-3600 seconds per picture) and `fit` (\"fill\" crops to fill the screen, \"fit\" shows all of it with black bars). Pictures are only read on this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. The app and the Carousel each use the slideshow folder in their own data folder."
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。JPEG 在 Windows 上用系統內建的 GDI+ 讀取（各種 JPEG 都行，手機照片會依 EXIF 方向轉正）；PNG 與 BMP 用 Python 標準函式庫讀取：BMP 須為 24 或 32 位元、未壓縮；PNG 須為非交錯格式。讀不到的檔案和邊長超過 4096 像素的 PNG／BMP 會略過，畫面上會顯示略過幾個檔案。存檔中可設定 folder（改用其他資料夾）、interval（每張 2–3600 秒）與 fit（fill 裁切填滿，fit 完整顯示加黑邊）。圖片只在本機讀取，不連網。同一個頁面也在「輪播」裡，在輪播中它的按鍵是 INS＋1／2／3；兩邊的設定與資料各自分開。獨立 App 與輪播使用各自資料夾裡的 slideshow 資料夾。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. JPEG is read with Windows GDI+ (any JPEG; phone photos are turned upright by their EXIF orientation). PNG and BMP are read with the Python standard library: BMP with 24 or 32 bits and no compression, and PNG that is not interlaced. Files that cannot be read, and PNG/BMP pictures larger than 4096 pixels a side, are left out and counted on screen. The save file takes `folder` (another folder), `interval` (2-3600 seconds per picture) and `fit` (\"fill\" crops to fill the screen, \"fit\" shows all of it with black bars). Pictures are only read on this PC; no network. The same page is also in the Carousel, where its keys are INS+1/2/3; the two keep separate settings and data. The app and the Carousel each use the slideshow folder in their own data folder."
    },
-   "version": "1.0.0",
+   "version": "1.1.0",
    "network": false,
-   "file": "apps/slideshow/1.0.0/app.py",
-   "sha256": "989d5c7157ede788785884fe095c4d8cb0ea080569d93617170a29f62f8f3b2b",
-   "size": 81708,
+   "file": "apps/slideshow/1.1.0/app.py",
+   "sha256": "5c56a0e774978b1ee16f278cb81cb3c27dacadb70e1ddd8d3119f6975b39423a",
+   "size": 110914,
    "shots": [
-    "apps/slideshow/1.0.0/shot1.png",
-    "apps/slideshow/1.0.0/shot2.png",
-    "apps/slideshow/1.0.0/shot3.png"
+    "apps/slideshow/1.1.0/shot1.png",
+    "apps/slideshow/1.1.0/shot2.png",
+    "apps/slideshow/1.1.0/shot3.png"
    ]
   },
   {
@@ -7543,6 +7704,150 @@
     "apps/worktimer/1.0.0/shot1.png",
     "apps/worktimer/1.0.0/shot2.png",
     "apps/worktimer/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "worldcams",
+   "name": {
+    "zh": "世界景點即時畫面",
+    "en": "World Live Views"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "國家公園、火山、香港維港，還有太空中的地球與太陽：每隔幾分鐘換一個地方",
+    "en": "National parks, volcanoes, Hong Kong's harbour, Earth and Sun from orbit: a new place every few minutes"
+   },
+   "intro": {
+    "zh": "輪流顯示世界各地公開網路攝影機的最新畫面：黃石公園老忠實噴泉、雷尼爾山、大峽谷、夏威夷火山、香港維多利亞港，還有氣象衛星看到的地球和太陽觀測衛星看到的太陽。畫面底部的膠囊顯示地點、當地時間和畫面是幾分鐘前拍的。每 1／2／5／10 分鐘自動換下一個地方，也可以按 INS 立刻換。",
+    "en": "The latest still pictures from public webcams around the world, one after another: Old Faithful in Yellowstone, Mount Rainier, the Grand Canyon, Hawaii's volcanoes, Victoria Harbour in Hong Kong, and the Earth and the Sun as satellites see them. A capsule at the bottom shows the place, the time of day there and how old the picture is. A new place every 1, 2, 5 or 10 minutes, or at a tap of INS."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個地方"
+    ],
+    [
+     "INS＋←",
+     "上一個地方"
+    ],
+    [
+     "INS＋Enter／INS＋Space",
+     "暫停／繼續自動切換"
+    ],
+    [
+     "INS＋1／INS＋2／INS＋3",
+     "下一個／暫停／上一個"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個地方"
+    ],
+    [
+     "F10",
+     "備用：暫停／繼續"
+    ],
+    [
+     "F11",
+     "備用：上一個地方"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F9–F12 執行時會被攔截。畫面屬於各攝影機的擁有者：美國國家公園管理局（NPS）、美國地質調查局（USGS）、香港天文台（HKO）、美國海洋暨大氣總署（NOAA）、NASA 與 ESA，來源名稱會顯示在畫面上。這些攝影機多半每 1 到 15 分鐘更新一次（衛星畫面約 10 分鐘），夜裡可能一片漆黑。程式只讀取正在顯示的與接下來兩個地方，同一個攝影機最多每 2 分鐘讀取一次，單張圖片上限 3 MB，只保留縮小後的畫面。來源網址可能改變或停止服務：讀不到的攝影機會自動略過，之後以越來越長的間隔重試。不會送出任何關於你的資料。在商店頁面可以選擇要顯示哪些內建攝影機（每行一個代號，留空為全部）、加入自己的圖片網址（每行「名稱|https://…」）、切換間隔，以及畫面要裁切填滿還是完整顯示。內建代號：oldfaithful、rainier、grandcanyon、yosemite、smokies、glacier、acadia、denali、kilauea、maunaloa、hkharbour、hkcentral、earthamericas、earthpacific、usafromspace、sun、sunspots、corona。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The pictures belong to the webcams' owners: the US National Park Service (NPS), the US Geological Survey (USGS), the Hong Kong Observatory (HKO), NOAA, NASA and ESA; the source is shown on screen. Most of these cameras update every 1 to 15 minutes (satellite pictures about every 10 minutes) and may be dark at night. Only the place on show and the next two are fetched, each camera at most every 2 minutes, at most 3 MB a picture, and only the small scaled frame is kept. Sources may change their addresses or go offline: a camera that cannot be read is skipped and tried again later, less and less often. Nothing about you is sent. On the store page choose which built-in cameras to show (one id per line, empty = all), add your own picture links (one per line, NAME|https://...), the minutes per place, and whether pictures are cropped to fill the screen or shown whole. Built-in ids: oldfaithful, rainier, grandcanyon, yosemite, smokies, glacier, acadia, denali, kilauea, maunaloa, hkharbour, hkcentral, earthamericas, earthpacific, usafromspace, sun, sunspots, corona."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/worldcams/1.0.0/app.py",
+   "sha256": "c02e7b2baef30916e7949cd161b7f9879c2b75e8989e26b503818ff4a4a17c59",
+   "size": 110713,
+   "shots": [
+    "apps/worldcams/1.0.0/shot1.png",
+    "apps/worldcams/1.0.0/shot2.png",
+    "apps/worldcams/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "cams",
+     "type": "lines",
+     "label": {
+      "zh": "要顯示的攝影機",
+      "en": "Cameras to show"
+     },
+     "help": {
+      "zh": "每行一個內建代號，例如 rainier、hkharbour、sun；留空表示全部（代號列在說明裡）",
+      "en": "One built-in id per line, e.g. rainier, hkharbour, sun; empty = all (ids are listed in the notes)"
+     },
+     "default": [],
+     "max": 25
+    },
+    {
+     "key": "extra",
+     "type": "lines",
+     "label": {
+      "zh": "自己的圖片網址",
+      "en": "Your own picture links"
+     },
+     "help": {
+      "zh": "每行一個，格式：名稱|https://…/image.jpg（必須是直接指向 JPEG／PNG 圖片的 https 網址），最多 10 個",
+      "en": "One per line: NAME|https://.../image.jpg (an https link straight to a JPEG or PNG picture), at most 10"
+     },
+     "default": [],
+     "max": 10
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       1,
+       "1 分鐘"
+      ],
+      [
+       2,
+       "2 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ]
+     ],
+     "default": 2,
+     "label": {
+      "zh": "多久換一個地方",
+      "en": "Minutes per place"
+     }
+    },
+    {
+     "key": "fit",
+     "type": "choice",
+     "choices": [
+      [
+       "fill",
+       "裁切填滿"
+      ],
+      [
+       "fit",
+       "完整顯示（加黑邊）"
+      ]
+     ],
+     "default": "fill",
+     "label": {
+      "zh": "畫面比例",
+      "en": "Fit"
+     }
+    }
    ]
   },
   {
