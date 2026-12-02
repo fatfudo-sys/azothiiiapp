@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T16:35:24Z",
+ "updated": "2026-12-02T16:39:54Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -2687,6 +2687,136 @@
    ]
   },
   {
+   "id": "earthlive",
+   "name": {
+    "zh": "即時地球影像",
+    "en": "Live Earth"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "從太空看地球：NASA EPIC、向日葵 9 號、GOES 衛星最新影像",
+    "en": "The Earth from space: the latest NASA EPIC, Himawari-9 and GOES pictures"
+   },
+   "intro": {
+    "zh": "在鍵盤螢幕上看最新的整顆地球衛星影像，會自己更新：NASA 的 EPIC 相機（DSCOVR 衛星，從 150 萬公里外拍下整個白天的那一面，每天十多張，可以看地球自轉）、日本向日葵 9 號的東亞與臺灣一帶（每 10 分鐘一張），以及 NOAA 的 GOES-19（美洲）與 GOES-18（太平洋）全圓盤影像。四個角落標示來源、拍攝時間（UTC）與多久以前拍的。按 INS 換下一個畫面，INS＋← / → 逐張看當天的 EPIC 影像，INS＋Enter 依序播放當天的 EPIC 影像。",
+    "en": "The latest pictures of the whole Earth from space on the keyboard screen, refreshed by themselves: NASA's EPIC camera (on DSCOVR, 1.5 million km away, the whole sunlit side, a dozen or so pictures a day, so you can watch the Earth turn), Japan's Himawari-9 over East Asia and Taiwan (every 10 minutes), and NOAA's GOES-19 (the Americas) and GOES-18 (the Pacific) full disks. The corners show the source, when the picture was taken (UTC) and how long ago that was. INS shows the next view, INS+Left / Right step through the day's EPIC pictures, INS+Enter plays them one after another."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個畫面"
+    ],
+    [
+     "INS＋→",
+     "下一張 EPIC 影像（其他畫面：下一個畫面）"
+    ],
+    [
+     "INS＋←",
+     "上一張 EPIC 影像（其他畫面：上一個畫面）"
+    ],
+    [
+     "INS＋Enter／INS＋Space",
+     "播放／停止當天的 EPIC 影像"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：下一個畫面"
+    ],
+    [
+     "F10",
+     "備用：播放／停止"
+    ],
+    [
+     "F11",
+     "備用：下一張"
+    ],
+    [
+     "F8",
+     "備用：上一張"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。影像來源（免費、不需金鑰）：NASA EPIC 團隊（epic.gsfc.nasa.gov，天然色縮圖，每天約 10–20 張，通常比現在晚 12–36 小時才公開）；日本情報通信研究機構 NICT 的向日葵 9 號即時影像（himawari8-dl.nict.go.jp，真彩色，原始資料來自日本氣象廳 JMA，每 10 分鐘，約晚 20–30 分鐘，夜裡那一側是黑的）；美國 NOAA／NESDIS STAR 的 GOES GeoColor 全圓盤影像（cdn.star.nesdis.noaa.gov，每 10 分鐘）。程式只讀取正在顯示的與下一個畫面，依商店頁面設定每 10、30 或 60 分鐘問一次（EPIC 的清單最多每 30 分鐘一次；GOES 只問影像有沒有更新，沒變就不重新下載），單張圖片上限 3 MB，只保留縮小後的畫面。讀不到時會以越來越長的間隔（最長 30 分鐘）重試。不會送出任何關於你的資料。商店頁面可以選擇要顯示的畫面（每行一個代號：epic、himawari、goes、goeswest，留空為全部）、更新頻率，以及完整顯示圓盤或裁切填滿。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. Pictures (free, no key): the NASA EPIC team (epic.gsfc.nasa.gov, natural-colour thumbnails, about 10-20 a day, usually published 12-36 hours after they are taken); NICT's real-time Himawari-9 pictures (himawari8-dl.nict.go.jp, true colour, data from the Japan Meteorological Agency, every 10 minutes, about 20-30 minutes late, dark on the night side); NOAA/NESDIS STAR GOES GeoColor full disks (cdn.star.nesdis.noaa.gov, every 10 minutes). Only the view on show and the next one are fetched, every 10, 30 or 60 minutes as set on the store page (the EPIC list at most every 30 minutes; GOES is only asked whether its picture changed and is not downloaded again when it has not), at most 3 MB a picture, and only the small scaled frames are kept. When a source cannot be reached it is tried again less and less often (at most every 30 minutes). Nothing about you is sent. On the store page choose the views (one id per line: epic, himawari, goes, goeswest; empty = all), how often to refresh, and whether the disk is shown whole or cropped to fill the screen."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/earthlive/1.0.0/app.py",
+   "sha256": "42183263e345714d16fe447025736dbaf1566765901b1e1bc08938df86cb32df",
+   "size": 118123,
+   "shots": [
+    "apps/earthlive/1.0.0/shot1.png",
+    "apps/earthlive/1.0.0/shot2.png",
+    "apps/earthlive/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "views",
+     "type": "lines",
+     "label": {
+      "zh": "要顯示的畫面",
+      "en": "Views"
+     },
+     "help": {
+      "zh": "每行一個代號：epic（NASA EPIC 整顆地球）、himawari（向日葵 9 號東亞與臺灣）、goes（GOES-19 美洲）、goeswest（GOES-18 太平洋）；留空表示全部",
+      "en": "One id per line: epic (NASA EPIC whole Earth), himawari (Himawari-9 East Asia and Taiwan), goes (GOES-19 Americas), goeswest (GOES-18 Pacific); empty = all"
+     },
+     "default": [],
+     "max": 4
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       10,
+       "10 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ],
+      [
+       60,
+       "60 分鐘"
+      ]
+     ],
+     "default": 30,
+     "label": {
+      "zh": "更新頻率",
+      "en": "Refresh"
+     }
+    },
+    {
+     "key": "fit",
+     "type": "choice",
+     "choices": [
+      [
+       "fit",
+       "完整顯示（加黑邊）"
+      ],
+      [
+       "fill",
+       "裁切填滿"
+      ]
+     ],
+     "default": "fit",
+     "label": {
+      "zh": "畫面比例",
+      "en": "Fit"
+     }
+    }
+   ]
+  },
+  {
    "id": "earthquakes",
    "name": {
     "zh": "全球地震",
@@ -5058,6 +5188,82 @@
     "apps/news/2.0.0/shot1.png",
     "apps/news/2.0.0/shot2.png",
     "apps/news/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "nowplaying",
+   "name": {
+    "zh": "正在播放",
+    "en": "Now Playing"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "Spotify 或任何播放器正在播的歌：封面、歌名、進度",
+    "en": "The song playing in Spotify or any player: cover, title, progress"
+   },
+   "intro": {
+    "zh": "在鍵盤螢幕上顯示這台電腦正在播放的歌曲：專輯封面、歌名、歌手、專輯、播放進度與總長，以及是哪個播放器（Spotify、Windows 媒體播放器、正在播 YouTube 或 Spotify 網頁版的瀏覽器、新版 VLC 等，凡是會回報給 Windows 媒體控制的都可以）。中文、日文、韓文歌名用 Windows 字型顯示。按 INS 播放／暫停，INS＋← / → 切換上一首／下一首，INS＋Enter 改成大字模式。",
+    "en": "Shows the song playing on this PC on the keyboard screen: album art, title, artist, album, how far into the track it is and how long it is, and which player plays it (Spotify, Windows Media Player, a browser playing YouTube or Spotify web, recent VLC... anything that reports to the Windows media controls). Chinese, Japanese and Korean titles are drawn with a Windows font. INS plays or pauses, INS+Left / Right skip back / forward, INS+Enter switches to big text."
+   },
+   "keys": [
+    [
+     "INS",
+     "播放／暫停"
+    ],
+    [
+     "INS＋←",
+     "上一首"
+    ],
+    [
+     "INS＋→",
+     "下一首"
+    ],
+    [
+     "INS＋Enter",
+     "大字模式／封面模式"
+    ],
+    [
+     "INS＋Space",
+     "播放／暫停"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：播放／暫停"
+    ],
+    [
+     "F10",
+     "備用：上一首"
+    ],
+    [
+     "F11",
+     "備用：下一首"
+    ],
+    [
+     "F8",
+     "備用：大字模式"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。歌曲資訊讀自 Windows 的媒體控制（Global System Media Transport Controls），需要 Windows 10 或更新版本：程式在背景開一個隱藏的 PowerShell（Windows 內建的 5.1 版），每 2 秒回報一次，換歌時把封面存成暫存檔（%TEMP% 裡的 azoth_nowplaying_*.img）。如果 PowerShell 被封鎖或失敗，改讀 Spotify 視窗標題（「歌手 - 歌名」，沒有封面與進度）。播放／暫停、上一首、下一首送出的是一般的 Windows 媒體鍵。所有資料只在這台電腦上，不會傳到任何地方，也不連網路。部分播放器回報的進度更新較慢，進度條可能偶爾跳一下。",
+    "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. The track comes from what Windows' media controls report (Global System Media Transport Controls), so it needs Windows 10 or later: a hidden Windows PowerShell (the built-in 5.1) runs in the background, reports every 2 seconds and, when the track changes, saves the album art to a temporary file (azoth_nowplaying_*.img in %TEMP%). When PowerShell is blocked or fails, Spotify's window title is read instead (\"Artist - Title\", without cover or progress). Play/pause, previous and next send the ordinary Windows media keys. Nothing is sent anywhere and nothing goes to the internet. Some players update their position rarely, so the progress bar may jump now and then."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/nowplaying/1.0.0/app.py",
+   "sha256": "a77934ca48453f01476acdd8bf22be88c08afc1ed95e975fcaa3c06026323edf",
+   "size": 128563,
+   "shots": [
+    "apps/nowplaying/1.0.0/shot1.png",
+    "apps/nowplaying/1.0.0/shot2.png",
+    "apps/nowplaying/1.0.0/shot3.png"
    ]
   },
   {

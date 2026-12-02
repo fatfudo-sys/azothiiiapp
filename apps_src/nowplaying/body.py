@@ -57,7 +57,8 @@ function Emit($o) {
 }
 $M = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType=WindowsRuntime]
 $P = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties]   # loaded with $M
-$S = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType=WindowsRuntime]
+try { $S = [Windows.Storage.Streams.IRandomAccessStreamWithContentType, Windows.Storage.Streams, ContentType=WindowsRuntime] }
+catch { $S = $null }   # no album art then, the rest still works
 $mgr = Wait-Op ($M::RequestAsync()) $M
 $last = ''; $thumb = ''; $n = 0
 while ($true) {
@@ -72,7 +73,7 @@ while ($true) {
       $key = $s.SourceAppUserModelId + '|' + $p.Title + '|' + $p.Artist + '|' + $p.AlbumTitle
       if ($key -ne $last) {
         $thumb = ''
-        if ($null -ne $p.Thumbnail) {
+        if ($null -ne $p.Thumbnail -and $null -ne $S) {
           try {
             $n++; $f = Join-Path $env:TEMP ('azoth_nowplaying_' + ($n % 3) + '.img')
             $st = Wait-Op ($p.Thumbnail.OpenReadAsync()) $S
