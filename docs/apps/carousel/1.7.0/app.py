@@ -9,7 +9,8 @@ applies within a second. Rules, strongest first:
   4. the set of pages for the current time of day, if one is defined
   5. the normal rotation, each page for its own number of seconds
 Keys (only these are swallowed, normal typing is untouched):
-  F6 pin this page / resume   F7 previous page   F8 next page
+  INS next page   INS+LEFT/RIGHT page back/forward   INS+UP pin / resume   INS+ENTER, INS+1/2/3 the page's keys
+  (spare keys: F6 pin / resume   F7 previous page   F8 next page   F9-F11 the page's keys)
   F9 F10 F11 belong to the page on screen (see that page's own description)   F12 quit
 After you press a key the page stays for 30 seconds before the rotation continues.
 A page that fails is skipped; the others keep running.
@@ -493,6 +494,8 @@ def _page_clock():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+DOWN": "F11"}
 
     # display name, Windows time-zone id, standard UTC offset (minutes), daylight-saving rule used by the built-in fallback
     CITIES = [
@@ -675,7 +678,7 @@ def _page_clock():
         cv = Canvas()
         if s["layout"] == 0:                                      # WORLD: date, time, two cities
             if s["hint"]:
-                header(cv, "F9 VIEW", LABEL2, "F10/F11 CITY")
+                header(cv, "INS VIEW", LABEL2, "INS+> CITY")
             else:
                 header(cv, "%s %d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), ACCENT, "W%02d" % s["week"])
             big_time(cv, s, 14, (30, 28, 26))
@@ -694,7 +697,7 @@ def _page_clock():
         else:                                                     # BIG: time and the full date
             big_time(cv, s, 6, (32, 30, 28, 26))
             if s["hint"]:
-                csmooth(cv, "F9 VIEW  F10 12/24H", 48, 7, LABEL2, 0.15)
+                csmooth(cv, "INS VIEW  INS+> 12/24H", 48, 7, LABEL2, 0.15)
             else:
                 csmooth(cv, DAYS[s["wd"]], 45, 12, ACCENT, 0.17)
             csmooth(cv, "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"]), 63, 8, LABEL2, 0.14)
@@ -776,6 +779,8 @@ def _page_calendar():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x78, 0x79)
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F9", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     MONTHS = ("JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER",
               "NOVEMBER", "DECEMBER")
     COL = 17                       # 7 columns x 17 px = the 119 px safe area
@@ -817,7 +822,7 @@ def _page_calendar():
 
     ACCENT = SYS_RED
     WEEKEND = tuple((v * 2 + 255) // 3 for v in ACCENT)             # the accent, softened: Saturdays and Sundays
-    HINT = "F9<  F10>  F11 TODAY"
+    HINT = "INS+< >  INS+3 TODAY"
     TOP, ROW = 22, 10                                              # first row of day numbers, row height
 
     def _centred(cv, txt, x, y, size, color, weight=0.15):
@@ -914,6 +919,8 @@ def _page_weathernow():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F11", "INS+ENTER": "F10", "INS+BACKSPACE": None}
     POLL_S, GEO_MAX_AGE = 900, 7 * 86400
     CITIES = [("NEW YORK", 40.71, -74.01), ("LOS ANGELES", 34.05, -118.24), ("CHICAGO", 41.88, -87.63),
               ("TORONTO", 43.65, -79.38), ("MEXICO CITY", 19.43, -99.13), ("SAO PAULO", -23.55, -46.63),
@@ -1083,7 +1090,7 @@ def _page_weathernow():
             return cv
         if s["page"] == 0:                                         # NOW
             if s["hint"]:
-                header(cv, "F9 WEEK", LABEL2, "F10 C/F  F11 CITY")
+                header(cv, "INS WEEK", LABEL2, "INS+> CITY")
             else:
                 header(cv, s["name"][:13], SYS_CYAN, "OLD" if s["old"] else s["at"],
                        SYS_ORANGE if s["old"] or s["err"] else LABEL2)
@@ -1110,7 +1117,7 @@ def _page_weathernow():
                 if pop >= 30:
                     csmooth(cv, str(pop), 60, 7, SYS_CYAN, 0.15, x)
             if s["hint"]:
-                footer(cv, "F9 NOW  F10 C/F  F11 CITY")
+                footer(cv, "INS NOW  INS+ENTER C/F")
             else:
                 draw_smooth(cv, s["name"][:13], L, 75, 8, SYS_CYAN, 0.17)
                 rsmooth(cv, "\u00b0" + s["unit"], R, 75, 8, LABEL2, 0.15)
@@ -1186,6 +1193,8 @@ def _page_sysmon():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9"}
     HISTORY = 58                                                 # CPU samples kept: one per second, drawn 2 px wide
 
     # fixed-width types, so the layouts are the same wherever this file is checked
@@ -1340,7 +1349,7 @@ def _page_sysmon():
                 draw_smooth(cv, name, L + 64, y, 7, col, 0.17)
                 draw_smooth(cv, "--" if v is None else "%d%%" % v, L + 64, y + 9, 10, LABEL if v is not None else GRAY2, 0.16)
             if s["hint"]:
-                draw_smooth(cv, "F9 BIG CPU", L, 67, 7, LABEL2, 0.15)
+                draw_smooth(cv, "INS BIG CPU", L, 67, 7, LABEL2, 0.15)
             else:
                 draw_smooth(cv, "UP " + (s["up"] or "--"), L, 67, 7, LABEL2, 0.15)
                 if s["bat"] is not None:
@@ -1349,7 +1358,7 @@ def _page_sysmon():
                             SYS_RED if low else LABEL2, 0.15)
             history(cv, s["hist"], 77, 9)
         else:                                                      # one big ring for the CPU
-            header(cv, "CPU", CPU_C, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
+            header(cv, "CPU", CPU_C, "INS OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
             col = GRAY2 if s["cpu"] is None else load_col(s["cpu"])
             cv.ring(CX, 43, 27, 6, dim(col) if s["cpu"] is not None else GRAY5)
             if s["cpu"]:
@@ -1433,6 +1442,8 @@ def _page_timer():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79,)
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+ENTER": "F10", "INS+UP": "F10", "INS+BACKSPACE": "F11"}
 
     class App:
         def __init__(self, clock=time.monotonic, persist=True):
@@ -1524,14 +1535,15 @@ def _page_timer():
                 cv.rrect(X0 + 1, y, X1 - X0 - 1, 14, 5, GRAY6)
                 draw_smooth(cv, "LAP %d" % (n + i + 1), L + 3, y + 3, 8, LABEL2, 0.15)
                 rsmooth(cv, fmt(lap), R - 3, y + 2, 9, LABEL, 0.16)
-            hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP  F10 LAP" if s["running"] else "F9 GO  F11 RESET"
+            hint = "INS GO  INS+BKSP MODE" if s["ready"] else "INS STOP  INS+UP LAP" if s["running"] else \
+                "INS GO  INS+BKSP RESET"
         else:
             big_time(cv, "+" + t if s.get("done") else t, 12, 34, fg, sub)
             bar(cv, L, 50, R - L + 1, 6, s["frac"], col, BLACK if s["flash"] else tuple(v // 5 for v in col))
             draw_smooth(cv, "OF " + fmt(s["total"]), L, 61, 8, sub, 0.15)
             rsmooth(cv, "%d%%" % int(s["frac"] * 100), R, 61, 8, sub, 0.15)
-            hint = "F9 GO  F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
-                "F9 STOP  F10 +1 MIN" if s["running"] else "F9 GO  F11 RESET"
+            hint = "INS GO  INS+UP +1 MIN" if s["ready"] else "INS+BKSP RESET" if s.get("done") else \
+                "INS STOP  INS+UP +1 MIN" if s["running"] else "INS GO  INS+BKSP RESET"
         footer(cv, hint, sub if s["flash"] else GRAY2 if s["running"] else GRAY1)
         return cv
 
@@ -1595,6 +1607,9 @@ def _page_countdown():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = (0x79, 0x7A)
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+LEFT": "F11", "INS+UP": "F10", "INS+DOWN": "F11", "INS+ENTER": "F9",
+                "INS+BACKSPACE": None}
     LABELS = ("EVENT", "NEW YEAR", "BIRTHDAY", "HOLIDAY", "TRIP", "DEADLINE", "LAUNCH", "EXAM", "WEDDING", "PARTY",
               "PAYDAY", "GAME DAY", "MOVE", "MEETING", "CONCERT", "WEEKEND", "RELEASE", "VISIT")
     FIELDS = ("", "LABEL", "YEAR", "MONTH", "DAY", "HOUR", "MINUTE")
@@ -1702,7 +1717,7 @@ def _page_countdown():
             field(cv, "%02d" % s["hh"], x, 54, 54, c == 5)
             field(cv, "%02d" % s["mi"], x + 63, 54, 54, c == 6)
             cv.dot(CX + 0.5, 60, 1.2, LABEL2); cv.dot(CX + 0.5, 65, 1.2, LABEL2)
-            footer(cv, "F9 NEXT  F10 +  F11 -")
+            footer(cv, "INS+1 NEXT  INS+UP/DN")
             return cv
         fg, sub = LABEL, LABEL2
         acc = PAST if s["past"] and not s["due"] else ACCENT       # the alert keeps the page's colour while it lasts
@@ -1722,7 +1737,7 @@ def _page_countdown():
             pair = smooth_width("00", size, 0.17)                  # each unit sits under its two digits
             for name, cx in zip(s["unit"].split("  "), (x + pair / 2.0, x + smooth_width(s["big"], size, 0.17) - pair / 2.0)):
                 csmooth(cv, name, 56, 8, acc, 0.17, cx)
-        footer(cv, "F9 SET  F10/F11 NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
+        footer(cv, "INS+1 SET  INS NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
         return cv
 
     def previews():
@@ -1786,6 +1801,8 @@ def _page_crypto():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     COINS = [("BTC", "bitcoin"), ("ETH", "ethereum"), ("SOL", "solana"), ("XRP", "ripple"), ("BNB", "binancecoin"),
              ("DOGE", "dogecoin"), ("ADA", "cardano"), ("TRX", "tron"), ("LTC", "litecoin"), ("DOT", "polkadot")]
     FIATS = ("usd", "eur", "gbp", "jpy")
@@ -1877,7 +1894,7 @@ def _page_crypto():
             return self.view(data, at, err, time.time())
 
     ACCENT = SYS_ORANGE
-    HINT = "F9/F10 COIN  F11 CUR"
+    HINT = "INS+< > COIN  INS+3 CUR"
 
     def trend(chg, unknown):
         """Green for up, red for down, the given gray when the change is not known."""
@@ -2017,6 +2034,8 @@ def _page_market():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F9", "INS+LEFT": "F10", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     SYMBOLS = [("S&P 500", "^GSPC"), ("NASDAQ", "^IXIC"), ("DOW", "^DJI"), ("NIKKEI", "^N225"), ("FTSE 100", "^FTSE"),
                ("DAX", "^GDAXI"), ("HANG SENG", "^HSI"), ("AAPL", "AAPL"), ("MSFT", "MSFT"), ("NVDA", "NVDA"),
                ("GOOGL", "GOOGL"), ("AMZN", "AMZN"), ("META", "META"), ("TSLA", "TSLA"), ("GOLD", "GC=F"),
@@ -2212,11 +2231,11 @@ def _page_market():
                 size = fit_size(pct(chg), R - L - 9 - smooth_width(name, 8, weight), (8, 7), 0.16)
                 rsmooth(cv, pct(chg), R - 3, y + 10 - size, size, trend(chg, GRAY2), 0.16)
             if s["hint"]:
-                footer(cv, "F9/F10 MOVE  F11 ONE")
+                footer(cv, "INS+< > MOVE  INS+3 ONE")
             else:
                 page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
             return cv
-        hint = "F9/F10 NEXT  F11 LIST"
+        hint = "INS+< > NEXT  INS+3 LIST"
         header(cv, s["name"], ACCENT)
         if s["wait"]:
             waiting(cv, s["err"], "YAHOO FINANCE", hint)
@@ -2311,6 +2330,8 @@ def _page_fx():
     load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
     KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
     REPEAT = ()
+    # hold INS (see the kit README): the chords this app answers to, on top of its F keys
+    INS_KEYS = {"INS": "F10", "INS+RIGHT": "F10", "INS+UP": "F9", "INS+ENTER": "F11", "INS+BACKSPACE": None}
     BASES = ("USD", "EUR", "GBP", "JPY", "CNY", "AUD", "CAD", "CHF")
     QUOTES = ("EUR", "USD", "GBP", "JPY", "CNY", "AUD", "CAD", "CHF", "HKD", "SGD", "KRW", "INR", "MXN", "BRL", "SEK", "NZD")
     ROWS, POLL_S, DAYS_BACK = 5, 3600, 40
@@ -2469,10 +2490,10 @@ def _page_fx():
         cv = Canvas()
         if s["wait"]:
             header(cv, "1 %s =" % s["base"], ACCENT)
-            waiting(cv, s["err"], "ECB RATES", "F9 BASE  F10 PAGE")
+            waiting(cv, s["err"], "ECB RATES", "INS+1 BASE  INS PAGE")
             return cv
         # while the key hint shows, its first part takes the place of the date
-        right, right_col = ("F9 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
+        right, right_col = ("INS+1 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
         if s["chart"]:                                             # one pair: rate, change since the day before, chart
             header(cv, s["pair"], ACCENT, right, right_col)
             big_number(cv, s["rate"])
@@ -2482,7 +2503,7 @@ def _page_fx():
             else:
                 csmooth(cv, "NO HISTORY", 59, 7, GRAY2)
             if s["hint"]:
-                footer(cv, "F10 PAGE  F11 NEXT")
+                footer(cv, "INS PAGE  INS+3 NEXT")
             else:
                 draw_smooth(cv, s["src"], L, 77, 7, GRAY2)
                 if s["days"] >= 2:
@@ -2499,7 +2520,7 @@ def _page_fx():
             size = fit_size(rate, xr - L - 6 - smooth_width(q, 8, 0.16), (8, 7), 0.16)
             rsmooth(cv, rate, xr, y + 10 - size, size, LABEL, 0.16)
         if s["hint"]:
-            footer(cv, "F10 PAGE  F11 CHART")
+            footer(cv, "INS PAGE  INS+3 CHART")
         else:
             draw_smooth(cv, s["src"] + " %CHG" if s["src"] == "ECB" else s["src"], L, 77, 7, GRAY2)
             page_dots(cv, s["page"], s["pages"], R - 1.5 - 6 * (s["pages"] - 1), 80.5)
@@ -19799,6 +19820,1972 @@ def _page_clipboard():
         return ok
     return locals()
 
+def _page_sprout():
+    APP = "sprout"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+ENTER": "F10", "INS+BACKSPACE": "F11"}
+    GOALS, EVERY = (6, 8, 10, 12), (30, 45, 60, 90)
+    DAY_START, DAY_END = 7 * 3600, 22 * 3600       # reminders and drooping only from 07:00 to 22:00
+    ALERT_S, UNDO_S, NOTE_S, VIEW_S = 60, 600, 3, 30
+    TOP = 30                                       # glasses counted per day at most
+    DEAD_AT = 3                                    # days under the goal in a row that kill the plant
+    CATCH_UP = 400                                 # days settled at most after a long absence
+    KEEP_LOG, KEEP_MET, KEEP_HOUSE = 60, 400, 999
+    VIEWS = ("main", "stats", "house", "settings")
+    STAGE_NAMES = ("SEED", "SPROUT", "SEEDLING", "YOUNG", "BLOOM", "FRUIT")
+    FRUIT = len(STAGE_NAMES) - 1
+
+    # ---------------------------------------------------------------- the six species, one sprite per stage (2 x 2 px cells)
+    SPECIES = (
+        ("SUCCULENT", (
+            (".T.", "tTt"),
+            ("T...T", "tT.Tt", ".tTt."),
+            ("...T...", "T.tTt.T", "tTtTtTt", ".ttttt."),
+            (".....T.....", "....tTt....", "..T.tTt.T..", "T.tTtTtTt.T", "tT.tTTTt.Tt", "tTttTTTttTt", ".ttttttttt."),
+            ("....p.p....", "...ppypp...", "....ppp....", ".....g.....", ".....g.....", ".....g.....",
+             "....tTt....", "..T.tTt.T..", "T.tTtTtTt.T", "tT.tTTTt.Tt", "tTttTTTttTt", ".ttttttttt."),
+            ("......p.p......", ".....pTTTp.....", "...p..tTt..p...", "...Tt.tTt.tT...", ".p.tTttTttTt.p.",
+             ".TttTtTTTtTttT.", "tTt.tTTTTTt.tTt", "tTTttTTTTTttTTt", ".tTtttTTTtttTt.", ".pT.ttttttt.Tp.",
+             "tTTt.ttttt.tTTt"))),
+        ("SUNFLOWER", (
+            (".k.", "kBk", ".k."),
+            ("GG.GG", ".GsG.", "..s.."),
+            ("GG...GG", ".GGsGG.", "...s...", "...sGG.", ".GGs...", "...s..."),
+            ("....gGg....", "....GgG....", ".....s.....", ".....sGGG..", "..GGGsGGGG.", ".GGGGs.....", ".....s.....",
+             ".....sGGG..", "...GGsGGGG.", ".GGGGs.....", ".....s....."),
+            ("....y.y.y....", "..yyyyyyyyy..", ".yyykkkkkyyy.", "yyykkbkbkkyyy", ".yykbkbkbkyy.", "yyykkbkbkkyyy",
+             ".yyykkkkkyyy.", "..yyyyyyyyy..", "....y.s.y....", "......s......", "......sGGGG..", "..GGGGsGGGGG.",
+             ".GGGG.s......", "......s......", "......sGGG...", "..GGGGs......", "......s......"),
+            ("...o..o..o...", ".o.ooooooo.o.", "..okkkkkkko..", ".okkBkBkBkko.", "ookBkBkBkBkoo", ".okkBkBkBkko.",
+             "ookBkBkBkBkoo", ".okkBkBkBkko.", "..okkkkkkko..", ".o.ooooooo.o.", "...o..s..o...", "......s......",
+             "......sgGGG..", "..GGGgsGGGGg.", ".GGGG.s......", "......sGGGg..", ".gGGGGs......", "......s......"))),
+        ("CACTUS", (
+            (".x.", "cCc", "ccc"),
+            (".x.x.", "xcCcx", ".cCc.", ".ccc."),
+            ("..x..", ".cCc.", "xcCcx", ".cCc.", "xcCcx", ".cCc.", ".cCc."),
+            ("....x....", "...cCc...", "..xcCcx..", "...cCc.x.", "..xcCc.c.", "...cCc.C.", "..xcCccc.", "...cCc...",
+             "..xcCcx..", "...cCc...", "...cCc..."),
+            ("....ppp....", "....pyp....", "...ccCcc...", "..xcCCCcx..", "...cCCCc.p.", "..xcCCCcxc.", ".p.cCCCc.C.",
+             ".c.cCCCc.Cx", "xC.cCCCccc.", ".C.cCCCc.x.", ".cccCCCc...", "..xcCCCcx..", "...cCCCc...", "..xcCCCcx..",
+             "...cCCCc..."),
+            ("...rr.rr...", "...ccCcc...", "..xcCCCcxrr", "...cCCCc.cc", "rr.cCCCcxcC", "cc.cCCCc.Cc", "cCxcCCCc.cC",
+             "Cc.cCCCcxcc", "cC.cCCCcccc", "cCxcCCCc...", "ccccCCCc...", "..xcCCCcx..", "...cCCCc...", "..xcCCCcx..",
+             "...cCCCc...", "..xcCCCcx..", "...cCCCc..."))),
+        ("MINT", (
+            ("k.k", ".k."),
+            ("ll.ll", ".lsl.", "..s.."),
+            ("..lGl..", "lGlslGl", "...s...", ".lGsGl.", "...s..."),
+            ("....lGl....", "...lGGGl...", ".lGl.s.lGl.", "lGGGlslGGGl", ".l.s.s.s.l.", "..lGlslGl..", ".lGGGsGGGl.",
+             "...s.s.s...", "....sss...."),
+            ("..v...v...v..", "..v...v...v..", ".vvv.vvv.vvv.", "..s...s...s..", ".lGl.lGl.lGl.", "lGGGlGGGlGGGl",
+             ".lsl.lsl.lsl.", "lGGGl.s.lGGGl", ".l.s..s..s.l.", "..lGlssslGl..", ".lGGGsssGGGl.", "....s.s.s....",
+             ".....sss....."),
+            ("...b...b...b...", "..lGl.lGl.lGl..", ".lGGGlGGGlGGGl.", "lGGlGGlslGGlGGl", ".lGl.lGsGl.lGl.",
+             "lGGGl.lsl.lGGGl", ".lsGGl.s.lGGsl.", "lGGGlGGsGGlGGGl", ".l.s.lGsGl.s.l.", "..lGlGGsGGlGl..",
+             ".lGGGl.s.lGGGl.", "...s.s.s.s.s...", "....s.s.s.s....", ".....sssss.....", "......sss......"))),
+        ("TOMATO", (
+            (".B.", "BwB"),
+            ("gG.Gg", ".GsG.", "..s..", "..s.."),
+            ("..GgG..", "...s...", "gGGsGGg", "G..s..G", "...sGg.", ".gGs...", "...s..."),
+            ("....GgG...B", ".....s....B", "..gGGsGGg.B", ".G...s...GB", ".....sGGg.B", ".gGGGs..G.B", ".G...s....B",
+             ".....sGGGgB", "..gGGs...GB", ".G...s....B", ".....s....B", ".....s....B"),
+            ("......y.....B", ".....yyy....B", "......s.....B", "..gGGGsGGGg.B", ".G..y.s.y..GB", "...yyys.yyy.B",
+             ".....ss.....B", ".gGGGGsGGGGgB", ".G...s.....GB", "..y..s..y...B", ".yyy.sGyyy..B", "..gGGs.....gB",
+             ".G...s......B", ".....s......B", ".....s......B", ".....s......B"),
+            (".....gGg....B", "......s.....B", "..gGGGsGGGg.B", ".G.or.s.or.GB", "...rr.s.rr..B", ".or..ss..or.B",
+             ".rr.gGsGg.rrB", "..gGGGsGGGGgB", ".G...s.....GB", "..or.s..or..B", "..rr.s..rr..B", ".or.gsGg.or.B",
+             ".rr.Gs...rr.B", ".....s......B", "..gGGs......B", ".....s......B", ".....s......B"))),
+        ("LEMON TREE", (
+            (".B.", "bBb", ".b."),
+            ("...GG", "GG.G.", ".Gb..", "..b.."),
+            ("..gGg..", ".gGGGg.", "..gbg..", "G..b...", "Gg.b.gG", "..bb...", "...b..."),
+            ("....gGg....", "..gGGGGGg..", ".gGGlGGGGg.", ".gGlGGGGGg.", ".gGGGGGGGg.", "..gGGbGGg..", "....gbg....",
+             ".....b.....", ".....b.....", ".....b.....", ".....bk....", "....bbbk..."),
+            (".....gGGGg.....", "...gGGwGGGGg...", "..gGlGGGGwGGg..", ".gGwGGGGGGGGGg.", ".gGGGGlGwGGGGg.",
+             "gGGGGwGGGGGwGGg", "gGlGGGGGGGGGGGg", ".gGGwGGGGGwGGg.", ".gGGGGGGGGGGGg.", "..gGGGGbGGwGg..",
+             "....gGgbgGg....", "......bb.......", ".......b.......", ".......b.......", ".......b.......",
+             ".......bk......", "......bbbk....."),
+            (".....gGGGg.....", "...gGGGGGGGg...", "..gGLLGGGGGGg..", ".gGGLLGGGGLLGg.", ".gGGGGGGGGLLGg.",
+             "gGLLGGGlGGGGGGg", "gGLLGGGGGLLGGGg", ".gGGGGGGGLLGGg.", ".gGGLLGGGGGGGg.", "..gGLLGbGGGLLg.",
+             "....gGgbgGgLL..", "......bb.......", ".......b.......", ".......b.......", ".......b.......",
+             ".......b.......", ".......bk......", "......bbbk....."))),
+    )
+    INK = {"t": (34, 150, 128), "T": (112, 226, 200), "p": (255, 132, 180), "y": SYS_YELLOW, "g": (24, 112, 54),
+           "G": SYS_GREEN, "l": (150, 236, 128), "s": (36, 150, 70), "k": (84, 52, 30), "b": (150, 100, 56),
+           "B": (206, 160, 104), "o": SYS_ORANGE, "c": (28, 132, 76), "C": (72, 198, 110), "x": (236, 236, 204),
+           "v": (184, 136, 252), "r": SYS_RED, "w": (250, 250, 244), "L": (255, 234, 80)}
+    BLOOMS = "pyovrwL"                             # flower and fruit colours: they fade first on a dead plant
+    STRAW, DUST = (178, 150, 70), (112, 92, 64)
+    POTS = (((255, 190, 120), (214, 116, 60), (140, 66, 30)), ((120, 190, 255), (40, 110, 210), (16, 60, 130)),
+            ((246, 232, 200), (210, 190, 150), (150, 130, 96)), ((200, 246, 236), (90, 200, 186), (34, 126, 116)),
+            ((200, 200, 208), (128, 128, 140), (76, 76, 86)), ((214, 190, 255), (140, 100, 230), (80, 50, 150)))
+
+    def iso(day):
+        return datetime.date.fromordinal(day).isoformat()
+
+    def ordinal(text):
+        """An ISO date -> its ordinal, 0 when it is not one."""
+        try:
+            return datetime.date.fromisoformat(text).toordinal() if isinstance(text, str) and len(text) == 10 else 0
+        except ValueError:
+            return 0
+
+    def new_plant(sp):
+        return {"sp": sp % len(SPECIES), "stage": 0, "wilt": 0, "dead": False, "grew": "", "was": 0, "up": False}
+
+    def clean(d):
+        """Saved data -> a complete, sane state. Anything missing, of the wrong type or out of range gets its default."""
+        d = d if isinstance(d, dict) else {}
+        def num(v, lo, hi, default):
+            return v if type(v) is int and lo <= v <= hi else default
+        day = ordinal(d.get("day"))
+        times = d.get("times")
+        if not (day and isinstance(times, list) and len(times) <= TOP and all(type(v) is int and 0 <= v < 86400 for v in times)):
+            times = []
+        log = d.get("log") if isinstance(d.get("log"), dict) else {}
+        log = {k: v for k, v in log.items() if ordinal(k) and type(v) is int and 0 <= v <= TOP}
+        log = dict(sorted(log.items())[-KEEP_LOG:])
+        met = d.get("met") if isinstance(d.get("met"), list) else []
+        met = sorted(set(k for k in met if ordinal(k)))[-KEEP_MET:]
+        house = d.get("house") if isinstance(d.get("house"), list) else []
+        house = [v for v in house if type(v) is int and 0 <= v < len(SPECIES)][-KEEP_HOUSE:]
+        p = d.get("plant") if isinstance(d.get("plant"), dict) else {}
+        plant = new_plant(num(p.get("sp"), 0, len(SPECIES) - 1, len(house) % len(SPECIES)))
+        plant.update(stage=num(p.get("stage"), 0, FRUIT, 0), wilt=min(DEAD_AT, num(p.get("wilt"), 0, 99, 0)),
+                     dead=p.get("dead") is True, was=num(p.get("was"), 0, DEAD_AT, 0), up=p.get("up") is True,
+                     grew=p["grew"] if ordinal(p.get("grew")) else "")
+        if plant["wilt"] >= DEAD_AT:
+            plant["dead"] = True
+        if plant["dead"]:
+            plant["wilt"] = DEAD_AT
+        goal, every = d.get("goal"), d.get("every")
+        last = d.get("last") if isinstance(d.get("last"), str) and len(d.get("last")) <= 32 else ""
+        return {"day": iso(day) if day else "", "times": sorted(times), "first": num(d.get("first"), 0, 86399, 0) if day else 0,
+                "since": num(d.get("since"), -1, 86399, -1) if day else -1, "log": log, "met": met, "plant": plant,
+                "house": house, "goal": goal if goal in GOALS and type(goal) is int else 8,
+                "every": every if every in EVERY and type(every) is int else 60, "last": last}
+
+    DEFAULTS = clean({})
+
+    class App:
+        def __init__(self, now=datetime.datetime.now, mono=time.monotonic, sound=beep, persist=True, saved=None):
+            self.now, self.mono, self.sound, self.persist = now, mono, sound, persist
+            try:
+                raw = saved if saved is not None else load_settings(DEFAULTS) if persist else DEFAULTS
+            except Exception:
+                raw = DEFAULTS
+            self.d = clean(json.loads(json.dumps(raw)) if isinstance(raw, dict) else raw)
+            self.view, self.field = "main", 0
+            self.alert_at = None                   # second of the day at which the reminder on screen began
+            self.note, self.note_until = "", 0.0
+            self.hint_until, self.key_at = mono() + 8, mono()
+            self._clock()
+        def start(self): pass
+        def stop(self): pass
+        def _save(self):
+            if self.persist:
+                save_settings(self.d)
+        # ---- days
+        def _clock(self):
+            """(today's ordinal, second of the day). A new day settles the days that ended, then starts empty."""
+            n = self.now()
+            t, sod = n.toordinal(), n.hour * 3600 + n.minute * 60 + n.second
+            d, day = self.d, ordinal(self.d["day"])
+            if day != t:
+                if day and t > day:
+                    for k in range(min(t - day, CATCH_UP)):
+                        self._settle(day + k)
+                d.update(day=iso(t), times=[], first=sod, since=-1)
+                self.alert_at = None
+                self._save()
+            return t, sod
+        def _settle(self, day):
+            """The end of one day: a fruiting plant goes to the greenhouse, a day under the goal wilts the plant."""
+            p, d = self.d["plant"], self.d
+            if p["dead"]:
+                return
+            if p["stage"] >= FRUIT:
+                d["house"] = (d["house"] + [p["sp"]])[-KEEP_HOUSE:]
+                d["plant"] = new_plant(p["sp"] + 1)                  # the next species in turn
+            elif iso(day) not in d["met"] and p["stage"] > 0:      # a seed in the soil waits; a growing plant wilts
+                p["wilt"] += 1
+                if p["wilt"] >= DEAD_AT:
+                    p["dead"], p["wilt"] = True, DEAD_AT
+        def _count_changed(self, t):
+            """Keep the log, the days at goal and the plant in step with today's count."""
+            d, p, today = self.d, self.d["plant"], iso(t)
+            n = len(d["times"])
+            d["log"][today] = n
+            d["log"] = dict(sorted(d["log"].items())[-KEEP_LOG:])
+            if n >= d["goal"]:
+                if today not in d["met"]:
+                    d["met"] = sorted(d["met"] + [today])[-KEEP_MET:]
+                if not p["dead"] and p["grew"] != today:
+                    p.update(was=p["wilt"], up=p["stage"] < FRUIT, wilt=0, grew=today)
+                    if p["up"]:
+                        p["stage"] += 1
+                    self._tell("GREW: " + STAGE_NAMES[p["stage"]] if p["stage"] < FRUIT else "IT BEARS FRUIT!")
+                    self.sound((660, 90), (880, 90), (1320, 160))
+            elif today in d["met"]:                                   # an undo took the goal back
+                d["met"].remove(today)
+                if p["grew"] == today:
+                    if p["up"]:
+                        p["stage"] -= 1
+                    p.update(wilt=p["was"], grew="", up=False)
+        def _tell(self, text):
+            self.note, self.note_until = text, self.mono() + NOTE_S
+        # ---- reminders
+        def _waited_from(self):
+            """The wait for the next glass starts at the last glass, the day's first use or 07:00, whichever is latest."""
+            d = self.d
+            return max([d["first"], DAY_START] + d["times"][-1:])
+        def _next(self):
+            """Second of the day after which the next reminder is due, or None if none will come today."""
+            d = self.d
+            if len(d["times"]) >= d["goal"]:
+                return None
+            at = max(self._waited_from(), d["since"]) + d["every"] * 60
+            return at if at < DAY_END else None
+        # ---- keys
+        def _drink(self, t, sod):
+            d, p = self.d, self.d["plant"]
+            if p["dead"]:                                             # the press that replants also counts the glass
+                d["plant"] = new_plant(p["sp"])
+                self._tell("NEW SEED PLANTED")
+            if len(d["times"]) >= TOP:
+                self._tell("THAT IS A LOT!")
+                return
+            d["times"].append(sod)
+            d["last"] = self.now().replace(microsecond=0).isoformat()
+            if self.note_until <= self.mono():
+                self._tell("GLUG! %d/%d" % (len(d["times"]), d["goal"]))
+            self._count_changed(t)
+        def _undo(self, t, sod):
+            d = self.d
+            if not d["times"]:
+                self._tell("NOTHING TO UNDO")
+            elif not 0 <= sod - d["times"][-1] <= UNDO_S:
+                self._tell("UNDO ONLY IN 10 MIN")
+            else:
+                d["times"].pop()
+                self._tell("GLASS TAKEN BACK")
+                self._count_changed(t)
+        def on_key(self, key):
+            t, sod = self._clock()
+            self.alert_at = None                                      # any key answers the reminder
+            m = self.mono()
+            self.key_at, self.hint_until = m, m + 5
+            if self.view == "settings":
+                if key == "F9":
+                    self.field = 1 - self.field
+                elif key == "F11":
+                    d = self.d
+                    if self.field == 0:
+                        d["goal"] = GOALS[(GOALS.index(d["goal"]) + 1) % len(GOALS)]
+                        if len(d["times"]):
+                            self._count_changed(t)                    # a lower goal may be reached already
+                    else:
+                        d["every"] = EVERY[(EVERY.index(d["every"]) + 1) % len(EVERY)]
+                        d["since"] = sod                              # the wait starts again with the new interval
+            elif key == "F9":
+                self.view = "main"
+                self._drink(t, sod)
+            elif key == "F11":
+                if self.view == "main":
+                    self._undo(t, sod)
+                else:
+                    self.view = "main"
+            if key == "F10":
+                self.view = VIEWS[(VIEWS.index(self.view) + 1) % len(VIEWS)]
+                self.field = 0
+            self._save()
+        # ---- the picture's data
+        def week(self, t):
+            d = self.d
+            return [(d["log"].get(iso(t - k), 0), iso(t - k) in d["met"], datetime.date.fromordinal(t - k).weekday())
+                    for k in range(6, -1, -1)]
+        def streak(self, t):
+            met, k = set(self.d["met"]), 0
+            start = t if iso(t) in met else t - 1
+            while iso(start - k) in met and k < KEEP_MET:
+                k += 1
+            return k
+        def snapshot(self):
+            t, sod = self._clock()
+            d, p, m = self.d, self.d["plant"], self.mono()
+            at = self._next()
+            if at is not None and at < sod < DAY_END:
+                d["since"] = self.alert_at = sod                      # once per interval: the next wait starts here
+                self.sound((880, 160), (1175, 240))
+                self._save()
+                at = self._next()
+            if self.view != "main" and m - self.key_at > VIEW_S:
+                self.view = "main"
+            n = len(d["times"])
+            alert = self.alert_at is not None and 0 <= sod - self.alert_at < ALERT_S
+            waking = DAY_START <= sod < DAY_END
+            thirsty = n < d["goal"] and waking and sod - self._waited_from() > d["every"] * 60
+            if p["dead"]: status = "dead"
+            elif n >= d["goal"]: status = "goal"
+            elif not waking or at is None: status = "quiet"
+            elif thirsty: status = "thirsty"
+            else: status = "wait"
+            left = self.hint_until - m
+            hint = 0 if left <= 0 else 2 if left <= 2.5 else 1
+            house = [d["house"].count(i) for i in range(len(SPECIES))]
+            return dict(view=self.view, count=n, goal=d["goal"], every=d["every"], sp=p["sp"], stage=p["stage"],
+                        wilt=p["wilt"], dead=p["dead"], droop=thirsty or alert, alert=alert, status=status,
+                        wait=max(1, (at - sod + 59) // 60) if status == "wait" and at is not None else 0,
+                        note=self.note if m < self.note_until else "", hint=hint, tick=int(m) // 3 % 2,
+                        field=self.field, streak=self.streak(t), week=self.week(t), house=house,
+                        grown=len(d["house"]), late=sod >= DAY_END)
+
+    def attention(s):
+        """Inside the carousel: come to the front for at most a minute when the next glass is due."""
+        return bool(s.get("alert"))
+
+    # ---------------------------------------------------------------- drawing
+    ACCENT, PX, SOIL_Y, TX = SYS_CYAN, 42, 56, 68      # water colour, the pot's centre, top of the soil, text column
+
+    def mix(c, to, k):
+        return tuple(int(a + (b - a) * k) for a, b in zip(c, to))
+
+    def plant_ink(wilt, dead):
+        """The sprite colours: greens turn to straw as the plant wilts; a withered plant is all dust."""
+        if dead:
+            return {ch: mix(c, DUST, 0.85 if ch in BLOOMS else 0.7) for ch, c in INK.items()}
+        k = 0.28 * wilt
+        return {ch: mix(c, STRAW, k) for ch, c in INK.items()} if k else INK
+
+    def droop_of(s):
+        return 4 if s["dead"] else min(4, s["wilt"] + (3 if s["droop"] else 0))
+
+    def draw_sprite(cv, rows, cx, base, ink, sc=2, droop=0):
+        """A sprite standing on `base` (its bottom row ends there), centred on cx. Drooping shears the top over to the
+    right, more the higher a row is, and sinks the top rows a little."""
+        h, w = len(rows), len(rows[0])
+        x0 = int(cx - w * sc / 2.0 + 0.5)
+        for r, row in enumerate(rows):
+            up = (h - 1 - r) / float(max(1, h - 1))           # 1 at the top, 0 at the bottom
+            dx = int(round(droop * up * up))
+            dy = int(round(droop * 0.5 * up * up * up))
+            y = base - (h - r) * sc + dy * sc
+            for c, ch in enumerate(row):
+                col = ink.get(ch)
+                if col:
+                    cv.rect(x0 + (c + dx) * sc, y, sc, sc, col)
+
+    def pot(cv, sp, cx, top, dry):
+        light, mid, dark = POTS[sp % len(POTS)]
+        cv.rrect(cx - 11, top, 22, 4, 1.5, (120, 92, 60) if dry else (64, 42, 28))      # damp soil is darker
+        for i in range(11):                                        # the body, each row a little narrower
+            inset = 2.0 + i * 0.4
+            x0, x1, y = cx - 14 + inset, cx + 15 - inset, top + 6 + i
+            c = dark if i == 0 else mid
+            cv.rect(int(x0) + 1, y, int(x1) - int(x0) - 1, 1, c)
+            cv.blend(int(x0), y, c, 1 - x0 % 1); cv.blend(int(x1), y, c, x1 % 1)
+            if i > 1:
+                cv.blend(int(x0) + 3, y, light, 0.7); cv.rect(int(x1) - 4, y, 3, 1, dark)
+        cv.rrect(cx - 14, top + 2, 30, 5, 2.5, light)
+        cv.rrect(cx - 12, top + 16, 26, 3, 1.5, dark)
+
+    def potted(cv, s, cx=PX, top=SOIL_Y):
+        rows = SPECIES[s["sp"]][1][s["stage"]]
+        pot(cv, s["sp"], cx, top, s["droop"] or s["wilt"] > 0 or s["dead"])
+        draw_sprite(cv, rows, cx, top + 1, plant_ink(s["wilt"], s["dead"]), 2, droop_of(s))
+
+    def cups(cv, n, goal, x, y, right, full, empty):
+        """One small rounded cup per glass of the goal, the ones drunk filled with water."""
+        pitch = min(9, (right - x + 3) // goal)
+        for i in range(goal):
+            cx = x + i * pitch
+            w = pitch - 2
+            cv.rrect(cx, y, w, 10, 2.0, empty)
+            if i < n:
+                cv.rrect(cx, y + 2, w, 8, 2.0, full)
+
+    def count_text(cv, s, x, y, ink, ink2, big=24):
+        a, b = str(s["count"]), "/%d" % s["goal"]
+        draw_smooth(cv, a, x, y, big, ink, 0.17)
+        draw_smooth(cv, b, x + smooth_width(a, big, 0.17) + 2, y + big - big // 2, big // 2, ink2, 0.16)
+
+    STATUS = {"goal": ("GOAL REACHED", SYS_GREEN), "quiet": ("QUIET UNTIL 07:00", GRAY2),
+              "thirsty": ("THIRSTY - DRINK UP", SYS_ORANGE), "dead": ("INS TO REPLANT", SYS_RED)}
+    DAYS = "MTWTFSS"
+
+    def bottom(cv, s, hints):
+        """The footer: a note after a key, else the key hint, else the page's own caption (passed as hints[2])."""
+        if s["note"]:
+            footer(cv, s["note"], LABEL)
+        elif s["hint"]:
+            footer(cv, hints[s["hint"] - 1])
+        else:
+            footer(cv, hints[2][0], hints[2][1])
+
+    def render_main(cv, s):
+        name = SPECIES[s["sp"]][0]
+        tone = SYS_RED if s["dead"] else SYS_ORANGE if s["wilt"] else SYS_GREEN
+        header(cv, name, tone)
+        potted(cv, s)
+        done = s["count"] >= s["goal"]
+        count_text(cv, s, TX, 14, SYS_GREEN if done else LABEL, LABEL2)
+        cups(cv, s["count"], s["goal"], TX, 42, R, SYS_GREEN if done else ACCENT, GRAY5)
+        stage = "WITHERED" if s["dead"] else STAGE_NAMES[s["stage"]]
+        draw_smooth(cv, stage, TX, 57, 8, tone, 0.17)
+        if s["dead"]:
+            draw_smooth(cv, "%d DRY DAYS" % DEAD_AT, TX, 68, 7, LABEL2, 0.15)
+        elif s["wilt"]:
+            draw_smooth(cv, "WILTING %d/%d" % (s["wilt"], DEAD_AT), TX, 68, 7, SYS_ORANGE, 0.15)
+        else:
+            for i in range(FRUIT + 1):                             # how far this plant has come
+                cv.dot(TX + 3.5 + i * 7, 71.0, 2.4, SYS_GREEN if i <= s["stage"] else GRAY5)
+        if s["status"] == "wait":
+            cap = ("NEXT GLASS IN %dM" % s["wait"] if s["wait"] < 60 else "NEXT GLASS IN %dH %02dM" % divmod(s["wait"], 60), GRAY1)
+        else:
+            cap = STATUS[s["status"]]
+            if s["status"] == "quiet" and not s["late"]:
+                cap = ("REMINDERS DONE TODAY", GRAY2)
+        bottom(cv, s, ("INS DRINK  INS+> VIEW", "INS+BACKSPACE UNDO", cap))
+
+    def render_alert(cv, s):
+        cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+        cv.rrect(X0 + 3, 12, 46, 70, 6, BLACK)
+        potted(cv, s, X0 + 26, 58)
+        csmooth(cv, "THIRSTY!", 4, 8, BLACK, 0.17, cx=(X0 + 52 + R) // 2 + 1)
+        csmooth(cv, "TIME FOR", 22, 8, BLACK, 0.16, cx=(X0 + 52 + R) // 2 + 1)
+        csmooth(cv, "A GLASS", 33, 8, BLACK, 0.16, cx=(X0 + 52 + R) // 2 + 1)
+        a, b = str(s["count"]), "/%d" % s["goal"]
+        w = smooth_width(a, 16, 0.17) + 2 + smooth_width(b, 9, 0.16)
+        x = (X0 + 52 + R) // 2 + 1 - w / 2.0
+        draw_smooth(cv, a, x, 48, 16, BLACK, 0.17)
+        draw_smooth(cv, b, x + smooth_width(a, 16, 0.17) + 2, 55, 9, BLACK, 0.16)
+        csmooth(cv, "INS DRINK", 72, 7, BLACK, 0.17, cx=(X0 + 52 + R) // 2 + 1)
+
+    def render_stats(cv, s):
+        header(cv, "HISTORY", ACCENT, "STREAK %d" % s["streak"])
+        draw_smooth(cv, "TODAY %d/%d" % (s["count"], s["goal"]), L, 14, 8, LABEL, 0.15)
+        days = [c for c, _, _ in s["week"][:-1] if c]
+        if days:
+            rsmooth(cv, "AVG %.1f" % (sum(days) / float(len(days))), R, 14, 8, LABEL2, 0.15)
+        top, base, pitch, bw = 36, 66, 17, 11
+        scale = float(max([s["goal"]] + [c for c, _, _ in s["week"]]))
+        x0 = CX - (7 * pitch - (pitch - bw)) // 2
+        gy = int(base - (base - top) * s["goal"] / scale + 0.5)
+        for x in range(x0 - 1, x0 + 7 * pitch - (pitch - bw) + 1, 3):  # the goal as a dotted line
+            cv.rect(x, gy, 1, 1, GRAY3)
+        for i, (c, met, wd) in enumerate(s["week"]):
+            x = x0 + i * pitch
+            h = int((base - top) * c / scale + 0.5)
+            if c:
+                cv.rrect(x, base - max(h, 4), bw, max(h, 4), 3, SYS_GREEN if met else ACCENT)
+                csmooth(cv, str(c), base - max(h, 4) - 9, 7, LABEL if i == 6 else LABEL2, 0.15, cx=x + bw / 2.0)
+            else:
+                cv.rrect(x, base - 3, bw, 3, 1.5, GRAY5)
+            csmooth(cv, DAYS[wd], 69, 7, LABEL if i == 6 else GRAY2, 0.15, cx=x + bw / 2.0)
+        if s["note"] or s["hint"]:
+            bottom(cv, s, ("INS DRINK  INS+> VIEW", "INS+BACKSPACE MAIN", ("", GRAY1)))
+
+    def render_house(cv, s):
+        header(cv, "GREENHOUSE", SYS_GREEN, str(s["grown"]))
+        for i, (name, stages) in enumerate(SPECIES):
+            x, y = L + (i % 3) * 39, 13 + (i // 3) * 30
+            cur, n = i == s["sp"], s["house"][i]
+            cv.rrect(x, y, 36, 28, 5, GRAY6)
+            if cur:
+                cv.rframe(x, y, 36, 28, 5, SYS_GREEN, 1.0)
+            if n:
+                draw_sprite(cv, stages[FRUIT], x + 12, y + 25, INK, 1)
+                rsmooth(cv, str(n), x + 33, y + 4, 9 if n < 100 else 7, LABEL, 0.16)
+            elif cur:                                               # growing now: its current stage
+                draw_sprite(cv, stages[s["stage"]], x + 12, y + 25, plant_ink(s["wilt"], s["dead"]), 1)
+                rsmooth(cv, "NOW", x + 33, y + 4, 7, SYS_GREEN, 0.15)
+            else:                                                   # still to come: only its outline
+                draw_sprite(cv, stages[FRUIT], x + 12, y + 25, {ch: GRAY4 for ch in INK}, 1)
+                rsmooth(cv, "?", x + 33, y + 4, 9, GRAY2, 0.16)
+        found = "%d OF %d KINDS FOUND" % (sum(1 for n in s["house"] if n), len(SPECIES))
+        bottom(cv, s, ("INS DRINK  INS+> VIEW", "INS+BACKSPACE MAIN", (found, GRAY2)))
+
+    def options(cv, values, current, y, selected, unit):
+        w, pitch = 25, 29
+        x0 = CX - (len(values) * pitch - (pitch - w)) // 2
+        for i, v in enumerate(values):
+            x, on = x0 + i * pitch, v == current
+            cv.rrect(x, y, w, 13, 6.5, (ACCENT if selected else GRAY3) if on else GRAY6)
+            csmooth(cv, str(v), y + 3, 7, BLACK if on and selected else LABEL if on else LABEL2, 0.16, cx=x + w / 2.0)
+
+    def render_settings(cv, s):
+        header(cv, "SETTINGS", ACCENT)
+        for i, (label, unit, values, cur) in enumerate((("DAILY GOAL", "GLASSES", GOALS, s["goal"]),
+                                                        ("REMIND EVERY", "MINUTES", EVERY, s["every"]))):
+            y, sel = 14 + i * 30, s["field"] == i
+            draw_smooth(cv, ("> " if sel else "") + label, L, y, 7, ACCENT if sel else LABEL2, 0.16)
+            rsmooth(cv, unit, R, y, 7, GRAY2, 0.15)
+            options(cv, values, cur, y + 10, sel, unit)
+        if s["note"]:
+            footer(cv, s["note"], LABEL)
+        else:
+            footer(cv, ("INS NEXT FIELD", "INS+BACKSPACE CHANGE")[s["tick"]])
+
+    def render(s):
+        cv = Canvas()
+        if s["alert"]:
+            render_alert(cv, s)
+        else:
+            {"main": render_main, "stats": render_stats, "house": render_house,
+             "settings": render_settings}.get(s["view"], render_main)(cv, s)
+        return cv
+
+    # ---------------------------------------------------------------- previews and checks
+    class FakeNow:
+        """The date and time, the monotonic clock and a silent beep for previews and checks."""
+        def __init__(self, hour=9, minute=0, day=2):
+            self.dt, self.m, self.beeps = datetime.datetime(2026, 12, day, hour, minute), 1000.0, 0
+        def now(self): return self.dt
+        def mono(self): return self.m
+        def sound(self, *tones):
+            self.beeps += 1
+        def go(self, secs):
+            self.dt += datetime.timedelta(seconds=secs); self.m += secs
+        def to(self, hour, minute=0, second=0):
+            self.go((self.dt.replace(hour=hour, minute=minute, second=second) - self.dt).total_seconds())
+        def next_day(self, hour=9):
+            self.go(86400); self.to(hour)
+        def app(self, saved=None):
+            return App(self.now, self.mono, self.sound, persist=False, saved=saved)
+
+    def sample(f, sp, stage, glasses, house=(), wilt=0, every=60, goal=8, ago=37):
+        """A saved state for the day of `f`: the plant, the greenhouse and a week of history."""
+        t = f.dt.toordinal()
+        hm = lambda h, m: h * 3600 + m * 60
+        week = (8, 9, 6, 8, 10, 8)
+        log = {iso(t - 6 + i): c for i, c in enumerate(week)}
+        log[iso(t)] = glasses
+        met = [k for k, v in log.items() if v >= goal]
+        now = f.dt.hour * 3600 + f.dt.minute * 60
+        times = sorted(max(hm(7, 0) + i, now - ago * 60 - i * 4500) for i in range(glasses))
+        return {"day": iso(t), "times": times, "first": hm(8, 0), "since": -1, "log": log,
+                "met": met, "goal": goal, "every": every, "house": list(house),
+                "plant": {"sp": sp, "stage": stage, "wilt": wilt, "dead": False, "grew": iso(t if glasses >= goal else t - 1)}}
+
+    def previews():
+        f = FakeNow(14, 37)
+        a = f.app(sample(f, 1, 3, 5, house=[0]))
+        a.hint_until = 0
+        one = a.snapshot()
+        f = FakeNow(15, 50)
+        b = f.app(sample(f, 3, 4, 3, house=[0, 1, 2], wilt=1, ago=64))
+        b.hint_until = 0
+        two = b.snapshot()                                         # more than an hour since the last glass: the reminder
+        f = FakeNow(19, 12)
+        c = f.app(sample(f, 4, 2, 8, house=[0, 1, 2, 3, 0, 1, 2, 3, 0]))
+        c.view, c.hint_until = "house", 0
+        three = c.snapshot()
+        return [("1_today.png", one), ("2_thirsty.png", two), ("3_greenhouse.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        # glasses, the goal and growth
+        f = FakeNow(9, 0); a = f.app()
+        s = a.snapshot()
+        check("fresh start", (s["count"], s["goal"], s["every"], s["sp"], s["stage"], s["status"], s["wait"], s["hint"]),
+              (0, 8, 60, 0, 0, "wait", 60, 1))
+        f.go(6); check("the second hint line", a.snapshot()["hint"], 2)
+        f.go(3); check("then no hint", a.snapshot()["hint"], 0)
+        for _ in range(7):
+            a.on_key("F9"); f.go(600)
+        s = a.snapshot()
+        check("seven glasses", (s["count"], s["stage"], a.d["log"][iso(f.dt.toordinal())], s["status"]), (7, 0, 7, "wait"))
+        a.on_key("F9")
+        s = a.snapshot()
+        check("the goal grows the plant", (s["count"], s["stage"], s["status"], s["note"], f.beeps, s["streak"]),
+              (8, 1, "goal", "GREW: SPROUT", 1, 1))
+        a.on_key("F9")
+        check("more glasses do not grow it twice", (a.snapshot()["count"], a.snapshot()["stage"], f.beeps), (9, 1, 1))
+        # undo
+        f.go(300); a.on_key("F11"); a.on_key("F11")
+        s = a.snapshot()
+        check("undo within ten minutes, below the goal again", (s["count"], s["stage"], s["status"], s["streak"]),
+              (7, 0, "wait", 0))
+        a.on_key("F9")
+        check("back to the goal: grown again", (a.snapshot()["stage"], a.d["plant"]["grew"]), (1, iso(f.dt.toordinal())))
+        f.go(UNDO_S + 1); a.on_key("F11")
+        check("too late to undo", (a.snapshot()["count"], a.snapshot()["note"]), (8, "UNDO ONLY IN 10 MIN"))
+        b = f.app(); b.on_key("F11")
+        check("nothing to undo", (b.snapshot()["count"], b.snapshot()["note"]), (0, "NOTHING TO UNDO"))
+        # the stages up to fruit, the greenhouse and the next species
+        for stage in range(2, FRUIT + 1):
+            f.next_day()
+            for _ in range(8): a.on_key("F9")
+            check("day %d: %s" % (stage, STAGE_NAMES[stage]), (a.snapshot()["stage"], a.snapshot()["streak"]), (stage, stage))
+        check("the fruit note", a.snapshot()["note"], "IT BEARS FRUIT!")
+        f.next_day()
+        s = a.snapshot()
+        check("a fruiting plant goes to the greenhouse", (s["house"], s["grown"], s["sp"], s["stage"], s["wilt"]),
+              ([1, 0, 0, 0, 0, 0], 1, 1, 0, 0))
+        f.next_day(); f.next_day()
+        check("a seed waits in the soil", (a.snapshot()["stage"], a.snapshot()["wilt"], a.snapshot()["dead"]), (0, 0, False))
+        # wilting and death, day by day
+        for _ in range(8): a.on_key("F9")
+        f.next_day()
+        for _ in range(5): a.on_key("F9")
+        f.next_day()
+        s = a.snapshot()
+        check("a day under the goal wilts it", (s["stage"], s["wilt"], s["dead"], s["streak"]), (1, 1, False, 0))
+        for _ in range(8): a.on_key("F9")
+        check("the goal revives and grows it", (a.snapshot()["stage"], a.snapshot()["wilt"]), (2, 0))
+        a.on_key("F11")
+        check("undo also brings the wilt back", (a.snapshot()["stage"], a.snapshot()["wilt"]), (1, 1))
+        a.on_key("F9")
+        f.next_day(); f.next_day()
+        check("wilt 1", (a.snapshot()["wilt"], a.snapshot()["dead"]), (1, False))
+        f.next_day()
+        check("wilt 2", (a.snapshot()["wilt"], a.snapshot()["dead"]), (2, False))
+        f.next_day()
+        s = a.snapshot()
+        check("three days under the goal: withered", (s["wilt"], s["dead"], s["status"], s["stage"]), (3, True, "dead", 2))
+        f.next_day(); f.next_day()
+        check("a withered plant stays so", (a.snapshot()["dead"], a.snapshot()["house"]), (True, [1, 0, 0, 0, 0, 0]))
+        a2 = f.app(json.loads(json.dumps(a.d)))
+        check("withered after a restart too", (a2.snapshot()["dead"], a2.snapshot()["status"]), (True, "dead"))
+        a2.on_key("F9")
+        s = a2.snapshot()
+        check("INS replants the same species and counts the glass", (s["dead"], s["sp"], s["stage"], s["wilt"], s["count"],
+              s["note"]), (False, 1, 0, 0, 1, "NEW SEED PLANTED"))
+        for _ in range(7): a2.on_key("F9")
+        check("and the new seed grows", (a2.snapshot()["stage"], a2.snapshot()["note"]), (1, "GREW: SPROUT"))
+        # days missed while the PC was off
+        f = FakeNow(21, 0); a = f.app(sample(f, 2, 3, 8))
+        a.d["plant"]["grew"] = iso(f.dt.toordinal())
+        saved = json.loads(json.dumps(a.d))
+        f.go(86400 + 3 * 3600)
+        b = f.app(json.loads(json.dumps(saved)))
+        check("one day off after a good day: wilt 1", (b.snapshot()["wilt"], b.snapshot()["stage"]), (1, 3))
+        f.go(86400)
+        b = f.app(json.loads(json.dumps(saved)))
+        check("two days off: wilt 2", (b.snapshot()["wilt"], b.snapshot()["dead"]), (2, False))
+        f.go(86400 * 500)
+        b = f.app(json.loads(json.dumps(saved)))
+        check("a long time off: withered, no hang", (b.snapshot()["dead"], b.snapshot()["count"]), (True, 0))
+        f = FakeNow(21, 0); a = f.app(sample(f, 4, FRUIT, 8))
+        f.go(86400 * 4)
+        b = f.app(json.loads(json.dumps(a.d)))
+        check("a fruiting plant is harvested even when the PC was off", (b.snapshot()["house"][4], b.snapshot()["sp"],
+              b.snapshot()["stage"], b.snapshot()["wilt"]), (1, 5, 0, 0))
+        f = FakeNow(9, 0); a = f.app(sample(f, 2, 3, 2))
+        f.go(-86400 * 3)
+        s = a.snapshot()
+        check("the date set back: a new empty day, nothing settled", (s["count"], s["wilt"], s["stage"]), (0, 0, 3))
+        # reminders: 07:00-22:00, under the goal, once per interval, attention for at most a minute
+        f = FakeNow(6, 0); a = f.app()
+        f.to(7, 59, 59); a.snapshot()
+        check("waiting starts at 07:00", (f.beeps, a.snapshot()["status"], a.snapshot()["droop"]), (0, "wait", False))
+        f.to(8, 0, 1)
+        s = a.snapshot()
+        check("the reminder", (s["alert"], attention(s), s["droop"], f.beeps, s["status"]), (True, True, True, 1, "thirsty"))
+        f.go(ALERT_S - 2)
+        check("it lasts", attention(a.snapshot()), True)
+        f.go(2)
+        s = a.snapshot()
+        check("at most a minute, the plant still droops", (attention(s), s["droop"], s["status"], f.beeps),
+              (False, True, "thirsty", 1))
+        f.to(9, 0, 0)
+        check("nothing more within the same interval", (attention(a.snapshot()), f.beeps), (False, 1))
+        f.to(9, 0, 2)
+        check("again an interval later", (attention(a.snapshot()), f.beeps), (True, 2))
+        a.on_key("F10")
+        s = a.snapshot()
+        check("any key answers it", (attention(s), s["droop"], s["view"]), (False, True, "stats"))
+        a.on_key("F9")
+        s = a.snapshot()
+        check("a glass from another view: back to the plant, no droop", (s["view"], s["count"], s["droop"], s["wait"]),
+              ("main", 1, False, 60))
+        f.to(21, 30, 1); a.snapshot()
+        check("21:30 still reminds", (attention(a.snapshot()), f.beeps), (True, 3))
+        f.to(22, 0, 0)
+        s = a.snapshot()
+        check("after 22:00 quiet, no droop", (s["alert"], s["droop"], s["status"], s["late"], f.beeps), (False, False, "quiet",
+              True, 3))
+        f = FakeNow(21, 30); a = f.app(); f.go(40 * 60)
+        check("a wait ending after 22:00 is dropped", (a.snapshot()["alert"], f.beeps, a.snapshot()["status"]), (False, 0, "quiet"))
+        f = FakeNow(10, 0); a = f.app(sample(f, 0, 2, 8))
+        f.go(5 * 3600)
+        check("no reminder once the goal is reached", (a.snapshot()["alert"], a.snapshot()["droop"], f.beeps), (False, False, 0))
+        b = f.app(json.loads(json.dumps(a.d)))
+        check("a restart does not repeat a reminder", (b.snapshot()["alert"], f.beeps), (False, 0))
+        # settings
+        f = FakeNow(10, 0); a = f.app()
+        for _ in range(3): a.on_key("F10")
+        check("F10 goes round the views", a.snapshot()["view"], "settings")
+        a.on_key("F11")
+        check("F11 changes the goal", (a.snapshot()["goal"], a.snapshot()["field"]), (10, 0))
+        a.on_key("F9"); a.on_key("F11")
+        check("F9 moves to the interval", (a.snapshot()["every"], a.snapshot()["field"], a.snapshot()["count"]), (90, 1, 0))
+        for _ in range(3): a.on_key("F11")
+        check("the interval goes round", a.snapshot()["every"], 60)
+        a.on_key("F10")
+        check("and F10 returns to the plant", a.snapshot()["view"], "main")
+        for _ in range(6): a.on_key("F9")
+        for _ in range(3): a.on_key("F10")
+        a.on_key("F11"); a.on_key("F11")
+        check("lowering the goal to the count grows the plant", (a.snapshot()["goal"], a.snapshot()["stage"]), (6, 1))
+        a.on_key("F10"); a.on_key("F10")
+        f.go(VIEW_S + 1)
+        check("a view left alone returns to the plant", a.snapshot()["view"], "main")
+        a.view = "house"; a.on_key("F11")
+        check("F11 elsewhere returns to the plant", a.snapshot()["view"], "main")
+        for _ in range(TOP + 5): a.on_key("F9")
+        check("the count is capped", a.snapshot()["count"], TOP)
+        # saved data
+        check("what is saved comes back", clean(json.loads(json.dumps(a.d))), a.d)
+        for bad in (None, [], "x", 5, {"day": "2026-13-45", "times": [1, 2], "goal": 7, "every": "60"},
+                    {"plant": [], "log": {"x": 3, "2026-12-01": -1, "2026-12-02": 4.5}, "met": [1, "2026-02-30"], "house": "x"},
+                    {"plant": {"sp": 9, "stage": -1, "wilt": 7}, "house": [0, 9, -1, True, 2], "goal": True, "last": 7}):
+            c = clean(bad)
+            check("corrupt save is repaired %r" % (bad,)[:40], (c["goal"], c["every"], c["times"], c["log"], c["met"],
+                  c["plant"]["stage"], c["plant"]["sp"] < len(SPECIES)), (8, 60, [], {}, [], 0, True))
+        c = clean({"plant": {"sp": 9, "stage": -1, "wilt": 7}, "house": [0, 9, -1, True, 2]})
+        check("bad greenhouse entries are dropped, a wilt of 7 is withered", (c["house"], c["plant"]["dead"], c["plant"]["wilt"]),
+              ([0, 2], True, DEAD_AT))
+        f = FakeNow(9, 0)
+        a = f.app({"goal": 12, "every": 45})
+        check("an old save without the newer fields", (a.d["goal"], a.d["every"], a.snapshot()["count"], a.d["plant"]["sp"]),
+              (12, 45, 0, 0))
+        d = App(persist=False)
+        check("without arguments", (d.snapshot()["view"], attention(d.snapshot())), ("main", False))
+        t = ins_table(KEYS, INS_KEYS)
+        check("INS chords", [t.get(k) for k in ("INS", "INS+RIGHT", "INS+ENTER", "INS+BACKSPACE", "INS+1", "INS+2", "INS+3",
+              "INS+ESC")], ["F9", "F10", "F10", "F11", "F9", "F10", "F11", "QUIT"])
+        # every sprite is a rectangle and the plant keeps left of the text, drooping or not
+        for name, stages in SPECIES:
+            check(name + " has six stages", len(stages), FRUIT + 1)
+            for k, rows in enumerate(stages):
+                if len(set(len(r) for r in rows)) != 1 or len(rows[0]) > 15 or len(rows) > 18:
+                    check("%s stage %d rows" % (name, k), [len(r) for r in rows], "equal, <= 15 wide, <= 18 high")
+        base = d.snapshot()
+        for sp in range(len(SPECIES)):
+            for stage in range(FRUIT + 1):
+                for wilt, dead, droop in ((0, False, False), (0, False, True), (2, False, True), (3, True, False)):
+                    cv = Canvas()
+                    potted(cv, dict(base, sp=sp, stage=stage, wilt=wilt, dead=dead, droop=droop))
+                    cols = [x for x in range(W) for y in range(H) if any(cv.px[(y * W + x) * 3:(y * W + x) * 3 + 3])]
+                    rows = [y for y in range(H) for x in range(X0, TX) if any(cv.px[(y * W + x) * 3:(y * W + x) * 3 + 3])]
+                    if min(cols) < X0 or max(cols) > TX - 2 or min(rows) < 12:
+                        check("%s %d %s keeps to its place" % (SPECIES[sp][0], stage, (wilt, droop)),
+                              (min(cols), max(cols), min(rows)), "inside")
+        for view in VIEWS:
+            for st in ("wait", "goal", "quiet", "thirsty", "dead"):
+                for hint in (0, 1, 2):
+                    render(dict(base, view=view, status=st, hint=hint, wait=75, count=12, goal=12, dead=st == "dead"))
+            render(dict(base, view=view, note="GLUG! 3/8", alert=True, count=30, goal=6))
+        render(dict(base, view="house", house=[150, 3, 0, 0, 1, 0], grown=154, sp=2, stage=4, wilt=2))
+        render(dict(base, view="stats", week=[(30, True, 0)] + [(0, False, k) for k in range(1, 7)]))
+        for _, sn in previews():
+            render(sn)
+            check("previews answer attention", attention(sn) in (True, False), True)
+        print("sprout sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_deskyoga():
+    APP = "deskyoga"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    # hold INS (see the kit README). Inside the carousel the carousel owns INS: INS+ENTER and INS+1/2/3 reach F9/F10/F11.
+    INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+DOWN": "F10", "INS+BACKSPACE": "F11", "INS+ENTER": "F11"}
+    EVERY = (0, 30, 45, 50, 60)            # reminder interval in minutes of keyboard time; 0 = off
+    ALERT_S, CONFIRM_S, DONE_S, NEXT_S = 60, 5, 300, 5
+    ACTIVE_S, AWAY_S, GAP_S, KEEP_DAYS, DAY_MIN_S = 120, 600, 30, 60, 30
+    SEEN = [0]                             # key presses seen by the hook: a count only
+
+    def watch_key(vk):
+        SEEN[0] += 1
+
+    ACCENT = SYS_MINT
+    ACC_DIM = (52, 130, 128)
+    FAR = (124, 124, 130)
+    SIDES = ("LEFT", "RIGHT")
+
+    # ---------------------------------------------------------------- the moves
+    # title, cue ("{S}" = LEFT/RIGHT, or one cue per pose), sides, beat (seconds per pose), mode: "rep" cycles the poses,
+    # "phase" shows them one after another over the move. The poses are drawn by the functions further down.
+    MOVES = {
+        "neck":    ("NECK TILT", "TILT HEAD {S}", 2, 2, "rep"),
+        "turn":    ("HEAD TURN", "TURN HEAD {S}", 2, 2, "rep"),
+        "shrug":   ("SHRUG & DROP", ["SHOULDERS TO EARS", "LET THEM DROP"], 1, 2, "rep"),
+        "rolls":   ("SHOULDER ROLLS", "ROLL SHOULDERS BACK", 1, 1, "rep"),
+        "chest":   ("CHEST OPENER", ["HANDS BEHIND HEAD", "OPEN ELBOWS WIDE"], 1, 2, "rep"),
+        "twist":   ("SEATED TWIST", "TWIST TO THE {S}", 2, 3, "rep"),
+        "wrist":   ("WRIST STRETCH", ["{S} FINGERS UP", "{S} FINGERS DOWN"], 2, 1, "phase"),
+        "fingers": ("FINGER SPREAD", ["SOFT FIST", "SPREAD FINGERS WIDE"], 1, 2, "rep"),
+        "ankle":   ("ANKLE CIRCLES", "CIRCLE {S} FOOT", 2, 1, "rep"),
+        "fold":    ("FORWARD FOLD", ["SIT TALL", "FOLD, ARMS HANG"], 1, 3, "rep"),
+        "four":    ("FIGURE FOUR", "{S} ANKLE ON KNEE", 2, 3, "rep"),
+        "catcow":  ("SEATED CAT-COW", ["ROUND YOUR BACK", "ARCH, CHEST UP"], 1, 2, "rep"),
+        "reach":   ("OVERHEAD REACH", ["HANDS UP", "REACH UP TALL"], 1, 2, "rep"),
+        "hug":     ("KNEE HUG", "HUG {S} KNEE IN", 2, 3, "rep"),
+        "pushup":  ("DESK PUSH-UPS", ["LOWER TO DESK", "PUSH AWAY"], 1, 2, "rep"),
+        "bend":    ("SIDE BEND", "REACH OVER TO {S}", 2, 3, "rep"),
+        "calf":    ("CALF RAISES", ["HEELS DOWN", "UP ON YOUR TOES"], 1, 1, "rep"),
+        "quad":    ("QUAD STRETCH", "HOLD {S} ANKLE", 2, 3, "rep"),
+        "dog":     ("DESK DOWN DOG", ["HANDS ON DESK", "WALK BACK, HIPS BACK"], 1, 3, "rep"),
+        "march":   ("MARCH IN PLACE", "KNEES UP, SWING ARMS", 1, 1, "rep"),
+        "far":     ("20-20-20", "LOOK 20 FEET AWAY", 1, 2, "rep"),
+        "palm":    ("PALMING", ["RUB HANDS WARM", "CUP PALMS ON EYES", "CUP PALMS ON EYES"], 1, 1, "phase"),
+        "look":    ("LOOK AROUND", ["LOOK UP", "LOOK RIGHT", "LOOK DOWN", "LOOK LEFT"], 1, 2, "rep"),
+        "box":     ("BOX BREATHING", ["BREATHE IN", "HOLD", "BREATHE OUT", "HOLD"], 1, 4, "box"),
+    }
+    # name, [(move, seconds per side), ...]
+    ROUTINES = (
+        ("QUICK BREAK", [("reach", 20), ("neck", 10), ("rolls", 20)]),
+        ("NECK & SHOULDERS", [("neck", 20), ("turn", 15), ("shrug", 30), ("rolls", 30), ("chest", 30), ("twist", 20),
+                              ("reach", 30), ("box", 48)]),
+        ("BACK & HIPS", [("catcow", 40), ("twist", 20), ("fold", 30), ("four", 30), ("hug", 20), ("bend", 20),
+                         ("dog", 40)]),
+        ("WRISTS & EYES", [("wrist", 20), ("fingers", 20), ("rolls", 20), ("chest", 20), ("far", 20), ("look", 24),
+                           ("palm", 30)]),
+        ("STAND UP", [("march", 40), ("calf", 30), ("quad", 25), ("bend", 20), ("pushup", 30), ("dog", 40),
+                      ("march", 30), ("ankle", 15)]),
+    )
+
+    def steps_of(r):
+        """The timeline of a routine: [(move number, move id, side or None, seconds, start second)]."""
+        out, t = [], 0
+        for k, (mid, secs) in enumerate(ROUTINES[r][1]):
+            for side in ((0, 1) if MOVES[mid][2] == 2 else (None,)):
+                out.append((k, mid, side, secs, t))
+                t += secs
+        return out
+
+    STEPS = [steps_of(r) for r in range(len(ROUTINES))]
+    TOTAL = [st[-1][4] + st[-1][3] for st in STEPS]
+
+    def n_poses(mid):
+        c = MOVES[mid][1]
+        return len(c) if isinstance(c, list) else 2 if mid not in ("rolls", "ankle") else 3
+
+    def pose_at(mid, el, secs):
+        """Which pose shows `el` whole seconds into a move of `secs` seconds."""
+        n, beat, mode = n_poses(mid), MOVES[mid][3], MOVES[mid][4]
+        if mode == "phase":
+            return min(n - 1, el * n // max(1, secs))
+        return (el // beat) % n
+
+    def cue_of(mid, pose, side):
+        c = MOVES[mid][1]
+        c = c[pose % len(c)] if isinstance(c, list) else c
+        return c.replace("{S}", SIDES[side] if side is not None else "").strip()
+
+    # ---------------------------------------------------------------- the figure
+    # Local coordinates: x to the right, y up is negative, (0, 0) on the floor under the middle of the figure.
+    TORSO, NECK, UARM, FARM, THIGH, SHIN, FOOT = 14, 7.5, 8, 7.5, 10.5, 11.5, 4
+
+    def _v(a, l):
+        """A vector of length l at angle a in degrees: 0 points up, 90 forward (right), 180 down."""
+        r = math.radians(a)
+        return (math.sin(r) * l, -math.cos(r) * l)
+
+    def _p(p, a, l):
+        v = _v(a, l)
+        return (p[0] + v[0], p[1] + v[1])
+
+    def _ik(a, b, l1, l2, bend):
+        """(middle joint, end) of a two-part limb from a reaching for b; bend +1 or -1 picks the side of the joint."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        d = max(1e-6, math.hypot(dx, dy))
+        ux, uy = dx / d, dy / d
+        d = min(d, l1 + l2 - 1e-3)
+        x = (l1 * l1 - l2 * l2 + d * d) / (2 * d)
+        h = math.sqrt(max(0.0, l1 * l1 - x * x)) * bend
+        return (a[0] + ux * x - uy * h, a[1] + uy * x + ux * h), (a[0] + ux * d, a[1] + uy * d)
+
+    def A(a1, a2, foot=90):                   # a limb by its two angles
+        return ("a", a1, a2, foot)
+
+    def T(x, y, bend=1, foot=90):             # a limb reaching for a point
+        return ("t", x, y, bend, foot)
+
+    def P(mx, my, ex, ey, foot=90):           # a limb through two given points
+        return ("p", (mx, my), (ex, ey), foot)
+
+    def _limb(s, spec, l1, l2):
+        if spec[0] == "a":
+            mid = _p(s, spec[1], l1)
+            return [s, mid, _p(mid, spec[2], l2)]
+        if spec[0] == "t":
+            mid, end = _ik(s, (spec[1], spec[2]), l1, l2, spec[3])
+            return [s, mid, end]
+        return [s, spec[1], spec[2]]
+
+    class Fig:
+        """Strokes, dots and rounded boxes in local coordinates, each with a tone; painted mirrored or not."""
+        def __init__(self):
+            self.items = []
+        def line(self, pts, t, tone):
+            self.items.append(("l", [(float(x), float(y)) for x, y in pts], t, tone))
+        def dot(self, p, r, tone):
+            self.items.append(("d", (float(p[0]), float(p[1])), r, tone))
+        def box(self, x, y, w, h, r, tone):
+            self.items.append(("r", (x, y, w, h), r, tone))
+        def arc(self, c, rx, ry, a0, a1, t, tone, head=True):
+            """An arc (angles: 0 right, 90 down) with an arrow head at its end: a hint of motion."""
+            pts = [(c[0] + rx * math.cos(math.radians(a0 + (a1 - a0) * i / 12.0)),
+                    c[1] + ry * math.sin(math.radians(a0 + (a1 - a0) * i / 12.0))) for i in range(13)]
+            self.line(pts, t, tone)
+            if head:
+                self.arrow_head(pts[-2], pts[-1], tone)
+        def arrow_head(self, a, b, tone, size=2.8):
+            ang = math.atan2(b[1] - a[1], b[0] - a[0])
+            for d in (2.5, -2.5):
+                self.line([b, (b[0] - size * math.cos(ang + d / 2.0), b[1] - size * math.sin(ang + d / 2.0))], 1.4, tone)
+        def where(self, ox, oy, mirror, sc=1.0):
+            def tx(x):
+                return ox - x * sc if mirror else ox + x * sc
+            k = 1 + (sc - 1) * 0.6                        # strokes grow a little less than the figure
+            for kind, g, r, tone in self.items:
+                if kind == "l":
+                    yield kind, [(tx(x), oy + y * sc) for x, y in g], r * k, tone
+                elif kind == "d":
+                    yield kind, (tx(g[0]), oy + g[1] * sc), r * sc, tone
+                else:
+                    x, y, w, h = g
+                    x0 = ox - (x + w) * sc if mirror else ox + x * sc
+                    yield kind, (int(round(x0)), int(round(oy + y * sc)), int(round(w * sc)), int(round(h * sc))), r * sc, tone
+        def paint(self, cv, ox, oy, mirror=False, ink=None, sc=1.0):
+            ink = ink or INK
+            for kind, g, r, tone in self.where(ox, oy, mirror, sc):
+                c = ink.get(tone, LABEL)
+                if kind == "l":
+                    cv.polyline(g, r, c)
+                elif kind == "d":
+                    cv.dot(g[0], g[1], r, c)
+                else:
+                    cv.rrect(g[0], g[1], g[2], g[3], r, c)
+        def bounds(self, ox, oy, mirror=False, sc=1.0):
+            xs, ys = [], []
+            for kind, g, r, tone in self.where(ox, oy, mirror, sc):
+                if kind == "l":
+                    xs += [x - r / 2.0 for x, _ in g] + [x + r / 2.0 for x, _ in g]
+                    ys += [y - r / 2.0 for _, y in g] + [y + r / 2.0 for _, y in g]
+                elif kind == "d":
+                    xs += [g[0] - r, g[0] + r]; ys += [g[1] - r, g[1] + r]
+                else:
+                    xs += [g[0], g[0] + g[2]]; ys += [g[1], g[1] + g[3]]
+            return min(xs), max(xs), min(ys), max(ys)
+
+    INK = {"b": LABEL, "f": FAR, "a": ACCENT, "af": ACC_DIM, "p": GRAY3, "q": GRAY5, "k": BLACK, "m": ACCENT}
+    INK_ALERT = {"b": BLACK, "f": (24, 92, 90), "a": BLACK, "af": (24, 92, 90), "p": (40, 140, 136), "q": (60, 170, 166),
+                 "k": ACCENT, "m": BLACK}
+
+    def chair_side(f):
+        f.box(-14, -13, 17, 3, 1.5, "p")
+        f.line([(-13, -12), (-14.5, -30)], 2.4, "p")
+        f.line([(-12, -11), (-12, 0)], 1.6, "p")
+        f.line([(1.5, -11), (1.5, 0)], 1.6, "p")
+
+    def desk_side(f, x0=14, top=-23):
+        f.box(x0, top, 30 - x0, 3, 1.5, "p")
+        f.line([(28, top + 2), (28, 0)], 1.8, "p")
+
+    def chair_front(f):
+        f.line([(-9.5, -13), (-9.5, -27), (9.5, -27), (9.5, -13)], 1.6, "q")
+        f.box(-10, -14, 20, 3, 1.5, "p")
+        f.line([(-9, -12), (-9.5, 0)], 1.6, "p")
+        f.line([(9, -12), (9.5, 0)], 1.6, "p")
+
+    def floor(f, x0=-28, x1=28):
+        f.line([(x0, 0.5), (x1, 0.5)], 1.0, "q")
+
+    ARM_LAP = A(165, 105)
+    SIT = A(90, 180)
+    SIT_FAR = A(86, 178)
+
+    def tone(hl, tag, far=False):
+        return ("af" if far else "a") if tag in hl else ("f" if far else "b")
+
+    def side(f, hip=(-4, -14), t=0.0, head=0.0, arms=None, legs=None, hl="", curve=0.0, sh=(0, 0), seat=True,
+             desk=None, ground=False):
+        """A figure seen from its left side, facing right. arms/legs: (near, far). hl: parts drawn in the accent:
+    h head, t torso, A/a near/far arm, L/l near/far leg."""
+        arms, legs = arms or (ARM_LAP, ARM_LAP), legs or (SIT, SIT_FAR)
+        if ground:
+            floor(f)
+        if seat:
+            chair_side(f)
+        if desk is not None:
+            desk_side(f, *desk)
+        top = _p(hip, t, TORSO)
+        s = (top[0] + sh[0], top[1] + sh[1])
+        def leg(spec, tn):
+            pts = _limb(hip, spec, THIGH, SHIN)
+            f.line(pts, 2.6, tn)
+            f.line([pts[2], _p(pts[2], spec[-1], FOOT)], 2.2, tn)
+        def arm(spec, tn):
+            pts = _limb(s, spec, UARM, FARM)
+            f.line(pts, 2.3, tn)
+            f.dot(pts[2], 1.5, tn)
+        arm(arms[1], tone(hl, "a", True))
+        leg(legs[1], tone(hl, "l", True))
+        mid = ((hip[0] + s[0]) / 2.0, (hip[1] + s[1]) / 2.0)
+        if curve:
+            dx, dy = s[0] - hip[0], s[1] - hip[1]
+            d = math.hypot(dx, dy) or 1.0
+            mid = (mid[0] + dy / d * curve, mid[1] - dx / d * curve)
+        f.line([hip, mid, s], 3.4, tone(hl, "t"))
+        leg(legs[0], tone(hl, "L"))
+        a = t + head
+        f.line([s, _p(s, a, 4)], 2.4, tone(hl, "t"))
+        hc = _p(s, a, NECK)
+        f.dot(hc, 4.0, tone(hl, "h"))
+        e = _p(_p(hc, a + 90, 1.9), a, 0.5)
+        f.dot(e, 0.8, "k")
+        arm(arms[0], tone(hl, "A"))
+        return s, hc
+
+    def front(f, hip=(0, -14), t=0.0, head=0.0, turn=0.0, arms=None, legs=None, hl="", sw=5.5, shrug=(0, 0), tl=1.0,
+              seat=True, stand=False, hands_over=False, far_l=False):
+        """A figure facing you. arms/legs: (the one on the right of the screen, the one on the left).
+    hl: h head, t torso, s shoulders, A/a right/left arm, L/l right/left leg."""
+        if stand:
+            hip = (hip[0], -24)
+            legs = legs or (P(3.8, -13.2, 4.5, -2.5, 100), P(-3.8, -13.2, -4.5, -2.5, -100))
+            floor(f)
+        else:
+            legs = legs or (P(6, -12, 6.5, -2.5, 100), P(-6, -12, -6.5, -2.5, -100))
+        arms = arms or (P(8.5, -21, 6.5, -14.5), P(-8.5, -21, -6.5, -14.5))
+        if seat and not stand:
+            chair_front(f)
+        top = _p(hip, t, TORSO * tl)
+        c, sn = math.cos(math.radians(t)), math.sin(math.radians(t))
+        rs = (top[0] + c * sw, top[1] + sn * sw - shrug[0])
+        ls = (top[0] - c * sw, top[1] - sn * sw - shrug[1])
+        hr, hl_ = (hip[0] + c * 3, hip[1] + sn * 3), (hip[0] - c * 3, hip[1] - sn * 3)
+        for spec, h0, tn in ((legs[0], hr, tone(hl, "L")), (legs[1], hl_, tone(hl, "l"))):
+            pts = _limb(h0, spec, THIGH, SHIN + 0.5)
+            f.line(pts, 2.6, tn)
+            f.line([pts[2], _p(pts[2], spec[-1], 2.6)], 2.2, tn)
+        if far_l:                                          # the left arm reaches behind the body
+            pts = _limb(ls, arms[1], UARM, FARM)
+            f.line(pts, 2.3, "f")
+            f.dot(pts[2], 1.5, "f")
+        f.line([hl_, hr], 2.6, tone(hl, "t"))
+        f.line([hip, top], 3.4, tone(hl, "t"))
+        f.line([ls, top, rs], 2.6, "a" if "s" in hl else tone(hl, "t"))
+        hands = []
+        for spec, s0, tn in ((arms[0], rs, tone(hl, "A")), (arms[1], ls, tone(hl, "a")))[:1 if far_l else 2]:
+            pts = _limb(s0, spec, UARM, FARM)
+            f.line(pts, 2.3, tn)
+            hands.append((pts[2], tn))
+        if not hands_over:
+            for p, tn in hands:
+                f.dot(p, 1.5, tn)
+        a = t + head
+        f.line([top, _p(top, a, 4)], 2.4, tone(hl, "t"))
+        hc = _p(top, a, NECK)
+        f.dot(hc, 4.0, tone(hl, "h"))
+        if not hands_over:
+            ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+            for ex in ((-1.6, 1.6) if abs(turn) < 0.5 else (2.0 * turn,)):
+                x, y = ex + turn * 1.4, -0.4
+                f.dot((hc[0] + x * ca - y * sa, hc[1] + x * sa + y * ca), 0.75, "k")
+            if abs(turn) >= 0.5:
+                f.dot((hc[0] + turn * 3.9 * ca, hc[1] + turn * 3.9 * sa + 0.6), 1.3, tone(hl, "h"))
+        else:
+            for p, tn in hands:
+                f.dot(p, 2.6, tn)
+        return top, hc
+
+    # one function per move: draw pose i of it (the "LEFT" side; the right side is drawn mirrored)
+    def d_neck(f, i):
+        _, hc = front(f, head=(0, -42)[i], hl="h")
+        if i:
+            f.arc((0, -28), 11, 11, -100, -150, 1.4, "m")
+
+    def d_turn(f, i):
+        _, hc = front(f, turn=(0, -1)[i], hl="h")
+        if i:
+            a, b = (hc[0] - 6.5, hc[1] + 0.5), (hc[0] - 12.0, hc[1] + 0.5)
+            f.line([a, b], 1.4, "m")
+            f.arrow_head(a, b, "m")
+
+    def d_shrug(f, i):
+        up = (4.0, -0.5)[i]
+        top, _ = front(f, shrug=(up, up), hl="s", arms=(A(172, 178), A(-172, -178)))
+        for sx in (-1, 1):
+            x = sx * 12.5
+            if i == 0:
+                f.line([(x, -27), (x, -34)], 1.4, "m"); f.arrow_head((x, -27), (x, -34.5), "m")
+            else:
+                f.line([(x, -33), (x, -26)], 1.4, "m"); f.arrow_head((x, -33), (x, -25.5), "m")
+
+    def d_rolls(f, i):
+        off = ((1.0, -2.4), (-2.4, -0.4), (0.6, 1.8))[i]
+        s, _ = side(f, sh=off)
+        base = (s[0] - off[0] - 0.5, s[1] - off[1] + 0.5)
+        f.arc(base, 5.0, 5.0, 70 - i * 15, -200 - i * 15, 1.4, "m")
+        f.dot(s, 2.2, "a")
+
+    def d_chest(f, i):
+        if i == 0:
+            arms = (P(6.5, -36.0, 1.5, -37.5), P(-6.5, -36.0, -1.5, -37.5))
+        else:
+            arms = (P(13.0, -35.5, 3.0, -38.0), P(-13.0, -35.5, -3.0, -38.0))
+        front(f, arms=arms, hl="Aa" if i else "")
+
+    def d_twist(f, i):
+        if i == 0:
+            front(f)
+            return
+        front(f, turn=-1, sw=3.5, t=-3, arms=(P(2.0, -21.0, -6.0, -15.0), P(-9.0, -22.5, -9.5, -16.5)), far_l=True)
+        f.arc((0, -20), 11, 3.5, 10, 170, 1.6, "m")
+
+    def d_wrist(f, i):
+        near = A(90, 90)
+        s, _ = side(f, arms=(near, T(9.0, -28.5 + (-4.0 if i == 0 else 4.0), -1)), hl="A")
+        w = (s[0] + UARM + FARM, s[1])
+        tip = (w[0] + 1.0, w[1] + (-6.0 if i == 0 else 6.0))
+        f.line([w, tip], 2.6, "a")
+        f.arc(w, 7.5, 7.5, 10 if i == 0 else -10, -50 if i == 0 else 50, 1.3, "m")
+
+    def hand(f, cx, cy, spread, flip):
+        """A hand seen from the back, fingers up: a soft fist or spread fingers. flip mirrors the thumb."""
+        tn = "a" if spread else "b"
+        f.box(cx - 5, cy - 4, 10, 11, 3.5, tn)
+        if not spread:
+            f.box(cx - 5.5, cy - 4, 11, 11.5, 3.5, tn)
+        if spread:
+            for k, a in enumerate((-24, -8, 8, 24)):
+                base = (cx - 3.6 + k * 2.4, cy - 3)
+                f.line([base, _p(base, a, (6.5, 8.0, 7.5, 6.0)[k])], 2.0, tn)
+            b = (cx + 4.5 * flip, cy + 2)
+            f.line([b, _p(b, 62 * flip, 6.0)], 2.2, tn)
+        else:
+            f.box(cx - 5.5, cy - 9, 11, 7, 3, tn)
+            for k in range(1, 4):
+                f.line([(cx - 5.5 + k * 2.75, cy - 8), (cx - 5.5 + k * 2.75, cy - 4.5)], 0.8, "k")
+            f.line([(cx + 4.5 * flip, cy + 1), (cx + 1.0 * flip, cy - 1.5)], 2.0, tn)
+
+    def d_fingers(f, i):
+        hand(f, -11, -24, i == 1, -1)
+        hand(f, 11, -24, i == 1, 1)
+
+    def d_ankle(f, i):
+        foot = (35, 100, 160)[i]
+        side(f, legs=(A(90, 128, foot), SIT_FAR), hl="L")
+        ank = _p(_p((-4, -14), 90, THIGH), 128, SHIN)
+        f.arc(ank, 7, 7, 200, -100, 1.3, "m")
+
+    def d_fold(f, i):
+        if i == 0:
+            side(f)
+        else:
+            side(f, t=68, head=40, arms=(A(160, 168), A(156, 165)), hl="t")
+
+    def d_four(f, i):
+        legs = (P(6, -12, 6.5, -2.5, 100), P(-12.0, -16.0, 5.5, -15.0, 110))
+        arms = (P(8.5, -21, 4.5, -17.5), P(-9.5, -21, -10.5, -18.0))
+        if i == 0:
+            front(f, legs=legs, arms=arms, hl="l")
+        else:
+            front(f, legs=legs, arms=(P(8.0, -19, 3.5, -17.5), P(-9.0, -19, -10.5, -18.0)), tl=0.72, head=0, hl="l")
+
+    def d_catcow(f, i):
+        knees = (T(6.5, -16, -1), T(6.0, -16.5, -1))
+        if i == 0:
+            side(f, t=12, head=45, curve=3.2, arms=knees, hl="t")
+        else:
+            side(f, t=4, head=-18, curve=-2.6, arms=knees, hl="t")
+
+    def d_reach(f, i):
+        if i == 0:
+            arms = (P(10.5, -32.5, 2.5, -40.5), P(-10.5, -32.5, -2.5, -40.5))
+        else:
+            arms = (T(1.5, -43.5, 1), T(-1.5, -43.5, -1))
+        front(f, arms=arms, hl="Aa")
+
+    def d_hug(f, i):
+        if i == 0:
+            side(f, legs=(A(55, 175), SIT_FAR), arms=(T(5.0, -19.0, 1), T(4.0, -19.0, 1)), hl="L")
+        else:
+            side(f, t=6, legs=(A(18, 172), SIT_FAR), arms=(T(2.5, -18.0, 1), T(1.5, -18.5, 1)), hl="L")
+
+    def d_pushup(f, i):
+        ank, hnd = (-15.5, -3.0), (12.0, -24.0)
+        sh = ((6.0, -31.0), (1.5, -34.5))[i]                # shoulder: near the desk (arms bent) or away (straight)
+        a = math.degrees(math.atan2(sh[0] - ank[0], ank[1] - sh[1]))
+        hip = _p(ank, a, THIGH + SHIN - 0.5)
+        side(f, hip=hip, t=a, head=-10, seat=False, desk=(10, -23), ground=True,
+             legs=(T(ank[0], ank[1], -1, 125), T(ank[0] + 1, ank[1], -1, 125)),
+             arms=(T(hnd[0], hnd[1], -1), T(hnd[0] - 1, hnd[1], -1)), hl="Aa")
+
+    def d_bend(f, i):
+        if i == 0:
+            front(f, stand=True, arms=(A(55, 30), A(-170, -178)), hl="A")
+        else:
+            front(f, stand=True, t=-20, head=-6, arms=(A(-16, -66), A(-162, -172)), hl="tA")
+
+    def d_calf(f, i):
+        lift = (0.0, 2.0)[i]
+        ank, foot = (-5.0, -2.5 - lift), (90, 148)[i]
+        side(f, hip=(-5, -24 - lift), seat=False, desk=(1, -22), ground=True,
+             legs=(T(ank[0], ank[1], 1, foot), T(ank[0] + 1, ank[1], 1, foot)),
+             arms=(T(2.5, -23.5, -1), A(185, 178)), hl="Ll")
+        if i:
+            f.line([(-11, -2), (-11, -9)], 1.4, "m")
+            f.arrow_head((-11, -2), (-11, -9.5), "m")
+
+    def d_quad(f, i):
+        shin = (-95, -22)[i]
+        knee = _p((-4, -24), 184, THIGH)
+        ank = _p(knee, shin, SHIN)
+        side(f, hip=(-4, -24), seat=False, desk=(1, -22), ground=True,
+             legs=(A(184, shin, shin - 90), T(-3.0, -2.5, 1)),
+             arms=(T(ank[0] - 0.5, ank[1], 1), T(2.0, -23.5, -1)), hl="L")
+
+    def d_dog(f, i):
+        if i == 0:
+            side(f, hip=(-12, -24), t=58, head=-20, seat=False, desk=(10, -22), ground=True,
+                 legs=(T(-16, -2.5, 1), T(-15, -2.5, 1)), arms=(T(13, -23.5, -1), T(12, -23.5, -1)), hl="t")
+        else:
+            side(f, hip=(-16, -24), t=96, head=20, seat=False, desk=(10, -22), ground=True,
+                 legs=(T(-16, -2.5, 1), T(-15, -2.5, 1)), arms=(T(13, -23.5, 1), T(12, -23.5, 1)), hl="t")
+
+    def d_march(f, i):
+        up, down = A(96, 180, 100), T(-1, -2.5, 1)
+        if i == 0:
+            side(f, hip=(-2, -24), seat=False, ground=True, legs=(up, down), arms=(A(205, 190), A(155, 110)), hl="L")
+        else:
+            side(f, hip=(-2, -24), seat=False, ground=True, legs=(T(-2, -2.5, 1), A(96, 180, 100)),
+                 arms=(A(150, 105), A(205, 190)), hl="l")
+
+    def eye(f, cx, cy, rx, ry, px, py, ir):
+        f.line([(cx + rx * math.cos(math.radians(a)), cy - ry * math.sin(math.radians(a))) for a in range(0, 181, 12)],
+               1.8, "b")
+        f.line([(cx + rx * math.cos(math.radians(a)), cy + ry * 0.8 * math.sin(math.radians(a))) for a in range(0, 181, 12)],
+               1.8, "b")
+        f.dot((cx + px, cy + py), ir, "a")
+        f.dot((cx + px, cy + py), ir * 0.45, "k")
+        f.dot((cx + px - ir * 0.35, cy + py - ir * 0.4), ir * 0.22, "b")
+
+    def d_far(f, i):
+        eye(f, -18, -30, 9, 6.5, 2.5, 0, 3.4)
+        f.line([(10, -16), (18, -30), (23, -23), (26, -27), (30, -16)], 1.8, "p")
+        f.dot((22, -37), 2.6, "p")
+        for k in range(4):
+            x = -6 + k * 4.5 + (2.2 if i else 0)
+            f.dot((x, -30 + k * 0.6), 0.9, "m")
+        f.line([(-28, -16), (30, -16)], 1.0, "q")
+
+    def d_palm(f, i):
+        if i == 0:
+            _, hc = front(f, arms=(P(9.5, -19.5, 1.5, -23.0), P(-9.5, -19.5, -1.5, -23.0)), hl="Aa")
+            for sx in (-1, 1):
+                f.line([(sx * 4.5, -27), (sx * 6.5, -29), (sx * 5.0, -31)], 1.0, "m")
+        else:
+            front(f, arms=(P(10.0, -25.0, 2.4, -35.0), P(-10.0, -25.0, -2.4, -35.0)), hands_over=True, hl="Aa")
+
+    def d_look(f, i):
+        px, py = ((0, -4.0), (8.0, 0), (0, 3.5), (-8.0, 0))[i]
+        eye(f, 0, -30, 20, 12, px, py, 5.6)
+
+    def d_box(f, i):
+        q = (0.55, 1.0, 0.55, 0.15)[i % 4]
+        h = 8 + 14 * q
+        f.box(-22, -47, 44, 44, 6, "q")
+        f.box(int(-h), int(-25 - h), int(2 * h), int(2 * h), 4, "a")
+
+    DRAW = {"neck": d_neck, "turn": d_turn, "shrug": d_shrug, "rolls": d_rolls, "chest": d_chest, "twist": d_twist,
+            "wrist": d_wrist, "fingers": d_fingers, "ankle": d_ankle, "fold": d_fold, "four": d_four, "catcow": d_catcow,
+            "reach": d_reach, "hug": d_hug, "pushup": d_pushup, "bend": d_bend, "calf": d_calf, "quad": d_quad,
+            "dog": d_dog, "march": d_march, "far": d_far, "palm": d_palm, "look": d_look, "box": d_box}
+    FIG_X, FIG_Y = 52, 62                    # where the figure's floor point sits on the screen
+    # seated moves are drawn larger: the figure is shorter than a standing one
+    SCALE = dict({m: 1.22 for m in MOVES}, reach=1.08, pushup=1.0, bend=1.0, calf=1.0, quad=1.0, dog=1.0, march=1.0,
+                 fingers=1.3, far=1.0, look=1.0, box=1.0)
+
+    def figure(mid, pose):
+        f = Fig()
+        DRAW[mid](f, pose)
+        return f
+
+    # ---------------------------------------------------------------- days
+    def local_day(t):
+        try:
+            return datetime.date.fromtimestamp(t)
+        except (OverflowError, OSError, ValueError):
+            return datetime.date(1970, 1, 1)
+
+    def clean_log(v):
+        """Saved seconds per day -> {iso day: seconds}, the newest KEEP_DAYS days only."""
+        out = {}
+        if isinstance(v, dict):
+            for k, s in v.items():
+                try:
+                    datetime.date.fromisoformat(k)
+                except (TypeError, ValueError):
+                    continue
+                if type(s) in (int, float) and 0 <= s <= 86400:
+                    out[k] = float(s)
+        return dict(sorted(out.items())[-KEEP_DAYS:])
+
+    def clean(d):
+        """Saved data -> (routine, interval, log, active seconds, when saved)."""
+        d = d if isinstance(d, dict) else {}
+        sel = d["sel"] if type(d.get("sel")) is int and 0 <= d["sel"] < len(ROUTINES) else 0
+        every = d["every"] if type(d.get("every")) is int and d["every"] in EVERY else 50
+        acc = d.get("acc")
+        acc = float(acc) if type(acc) in (int, float) and 0 <= acc <= 3600 * 2 else 0.0
+        at = d.get("at")
+        at = float(at) if type(at) in (int, float) and 1 <= at <= 1e11 else 0.0
+        return sel, every, clean_log(d.get("log")), acc, at
+
+    def streak(log, today):
+        """Days in a row with at least half a minute of stretching, ending today (or yesterday, if today has none yet)."""
+        d = today if log.get(today.isoformat(), 0) >= DAY_MIN_S else today - datetime.timedelta(days=1)
+        n = 0
+        while log.get(d.isoformat(), 0) >= DAY_MIN_S and n < 9999:
+            n += 1
+            d -= datetime.timedelta(days=1)
+        return n
+
+    def week(log, today):
+        """Minutes of the last seven days (oldest first) and their weekday letters."""
+        days = [today - datetime.timedelta(days=6 - k) for k in range(7)]
+        return [int(log.get(d.isoformat(), 0) // 60) for d in days], "".join("MTWTFSS"[d.weekday()] for d in days)
+
+    # ---------------------------------------------------------------- the app
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, keys=None, day=local_day, persist=True, saved=None,
+                     sound=None, host=None):
+            self.now, self.mono, self.day, self.persist, self.sound = now, mono, day, persist, sound
+            self.keys = keys or (lambda: SEEN[0])
+            self.host = ("PAGE_FUNCS" in globals()) if host is None else host     # running as a page of the carousel
+            d = {"sel": 0, "every": 50, "log": {}, "acc": 0.0, "at": 0.0}
+            self.sel, self.every, self.log, self.acc, at = clean(saved if saved is not None else
+                                                                 load_settings(d) if persist else d)
+            if not 0 <= now() - at < AWAY_S:              # saved long ago: that pause was a break
+                self.acc = 0.0
+            m = mono()
+            self.view, self.run, self.pos, self.spent, self.paused = "list", None, 0.0, 0.0, False
+            self.done, self.done_until, self.remind_until, self.armed_until = None, 0.0, 0.0, 0.0
+            self.last, self.saved_at, self.seen_n, self.key_at = m, m, self.keys(), None
+            self.hint_until = m + 8
+            self._tick()
+        def start(self):
+            if self.sound is None:
+                self.sound = beep
+        def stop(self):
+            self._save()
+        def state(self):
+            return {"sel": self.sel, "every": self.every, "log": {k: round(v, 1) for k, v in self.log.items()},
+                    "acc": round(self.acc, 1), "at": float(self.now())}
+        def _save(self):
+            self.saved_at = self.mono()
+            if self.persist:
+                save_settings(self.state())
+        def _beep(self, *tones):
+            try:
+                if self.sound:
+                    self.sound(*tones)
+            except Exception:
+                pass
+        # -- the routine
+        def _step(self):
+            st = STEPS[self.run]
+            for k in range(len(st) - 1, -1, -1):
+                if self.pos >= st[k][4]:
+                    return k
+            return 0
+        def _begin(self, r):
+            self.run, self.pos, self.spent, self.paused = r, 0.0, 0.0, False
+            self.done, self.remind_until, self.armed_until = None, 0.0, 0.0
+        def _finish(self):
+            m = self.mono()
+            self.done = {"r": self.run, "spent": int(self.spent + 0.5)}
+            self.run, self.view, self.acc, self.done_until = None, "list", 0.0, m + DONE_S
+            self._save()
+        def _advance(self, dt, t):
+            old = self._step()
+            self.pos += dt
+            self.spent += dt
+            k = self.day(t - dt).isoformat()             # the day the second began in
+            self.log[k] = min(86400.0, self.log.get(k, 0.0) + dt)
+            if len(self.log) > KEEP_DAYS:
+                self.log = dict(sorted(self.log.items())[-KEEP_DAYS:])
+            if self.pos >= TOTAL[self.run] - 1e-6:
+                self._beep((660, 120), (880, 120), (1320, 260))
+                self._finish()
+                return
+            new = self._step()
+            if new != old:
+                st = STEPS[self.run]
+                if st[new][0] != st[old][0]:
+                    self._beep((880, 110), (1175, 160))    # the next move
+                else:
+                    self._beep((740, 160))                 # the other side
+        def _tick(self):
+            m, t = self.mono(), self.now()
+            dt, self.last = m - self.last, m
+            n = self.keys()
+            if n != self.seen_n:
+                self.seen_n, self.key_at = n, m
+            gap = not 0 <= dt <= GAP_S                      # the PC slept, or the clock jumped
+            if self.run is not None:
+                if gap:
+                    self.paused = True
+                elif not self.paused:
+                    self._advance(dt, t)
+            elif self.every and m >= self.remind_until:
+                idle = m - self.key_at if self.key_at is not None else 0.0
+                if gap:
+                    if dt >= AWAY_S:
+                        self.acc = 0.0
+                elif idle >= AWAY_S:
+                    self.acc = 0.0
+                elif idle < ACTIVE_S:
+                    self.acc += dt
+                if self.acc >= self.every * 60:
+                    self.acc, self.remind_until = 0.0, m + ALERT_S
+                    self._beep((660, 150), (990, 220))
+                    self._save()
+            if self.done and m >= self.done_until:
+                self.done = None
+            if m - self.saved_at >= 60:
+                self._save()
+        def on_key(self, key):
+            self._tick()
+            m = self.mono()
+            armed, self.armed_until = m < self.armed_until, 0.0
+            self.hint_until = m + 6
+            if m < self.remind_until:                       # the reminder: INS (F9) stretches, any other key: later
+                self.remind_until = 0.0
+                if key == "F9":
+                    self._begin(0)
+            elif self.run is not None:
+                if key == "F9":
+                    self.paused = not self.paused
+                elif key == "F10":
+                    st, k = STEPS[self.run], self._step()
+                    nxt = [s for s in st if s[0] > st[k][0]]
+                    if nxt:
+                        self.pos = float(nxt[0][4])
+                    else:
+                        self._finish()
+                elif key == "F11":
+                    if armed:
+                        self._finish()
+                    else:
+                        self.armed_until = m + CONFIRM_S
+            elif self.done:                                 # any key puts the finished screen away
+                self.done = None
+            elif key == "F9":
+                self._begin(self.sel)
+            elif key == "F10":
+                if self.view == "remind":
+                    self.every = EVERY[(EVERY.index(self.every) + 1) % len(EVERY)]
+                    if self.every:                         # a shorter interval never fires at once
+                        self.acc = min(self.acc, self.every * 60.0 - 60)
+                else:
+                    self.view, self.sel = "list", (self.sel + 1) % len(ROUTINES)
+            elif key == "F11":
+                self.view = {"list": "today", "today": "remind"}.get(self.view, "list")
+            self._save()
+        def snapshot(self):
+            self._tick()
+            m = self.mono()
+            today = self.day(self.now())
+            mins, letters = week(self.log, today)
+            s = dict(host=self.host, hint=m < self.hint_until, hs=int(m // 3) % 2 if m < self.hint_until else 0,
+                     today=mins[-1], streak=streak(self.log, today), week=mins, days=letters, sel=self.sel,
+                     every=self.every, alert=False)
+            if m < self.remind_until:
+                s.update(view="alert", alert=True, mins=self.every)
+            elif self.run is not None:
+                st, k = STEPS[self.run], self._step()
+                mv, mid, side, secs, start = st[k]
+                el = max(0, int(self.pos - start))
+                left = max(1, int(math.ceil(start + secs - self.pos - 1e-6)))
+                pose = pose_at(mid, el, secs)
+                nxt = ""
+                if left <= NEXT_S:
+                    if k + 1 < len(st):
+                        nxt = "NEXT: " + (SIDES[1] + " SIDE" if st[k + 1][0] == mv else MOVES[st[k + 1][1]][0])
+                    else:
+                        nxt = "LAST ONE, ALMOST DONE"
+                s.update(view="run", r=self.run, k=mv + 1, n=len(ROUTINES[self.run][1]), mid=mid, side=side, left=left,
+                         secs=secs, el=el, pose=pose, cue=cue_of(mid, pose, side), nxt=nxt, paused=self.paused,
+                         armed=m < self.armed_until, pct=int(100 * self.pos / TOTAL[self.run]))
+            elif self.done:
+                s.update(view="done", spent=self.done["spent"], r=self.done["r"])
+            else:
+                s.update(view=self.view, next_in=int(math.ceil((self.every * 60 - self.acc) / 60.0)) if self.every else 0)
+            return s
+
+    def attention(s):
+        """Inside the carousel: come to the front when it is time to move, for at most a minute or until a key."""
+        return bool(s.get("alert"))
+
+    # ---------------------------------------------------------------- drawing the screens
+    def keys_of(s):
+        return ("INS+1", "INS+2", "INS+3") if s.get("host") else ("INS", "INS+>", "INS+BKSP")
+
+    def hint_of(s):
+        k0, k1, k2 = keys_of(s)
+        v = s["view"]
+        if v == "run":
+            return [k0 + (" GO  " if s["paused"] else " PAUSE  ") + k1 + " SKIP", k2 + " TWICE: END"]
+        if v == "list":
+            return [k0 + " GO  " + k1 + " NEXT", k2 + " MORE VIEWS"]
+        if v == "today":
+            return [k0 + " START " + ROUTINES[s["sel"]][0], k2 + " REMINDER"]
+        if v == "remind":
+            return [k1 + " CHANGE", k2 + " ROUTINES"]
+        return ["ANY KEY: OK"]
+
+    def mmss(secs):
+        return "%d:%02d" % divmod(max(0, int(secs)), 60)
+
+    def draw_box(cv, s, ox, oy):
+        """Box breathing: the square grows while you breathe in, stays, shrinks while you breathe out, stays."""
+        el = s["el"]
+        phase, inner = (el // 4) % 4, el % 4
+        q = ((inner + 1) / 4.0, 1.0, 1 - (inner + 1) / 4.0, 0.0)[phase]
+        h = int(round(8 + 14 * q))
+        cy = oy - 25
+        cv.rframe(ox - 22, cy - 22, 44, 44, 6, GRAY5, 1.0)
+        cv.rframe(ox - h, cy - h, 2 * h, 2 * h, 4 if h > 10 else 3, ACCENT, 2.0)
+        side = (inner + 1) / 4.0                            # a dot runs once round the outer square per breath
+        corners = ((ox - 22, cy + 22), (ox - 22, cy - 22), (ox + 22, cy - 22), (ox + 22, cy + 22))
+        a, b = corners[phase], corners[(phase + 1) % 4]
+        cv.dot(a[0] + (b[0] - a[0]) * side, a[1] + (b[1] - a[1]) * side, 2.4, LABEL)
+        csmooth(cv, "%d" % (4 - inner), cy - 6, 12, LABEL, 0.17, ox)
+
+    def render_run(cv, s):
+        mid, paused = s["mid"], s["paused"]
+        title = MOVES[mid][0]
+        draw_smooth(cv, title, L, 2, fit_size(title, 84, (8, 7), 0.17), LABEL2 if paused else ACCENT, 0.17)
+        rsmooth(cv, "%d/%d" % (s["k"], s["n"]), R, 2, 8, LABEL2, 0.14)
+        if mid == "box":
+            draw_box(cv, s, FIG_X, FIG_Y)
+            cue = MOVES[mid][1][(s["el"] // 4) % 4]
+        else:
+            figure(mid, s["pose"]).paint(cv, FIG_X, FIG_Y, s["side"] == 1, None, SCALE[mid])
+            cue = s["cue"]
+        rx, ry = 111, 31
+        col = GRAY2 if paused else ACCENT
+        cv.ring(rx, ry, 16, 4, tuple(v // 5 for v in ACCENT))
+        cv.ring(rx, ry, 16, 4, col, s["left"] / float(max(1, s["secs"])))
+        csmooth(cv, "%d" % s["left"], ry - 6, 12, LABEL2 if paused else LABEL, 0.17, rx)
+        if paused:
+            csmooth(cv, "PAUSED", 52, 7, SYS_ORANGE, 0.16, rx)
+        elif s["side"] is not None:
+            csmooth(cv, SIDES[s["side"]] + " SIDE", 52, 7, LABEL2, 0.15, rx)
+        csmooth(cv, cue, 66, fit_size(cue, R - L + 1, (8, 7), 0.15), LABEL, 0.15)
+        if s["armed"]:
+            footer(cv, "END? " + keys_of(s)[2] + " AGAIN", SYS_ORANGE)
+        elif s["hint"]:
+            footer(cv, hint_of(s)[s["hs"] % 2])
+        elif s["nxt"]:
+            footer(cv, s["nxt"], ACCENT)
+        else:
+            bar(cv, CX - 30, 79, 60, 3, s["pct"] / 100.0, GRAY2, GRAY5)
+
+    def render_alert(cv, s):
+        cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+        csmooth(cv, "TIME TO MOVE", 5, 12, BLACK, 0.19)
+        figure("bend", 0).paint(cv, 50, 74, False, INK_ALERT, 0.85)
+        rx = 101
+        csmooth(cv, "%d MIN" % s["mins"], 26, 11, BLACK, 0.18, rx)
+        csmooth(cv, "AT THE DESK", 41, 7, BLACK, 0.16, rx)
+        csmooth(cv, keys_of(s)[0] + ": 1 MIN", 55, 7, BLACK, 0.18, rx)
+        csmooth(cv, "STRETCH", 65, 7, BLACK, 0.18, rx)
+        footer(cv, "ANY OTHER KEY: LATER", (20, 80, 78))
+
+    def render_list(cv, s):
+        header(cv, "DESK STRETCH", ACCENT, "MIN", GRAY2)
+        for i, (name, moves) in enumerate(ROUTINES):
+            y = 13 + i * 12
+            on = i == s["sel"]
+            if on:
+                cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 5, GRAY6)
+                cv.dot(L + 3, y + 5.5, 2, ACCENT)
+            draw_smooth(cv, name, L + 9, y + 2, 7, LABEL if on else LABEL2, 0.16 if on else 0.15)
+            rsmooth(cv, "%d" % max(1, int(TOTAL[i] / 60.0 + 0.5)), R - 3, y + 2, 7, ACCENT if on else GRAY2, 0.16)
+        if s["hint"]:
+            footer(cv, hint_of(s)[s["hs"] % 2])
+        elif s["every"]:
+            footer(cv, "TIME TO MOVE IN %d MIN" % s["next_in"], GRAY2)
+        else:
+            footer(cv, "REMINDER OFF", GRAY2)
+
+    def render_today(cv, s):
+        header(cv, "TODAY", ACCENT, "LAST 7 DAYS")
+        cx = 48
+        csmooth(cv, "%d" % s["today"], 15, 20, LABEL if s["today"] else GRAY2, 0.17, cx)
+        csmooth(cv, "MIN TODAY", 39, 7, LABEL2, 0.15, cx)
+        n = s["streak"]
+        csmooth(cv, "%d DAY%s" % (n, "" if n == 1 else "S"), 50, 9, ACCENT if n else GRAY2, 0.17, cx)
+        csmooth(cv, "IN A ROW", 63, 7, LABEL2, 0.15, cx)
+        top = max(10, max(s["week"]))
+        for k, v in enumerate(s["week"]):
+            x = 82 + k * 8
+            cv.rrect(x, 18, 5, 44, 2.5, GRAY6)
+            if v:
+                h = max(5, int(44 * min(v, top) / float(top) + 0.5))
+                cv.rrect(x, 62 - h, 5, h, 2.5, ACCENT if k == 6 else ACC_DIM)
+            csmooth(cv, s["days"][k], 66, 7, LABEL if k == 6 else GRAY2, 0.15, x + 2.5)
+        if s["hint"]:
+            footer(cv, hint_of(s)[s["hs"] % 2])
+        else:
+            footer(cv, "WEEK: %d MIN" % sum(s["week"]), GRAY2)
+
+    def render_remind(cv, s):
+        on = s["every"] > 0
+        header(cv, "REMINDER", ACCENT, "ON" if on else "OFF", LABEL2 if on else GRAY2)
+        if on:
+            csmooth(cv, "%d" % s["every"], 15, 20, LABEL, 0.17)
+            csmooth(cv, "MIN AT THE KEYBOARD", 40, 7, LABEL2, 0.15)
+        else:
+            csmooth(cv, "OFF", 17, 16, GRAY2, 0.17)
+            csmooth(cv, "NO REMINDERS", 40, 7, LABEL2, 0.15)
+        for k, v in enumerate(EVERY):
+            x = X0 + 3 + k * 23
+            sel = v == s["every"]
+            if sel:
+                cv.rrect(x, 52, 21, 12, 6, ACCENT)
+            else:
+                cv.rframe(x, 52, 21, 12, 6, GRAY4, 1.0)
+            csmooth(cv, "OFF" if not v else "%d" % v, 55, 7, BLACK if sel else LABEL2, 0.16, x + 10.5)
+        if s["hint"]:
+            footer(cv, hint_of(s)[s["hs"] % 2])
+        else:
+            footer(cv, "THEN 1 MIN TO STRETCH" if on else "STRETCH WHEN YOU LIKE", GRAY2)
+
+    def render_done(cv, s):
+        header(cv, ROUTINES[s["r"]][0] if s["r"] is not None else "DESK STRETCH", ACCENT)
+        csmooth(cv, "WELL DONE", 16, 11, ACCENT, 0.18)
+        csmooth(cv, mmss(s["spent"]), 33, 18, LABEL, 0.17)
+        csmooth(cv, "STRETCHED", 55, 7, LABEL2, 0.15)
+        tail = "TODAY %d MIN" % s["today"] + ("   STREAK %d" % s["streak"] if s["streak"] else "")
+        csmooth(cv, tail, 66, 7, LABEL2, 0.15)
+        footer(cv, "ANY KEY: OK")
+
+    def render(s):
+        cv = Canvas()
+        {"run": render_run, "alert": render_alert, "list": render_list, "today": render_today, "remind": render_remind,
+         "done": render_done}.get(s.get("view"), render_list)(cv, s)
+        return cv
+
+    # ---------------------------------------------------------------- previews and checks
+    class Fake:
+        """Clocks and a key counter for previews and checks; days are UTC days so the checks do not depend on a zone."""
+        def __init__(self, hour=9.0):
+            self.t = (datetime.date(2026, 12, 2) - datetime.date(1970, 1, 1)).days * 86400.0 + hour * 3600
+            self.m, self.n, self.beeps, self.a = 500.0, 0, [], None
+        def day(self, t):
+            return datetime.date(1970, 1, 1) + datetime.timedelta(days=int(t // 86400))
+        def go(self, secs, step=1.0, typing=False):
+            """Let time pass in steps, as the once-a-second snapshot would; return the app's last snapshot."""
+            s = None
+            while secs > 1e-9:
+                d = min(step, secs)
+                self.t += d; self.m += d; secs -= d
+                if typing:
+                    self.n += 1
+                if self.a:
+                    s = self.a.snapshot()
+            return s
+        def app(self, saved=None, host=False):
+            self.a = App(lambda: self.t, lambda: self.m, lambda: self.n, self.day, persist=False, saved=saved,
+                         sound=lambda *x: self.beeps.append(x), host=host)
+            return self.a
+
+    def sample_log(f):
+        today = f.day(f.t)
+        return {(today - datetime.timedelta(days=k)).isoformat(): v for k, v in
+                enumerate((240.0, 300.0, 0.0, 480.0, 600.0, 180.0, 300.0))}
+
+    def previews():
+        f = Fake(10.5)
+        a = f.app({"sel": 1, "every": 50, "log": sample_log(f), "acc": 0.0, "at": f.t})
+        a.on_key("F9")
+        f.go(133)                                           # 3 s into the chest opener: elbows wide
+        a.hint_until = 0
+        one = a.snapshot()
+        g = Fake(15.0)
+        b = g.app({"sel": 3, "every": 50, "log": sample_log(g), "acc": 600.0, "at": g.t})
+        b.hint_until = 0
+        two = b.snapshot()
+        h = Fake(16.0)
+        c = h.app({"sel": 0, "every": 50, "log": sample_log(h), "acc": 50 * 60 - 5.0, "at": h.t})
+        three = h.go(6, typing=True)
+        return [("1_stretch.png", one), ("2_routines.png", two), ("3_reminder.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        # the moves and routines themselves
+        check("24 moves, all drawn", (len(MOVES), set(DRAW) == set(MOVES)), (24, True))
+        check("every move is in a routine", set(MOVES) - {m for _, r in ROUTINES for m, _ in r}, set())
+        check("routine lengths in seconds", TOTAL, [60, 278, 290, 174, 290])
+        for mid, mv in MOVES.items():
+            n = n_poses(mid)
+            if not 2 <= n <= 4:
+                ok = False; print("FAIL poses of", mid, n)
+            for p in range(n):
+                for side in ((0, 1) if mv[2] == 2 else (None,)):
+                    cue = cue_of(mid, p, side)
+                    if smooth_width(cue, 7, 0.15) > R - L + 1 or "{" in cue:
+                        ok = False; print("FAIL cue too long", cue)
+                    f = figure(mid, p)
+                    for mirror in (False, True):
+                        x0, x1, y0, y1 = f.bounds(FIG_X, FIG_Y, mirror, SCALE[mid])
+                        if x0 < X0 or x1 > 92 or y0 < 10.5 or y1 > 64:
+                            ok = False; print("FAIL pose outside its box", mid, p, mirror, (x0, x1, y0, y1))
+                    cv = Canvas()
+                    f.paint(cv, FIG_X, FIG_Y, side == 1, None, SCALE[mid])
+                    if any(cv.px[(y * W + x) * 3:(y * W + x) * 3 + 3] != b"\0\0\0" for y in range(H) for x in
+                           list(range(X0)) + list(range(X1 + 1, W))):
+                        ok = False; print("FAIL drawn outside the safe area", mid, p)
+            if smooth_width("NEXT: " + mv[0], 7, 0.15) > R - L + 1:
+                ok = False; print("FAIL title too long", mv[0])
+        check("poses: rep cycles, phase runs once", ([pose_at("neck", e, 20) for e in range(0, 9, 2)],
+                                                     [pose_at("wrist", e, 20) for e in (0, 9, 10, 19)],
+                                                     [pose_at("palm", e, 30) for e in (0, 9, 10, 29)]),
+              ([0, 1, 0, 1, 0], [0, 0, 1, 1], [0, 0, 1, 2]))
+        check("cues", (cue_of("neck", 1, 0), cue_of("neck", 0, 1), cue_of("shrug", 1, None), cue_of("wrist", 0, 1)),
+              ("TILT HEAD LEFT", "TILT HEAD RIGHT", "LET THEM DROP", "RIGHT FINGERS UP"))
+        # a whole routine on the clock: QUICK BREAK = reach 20, neck 10 + 10, rolls 20
+        f = Fake(); a = f.app()
+        s = a.snapshot()
+        check("fresh start", (s["view"], s["sel"], s["every"], s["today"], s["streak"], s["hint"], attention(s)),
+              ("list", 0, 50, 0, 0, True, False))
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9 starts the routine", (s["view"], s["mid"], s["k"], s["n"], s["left"], s["side"], s["cue"]),
+              ("run", "reach", 1, 3, 20, None, "HANDS UP"))
+        s = f.go(15)
+        check("five seconds left: the next move is named", (s["left"], s["nxt"]), (5, "NEXT: NECK TILT"))
+        check("no sound yet", f.beeps, [])
+        s = f.go(5)
+        check("next move, left side", (s["mid"], s["side"], s["left"], s["cue"], s["k"]), ("neck", 0, 10, "TILT HEAD LEFT", 2))
+        check("with the next-move sound", f.beeps, [((880, 110), (1175, 160))])
+        s = f.go(6)
+        check("before the switch", (s["left"], s["nxt"]), (4, "NEXT: RIGHT SIDE"))
+        s = f.go(4)
+        check("the other side", (s["mid"], s["side"], s["left"], s["cue"]), ("neck", 1, 10, "TILT HEAD RIGHT"))
+        check("with the side sound", f.beeps[-1], ((740, 160),))
+        s = f.go(10)
+        check("the last move", (s["mid"], s["k"], s["left"]), ("rolls", 3, 20))
+        s = f.go(16)
+        check("the last seconds", s["nxt"], "LAST ONE, ALMOST DONE")
+        s = f.go(4)
+        check("done: one minute stretched", (s["view"], s["spent"], s["today"], s["streak"], s["r"]), ("done", 60, 1, 1, 0))
+        check("the sounds: next, side, next, done", [len(b) for b in f.beeps], [2, 1, 2, 3])
+        s = f.go(DONE_S - 1)
+        check("the finished screen stays a while", s["view"], "done")
+        s = f.go(1)
+        check("then the list again", s["view"], "list")
+        a.on_key("F9"); a.on_key("F10")
+        check("a key put the done screen away... F9 started, F10 skipped", (a.snapshot()["mid"], a.snapshot()["view"]),
+              ("neck", "run"))
+        a.on_key("F11"); a.on_key("F11")
+        check("the end twice", a.snapshot()["view"], "done")
+        # pause, skip, end
+        f = Fake(); a = f.app(); a.on_key("F10"); a.on_key("F9")
+        s = a.snapshot()
+        check("F10 picked the next routine", (s["mid"], s["n"], s["r"]), ("neck", 8, 1))
+        f.go(7); a.on_key("F9")
+        s = f.go(100)
+        check("paused: time stands still", (s["paused"], s["left"], s["mid"], a.spent), (True, 13, "neck", 7.0))
+        a.on_key("F9")
+        s = f.go(3)
+        check("resumed", (s["paused"], s["left"]), (False, 10))
+        a.on_key("F10")
+        s = a.snapshot()
+        check("F10 skips the rest of the move, both sides", (s["mid"], s["side"], s["left"], s["k"]), ("turn", 0, 15, 2))
+        check("a skip makes no sound", f.beeps, [])
+        a.on_key("F11")
+        s = a.snapshot()
+        check("F11 asks first", (s["view"], s["armed"]), ("run", True))
+        f.go(CONFIRM_S + 1)
+        a.on_key("F11")
+        check("the question times out, so this F11 only asks again", (a.snapshot()["view"], a.snapshot()["armed"]),
+              ("run", True))
+        a.on_key("F9"); a.on_key("F11")
+        check("another key calls it off (and pauses)", (a.snapshot()["armed"], a.snapshot()["paused"]), (True, True))
+        a.on_key("F11")
+        s = a.snapshot()
+        check("the second F11 ends it: the time done is kept", (s["view"], s["spent"], s["today"]), ("done", 16, 0))
+        check("seconds in the log", round(a.log[f.day(f.t).isoformat()], 1), 16.0)
+        a.on_key("F10")
+        check("a key puts the done screen away and does nothing else", (a.snapshot()["view"], a.sel), ("list", 1))
+        a.on_key("F9")
+        for _ in range(len(ROUTINES[1][1])):
+            a.on_key("F10")
+        check("skipping past the last move finishes", a.snapshot()["view"], "done")
+        g = Fake(); b = g.app(); b.on_key("F9"); g.go(5); g.t += 3600; g.m += 3600
+        s = b.snapshot()
+        check("the PC slept during a routine: it pauses", (s["view"], s["paused"], s["left"]), ("run", True, 15))
+        # views
+        f = Fake(); a = f.app()
+        seq = []
+        for _ in range(3):
+            a.on_key("F11"); seq.append(a.snapshot()["view"])
+        check("F11 cycles the views", seq, ["today", "remind", "list"])
+        a.on_key("F11"); a.on_key("F11")
+        seq = []
+        for _ in range(5):
+            a.on_key("F10"); seq.append(a.snapshot()["every"])
+        check("F10 in the reminder view changes the interval", seq, [60, 0, 30, 45, 50])
+        a.on_key("F11"); a.on_key("F10")
+        check("F10 elsewhere picks the next routine", (a.snapshot()["view"], a.sel), ("list", 1))
+        a.on_key("F11"); a.on_key("F10")
+        check("from TODAY too, and shows the list", (a.snapshot()["view"], a.sel), ("list", 2))
+        # the reminder
+        f = Fake(); a = f.app()
+        s = f.go(49 * 60, 10)
+        check("no key information: all time counts", (s["view"], s["next_in"], attention(s)), ("list", 1, False))
+        s = f.go(60, 10)
+        check("50 minutes: time to move", (s["view"], attention(s), s["mins"]), ("alert", True, 50))
+        check("with a sound", f.beeps[-1], ((660, 150), (990, 220)))
+        s = f.go(ALERT_S - 10, 10)
+        check("it asks for a while", attention(s), True)
+        s = f.go(10, 10)
+        check("but at most a minute, then silently waits for the next interval", (s["view"], attention(s), s["next_in"]),
+              ("list", False, 50))
+        f.go(50 * 60, 10)
+        a.on_key("F10")
+        s = a.snapshot()
+        check("any other key answers it", (s["view"], attention(s), a.sel), ("list", False, 0))
+        f.go(50 * 60, 10)
+        check("again", a.snapshot()["view"], "alert")
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9 on the reminder starts the quick stretch", (s["view"], s["r"], s["mid"], attention(s)),
+              ("run", 0, "reach", False))
+        s = f.go(30)
+        check("stretching: no call", (s["view"], attention(s)), ("run", False))
+        s = f.go(30)
+        check("done: no call", (s["view"], attention(s), a.acc), ("done", False, 0.0))
+        f = Fake(); a = f.app({"every": 30}); f.n = 1
+        s = f.go(25 * 60, 10, typing=True)
+        check("typing counts", s["next_in"], 5)
+        s = f.go(100, 10)
+        check("no key for under two minutes still counts", s["next_in"], 4)
+        s = f.go(240, 10)
+        check("over two minutes without a key does not", (s["next_in"], a.acc), (4, 1610.0))
+        s = f.go(300, 10)
+        check("ten minutes away counts as a break", s["next_in"], 30)
+        s = f.go(30 * 60, 10, typing=True)
+        check("the 30 minute interval", s["view"], "alert")
+        f.go(60)
+        f.t += 7200; f.m += 7200
+        check("a sleeping PC is a break too", a.snapshot()["next_in"], 30)
+        f = Fake(); a = f.app({"every": 0})
+        s = f.go(5 * 3600, 30, typing=True)
+        check("OFF: never", (s["view"], attention(s), s["next_in"], f.beeps), ("list", False, 0, []))
+        f = Fake(); a = f.app({"every": 60, "acc": 3000.0, "at": f.t})
+        a.on_key("F11"); a.on_key("F11"); a.on_key("F10"); a.on_key("F10")
+        s = a.snapshot()
+        check("a shorter interval leaves a minute, it does not fire at once", (s["every"], s["view"], s["next_in"]),
+              (30, "remind", 1))
+        # days, streak, week, midnight
+        f = Fake(23 + 59.5 / 60); a = f.app({"log": {(f.day(f.t) - datetime.timedelta(days=1)).isoformat(): 120.0}})
+        s = a.snapshot()
+        check("yesterday keeps the streak alive", (s["streak"], s["today"]), (1, 0))
+        a.on_key("F9"); s = f.go(60)
+        d1, d2 = f.day(f.t - 86400).isoformat(), f.day(f.t).isoformat()
+        check("a stretch across midnight is split between the days", (round(a.log[d1]), round(a.log[d2])), (30, 30))
+        check("both days count: a streak of three", (s["streak"], s["today"], s["week"][-3:]), (3, 0, [2, 0, 0]))
+        check("week letters", week({}, datetime.date(2026, 12, 2))[1], "TFSSMTW")
+        lg = {(datetime.date(2026, 12, 2) - datetime.timedelta(days=k)).isoformat(): 60.0 for k in (0, 1, 2, 4, 5)}
+        check("streak counts back to a gap", streak(lg, datetime.date(2026, 12, 2)), 3)
+        check("too little is not a day", streak({"2026-12-02": 20.0}, datetime.date(2026, 12, 2)), 0)
+        big = {(datetime.date(2026, 1, 1) + datetime.timedelta(days=k)).isoformat(): 61.0 for k in range(100)}
+        check("only 60 days are kept", (len(clean_log(big)), min(clean_log(big))), (60, "2026-02-10"))
+        # saved data
+        st = json.loads(json.dumps(a.state()))
+        check("saved state", (st["sel"], st["every"], len(st["log"])), (0, 50, 3))
+        b = f.app(st)
+        check("read back", (b.log == a.log, b.snapshot()["streak"]), (True, 3))
+        base = (0, 50, {}, 0.0, 0.0)
+        check("malformed save data becomes the defaults",
+              [clean(x) for x in (None, [], {}, {"sel": 9, "every": 40, "log": [1], "acc": "x", "at": None},
+                                  {"sel": True, "every": 50.0, "log": {"x": 5, "2026-13-40": 9, "2026-12-01": -1,
+                                                                        "2026-12-02": "7", 5: 1},
+                                   "acc": float("nan"), "at": float("inf")})], [base] * 5)
+        check("a good save is kept", clean({"sel": 4, "every": 0, "log": {"2026-12-02": 90}, "acc": 61.5, "at": 9.0}),
+              (4, 0, {"2026-12-02": 90.0}, 61.5, 9.0))
+        f = Fake(); c = f.app({"acc": 900.0, "at": f.t - 60, "every": 30})
+        check("a quick restart keeps the active time", c.snapshot()["next_in"], 15)
+        c = f.app({"acc": 900.0, "at": f.t - 3600, "every": 30})
+        check("a restart after a long pause starts again", c.snapshot()["next_in"], 30)
+        check("local day", local_day(time.mktime((2026, 12, 2, 15, 0, 0, 0, 0, -1))), datetime.date(2026, 12, 2))
+        def boom():
+            raise OSError("speaker")
+        f = Fake(); a = App(lambda: f.t, lambda: f.m, lambda: 0, f.day, persist=False, sound=boom)
+        a.on_key("F9"); f.go(25); a.snapshot()
+        check("a failing sound is survived", a.snapshot()["view"], "run")
+        watch_key(0x41)
+        check("the hook only counts", SEEN[0] > 0, True)
+        e = App(persist=False)
+        check("without arguments", (e.snapshot()["view"], attention(e.snapshot()), e.host), ("list", False, False))
+        # every screen draws, the hints fit, in the app and in the carousel
+        f = Fake(); a = f.app({"log": sample_log(f)})
+        snaps = [a.snapshot()]
+        for host in (False, True):
+            a.host = host
+            for v in ("list", "today", "remind"):
+                a.view = v
+                for ev in (0, 30, 50):
+                    a.every = ev
+                    snaps += [a.snapshot(), dict(a.snapshot(), hint=False), dict(a.snapshot(), hs=1)]
+            for r in range(len(ROUTINES)):
+                a.sel = r
+                a.run, a.pos = None, 0.0
+                a._begin(r)
+                for k, stp in enumerate(STEPS[r]):
+                    a.pos = stp[4] + 0.5
+                    for extra in ({}, {"hint": False}, {"hint": False, "nxt": "NEXT: DESK DOWN DOG"}, {"paused": True},
+                                  {"armed": True}, {"hs": 1}):
+                        snaps.append(dict(a.snapshot(), **extra))
+                for el in range(48):
+                    snaps.append(dict(snaps[-1], mid="box", el=el, side=None))
+            a.run = None
+            a.done = {"r": 2, "spent": 290}
+            snaps.append(a.snapshot())
+            snaps.append(dict(a.snapshot(), r=None, streak=0))
+            a.done = None
+            a.remind_until = f.m + 30
+            snaps += [a.snapshot(), dict(a.snapshot(), mins=120)]
+            a.remind_until = 0.0
+        edge = bytes(X0 * 3)
+        for sn in snaps:
+            cv = render(sn)
+            if any(cv.px[y * W * 3:(y * W + X0) * 3] != edge or cv.px[(y * W + X1 + 1) * 3:(y + 1) * W * 3] != edge[:-3]
+                   for y in range(H)):
+                ok = False; print("FAIL drawn outside the safe area", sn["view"], sn.get("mid"))
+            if attention(sn) not in (True, False):
+                ok = False; print("FAIL attention", sn["view"])
+            for h in hint_of(sn) + ["END? " + keys_of(sn)[2] + " AGAIN"]:
+                if smooth_width(h, 7, 0.15) > R - L + 1:
+                    ok = False; print("FAIL hint too long", h)
+        for _, sn in previews():
+            render(sn)
+        print("deskyoga sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
 PAGE_META = [
     {'id': 'clock', 'name': {'zh': '世界時鐘', 'en': 'World Clock'}, 'group': 'time', 'default': True},
     {'id': 'calendar', 'name': {'zh': '月曆', 'en': 'Calendar'}, 'group': 'time', 'default': True},
@@ -19924,6 +21911,20 @@ PAGE_META = [
     {'id': 'onair', 'name': {'zh': '狀態燈牌', 'en': 'On-Air Sign'}, 'group': 'tools', 'default': False},
     {'id': 'mediaremote', 'name': {'zh': '媒體遙控', 'en': 'Media Remote'}, 'group': 'tools', 'default': False},
     {'id': 'clipboard', 'name': {'zh': '剪貼簿', 'en': 'Clipboard'}, 'group': 'tools', 'default': False},
+    {'id': 'sprout',
+     'name': {'zh': '水芽', 'en': 'Water Sprout'},
+     'group': 'focus',
+     'default': False,
+     'alert': {'zh': '超過提醒間隔沒喝水、盆栽垂頭時（07:00–22:00，最多 60 秒）',
+               'en': 'No glass for longer than the reminder interval (07:00-22:00, up to 60 seconds)',
+               'on': True}},
+    {'id': 'deskyoga',
+     'name': {'zh': '桌前伸展', 'en': 'Desk Stretch'},
+     'group': 'focus',
+     'default': False,
+     'alert': {'zh': '在鍵盤前累積到設定時間（預設 50 分鐘），提醒起身伸展（最多 60 秒）',
+               'en': 'Time to move after the set keyboard time (50 minutes by default; up to 60 seconds)',
+               'on': True}},
 ]
 PAGE_FUNCS = {
     "clock": _page_clock,
@@ -19988,11 +21989,16 @@ PAGE_FUNCS = {
     "onair": _page_onair,
     "mediaremote": _page_mediaremote,
     "clipboard": _page_clipboard,
+    "sprout": _page_sprout,
+    "deskyoga": _page_deskyoga,
 }
 
 # ---------------------------------------------------------------- the app
 KEYS = {0x75: "F6", 0x76: "F7", 0x77: "F8", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79, 0x7A)                    # the page on screen decides whether a held key repeats (see on_key)
+# hold INS: tap = next page, INS+LEFT/RIGHT = page back/forward, INS+UP = pin, INS+ENTER or INS+1/2/3 = the page's F9/F10/F11
+INS_KEYS = {"INS": "F8", "INS+RIGHT": "F8", "INS+LEFT": "F7", "INS+UP": "F6", "INS+ENTER": "F9",
+            "INS+1": "F9", "INS+2": "F10", "INS+3": "F11", "INS+BACKSPACE": None}
 VK = {name: vk for vk, name in KEYS.items()}
 HOLD_S, TOAST_S, TICK_S = 30, 2.0, 1.0
 PAGE_IDS = [m["id"] for m in PAGE_META]
@@ -20470,10 +22476,92 @@ keys_q = queue.SimpleQueue()
 quit_flag = threading.Event()
 typing_paused = threading.Event()              # while set, only function keys are swallowed (letters reach other programs)
 
-def start_hook(swallow, repeat=(), watch=None):
+# ---- the INS layer: hold INS and press another key. Only then are those keys taken; without INS everything types as usual.
+INS_VK = 0x2D
+INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER", 0x20: "SPACE", 0x08: "BACKSPACE",
+             0x1B: "ESC", 0x2E: "DEL", 0x09: "TAB"}
+INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
+INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
+INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
+# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
+INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
+               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
+
+def ins_table(keys, own=None):
+    """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
+    names = set(dict.values(keys))
+    t = {k: v for k, v in INS_DEFAULT.items() if v == "QUIT" or v in names}
+    for k, v in (own or {}).items():
+        if v is None:
+            t.pop(k, None)
+        else:
+            t[k] = v
+    return t
+
+class InsLayer:
+    """The INS layer as plain logic, so it can be tested without Windows. Each call answers
+    (swallow the key?, key name to hand to the app or None, is it a new press rather than auto-repeat?)."""
+    def __init__(self, table):
+        self.table, self.down, self.used, self.held = table, False, False, set()
+    def key_down(self, vk, mods=False):
+        if vk == INS_VK:
+            if self.down:
+                return True, None, False                       # INS auto-repeat
+            if mods:
+                return False, None, False                      # Ctrl/Shift/Alt+Ins (copy, paste ...) are left alone
+            self.down, self.used = True, False
+            return True, None, False
+        if self.down and vk in INS_NAMES and not mods:
+            fresh = vk not in self.held
+            self.held.add(vk)
+            self.used = True
+            return True, self.table.get("INS+" + INS_NAMES[vk]), fresh
+        return False, None, False
+    def key_up(self, vk):
+        if vk == INS_VK and self.down:
+            self.down = False
+            return True, (None if self.used else self.table.get("INS")), True
+        if vk in self.held:
+            self.held.discard(vk)
+            return True, None, False
+        return False, None, False
+
+def ins_check(keys, own):
+    """Logic checks of the INS layer, run by --sim in every app."""
+    bad = [v for v in (own or {}).values() if v is not None and v != "QUIT" and v not in set(dict.values(keys))]
+    if bad:
+        print("INS_KEYS names keys the app does not have:", bad); return False
+    t = {"INS": "A", "INS+RIGHT": "B", "INS+ESC": "QUIT"}
+    L, ok = InsLayer(t), True
+    def want(got, exp, what):
+        nonlocal ok
+        if got != exp:
+            ok = False; print("INS layer:", what, "got", got, "want", exp)
+    want(L.key_down(INS_VK), (True, None, False), "INS down")
+    want(L.key_down(INS_VK), (True, None, False), "INS repeat")
+    want(L.key_up(INS_VK), (True, "A", True), "INS tap")
+    L.key_down(INS_VK)
+    want(L.key_down(0x27), (True, "B", True), "INS+RIGHT")
+    want(L.key_down(0x27), (True, "B", False), "INS+RIGHT repeat")
+    want(L.key_up(0x27), (True, None, False), "RIGHT up")
+    want(L.key_up(INS_VK), (True, None, True), "INS up after a chord")
+    want(L.key_down(0x27), (False, None, False), "RIGHT without INS")
+    want(L.key_down(INS_VK, True), (False, None, False), "Shift+INS")
+    want(L.key_up(INS_VK), (False, None, False), "Shift+INS up")
+    L.key_down(INS_VK)
+    want(L.key_down(0x41), (True, None, True), "INS+A is held back")
+    L.key_down(0x1B)
+    want(L.key_up(INS_VK), (True, None, True), "INS up")
+    want(L.key_up(0x41), (True, None, False), "A up after INS")
+    want(ins_table({1: "F9", 2: "LEFT"}, {"INS": "LEFT", "INS+2": None}),
+         {"INS": "LEFT", "INS+1": "F9", "INS+LEFT": "LEFT", "INS+ESC": "QUIT"}, "table")
+    return ok
+
+def start_hook(swallow, repeat=(), watch=None, ins=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
     F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
-    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once."""
+    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once.
+    `ins` (from ins_table) turns INS chords into the app's own key names; see InsLayer."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -20486,6 +22574,18 @@ def start_hook(swallow, repeat=(), watch=None):
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
     seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
+    layer = InsLayer(ins or {})
+    vk_of = {name: vk for vk, name in dict.items(swallow)}
+
+    def hand_on(name, fresh):
+        if name == "QUIT":
+            quit_flag.set()
+        elif name:
+            tvk = vk_of.get(name)
+            if fresh or tvk in repeat:
+                if fresh and watch is not None and tvk is not None:
+                    watch(tvk)                                         # so the app sees it as a new press of that key
+                keys_q.put(name)
 
     def proc(n, wparam, lparam):
         if n >= 0:
@@ -20493,11 +22593,16 @@ def start_hook(swallow, repeat=(), watch=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
+                    ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
+                    alt = user32.GetAsyncKeyState(0x12) & 0x8000
+                    shift = user32.GetAsyncKeyState(0x10) & 0x8000
+                    take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
+                        hand_on(name, fresh)
+                        return 1
                     if watch is not None and vk not in seen:
                         seen.add(vk)
                         watch(vk)
-                    ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
-                    alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
@@ -20511,6 +22616,10 @@ def start_hook(swallow, repeat=(), watch=None):
                         return 1
                 elif wparam in (0x101, 0x105):                         # key up
                     seen.discard(vk)
+                    take, name, fresh = layer.key_up(vk)
+                    if take:
+                        hand_on(name, fresh)
+                        return 1
                     if vk in held:                                     # of a swallowed key
                         held.discard(vk)
                         return 1
@@ -20566,7 +22675,8 @@ def main():
     ap.add_argument("--selftest", type=int, default=0, metavar="N", help="send N frames to the keyboard without hooking keys")
     a = ap.parse_args()
     if a.sim:
-        sys.exit(0 if sim() else 1)
+        ins_ok = ins_check(KEYS, globals().get("INS_KEYS"))
+        sys.exit(0 if sim() and ins_ok else 1)
     if a.preview:
         os.makedirs(a.preview, exist_ok=True)
         for name, s in previews():
@@ -20577,8 +22687,8 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT, globals().get("watch_key"))
-        print("Running. F12 or Ctrl+Alt+Q quits.")
+        start_hook(KEYS, REPEAT, globals().get("watch_key"), ins_table(KEYS, globals().get("INS_KEYS")))
+        print("Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:
         while not quit_flag.is_set():

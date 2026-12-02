@@ -74,5 +74,9 @@
  {"id": "typingstats", "name": {"zh": "打字統計", "en": "Typing Stats"}, "group": "system", "default": false},
  {"id": "onair", "name": {"zh": "狀態燈牌", "en": "On-Air Sign"}, "group": "tools", "default": false},
  {"id": "mediaremote", "name": {"zh": "媒體遙控", "en": "Media Remote"}, "group": "tools", "default": false},
- {"id": "clipboard", "name": {"zh": "剪貼簿", "en": "Clipboard"}, "group": "tools", "default": false}
+ {"id": "clipboard", "name": {"zh": "剪貼簿", "en": "Clipboard"}, "group": "tools", "default": false},
+ {"id": "sprout", "name": {"zh": "水芽", "en": "Water Sprout"}, "group": "focus", "default": false,
+  "alert": {"zh": "超過提醒間隔沒喝水、盆栽垂頭時（07:00–22:00，最多 60 秒）", "en": "No glass for longer than the reminder interval (07:00-22:00, up to 60 seconds)", "on": true}},
+ {"id": "deskyoga", "name": {"zh": "桌前伸展", "en": "Desk Stretch"}, "group": "focus", "default": false,
+  "alert": {"zh": "在鍵盤前累積到設定時間（預設 50 分鐘），提醒起身伸展（最多 60 秒）", "en": "Time to move after the set keyboard time (50 minutes by default; up to 60 seconds)", "on": true}}
 ]
