@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T17:03:44Z",
+ "updated": "2026-12-02T17:20:53Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -2037,6 +2037,74 @@
       "en": "Pour beeps"
      }
     }
+   ]
+  },
+  {
+   "id": "coinpusher",
+   "name": {
+    "zh": "投幣推幣機",
+    "en": "Coin Pusher"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "投下硬幣，看推板把整堆幣推下檯面",
+    "en": "Drop coins and watch the pusher shove the pile over the edge"
+   },
+   "intro": {
+    "zh": "從上方俯看的推幣機：上方的投幣口會左右移動，按一下 INS 投下一枚硬幣，硬幣落在來回滑動的推板前面，越堆越多，再被推向前緣。從前緣掉下的硬幣回到你手上，從兩側滑落的就沒了。偶爾會掉下獎勵：大金幣（10 枚）、寶石（25 枚），或是 30 秒內兩側不會掉幣的護牆。檯面會存檔，下次打開那堆幣還在；手上不到 20 枚時每 2 分鐘送一枚（關閉時也算，最多補到 20 枚）。",
+    "en": "An arcade coin pusher seen from above. A chute sweeps along the back; tap INS to drop a coin. It lands in front of a pusher that slides in and out, the pile builds up and gets shoved towards the front edge: coins pushed over the front come back to you, coins that slide off the sides are lost. Now and then a bonus drops in: a big gold coin (10), a gem (25) or a wall that stops side losses for 30 seconds. The board is saved, so the pile is still there next time, and a free coin comes every 2 minutes while you have fewer than 20 (also while the app is closed, up to 20)."
+   },
+   "keys": [
+    [
+     "INS／INS＋1／INS＋空白鍵",
+     "投下一枚硬幣；在統計頁時回到檯面"
+    ],
+    [
+     "INS＋←／INS＋2",
+     "投幣口往左（停在那裡幾秒）"
+    ],
+    [
+     "INS＋→／INS＋3",
+     "投幣口往右（停在那裡幾秒）"
+    ],
+    [
+     "INS＋Enter",
+     "統計頁"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：投幣"
+    ],
+    [
+     "F10",
+     "備用：投幣口往左"
+    ],
+    [
+     "F11",
+     "備用：投幣口往右"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只用虛擬硬幣，純屬娛樂，不是賭博：沒有真錢、不能購買、不能兌換，也沒有任何連結。起始 50 枚；長期下來大約拿回投入的 85–95%，瞄準中間會好一點，所以靠每 2 分鐘的免費硬幣就能一直玩下去。只有按住 INS 時才會攔截後面的方向鍵、Enter 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。關閉期間檯面不會動。",
+    "en": "Virtual coins only, just for fun, not gambling: no real money, nothing to buy or cash out, and no links. You start with 50 coins. In the long run about 85-95% of what you drop comes back (a little more if you aim at the middle), and the free coin every 2 minutes keeps the game going. Arrows, Enter and digits are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The board stands still while the app is closed."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/coinpusher/1.0.0/app.py",
+   "sha256": "77aafa912fea2ceb0ff0755580b1fe6d1feef77326c8b4a46aedeaaea5fd7cd2",
+   "size": 72516,
+   "shots": [
+    "apps/coinpusher/1.0.0/shot1.png",
+    "apps/coinpusher/1.0.0/shot2.png",
+    "apps/coinpusher/1.0.0/shot3.png"
    ]
   },
   {
@@ -6725,6 +6793,82 @@
     "apps/slideshow/1.1.0/shot1.png",
     "apps/slideshow/1.1.0/shot2.png",
     "apps/slideshow/1.1.0/shot3.png"
+   ]
+  },
+  {
+   "id": "slots",
+   "name": {
+    "zh": "幸運老虎機",
+    "en": "Lucky Slots"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "三輪經典老虎機，用虛擬硬幣轉轉看",
+    "en": "A classic three-reel slot machine with virtual coins"
+   },
+   "intro": {
+    "zh": "按一下 INS 就拉霸：扣下賭注，三個轉輪依序停下，中間那條賠付線上三個相同圖案就照賠率表得分，櫻桃出現在線上任何位置也有獎；三個 7 是頭獎，會有幾格慶祝動畫。賭注可選 1／2／5／10，也能自動連轉 10 次。圖案（櫻桃、檸檬、鈴鐺、BAR、7、星星、四葉草）都是自己畫的像素圖。長期返還約 95%。",
+    "en": "Tap INS to spin: the bet comes off, the three reels stop one after another, and three of a kind on the middle line pays from the pay table; cherries anywhere on the line pay too. Three sevens is the jackpot, with a few frames of celebration. Bet 1, 2, 5 or 10, or let it auto-spin 10 times. The symbols (cherry, lemon, bell, bar, seven, star, clover) are original pixel drawings. In the long run it returns about 95% of what is bet."
+   },
+   "keys": [
+    [
+     "INS／INS＋1／INS＋空白鍵",
+     "拉霸（轉一次）；在賠率表／統計頁時回到遊戲"
+    ],
+    [
+     "INS＋↑／INS＋→／INS＋3",
+     "下一個賭注（1／2／5／10 循環）"
+    ],
+    [
+     "INS＋↓",
+     "上一個賭注"
+    ],
+    [
+     "INS＋Enter／INS＋2",
+     "自動連轉 10 次（大獎或硬幣用完時停止；再按一次停止）"
+    ],
+    [
+     "INS＋←",
+     "切換賠率表／統計頁"
+    ],
+    [
+     "INS＋Backspace",
+     "硬幣用完時連按兩次：立刻補 100 枚"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：拉霸"
+    ],
+    [
+     "F10",
+     "備用：自動連轉"
+    ],
+    [
+     "F11",
+     "備用：下一個賭注"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只用虛擬硬幣，純屬娛樂，不是賭博：沒有真錢、不能購買、不能兌換，也沒有任何連結。起始 100 枚，硬幣存檔；用完時休息一分鐘就免費補回 100 枚。只有按住 INS 時才會攔截後面的方向鍵、Enter、Backspace 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。",
+    "en": "Virtual coins only, just for fun, not gambling: no real money, nothing to buy or cash out, and no links. You start with 100 coins and they are saved; when they run out, a free 100 comes after a one-minute break. Arrows, Enter, Backspace and digits are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/slots/1.0.0/app.py",
+   "sha256": "7d9291918370f4b6db60a7f2f9e5dff9caa1a6de04774efdbd28d8a8be78ac5a",
+   "size": 70966,
+   "shots": [
+    "apps/slots/1.0.0/shot1.png",
+    "apps/slots/1.0.0/shot2.png",
+    "apps/slots/1.0.0/shot3.png"
    ]
   },
   {

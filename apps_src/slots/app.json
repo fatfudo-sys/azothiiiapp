@@ -1,0 +1,30 @@
+{
+  "id": "slots",
+  "name": {"zh": "幸運老虎機", "en": "Lucky Slots"},
+  "category": "games",
+  "tagline": {"zh": "三輪經典老虎機，用虛擬硬幣轉轉看", "en": "A classic three-reel slot machine with virtual coins"},
+  "intro": {
+    "zh": "按一下 INS 就拉霸：扣下賭注，三個轉輪依序停下，中間那條賠付線上三個相同圖案就照賠率表得分，櫻桃出現在線上任何位置也有獎；三個 7 是頭獎，會有幾格慶祝動畫。賭注可選 1／2／5／10，也能自動連轉 10 次。圖案（櫻桃、檸檬、鈴鐺、BAR、7、星星、四葉草）都是自己畫的像素圖。長期返還約 95%。",
+    "en": "Tap INS to spin: the bet comes off, the three reels stop one after another, and three of a kind on the middle line pays from the pay table; cherries anywhere on the line pay too. Three sevens is the jackpot, with a few frames of celebration. Bet 1, 2, 5 or 10, or let it auto-spin 10 times. The symbols (cherry, lemon, bell, bar, seven, star, clover) are original pixel drawings. In the long run it returns about 95% of what is bet."
+  },
+  "keys": [
+    ["INS／INS＋1／INS＋空白鍵", "拉霸（轉一次）；在賠率表／統計頁時回到遊戲"],
+    ["INS＋↑／INS＋→／INS＋3", "下一個賭注（1／2／5／10 循環）"],
+    ["INS＋↓", "上一個賭注"],
+    ["INS＋Enter／INS＋2", "自動連轉 10 次（大獎或硬幣用完時停止；再按一次停止）"],
+    ["INS＋←", "切換賠率表／統計頁"],
+    ["INS＋Backspace", "硬幣用完時連按兩次：立刻補 100 枚"],
+    ["INS＋Esc", "離開"],
+    ["F9", "備用：拉霸"],
+    ["F10", "備用：自動連轉"],
+    ["F11", "備用：下一個賭注"],
+    ["F12", "備用：離開"]
+  ],
+  "notes": {
+    "zh": "只用虛擬硬幣，純屬娛樂，不是賭博：沒有真錢、不能購買、不能兌換，也沒有任何連結。起始 100 枚，硬幣存檔；用完時休息一分鐘就免費補回 100 枚。只有按住 INS 時才會攔截後面的方向鍵、Enter、Backspace 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。",
+    "en": "Virtual coins only, just for fun, not gambling: no real money, nothing to buy or cash out, and no links. You start with 100 coins and they are saved; when they run out, a free 100 comes after a one-minute break. Arrows, Enter, Backspace and digits are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_spinning.png", "2_jackpot.png", "3_win.png"]}
+}
