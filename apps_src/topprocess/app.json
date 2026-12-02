@@ -1,0 +1,33 @@
+{
+  "id": "topprocess",
+  "source": "carousel/pages/topprocess.py",
+  "name": {
+    "zh": "最耗資源的程式",
+    "en": "Top Processes"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_cpu.png",
+      "2_memory.png",
+      "3_busy.png"
+    ]
+  }
+}

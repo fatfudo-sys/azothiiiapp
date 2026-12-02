@@ -1,0 +1,33 @@
+{
+  "id": "breakreminder",
+  "source": "carousel/pages/breakreminder.py",
+  "name": {
+    "zh": "休息提醒",
+    "en": "Break Reminder"
+  },
+  "category": "focus",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_working.png",
+      "2_break_due.png",
+      "3_eye_rule.png"
+    ]
+  }
+}

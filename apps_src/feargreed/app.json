@@ -1,0 +1,33 @@
+{
+  "id": "feargreed",
+  "source": "carousel/pages/feargreed.py",
+  "name": {
+    "zh": "加密貨幣恐懼貪婪指數",
+    "en": "Crypto Fear & Greed"
+  },
+  "category": "finance",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_extreme_fear.png",
+      "2_greed.png",
+      "3_month.png"
+    ]
+  }
+}

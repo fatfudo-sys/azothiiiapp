@@ -1,0 +1,33 @@
+{
+  "id": "clockfaces",
+  "source": "carousel/pages/clockfaces.py",
+  "name": {
+    "zh": "時鐘錶面",
+    "en": "Clock Faces"
+  },
+  "category": "time",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_flip.png",
+      "2_analog.png",
+      "3_binary.png"
+    ]
+  }
+}

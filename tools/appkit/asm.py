@@ -43,6 +43,18 @@ def parse_body(path):
         lines.pop(0)
     return doc, imports, uses, "\n".join(lines).strip("\n") + "\n"
 
+def body_of(app_id):
+    """The body an app is assembled from: its own body.py, or -- for a carousel page published as an app of its own --
+    the page named by "source" in its app.json (e.g. "carousel/pages/rain.py"), so the code lives in one place."""
+    own = os.path.join(SRC, app_id, "body.py")
+    if os.path.exists(own):
+        return own
+    with open(os.path.join(SRC, app_id, "app.json"), encoding="utf-8") as f:
+        src = json.load(f).get("source", "")
+    if not re.match(r"^[a-z0-9_]+/pages/[a-z0-9_]+\.py$", src):
+        raise SystemExit("%s has no body.py and no valid \"source\" in app.json" % app_id)
+    return os.path.join(SRC, *src.split("/"))
+
 def page_path(host, page):
     own = os.path.join(SRC, host, "pages", page + ".py")
     return own if os.path.exists(own) else os.path.join(SRC, page, "body.py")
@@ -83,7 +95,7 @@ def pages_block(host):
 
 def assemble(app_id, body_path=None):
     """The text of app.py for an app, or for any body file checked on its own (body_path)."""
-    doc, imports, uses, body = parse_body(body_path or os.path.join(SRC, app_id, "body.py"))
+    doc, imports, uses, body = parse_body(body_path or body_of(app_id))
     pages, page_imports, page_uses = ("", [], []) if body_path else pages_block(app_id)
     imports = imports + page_imports
     uses = uses + [u for u in page_uses if u not in uses]

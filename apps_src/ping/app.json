@@ -1,0 +1,33 @@
+{
+  "id": "ping",
+  "source": "carousel/pages/ping.py",
+  "name": {
+    "zh": "Ping 延遲",
+    "en": "Ping"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_good.png",
+      "2_rough.png",
+      "3_lost.png"
+    ]
+  }
+}

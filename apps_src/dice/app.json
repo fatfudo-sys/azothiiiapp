@@ -1,0 +1,33 @@
+{
+  "id": "dice",
+  "source": "carousel/pages/dice.py",
+  "name": {
+    "zh": "骰子與硬幣",
+    "en": "Dice & Coin"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_three_dice.png",
+      "2_coin.png",
+      "3_d20.png"
+    ]
+  }
+}

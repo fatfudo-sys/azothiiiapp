@@ -1,0 +1,33 @@
+{
+  "id": "earthquakes",
+  "source": "carousel/pages/earthquakes.py",
+  "name": {
+    "zh": "全球地震",
+    "en": "Earthquakes"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_latest.png",
+      "2_m5_old.png",
+      "3_alert.png"
+    ]
+  }
+}

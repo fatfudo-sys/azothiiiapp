@@ -1,0 +1,33 @@
+{
+  "id": "airquality",
+  "source": "carousel/pages/airquality.py",
+  "name": {
+    "zh": "空氣品質",
+    "en": "Air Quality"
+  },
+  "category": "weather",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_good.png",
+      "2_unhealthy.png",
+      "3_european.png"
+    ]
+  }
+}

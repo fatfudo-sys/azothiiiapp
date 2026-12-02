@@ -1,0 +1,33 @@
+{
+  "id": "cistatus",
+  "source": "carousel/pages/cistatus.py",
+  "name": {
+    "zh": "CI 狀態",
+    "en": "CI Status"
+  },
+  "category": "dev",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_passing.png",
+      "2_list.png",
+      "3_alert.png"
+    ]
+  }
+}

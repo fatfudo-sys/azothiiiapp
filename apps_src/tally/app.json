@@ -1,0 +1,33 @@
+{
+  "id": "tally",
+  "source": "carousel/pages/tally.py",
+  "name": {
+    "zh": "計數器",
+    "en": "Tally Counter"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_counter.png",
+      "2_big_number.png",
+      "3_new_label.png"
+    ]
+  }
+}

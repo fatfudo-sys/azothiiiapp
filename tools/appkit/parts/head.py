@@ -389,6 +389,22 @@ def bar(cv, x, y, w, h, frac, color, track=GRAY5):
     if fill > 0:
         cv.rrect(x, y, max(fill, h), h, h / 2.0, color)
 
+def ins_label(key, own=None):
+    """How to press one of the app's keys (e.g. "F9") with INS, for on-screen hints: "INS", "INS+>", "INS+BKSP" ...
+    Inside the carousel a page's F9/F10/F11 are reached with INS+1/2/3; on its own, the app's INS_KEYS (pass it as
+    `own`) over the kit's defaults. Falls back to the key's own name."""
+    if "PAGE_FUNCS" in globals():
+        return {"F9": "INS+1", "F10": "INS+2", "F11": "INS+3"}.get(key, key)
+    table = dict(INS_DEFAULT)
+    table.update({k: v for k, v in (own or {}).items()})
+    short = {"LEFT": "<", "RIGHT": ">", "BACKSPACE": "BKSP", "DOWN": "DN"}
+    order = list(own or {}) + [c for c in table if c not in (own or {})]       # the app's own chords first
+    chords = [c for c in order if table.get(c) == key]
+    if not chords:
+        return key
+    best = "INS" if "INS" in chords else chords[0]
+    return best if best == "INS" else "INS+" + short.get(best[4:], best[4:])
+
 # ---------------------------------------------------------------- settings (kept in the folder the store gives this app)
 SAVE = os.path.join(os.environ.get("AZOTH_DATA") or os.path.dirname(os.path.abspath(__file__)), "azoth_%s_save.json" % APP)
 

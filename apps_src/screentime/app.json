@@ -1,0 +1,33 @@
+{
+  "id": "screentime",
+  "source": "carousel/pages/screentime.py",
+  "name": {
+    "zh": "螢幕使用時間",
+    "en": "Screen Time"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_today.png",
+      "2_week.png",
+      "3_first_day.png"
+    ]
+  }
+}

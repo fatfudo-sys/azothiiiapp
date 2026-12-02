@@ -1,0 +1,33 @@
+{
+  "id": "plant",
+  "source": "carousel/pages/plant.py",
+  "name": {
+    "zh": "桌上盆栽",
+    "en": "Desk Plant"
+  },
+  "category": "pets",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_flowering.png",
+      "2_watered.png",
+      "3_wilting.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "onair",
+  "source": "carousel/pages/onair.py",
+  "name": {
+    "zh": "狀態燈牌",
+    "en": "On-Air Sign"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_on_air.png",
+      "2_meeting.png",
+      "3_back_soon.png"
+    ]
+  }
+}

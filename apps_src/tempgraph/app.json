@@ -1,0 +1,33 @@
+{
+  "id": "tempgraph",
+  "source": "carousel/pages/tempgraph.py",
+  "name": {
+    "zh": "24 小時溫度曲線",
+    "en": "24-Hour Temperature"
+  },
+  "category": "weather",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_temperature.png",
+      "2_feels_f.png",
+      "3_rain_old.png"
+    ]
+  }
+}

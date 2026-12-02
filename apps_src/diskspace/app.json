@@ -1,0 +1,33 @@
+{
+  "id": "diskspace",
+  "source": "carousel/pages/diskspace.py",
+  "name": {
+    "zh": "磁碟空間",
+    "en": "Disk Space"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_one.png",
+      "2_four.png",
+      "3_two.png"
+    ]
+  }
+}

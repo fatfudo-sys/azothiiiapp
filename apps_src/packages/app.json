@@ -1,0 +1,33 @@
+{
+  "id": "packages",
+  "source": "carousel/pages/packages.py",
+  "name": {
+    "zh": "套件下載量",
+    "en": "Package Downloads"
+  },
+  "category": "dev",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_npm.png",
+      "2_pypi.png",
+      "3_rate_limited.png"
+    ]
+  }
+}

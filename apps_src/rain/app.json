@@ -1,0 +1,33 @@
+{
+  "id": "rain",
+  "source": "carousel/pages/rain.py",
+  "name": {
+    "zh": "降雨預報",
+    "en": "Rain Next 2 Hours"
+  },
+  "category": "weather",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_soon.png",
+      "2_stops.png",
+      "3_dry_old.png"
+    ]
+  }
+}

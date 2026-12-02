@@ -1,0 +1,33 @@
+{
+  "id": "netspeed",
+  "source": "carousel/pages/netspeed.py",
+  "name": {
+    "zh": "網路速度",
+    "en": "Network Speed"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_download.png",
+      "2_idle.png",
+      "3_bits.png"
+    ]
+  }
+}

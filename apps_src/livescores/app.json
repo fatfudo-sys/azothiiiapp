@@ -1,0 +1,33 @@
+{
+  "id": "livescores",
+  "source": "carousel/pages/livescores.py",
+  "name": {
+    "zh": "即時比分",
+    "en": "Live Scores"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_live.png",
+      "2_final.png",
+      "3_upcoming.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "uv",
+  "source": "carousel/pages/uv.py",
+  "name": {
+    "zh": "紫外線指數",
+    "en": "UV Index"
+  },
+  "category": "weather",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_high.png",
+      "2_extreme.png",
+      "3_winter_old.png"
+    ]
+  }
+}

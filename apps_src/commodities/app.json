@@ -1,0 +1,33 @@
+{
+  "id": "commodities",
+  "source": "carousel/pages/commodities.py",
+  "name": {
+    "zh": "原物料行情",
+    "en": "Commodities"
+  },
+  "category": "finance",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_board.png",
+      "2_gold.png",
+      "3_oil_closed.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "fishtank",
+  "source": "carousel/pages/fishtank.py",
+  "name": {
+    "zh": "水族箱",
+    "en": "Fish Tank"
+  },
+  "category": "pets",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_tank.png",
+      "2_feeding.png",
+      "3_night.png"
+    ]
+  }
+}

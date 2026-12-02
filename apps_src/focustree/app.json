@@ -1,0 +1,33 @@
+{
+  "id": "focustree",
+  "source": "carousel/pages/focustree.py",
+  "name": {
+    "zh": "專注樹",
+    "en": "Focus Tree"
+  },
+  "category": "focus",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_forest.png",
+      "2_growing.png",
+      "3_grown.png"
+    ]
+  }
+}

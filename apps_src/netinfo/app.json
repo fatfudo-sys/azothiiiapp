@@ -1,0 +1,33 @@
+{
+  "id": "netinfo",
+  "source": "carousel/pages/netinfo.py",
+  "name": {
+    "zh": "網路資訊",
+    "en": "Network Info"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_hidden.png",
+      "2_shown.png",
+      "3_offline.png"
+    ]
+  }
+}

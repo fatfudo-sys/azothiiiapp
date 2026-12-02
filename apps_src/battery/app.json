@@ -1,0 +1,33 @@
+{
+  "id": "battery",
+  "source": "carousel/pages/battery.py",
+  "name": {
+    "zh": "電池",
+    "en": "Battery"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_battery.png",
+      "2_charging.png",
+      "3_desktop.png"
+    ]
+  }
+}

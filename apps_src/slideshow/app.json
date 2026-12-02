@@ -1,0 +1,33 @@
+{
+  "id": "slideshow",
+  "source": "carousel/pages/slideshow.py",
+  "name": {
+    "zh": "相片輪播",
+    "en": "Slideshow"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_picture.png",
+      "2_paused.png",
+      "3_no_pictures.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "clipboard",
+  "source": "carousel/pages/clipboard.py",
+  "name": {
+    "zh": "剪貼簿",
+    "en": "Clipboard"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_counts_only.png",
+      "2_preview.png",
+      "3_secret_masked.png"
+    ]
+  }
+}

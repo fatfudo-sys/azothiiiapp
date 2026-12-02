@@ -1,0 +1,33 @@
+{
+  "id": "worktimer",
+  "source": "carousel/pages/worktimer.py",
+  "name": {
+    "zh": "工時計時",
+    "en": "Work Timer"
+  },
+  "category": "focus",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_running.png",
+      "2_other_project.png",
+      "3_reset.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "uptime",
+  "source": "carousel/pages/uptime.py",
+  "name": {
+    "zh": "開機時間",
+    "en": "Uptime"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_days.png",
+      "2_hours.png",
+      "3_record.png"
+    ]
+  }
+}

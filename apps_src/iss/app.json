@@ -1,0 +1,33 @@
+{
+  "id": "iss",
+  "source": "carousel/pages/iss.py",
+  "name": {
+    "zh": "國際太空站位置",
+    "en": "ISS Tracker"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_pacific.png",
+      "2_europe_miles.png",
+      "3_old.png"
+    ]
+  }
+}

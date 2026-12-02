@@ -1,0 +1,33 @@
+{
+  "id": "typingstats",
+  "source": "carousel/pages/typingstats.py",
+  "name": {
+    "zh": "打字統計",
+    "en": "Typing Stats"
+  },
+  "category": "system",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_typing.png",
+      "2_week.png",
+      "3_reset.png"
+    ]
+  }
+}

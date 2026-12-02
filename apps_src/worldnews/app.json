@@ -1,0 +1,33 @@
+{
+  "id": "worldnews",
+  "source": "carousel/pages/worldnews.py",
+  "name": {
+    "zh": "BBC 國際新聞",
+    "en": "World News"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_headline.png",
+      "2_long.png",
+      "3_paused.png"
+    ]
+  }
+}

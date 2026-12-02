@@ -1,0 +1,33 @@
+{
+  "id": "suntimes",
+  "source": "carousel/pages/suntimes.py",
+  "name": {
+    "zh": "日出日落",
+    "en": "Sun Times"
+  },
+  "category": "weather",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_day.png",
+      "2_night.png",
+      "3_polar_night.png"
+    ]
+  }
+}

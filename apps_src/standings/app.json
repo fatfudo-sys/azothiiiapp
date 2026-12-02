@@ -1,0 +1,33 @@
+{
+  "id": "standings",
+  "source": "carousel/pages/standings.py",
+  "name": {
+    "zh": "聯賽排名",
+    "en": "League Standings"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_soccer.png",
+      "2_conference.png",
+      "3_hockey.png"
+    ]
+  }
+}

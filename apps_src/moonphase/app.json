@@ -1,0 +1,33 @@
+{
+  "id": "moonphase",
+  "source": "carousel/pages/moonphase.py",
+  "name": {
+    "zh": "月相",
+    "en": "Moon Phase"
+  },
+  "category": "weather",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_gibbous.png",
+      "2_full.png",
+      "3_ahead_south.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "onthisday",
+  "source": "carousel/pages/onthisday.py",
+  "name": {
+    "zh": "歷史上的今天",
+    "en": "On This Day"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_event.png",
+      "2_long.png",
+      "3_keys.png"
+    ]
+  }
+}

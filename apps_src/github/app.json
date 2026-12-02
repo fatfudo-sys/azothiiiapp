@@ -1,0 +1,33 @@
+{
+  "id": "github",
+  "source": "carousel/pages/github.py",
+  "name": {
+    "zh": "GitHub 星數",
+    "en": "GitHub Stars"
+  },
+  "category": "dev",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_repo.png",
+      "2_old.png",
+      "3_rate_limited.png"
+    ]
+  }
+}

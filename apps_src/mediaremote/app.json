@@ -1,0 +1,33 @@
+{
+  "id": "mediaremote",
+  "source": "carousel/pages/mediaremote.py",
+  "name": {
+    "zh": "媒體遙控",
+    "en": "Media Remote"
+  },
+  "category": "tools",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_ready.png",
+      "2_play_pause.png",
+      "3_next.png"
+    ]
+  }
+}

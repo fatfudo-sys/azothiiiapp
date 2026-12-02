@@ -1,0 +1,33 @@
+{
+  "id": "wordofday",
+  "source": "carousel/pages/wordofday.py",
+  "name": {
+    "zh": "每日一字",
+    "en": "Word of the Day"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_today.png",
+      "2_long_word.png",
+      "3_keys.png"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "habits",
+  "source": "carousel/pages/habits.py",
+  "name": {
+    "zh": "習慣打卡",
+    "en": "Habits"
+  },
+  "category": "focus",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_today.png",
+      "2_all_done.png",
+      "3_first_day.png"
+    ]
+  }
+}

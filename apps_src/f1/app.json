@@ -1,0 +1,33 @@
+{
+  "id": "f1",
+  "source": "carousel/pages/f1.py",
+  "name": {
+    "zh": "F1 賽程與積分",
+    "en": "Formula 1"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_next_race.png",
+      "2_drivers.png",
+      "3_teams.png"
+    ]
+  }
+}

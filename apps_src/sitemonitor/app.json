@@ -1,0 +1,33 @@
+{
+  "id": "sitemonitor",
+  "source": "carousel/pages/sitemonitor.py",
+  "name": {
+    "zh": "網站監測",
+    "en": "Site Monitor"
+  },
+  "category": "dev",
+  "tagline": {
+    "zh": "",
+    "en": ""
+  },
+  "intro": {
+    "zh": "",
+    "en": ""
+  },
+  "keys": [],
+  "notes": {
+    "zh": "",
+    "en": ""
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_list.png",
+      "2_detail.png",
+      "3_alert.png"
+    ]
+  }
+}
