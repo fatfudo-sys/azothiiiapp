@@ -425,6 +425,22 @@ def load_settings(defaults):
         pass
     return out
 
+CONFIG = os.path.join(os.path.dirname(SAVE), "config.json")     # written by the store page (app.json "options")
+
+def load_options(defaults):
+    """The settings made on the store page, merged over the defaults the same way as load_settings. Cheap enough to
+    call every few seconds, so a change on the store page applies while the app runs."""
+    out = dict(defaults)
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            d = json.load(f)
+        for k, v in defaults.items():
+            if type(d.get(k)) is type(v) or (type(v) in (int, float) and type(d.get(k)) in (int, float)):
+                out[k] = d[k]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
 def save_settings(d):
     try:
         with open(SAVE + ".tmp", "w", encoding="utf-8") as f:

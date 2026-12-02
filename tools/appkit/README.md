@@ -239,6 +239,24 @@ switched on for a new user: keep that list short. After adding pages, raise the 
   data source and its limits, anything surprising.
 - `network` is true when the app talks to the internet.
 - Screenshot file names must match what `previews()` returns.
+- `options` (optional): settings the user fills in on the store page (lists of accounts, an ID, a choice). The store
+  shows a form and the launcher saves the answers as `config.json` in the app's data folder; the app reads them with
+  `load_options(defaults)` (same merging as `load_settings`) and may call it every few seconds to pick up changes.
+
+  ```json
+  "options": [
+    {"key": "accounts", "type": "lines", "label": {"zh": "追蹤的帳號", "en": "Accounts"},
+     "help": {"zh": "一行一個，例如 bsky:example.bsky.social", "en": "One per line"}, "default": [], "max": 20},
+    {"key": "client_id", "type": "text", "secret": true, "label": {"zh": "用戶端 ID", "en": "Client ID"}},
+    {"key": "every", "type": "choice", "choices": [[5, "5 分鐘"], [15, "15 分鐘"]], "default": 15,
+     "label": {"zh": "更新頻率", "en": "Refresh"}},
+    {"key": "beep", "type": "bool", "default": true, "label": {"zh": "提示音", "en": "Beep"}}
+  ]
+  ```
+
+  Types: `text`, `lines` (a list of strings, one per line), `choice`, `number` (`min`/`max`), `bool`. Defaults in
+  the app must match the types here. Never ask for passwords; tokens the app obtains itself (e.g. a sign-in) are kept
+  in the app's own save file, not in options.
 
 ## Before an app is published
 

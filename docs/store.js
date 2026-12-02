@@ -237,6 +237,7 @@ function pick(options, value, onchange, label) {
 
 function renderConfig() {
   const box = $("d-config"), app = catalog.find((a) => a.id === openId);
+  if (app && app.options && !app.pages) { renderOptions(app, box); return; }
   if (!app || !app.pages || !cfg || cfg.id !== app.id) { box.hidden = true; box.replaceChildren(); return; }
   box.hidden = false;
   const d = cfg.data, name = (id) => (app.pages.find((p) => p.id === id) || { name: { zh: id } }).name.zh;
@@ -309,11 +310,89 @@ function renderConfig() {
   box.replaceChildren(...kids);
 }
 
+// ---------------------------------------------------------------- settings of an ordinary app, described by its app.json "options"
+// Each option: {key, type: "text" | "lines" | "choice" | "number" | "bool", label: {zh, en}, help?: {zh, en}, default?,
+// choices?: [[value, label], ...], min?, max?, secret?}. Saved as one JSON object in the app's config.json.
+function defaultOptions(app) {
+  return Object.fromEntries(app.options.map((o) => [o.key, o.default !== undefined ? o.default :
+    o.type === "lines" ? [] : o.type === "bool" ? false : o.type === "number" ? (o.min || 0) : ""]));
+}
+
+function mergeOptions(app, saved) {
+  const d = defaultOptions(app);
+  if (!saved || typeof saved !== "object") return d;
+  for (const o of app.options) {
+    const v = saved[o.key];
+    if (o.type === "lines" && Array.isArray(v)) d[o.key] = v.filter((x) => typeof x === "string").map((x) => x.slice(0, 200)).slice(0, o.max || 50);
+    else if (o.type === "text" && typeof v === "string") d[o.key] = v.slice(0, 500);
+    else if (o.type === "bool" && typeof v === "boolean") d[o.key] = v;
+    else if (o.type === "number" && Number.isFinite(v)) d[o.key] = Math.min(o.max ?? v, Math.max(o.min ?? v, v));
+    else if (o.type === "choice" && (o.choices || []).some(([c]) => c === v)) d[o.key] = v;
+  }
+  return d;
+}
+
+async function loadOptions(app) {
+  cfg = { id: app.id, data: defaultOptions(app), ready: false, msg: "", err: false, can: canConfig() };
+  renderConfig();
+  if (cfg.can) {
+    try { const r = await api("/config/" + app.id); if (cfg && cfg.id === app.id) cfg.data = mergeOptions(app, r.config); } catch { /* keep the defaults */ }
+  }
+  if (cfg && cfg.id === app.id) { cfg.ready = true; renderConfig(); }
+}
+
+async function saveOptions(app) {
+  try {
+    await api("/config", { id: app.id, config: cfg.data });
+    cfg.msg = "已儲存。程式正在執行的話，幾秒內就會套用。"; cfg.err = false;
+  } catch (e) { cfg.msg = "儲存失敗：" + e.message; cfg.err = true; }
+  renderConfig();
+}
+
+function renderOptions(app, box) {
+  if (!cfg || cfg.id !== app.id) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  const d = cfg.data, set = (k, v) => { d[k] = v; cfg.msg = ""; };
+  const kids = [el("h3", {}, "程式設定"), el("p", { class: "fine" }, "設定會存在這台電腦上這個程式的資料夾裡，不會上傳。")];
+  if (!st) kids.push(el("p", { class: "msg err" }, "啟動器未連線：可以先看選項，連線後才能儲存。"));
+  else if (!cfg.can) kids.push(el("p", { class: "msg err" }, "這個啟動器還不支援儲存設定。它會自動更新到新版；更新後重新打開這個介紹頁。"));
+  kids.push(el("ul", { class: "cfg-list" }, app.options.map((o) => {
+    const label = (o.label && o.label.zh) || o.key, v = d[o.key];
+    let input;
+    if (o.type === "lines") {
+      input = el("textarea", { rows: 4, "aria-label": label, spellcheck: "false",
+        onchange: (e) => set(o.key, e.target.value.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, o.max || 50)) });
+      input.value = v.join("\n");
+    } else if (o.type === "choice") {
+      input = pick(o.choices, v, (x) => set(o.key, (o.choices.find(([c]) => String(c) === x) || [x])[0]), label);
+    } else if (o.type === "bool") {
+      input = el("input", { type: "checkbox", "aria-label": label, checked: !!v, onchange: (e) => set(o.key, e.target.checked) });
+    } else if (o.type === "number") {
+      input = el("input", { type: "number", "aria-label": label, value: v, min: o.min, max: o.max,
+        onchange: (e) => { const n = Number(e.target.value); if (Number.isFinite(n)) set(o.key, n); } });
+    } else {
+      input = el("input", { type: o.secret ? "password" : "text", "aria-label": label, value: v, autocomplete: "off", spellcheck: "false",
+        onchange: (e) => set(o.key, e.target.value.trim()) });
+    }
+    const wide = o.type === "lines" || o.type === "text";
+    return el("li", { class: wide ? "wide" : "" },
+      el("span", {}, label, o.help && o.help.zh ? el("span", { class: "fine help" }, o.help.zh) : ""), input);
+  })));
+  kids.push(el("div", { class: "cfg-save" },
+    el("button", { class: "btn primary", type: "button", disabled: !cfg.can || !cfg.ready, onclick: () => saveOptions(app) }, "儲存設定"),
+    el("button", { class: "btn", type: "button", onclick: () => { cfg.data = defaultOptions(app); cfg.msg = ""; renderConfig(); } }, "恢復預設"),
+    el("span", { class: "msg" + (cfg.err ? " err" : ""), role: "status" }, cfg.msg)));
+  box.replaceChildren(...kids);
+}
+
 function render() {
   renderChips(); renderPill(); renderGrid();
   if ($("dlg").open) {
     renderDetail();
-    if (cfg && cfg.can !== canConfig()) loadConfig(catalog.find((a) => a.id === cfg.id));   // the launcher came or went
+    if (cfg && cfg.can !== canConfig()) {                                                       // the launcher came or went
+      const a = catalog.find((x) => x.id === cfg.id);
+      if (a && a.pages) loadConfig(a); else if (a && a.options) loadOptions(a);
+    }
   }
 }
 
@@ -321,7 +400,7 @@ function openDetail(id) {
   openId = id; shotIdx = 0;
   const app = catalog.find((a) => a.id === id);
   cfg = null;
-  if (app && app.pages) loadConfig(app); else renderConfig();
+  if (app && app.pages) loadConfig(app); else if (app && app.options) loadOptions(app); else renderConfig();
   renderDetail();
   $("dlg").showModal();
   history.replaceState(null, "", "#" + id);

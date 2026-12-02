@@ -156,6 +156,8 @@ def main():
             "file": base + "app.py", "sha256": hashlib.sha256(code).hexdigest(), "size": len(code),
             "shots": [base + n for n in shots],
         }
+        if meta.get("options"):
+            apps[app_id]["options"] = meta["options"]                 # the store shows a settings form for these
         if pages:
             apps[app_id]["pages"] = [dict(p, shot=base + "page_%s.png" % p["id"]) for p in pages]
         print("built %-9s v%s  %d shots  sha256 %s" % (app_id, meta["version"], len(shots), apps[app_id]["sha256"][:12]))

@@ -196,3 +196,12 @@ pre { margin: 6px 0 0; padding: 12px; max-height: 160px; overflow: auto; backgro
   dialog { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 26px 26px 0 0; max-height: 94vh; }
   dialog article { padding: 20px 16px 28px; }
 }
+
+/* settings described by an app's options */
+.cfg-list li.wide > span { display: grid; gap: 2px; }
+.cfg-list .help { margin: 0; }
+.cfg-list textarea, .cfg-list input[type=text], .cfg-list input[type=password] {
+  width: 100%; box-sizing: border-box; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .9rem; padding: 8px 10px; border-radius: 10px; border: .5px solid var(--line); background: var(--surface); color: inherit; }
+.cfg-list input[type=number] { width: 7em; font: inherit; padding: 6px 8px; border-radius: 10px; border: .5px solid var(--line);
+  background: var(--surface); color: inherit; }
