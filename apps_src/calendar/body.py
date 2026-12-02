@@ -84,7 +84,7 @@ def render(s):
             if d == s["today"]:                                # a filled pill with the number in black
                 w = smooth_width(txt, 8, 0.17)
                 tx = x + (COL + 1 - w) // 2
-                c, k = tx + (w - 0.7) / 2.0, 0.0 if d < 10 else 2.5     # the middle of the ink; half the pill's straight part
+                c, k = tx + (w - 0.7) / 2.0, 0.0 if d < 10 else 2.5     # middle of the ink; half the straight part
                 cv.polyline([(c - k, y + 4), (c + k, y + 4)], 11, ACCENT)
                 draw_smooth(cv, txt, tx, y, 8, BLACK, 0.17)
             else:

@@ -563,8 +563,11 @@ def render(s):
         csmooth(cv, s["line"], 60, 11, fg, 0.16)
     else:                                                      # the last day: hours:minutes, then minutes:seconds
         size = fit_size(s["big"], R - L + 1, (32, 30, 28), 0.17)
-        csmooth(cv, s["big"], 17, size, fg, 0.17)
-        csmooth(cv, s["unit"], 56, 8, acc, 0.17)
+        x = CX - smooth_width(s["big"], size, 0.17) // 2
+        draw_smooth(cv, s["big"], x, 17, size, fg, 0.17)
+        pair = smooth_width("00", size, 0.17)                  # each unit sits under its two digits
+        for name, cx in zip(s["unit"].split("  "), (x + pair / 2.0, x + smooth_width(s["big"], size, 0.17) - pair / 2.0)):
+            csmooth(cv, name, 56, 8, acc, 0.17, cx)
     footer(cv, "F9 SET  F10/F11 NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
     return cv
 

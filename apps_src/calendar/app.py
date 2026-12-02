@@ -513,7 +513,8 @@ def render(s):
             if d == s["today"]:                                # a filled pill with the number in black
                 w = smooth_width(txt, 8, 0.17)
                 tx = x + (COL + 1 - w) // 2
-                cv.rrect(tx - 2 if w < 8 else tx - 1, y - 1, 10 if w < 8 else 15, 10, 5, ACCENT)
+                c, k = tx + (w - 0.7) / 2.0, 0.0 if d < 10 else 2.5     # middle of the ink; half the straight part
+                cv.polyline([(c - k, y + 4), (c + k, y + 4)], 11, ACCENT)
                 draw_smooth(cv, txt, tx, y, 8, BLACK, 0.17)
             else:
                 _centred(cv, txt, x, y, 8, WEEKEND if i in weekend else LABEL)

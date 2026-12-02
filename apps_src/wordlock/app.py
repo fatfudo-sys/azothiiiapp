@@ -566,7 +566,7 @@ class App:
                     letters=sorted(best.items()), msg=self.msg, answer=self.target if self.over and not won else "",
                     streak=self.s["streak"], wins=self.s["wins"], played=self.s["played"])
 
-HIT, NEAR = SYS_CYAN, SYS_PINK                                 # right place; in the word elsewhere
+HIT, NEAR = SYS_CYAN, SYS_PURPLE                               # right place; in the word elsewhere
 CELL, TILE = 12, 11
 PX = L + 5 * CELL + 5                                          # left edge of the right-hand panel
 
