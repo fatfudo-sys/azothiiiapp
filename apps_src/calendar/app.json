@@ -1,12 +1,12 @@
 {
   "id": "calendar",
   "name": {"zh": "月曆", "en": "Calendar"},
-  "category": "tools",
+  "category": "time",
   "tagline": {"zh": "本月月曆、今天、週數與今年進度", "en": "This month at a glance, with week number and year progress"},
   "intro": {"zh": "顯示整個月的月曆，今天會反白，週末用不同顏色；右上角是 ISO 週數，下方是今年第幾天和進度條。可以前後翻月份，一分鐘沒有按鍵會自動回到本月。一週從星期一或星期日開始可以切換，並會存檔。", "en": "The whole month as a grid with today highlighted and weekends in another colour; the ISO week number is in the corner, and the bottom shows the day of the year with a progress bar. Flip to other months; after a minute without a key it returns to the current month. The week can start on Monday or Sunday, and that choice is saved."},
   "keys": [["F9", "上個月（按住可連續翻）"], ["F10", "下個月（按住可連續翻）"], ["F11", "回到今天；已在本月時切換週一／週日開始"], ["F12", "離開"]],
   "notes": {"zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。", "en": "Only F9-F12 are swallowed; every other key works as usual."},
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_month.png", "2_six_rows.png", "3_sunday_start.png"]}
 }

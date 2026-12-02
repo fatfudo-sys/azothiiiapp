@@ -1,12 +1,14 @@
 "use strict";
 const API = "http://127.0.0.1:47321";
-const CATS = [["all", "全部"], ["tools", "工具"], ["games", "遊戲"], ["pets", "寵物"]];
-const CAT_NAME = { tools: "工具", games: "遊戲", pets: "寵物" };
+const CATS = [["all", "全部"], ["time", "時間"], ["weather", "天氣"], ["finance", "金融"], ["system", "電腦"],
+  ["focus", "效率"], ["info", "資訊"], ["dev", "開發"], ["tools", "工具"], ["games", "遊戲"], ["pets", "寵物"]];
+const CAT_NAME = Object.fromEntries(CATS.slice(1));
 const STAR_AT = [1, 3, 10, 30, 100];   // launches on this PC needed for 1..5 stars
 
 let catalog = [];
 let st = null;               // launcher /status, or null when not reachable
 let filter = "all";
+let query = "";
 let openId = null;
 let shotIdx = 0;
 const busy = {};             // app id -> label while a request is running
@@ -100,7 +102,10 @@ function rating(app) {
 function renderGrid() {
   const grid = $("grid");
   grid.replaceChildren();
-  const apps = catalog.filter((a) => filter === "all" || a.category === filter);
+  const q = query.trim().toLowerCase();
+  const apps = catalog.filter((a) => (filter === "all" || a.category === filter) &&
+    (!q || [a.id, a.name.zh, a.name.en, a.tagline.zh, a.tagline.en].some((t) => (t || "").toLowerCase().includes(q))));
+  $("none").hidden = apps.length > 0 || catalog.length === 0;
   for (const app of apps) {
     grid.append(el("article", { class: "card" },
       el("button", { class: "shot", type: "button", "aria-label": "查看 " + app.name.zh + " 的介紹", onclick: () => openDetail(app.id) },
@@ -116,7 +121,8 @@ function renderGrid() {
 
 function renderChips() {
   const nav = $("chips");
-  nav.replaceChildren(...CATS.map(([k, label]) =>
+  const used = new Set(catalog.map((a) => a.category));      // no chip for a category without apps
+  nav.replaceChildren(...CATS.filter(([k]) => k === "all" || used.has(k)).map(([k, label]) =>
     el("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), onclick: () => { filter = k; render(); } }, label)));
 }
 
@@ -185,6 +191,7 @@ $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").
 $("dlg").addEventListener("close", () => { openId = null; history.replaceState(null, "", location.pathname); });
 $("d-logbox").addEventListener("toggle", refreshLog);
 $("launcher-pill").addEventListener("click", poll);
+$("q").addEventListener("input", (e) => { query = e.target.value; renderGrid(); });
 
 (async function init() {
   try {

@@ -1,0 +1,157 @@
+# App kit
+
+Most apps in this store are built from two pieces: a **body** (`apps_src/<id>/body.py`, the app's own code) and
+the **shared parts** in `tools/appkit/parts/` (drawing, settings, keyboard hook, screen link, `main()`).
+`asm.py` joins them into the single self-contained `apps_src/<id>/app.py` that the store publishes.
+
+Edit `body.py` (or a part), never `app.py`: it is overwritten the next time the app is assembled.
+The eleven original apps (cat, chicken, dino, keys, news, omni, pomodoro, shooter, stock, typing, weather) are
+hand-written single files and do not use the kit.
+
+```
+python3 tools/appkit/check.py --out /some/folder ID [ID ...]   # assemble + all checks + contact sheet
+python3 tools/appkit/asm.py --check ID [ID ...]                # is app.py up to date with body.py and the parts?
+python3 -I tools/build_catalog.py --only ID [ID ...]           # publish to docs/ (screenshots, sha256, catalog)
+```
+
+`check.py` needs neither Windows nor the keyboard. For each app it validates `app.json`, assembles `app.py`,
+runs `--sim`, renders `--preview` **with the network cut off**, writes `<out>/<id>_sheet.png` (the three
+screenshots side by side: look at it), and runs the real main loop for one frame against `fake_mcp.py`.
+
+After changing a part, assemble and check **every** kit app, and raise the `version` in each `app.json`: the bytes
+of every `app.py` change, and installed copies only update when the version goes up.
+
+## The screen
+
+- 160x86 pixels, 24-bit colour. Draw only inside the safe area `x = X0..X1` (21..139, 119 px wide); use `L`/`R`
+  (23/137) as text margins. The strips beside it stay black.
+- About 1.8 frames per second, because sending a frame blocks for ~0.55 s. Nothing can animate smoothly:
+  design for glances. Games must be turn-based or step-timed.
+- Keys only. The store starts apps **without arguments**, so every setting is changed with keys inside the app
+  and saved.
+- Text: a 5x7 font with **upper-case letters, digits and** `: - + . / % , ' ! ? $ = < > ( ) # & _ * °  ▲ ▼` only
+  (other characters are skipped). 6 px per character at scale 1: 19 characters fit between `L` and `R`
+  (9 at scale 2, 6 at scale 3). `draw_big` draws 3x5 digits for big numbers.
+- Prefer a black background and a few strong colours. Anything shown for hours should not be a bright static
+  block (the panel may be OLED).
+
+## The body
+
+```python
+"""ROG AZOTH II <name>.
+
+What it shows, in two or three plain sentences.
+Keys (only these are swallowed, normal typing is untouched):
+  F9 ...   F10 ...   F11 ...   F12 quit
+Where the data comes from, if any.
+Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
+Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
+"""
+# imports: datetime, random          <- optional: extra stdlib modules, comma separated
+# uses: net                          <- optional: adds http_json() and Poller
+KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}      # virtual-key code -> name queued for on_key()
+REPEAT = ()                                         # key codes that may auto-repeat while held
+
+class App:
+    def __init__(self, ..., persist=True): ...      # must work with no arguments; no network, no Windows calls
+    def start(self): ...                            # start background threads here (live mode only)
+    def stop(self): ...                             # called on exit
+    def on_key(self, key): ...                      # called on the main loop, never from the hook
+    def snapshot(self): ...                         # -> dict: everything render() needs
+
+def render(s): ...                                  # snapshot -> Canvas (pure: no clocks, no I/O)
+def previews(): ...                                 # -> exactly 3 (file name, snapshot) pairs
+def sim(): ...                                      # logic checks; prints "<id> sim: ok", returns True/False
+```
+
+How it runs: `main()` (in `parts/tail.py`) creates `App()`, calls `start()`, then loops: hand queued keys to
+`on_key`, take `snapshot()`, and **send a frame only when the snapshot differs from the last one sent**.
+So a snapshot must be cheap, plain data (dicts, lists, numbers, strings), and must only change when the picture
+should: round times to the second or minute you display, round percentages to whole numbers.
+
+Rules that keep an app checkable and safe:
+
+- **No Windows-only call at import time or in `__init__`.** `ctypes.windll` / `ctypes.WinDLL` / `winreg` /
+  `winsound` do not exist elsewhere: reach them inside functions and catch `AttributeError`/`ImportError`/`OSError`,
+  so `--preview`, `--sim` and `--selftest` run on any system. Away from Windows, show `--` instead of crashing.
+- **Inject what varies**: take the clock (`now=time.time`, `today=datetime.date.today`, ...), the random generator
+  and any reader of system values as constructor arguments, so `previews()` and `sim()` are deterministic.
+- **`persist=False`** must make the app neither read nor write its save file (previews and checks use it).
+- `previews()` builds its three snapshots from fixed sample data. No network, no real clock, no beeps.
+  Pick three states that show what the app does (not three near-identical screens).
+- `sim()` exercises the logic through the same functions the app uses: parsing with a trimmed real answer,
+  key handling through `on_key`, edge cases (wrap-around, empty data, errors), and calls `render()` on every
+  kind of snapshot including waiting/error states. Use a local `check(name, got, want)` helper like the existing apps.
+- Lines are at most 132 characters. Standard library only. Comments say why, in English.
+
+### Keys
+
+- F9, F10, F11 are the app's keys; **F12 quits** and Ctrl+Alt+Q quits too (both handled by the kit).
+  Use fewer keys when the app needs fewer. Typical: F9 = next view/page, F10/F11 = next/previous or +/-.
+- Only keys listed in `KEYS` are swallowed; everything else still reaches other programs. While Ctrl or Alt is
+  held nothing is swallowed.
+- A game may list letters, digits, arrows (0x25 left, 0x26 up, 0x27 right, 0x28 down), Enter (0x0D), Backspace
+  (0x08), Space (0x20). Swallowing letters blocks typing elsewhere: offer F10 = pause that calls
+  `typing_paused.set()` (only function keys are swallowed while it is set) and `typing_paused.clear()` to resume,
+  as `apps_src/wordlock/body.py` does. Clear it in `stop()`.
+- Show a one-line key hint for a few seconds after start and after each key press (`hint_until` pattern in the
+  existing bodies), then give the space back to content.
+- To observe every key press without swallowing it, define `def watch_key(vk): ...` at module level. It runs
+  inside the hook: do nothing but count or `queue.put`.
+
+### Helpers available to the body (from `parts/head.py`)
+
+- `Canvas()`: `pset(x, y, c)`, `rect(x, y, w, h, c)`, `frame(x, y, w, h, c)`, `line(x0, y0, x1, y1, c)`,
+  `disc(cx, cy, r, c)`, `sprite(rows, x, y, ink, sc=1)` (rows of characters, `ink` maps a character to a colour).
+- Text: `draw_text(cv, s, x, y, sc, color)`, `ctext(cv, s, y, sc, color)` centred, `rtext(cv, s, xr, y, sc, color)`
+  right-aligned, `text_width(s, sc)`, `wrap_text(s, cols)`.
+- Big digits: `draw_big(cv, s, x, y, sc, color)`, `big_width(s, sc)`; `s` may contain digits and `: . -`.
+- Constants: `W, H, X0, X1, CX, L, R`, colours `WHITE GRAY DIM BLACK RED GREEN CYAN AMBER`, `APP` (the id).
+- `load_settings(defaults)` / `save_settings(d)`: one JSON file in the folder the store gives the app
+  (`AZOTH_DATA`). A saved value is used only if it has the same type as its default; validate ranges yourself.
+- `beep((frequency, ms), ...)`: plays on the PC without blocking; silent where `winsound` is missing.
+- With `# uses: net`: `http_json(url)` and `Poller(fetch, every_seconds)` with `start()`, `poke()` and
+  `get() -> (data, fetched_at, error_name, version)`. A failed fetch keeps the old data and backs off.
+
+### Network apps
+
+- Free endpoints without keys or logins only. Send nothing personal. One request per refresh where possible;
+  refresh no more often than the data changes.
+- Keep the last good data, mark it `OLD` when it is too old, and show `NO DATA: <error>` only when there has
+  never been any. Never block the main loop on the network: fetch in `Poller` (or a thread), read in `snapshot()`.
+- Split fetching from parsing (`parse(json) -> plain data`) so `sim()` and `previews()` can feed a sample answer.
+- Name the data source in the docstring and in `app.json` notes, with whatever credit its terms ask for.
+
+## app.json
+
+```json
+{
+  "id": "timer",
+  "name": {"zh": "碼錶計時器", "en": "Timer"},
+  "category": "time",
+  "tagline": {"zh": "...", "en": "..."},
+  "intro": {"zh": "...", "en": "..."},
+  "keys": [["F9", "開始／暫停"], ["F12", "離開"]],
+  "notes": {"zh": "...", "en": "..."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_a.png", "2_b.png", "3_c.png"]}
+}
+```
+
+- `category`: `time`, `weather`, `finance`, `system`, `focus`, `info`, `dev`, `tools`, `games` or `pets`.
+- Chinese text is Traditional Chinese as used in Taiwan; key descriptions are in Chinese.
+- `tagline`: one short line. `intro`: what it shows and does, 2-4 sentences. `notes`: which keys are swallowed,
+  data source and its limits, anything surprising.
+- `network` is true when the app talks to the internet.
+- Screenshot file names must match what `previews()` returns.
+
+## Before an app is published
+
+1. `check.py` passes, and the contact sheet looks right: nothing outside the safe area, nothing overlapping or
+   cut off, readable at a glance.
+2. Network apps: one real fetch through the app's own fetch function returns sensible data.
+3. `python3 -I tools/build_catalog.py --only <ids>`, then commit `apps_src/<id>/` and `docs/`.
+
+What cannot be checked without the keyboard: the hook, the real screen service, and any Windows system call.
+Keep those paths small and defensive.

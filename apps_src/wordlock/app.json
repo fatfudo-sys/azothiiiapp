@@ -6,7 +6,7 @@
   "intro": {"zh": "輸入一個五個字母的英文單字再按 Enter，每個字母會被標記：實心方塊代表字母和位置都對，空心方框代表有這個字母但位置不對，暗色代表沒有這個字母。右邊的字母表會同步標出目前已知的資訊。每天有一題「每日題」（所有人相同），解完後可以繼續玩練習題。連勝紀錄和勝率會存檔。回合制，很適合這塊螢幕。", "en": "Type a five-letter English word and press Enter. Each letter is then marked: a filled block is the right letter in the right place, a hollow box is in the word but elsewhere, a dim letter is not in the word. The alphabet on the right keeps track of what you know. There is one DAILY word per date, the same for everyone; after it you can play PRACTICE rounds. Your streak and win rate are saved."},
   "keys": [["A–Z", "輸入字母"], ["Enter", "送出"], ["Backspace", "刪除一個字母"], ["F9", "開始新的練習題（每日題完成後）"], ["F10", "暫停：把字母鍵還給其他程式，再按一次繼續"], ["F12", "離開"]],
   "notes": {"zh": "執行時 A–Z、Enter、Backspace 會被攔截，其他程式收不到；要打字請按 F10 暫停或 F12 離開。和 Ctrl、Alt 一起按的組合鍵不會被攔截。只接受英文單字，不檢查拼字。", "en": "While it runs, A-Z, Enter and Backspace are swallowed and do not reach other programs; press F10 to pause or F12 to quit when you need to type. Keys pressed with Ctrl or Alt are never swallowed. Guesses are not spell-checked."},
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_playing.png", "2_solved.png", "3_missed.png"]}
 }

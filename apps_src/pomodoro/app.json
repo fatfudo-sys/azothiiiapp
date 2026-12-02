@@ -1,7 +1,7 @@
 {
   "id": "pomodoro",
   "name": {"zh": "番茄鐘", "en": "Pomodoro Timer"},
-  "category": "tools",
+  "category": "focus",
   "tagline": {"zh": "專注 25 分、休息 5 分，第 4 輪長休息 15 分", "en": "25 min focus, 5 min break, long break every 4th"},
   "intro": {"zh": "大字倒數剩餘時間，下面有進度條和 4 顆番茄，每完成一個專注就亮一顆。階段結束會嗶三聲並閃爍螢幕 4 秒，然後自動進入下一個階段。只攔截 F9 到 F12，其他鍵照常打字，可以邊工作邊用。"},
   "keys": [["F9", "暫停 / 繼續"], ["F10", "跳過目前階段"], ["F11", "重置"], ["F12", "離開"]],

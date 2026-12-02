@@ -56,6 +56,13 @@ class Canvas:
             for xx in range(cx - r, cx + r + 1):
                 if (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r + r:
                     self.pset(xx, yy, c)
+    def sprite(self, rows, x, y, ink, sc=1):
+        """Draw rows of characters as pixels: each character is looked up in `ink` (char -> colour), others are skipped."""
+        for r, row in enumerate(rows):
+            for c, ch in enumerate(row):
+                col = ink.get(ch)
+                if col:
+                    self.rect(x + c * sc, y + r * sc, sc, sc, col)
     def save_bmp(self, path):
         rows = b"".join(bytes(self.px[(H - 1 - y) * W * 3:(H - y) * W * 3]) for y in range(H))
         hdr = b"BM" + struct.pack("<IHHI", 54 + len(rows), 0, 0, 54)
@@ -129,6 +136,23 @@ def ctext(cv, s, y, sc, color, cx=CX):
     draw_text(cv, s, cx - text_width(s, sc) // 2, y, sc, color)
 def rtext(cv, s, xr, y, sc, color):
     draw_text(cv, s, xr - text_width(s, sc) + 1, y, sc, color)
+def wrap_text(s, cols):
+    """Split text into lines of at most `cols` characters, breaking at spaces (a longer word is cut)."""
+    lines, cur = [], ""
+    for word in s.split():
+        while len(word) > cols:
+            if cur:
+                lines.append(cur); cur = ""
+            lines.append(word[:cols]); word = word[cols:]
+        if not cur:
+            cur = word
+        elif len(cur) + 1 + len(word) <= cols:
+            cur += " " + word
+        else:
+            lines.append(cur); cur = word
+    if cur:
+        lines.append(cur)
+    return lines
 def big_width(s, sc):
     """Width of a string drawn with draw_big: 3x5 digits, narrow ':' and '.', '-' and space."""
     return sum((2 if ch in ":." else 4) * sc for ch in s) - sc if s else 0
@@ -468,9 +492,10 @@ keys_q = queue.SimpleQueue()
 quit_flag = threading.Event()
 typing_paused = threading.Event()              # while set, only function keys are swallowed (letters reach other programs)
 
-def start_hook(swallow, repeat=()):
+def start_hook(swallow, repeat=(), watch=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
-    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere."""
+    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
+    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -482,6 +507,7 @@ def start_hook(swallow, repeat=()):
     user32.CallNextHookEx.restype = ctypes.c_ssize_t
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
+    seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
 
     def proc(n, wparam, lparam):
         if n >= 0:
@@ -489,6 +515,9 @@ def start_hook(swallow, repeat=()):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     if vk == 0x51 and ctrl and alt:
@@ -502,9 +531,11 @@ def start_hook(swallow, repeat=()):
                                 keys_q.put(swallow[vk])                # the main loop handles it: keep the hook fast
                         held.add(vk)
                         return 1
-                elif wparam in (0x101, 0x105) and vk in held:          # key up of a swallowed key
-                    held.discard(vk)
-                    return 1
+                elif wparam in (0x101, 0x105):                         # key up
+                    seen.discard(vk)
+                    if vk in held:                                     # of a swallowed key
+                        held.discard(vk)
+                        return 1
         return user32.CallNextHookEx(None, n, wparam, lparam)
     cb = HOOKPROC(proc)
 
@@ -568,7 +599,7 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT)
+        start_hook(KEYS, REPEAT, globals().get("watch_key"))
         print("Running. F12 or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:

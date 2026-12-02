@@ -1,0 +1,198 @@
+"""ROG AZOTH II crypto ticker.
+
+One coin at a time: price, change over the last 24 hours and a 24-hour chart, for ten major coins
+in US dollars, euros, pounds or yen. Prices refresh every two minutes.
+Keys (only these are swallowed, normal typing is untouched):
+  F9 next coin   F10 previous coin   F11 next currency (USD / EUR / GBP / JPY)   F12 quit
+Data provided by CoinGecko (free public API, no key). If CoinGecko cannot be reached, the coin on screen is
+read from Coinbase Exchange instead (US dollars only). Not investment advice; prices can be delayed.
+Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
+Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
+"""
+# uses: net
+KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+REPEAT = ()
+COINS = [("BTC", "bitcoin"), ("ETH", "ethereum"), ("SOL", "solana"), ("XRP", "ripple"), ("BNB", "binancecoin"),
+         ("DOGE", "dogecoin"), ("ADA", "cardano"), ("TRX", "tron"), ("LTC", "litecoin"), ("DOT", "polkadot")]
+FIATS = ("usd", "eur", "gbp", "jpy")
+POLL_S = 120
+GECKO = ("https://api.coingecko.com/api/v3/coins/markets?vs_currency=%s&ids=%s&sparkline=true"
+         "&price_change_percentage=24h")
+
+def parse_markets(j):
+    """CoinGecko /coins/markets -> {coin id: (price, 24 h change in % or None, last 24 hourly prices)}."""
+    out = {}
+    for x in j:
+        if x.get("current_price") is None:
+            continue
+        hist = [float(p) for p in ((x.get("sparkline_in_7d") or {}).get("price") or []) if p is not None][-24:]
+        chg = x.get("price_change_percentage_24h")
+        out[x["id"]] = (float(x["current_price"]), None if chg is None else float(chg), hist)
+    return out
+
+def parse_coinbase(stats, candles):
+    """Coinbase Exchange product stats + hourly candles [time, low, high, open, close, volume] -> the same tuple."""
+    last, opened = float(stats["last"]), float(stats["open"])
+    hist = [float(c[4]) for c in sorted(candles)[-24:]]
+    return last, ((last - opened) / opened * 100 if opened else None), hist
+
+def fmt_price(p):
+    a = abs(p)
+    if a >= 1000: return "{:,.0f}".format(p)
+    if a >= 1: return "%.2f" % p
+    if a >= 0.01: return "%.4f" % p
+    return "%.6f" % p
+
+SP_H = 28                                                    # chart height in pixels
+def chart_ys(vals):
+    """Scale a price series to pixel rows (0 = top of the chart)."""
+    if len(vals) < 2:
+        return []
+    lo, hi = min(vals), max(vals)
+    span = (hi - lo) or 1.0
+    return [int(round((SP_H - 1) * (1 - (v - lo) / span))) for v in vals]
+
+class App:
+    def __init__(self, persist=True):
+        self.persist = persist
+        d = {"coin": 0, "fiat": "usd"}
+        self.s = load_settings(d) if persist else d
+        self.s["coin"] %= len(COINS)
+        if self.s["fiat"] not in FIATS: self.s["fiat"] = "usd"
+        self.poller = Poller(self._fetch, POLL_S)
+        self.hint_until = time.monotonic() + 8
+    def start(self):
+        self.poller.start()
+    def stop(self): pass
+    def _fetch(self):
+        fiat, (sym, cid) = self.s["fiat"], COINS[self.s["coin"]]
+        try:
+            coins = parse_markets(http_json(GECKO % (fiat, ",".join(c[1] for c in COINS))))
+            if not coins:
+                raise ValueError("empty answer")
+            return dict(fiat=fiat, coins=coins, src="COINGECKO")
+        except Exception:
+            if fiat != "usd":
+                raise
+            base = "https://api.exchange.coinbase.com/products/%s-USD/" % sym
+            return dict(fiat=fiat, coins={cid: parse_coinbase(http_json(base + "stats"),
+                                                              http_json(base + "candles?granularity=3600"))},
+                        src="COINBASE")
+    def on_key(self, key):
+        if key in ("F9", "F10"):
+            self.s["coin"] = (self.s["coin"] + (1 if key == "F9" else -1)) % len(COINS)
+        elif key == "F11":
+            self.s["fiat"] = FIATS[(FIATS.index(self.s["fiat"]) + 1) % len(FIATS)]
+        self.hint_until = time.monotonic() + 5
+        data = self.poller.get()[0]
+        if key == "F11" or not data or COINS[self.s["coin"]][1] not in data["coins"]:
+            self.poller.poke()                                 # nothing on hand for what is now on screen
+        if self.persist:
+            save_settings(self.s)
+    def view(self, data, at, err, now):
+        sym, cid = COINS[self.s["coin"]]
+        base = dict(sym=sym, pos=self.s["coin"] + 1, fiat=self.s["fiat"].upper(), err=err,
+                    hint=time.monotonic() < self.hint_until)
+        if not data or data["fiat"] != self.s["fiat"] or cid not in data["coins"]:
+            return dict(base, wait=True)
+        price, chg, hist = data["coins"][cid]
+        return dict(base, wait=False, price=fmt_price(price), chg=None if chg is None else round(chg, 2),
+                    ys=chart_ys(hist), old=now - at > 5 * POLL_S, src=data["src"])
+    def snapshot(self):
+        data, at, err, _ = self.poller.get()
+        return self.view(data, at, err, time.time())
+
+COIN_COL = (255, 170, 60)
+
+def render(s):
+    cv = Canvas()
+    draw_text(cv, s["sym"], L, 3, 2, COIN_COL)
+    rtext(cv, s["fiat"], R, 3, 1, GRAY)
+    rtext(cv, "%d/%d" % (s["pos"], len(COINS)), R, 12, 1, DIM)
+    if s["wait"]:
+        ctext(cv, ("NO DATA: " + s["err"])[:19] if s["err"] else "LOADING", 34, 1, AMBER if s["err"] else GRAY)
+        ctext(cv, "RETRYING" if s["err"] else "COINGECKO", 48, 1, DIM)
+        ctext(cv, "F9/F10 COIN F11 CUR", 76, 1, DIM)
+        return cv
+    sc = 3 if text_width(s["price"], 3) <= R - L else 2
+    ctext(cv, s["price"], 21 if sc == 3 else 24, sc, WHITE)
+    up = s["chg"] is None or s["chg"] >= 0
+    col = GREEN if up else RED
+    if s["chg"] is not None:
+        draw_text(cv, ("▲" if up else "▼") + " %+.2f%%" % s["chg"], L, 45, 1, col)
+    rtext(cv, "OLD" if s["old"] else "24H", R, 45, 1, AMBER if s["old"] else GRAY)
+    if s["hint"]:
+        ctext(cv, "F9/F10 COIN F11 CUR", 66, 1, GRAY)
+        return cv
+    ys, n = s["ys"], len(s["ys"])
+    if n >= 2:                                                 # 24 h chart with a dotted line at the opening level
+        for x in range(L, R + 1, 4):
+            cv.pset(x, 56 + ys[0], DIM)
+        for i in range(n - 1):
+            x0 = L + (R - L) * i // (n - 1)
+            x1 = L + (R - L) * (i + 1) // (n - 1)
+            cv.line(x0, 56 + ys[i], x1, 56 + ys[i + 1], col)
+    return cv
+
+# the shape of real answers (trimmed), used by the previews and the checks
+SAMPLE = [
+    {"id": "bitcoin", "symbol": "btc", "current_price": 60112, "price_change_percentage_24h": -0.48665,
+     "sparkline_in_7d": {"price": [60480 - 9 * i + 140 * ((i * 7) % 5 - 2) for i in range(60)]}},
+    {"id": "ethereum", "symbol": "eth", "current_price": 1668.6, "price_change_percentage_24h": 2.3149,
+     "sparkline_in_7d": {"price": [1630 + 0.9 * i + 6 * ((i * 3) % 7 - 3) for i in range(60)]}},
+    {"id": "dogecoin", "symbol": "doge", "current_price": 0.08412, "price_change_percentage_24h": None,
+     "sparkline_in_7d": {"price": [0.084, None, 0.0845]}},
+    {"id": "tron", "symbol": "trx", "current_price": None},
+]
+
+def _app(**kw):
+    a = App(persist=False)
+    a.s.update(kw)
+    a.hint_until = 0
+    return a
+
+def previews():
+    data = dict(fiat="usd", coins=parse_markets(SAMPLE), src="COINGECKO")
+    one = _app().view(data, 1000.0, "", 1000.0)
+    two = _app(coin=1).view(data, 1000.0, "", 1000.0)
+    yen = dict(fiat="jpy", coins={"bitcoin": (9612455.0, 1.07, [9.50e6 + 2.1e4 * ((i * 5) % 9) + 4500 * i for i in range(24)])},
+               src="COINGECKO")
+    three = _app(fiat="jpy").view(yen, 1000.0, "", 1000.0)
+    return [("1_btc.png", one), ("2_eth.png", two), ("3_yen.png", three)]
+
+def sim():
+    ok = True
+    def check(name, got, want):
+        nonlocal ok
+        if got != want:
+            ok = False; print("FAIL", name, "got", got, "want", want)
+    m = parse_markets(SAMPLE)
+    check("coins parsed, the one without a price is skipped", sorted(m), ["bitcoin", "dogecoin", "ethereum"])
+    check("btc", (m["bitcoin"][0], round(m["bitcoin"][1], 2), len(m["bitcoin"][2])), (60112.0, -0.49, 24))
+    check("gaps in the history are dropped", m["dogecoin"], (0.08412, None, [0.084, 0.0845]))
+    cb = parse_coinbase({"open": "60474.36", "high": "61435.11", "low": "59450.45", "last": "59986.53"},
+                        [[1796184000, 59751.9, 59909.85, 59787.76, 59902.05, 37.1],
+                         [1796176800, 59530.42, 60054.19, 59645.24, 59723.33, 364.5],
+                         [1796180400, 59450.45, 59895.28, 59723.58, 59787.76, 305.6]])
+    check("coinbase fallback, oldest candle first", (cb[0], round(cb[1], 2), cb[2]),
+          (59986.53, -0.81, [59723.33, 59787.76, 59902.05]))
+    check("price formats", [fmt_price(p) for p in (60112, 9612455, 1668.6, 72.58, 0.08412, 0.00001234)],
+          ["60,112", "9,612,455", "1,669", "72.58", "0.0841", "0.000012"])
+    check("chart scaling", chart_ys([1, 2, 3]), [27, 14, 0])
+    check("flat chart", chart_ys([5, 5]), [27, 27])
+    a = _app()
+    data = dict(fiat="usd", coins=m, src="COINGECKO")
+    v = a.view(data, 1000.0, "", 1000.0)
+    check("card", (v["sym"], v["price"], v["chg"], v["wait"], v["old"]), ("BTC", "60,112", -0.49, False, False))
+    a.on_key("F10")
+    check("previous wraps to the last coin and waits for its data",
+          (a.s["coin"], a.view(data, 1000.0, "", 1000.0)["wait"]), (9, True))
+    a.on_key("F9"); a.on_key("F9")
+    check("next", COINS[a.s["coin"]][0], "ETH")
+    a.on_key("F11")
+    check("another currency waits for its own prices", (a.s["fiat"], a.view(data, 1000.0, "", 1000.0)["wait"]), ("eur", True))
+    check("old data is flagged", _app().view(data, 1000.0, "", 1000.0 + 6 * POLL_S)["old"], True)
+    for _, sn in previews() + [("", v), ("", a.view(None, 0.0, "HTTPError", 0.0)), ("", _app(coin=5).view(data, 1.0, "", 1.0))]:
+        render(sn)
+    print("crypto sim:", "ok" if ok else "FAILED")
+    return ok

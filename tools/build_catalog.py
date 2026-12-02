@@ -87,6 +87,14 @@ def make_shots(app_id, meta, app_py, outdir):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+def vkey(v):
+    return tuple(int(p) if p.isdigit() else 0 for p in re.split(r"[.\-]", v))
+
+def prune(folder):
+    """Keep the two newest published versions (the current one and the one a cached catalog may still point to)."""
+    for old in sorted(os.listdir(folder), key=vkey, reverse=True)[2:]:
+        shutil.rmtree(os.path.join(folder, old), ignore_errors=True)
+
 def publish_launcher(terms):
     """Copy the launcher to docs/launcher/<VERSION>/ and return its catalog entry: running launchers update themselves to it."""
     code = open(LAUNCHER, "rb").read().replace(b"\r\n", b"\n")      # published bytes must not depend on git's autocrlf
@@ -100,6 +108,7 @@ def publish_launcher(terms):
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "azoth_launcher.py"), "wb") as f:
         f.write(code)
+    prune(os.path.join(SITE, "launcher"))
     print("launcher  v%s  sha256 %s" % (ver, sha[:12]))
     return {"version": ver, "file": "launcher/%s/azoth_launcher.py" % ver, "sha256": sha, "size": len(code)}
 
@@ -128,6 +137,7 @@ def main():
         with open(os.path.join(out, "app.py"), "wb") as f:
             f.write(code)
         shots = make_shots(app_id, meta, os.path.join(d, "app.py"), out)
+        prune(os.path.join(SITE, "apps", app_id))
         base = "apps/%s/%s/" % (app_id, meta["version"])
         apps[app_id] = {
             "id": app_id, "name": meta["name"], "category": meta["category"], "tagline": meta["tagline"],

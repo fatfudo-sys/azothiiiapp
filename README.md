@@ -3,7 +3,7 @@
 ROG AZOTH II 鍵盤螢幕（160×86）的小程式商店：看截圖、讀介紹、一鍵執行、自動更新。
 
 - 商店網頁（GitHub Pages）：<https://fatfudo-sys.github.io/azothiiiapp/>
-- 目前上架 21 個程式：股價看盤、即時新聞、番茄鐘、七日天氣、飛機射擊、打字測速、按鍵顯示、寵物小雞、Omni 養成遊戲、恐龍跳、數位貓咪、世界時鐘、月曆、倒數日、碼錶計時器、猜字鎖、即時天氣、加密貨幣行情、全球股市看盤、匯率看板、電腦狀態。
+- 目前上架 21 個程式，可在商店網頁依分類瀏覽或搜尋。
 - 之後要做什麼：[100 個小工具候選清單](research/widget-ideas.md)。
 
 ## 使用方式
@@ -48,7 +48,9 @@ ROG AZOTH II 鍵盤螢幕（160×86）的小程式商店：看截圖、讀介紹
 
 修改啟動器時：更新 `launcher/azoth_launcher.py` 裡的 `VERSION`，再執行 `python -I tools/build_catalog.py --no-apps`（只重新發布啟動器，不重跑截圖），提交並推送後，使用者的啟動器會自己更新。放在 git checkout 的 `launcher/` 資料夾裡執行的啟動器不會自動更新，請用 `git pull`。
 
-每個程式需支援 `--preview`（見 `app.json` 的 `preview` 欄位），建置時用它來產生截圖。較新的程式（世界時鐘之後的十個）另外支援 `--sim`：不需要鍵盤和 Windows 的邏輯檢查，改完程式先跑一次。
+每個程式需支援 `--preview`（見 `app.json` 的 `preview` 欄位），建置時用它來產生截圖。
+
+世界時鐘之後的程式是用 `tools/appkit/` 的製作工具做的：程式自己的邏輯寫在 `apps_src/<id>/body.py`，繪圖、設定、鍵盤、螢幕連線等共用部分在 `tools/appkit/parts/`，由 `asm.py` 組合成 `app.py`。**要改這些程式請改 `body.py`，不要直接改 `app.py`**。`python3 tools/appkit/check.py <id>` 會組裝並跑完所有不需要 Windows 和鍵盤的檢查。做法和規則寫在 [`tools/appkit/README.md`](tools/appkit/README.md)。建置時同一個程式只保留最新的兩個已發布版本。
 
 ## 注意
 

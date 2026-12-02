@@ -38,9 +38,13 @@
 
   <section id="warn" class="warn" hidden></section>
 
-  <nav class="chips" id="chips" aria-label="分類"></nav>
+  <div class="finder">
+    <input id="q" class="search" type="search" placeholder="搜尋程式" aria-label="搜尋程式" autocomplete="off">
+    <nav class="chips" id="chips" aria-label="分類"></nav>
+  </div>
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="empty" class="empty" hidden>目錄載入失敗，請稍後重新整理。</p>
+  <p id="none" class="empty" hidden>沒有符合的程式。</p>
 </main>
 
 <dialog id="dlg" aria-labelledby="d-title">

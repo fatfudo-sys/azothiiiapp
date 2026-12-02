@@ -1,0 +1,126 @@
+"""Assemble and check apps built with the kit, without Windows and without the keyboard.
+
+For every ID: validate app.json, assemble app.py, run `--sim`, render `--preview` (with the network cut off: previews
+and checks must not need it), make a contact sheet of the screenshots, and run the real main loop for one frame
+against a stand-in for the ROG MCP Service.
+
+Usage:  python3 tools/appkit/check.py [--out DIR] ID [ID ...]
+        contact sheets are written to DIR/<id>_sheet.png (default: a temp folder, printed at the end)
+"""
+import json, os, re, shutil, struct, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import asm
+
+CATEGORIES = ("time", "weather", "finance", "system", "focus", "info", "dev", "tools", "games", "pets")
+NO_NET = {"http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9",
+          "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
+
+def png_size(path):
+    with open(path, "rb") as f:
+        b = f.read(32)
+    return struct.unpack(">II", b[16:24]) if b[:8] == b"\x89PNG\r\n\x1a\n" else (0, 0)
+
+def check_meta(app_id, m):
+    bad = []
+    if m.get("id") != app_id: bad.append("id does not match the folder")
+    for k in ("name", "tagline", "intro", "notes"):
+        if not (isinstance(m.get(k), dict) and m[k].get("zh") and m[k].get("en")): bad.append(k + " needs zh and en")
+    if m.get("category") not in CATEGORIES: bad.append("category must be one of " + ", ".join(CATEGORIES))
+    if not re.match(r"^[0-9]+\.[0-9]+\.[0-9]+$", str(m.get("version"))): bad.append("version must be x.y.z")
+    if type(m.get("network")) is not bool: bad.append("network must be true or false")
+    keys = m.get("keys")
+    if not (isinstance(keys, list) and keys and all(isinstance(k, list) and len(k) == 2 for k in keys)):
+        bad.append("keys must be a list of [key, description]")
+    pv = m.get("preview") or {}
+    if pv.get("mode") != "dir" or pv.get("ext") != "png" or len(pv.get("shots") or []) != 3:
+        bad.append('preview must be {"mode": "dir", "ext": "png", "shots": [three files]}')
+    return bad
+
+def stand_in(out):
+    """An executable that behaves like "ROG MCP Service.exe --stdio" for one app run."""
+    fake = os.path.join(HERE, "fake_mcp.py")
+    if os.name == "nt":
+        path = os.path.join(out, "fake_mcp.cmd")
+        with open(path, "w") as f:
+            f.write('@"%s" -I "%s" %%*\n' % (sys.executable, fake))
+    else:
+        path = os.path.join(out, "fake_mcp")
+        with open(path, "w") as f:
+            f.write('#!/bin/sh\nexec "%s" -I "%s" "$@"\n' % (sys.executable, fake))
+        os.chmod(path, 0o755)
+    return path
+
+def check(app_id, out):
+    d = os.path.join(asm.SRC, app_id)
+    with open(os.path.join(d, "app.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    bad = check_meta(app_id, meta)
+    if bad:
+        return "app.json: " + "; ".join(bad)
+    text = asm.assemble(app_id)
+    app = os.path.join(d, "app.py")
+    with open(app, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    quiet = dict(os.environ, **NO_NET)
+    quiet.pop("AZOTH_DATA", None)
+    r = subprocess.run([sys.executable, "-I", app, "--sim"], capture_output=True, text=True, timeout=180, env=quiet)
+    if r.returncode != 0:
+        return "--sim failed:\n" + (r.stdout + r.stderr)[-1500:]
+    shots = os.path.join(out, app_id)
+    shutil.rmtree(shots, ignore_errors=True)
+    r = subprocess.run([sys.executable, "-I", app, "--preview", shots], capture_output=True, text=True, timeout=180, env=quiet)
+    if r.returncode != 0:
+        return "--preview failed:\n" + (r.stdout + r.stderr)[-1500:]
+    files = [os.path.join(shots, s) for s in meta["preview"]["shots"]]
+    for p in files:
+        if not os.path.exists(p) or png_size(p) != (640, 344):
+            return "screenshot %s is missing or not 640x344" % os.path.basename(p)
+    import sheet
+    sheet.write_sheet(os.path.join(out, app_id + "_sheet.png"), files)
+    data = tempfile.mkdtemp(prefix="azoth_data_", dir=out)
+    log = os.path.join(out, app_id + "_frames.log")
+    if os.path.exists(log):
+        os.remove(log)
+    env = dict(os.environ, AZOTH_DATA=data, ROG_MCP_EXE=stand_in(out), FAKE_MCP_LOG=log)
+    try:
+        r = subprocess.run([sys.executable, "-I", app, "--selftest", "1"], capture_output=True, text=True, timeout=60,
+                           env=env, cwd=data)
+        frames = open(log).read().splitlines() if os.path.exists(log) else []
+    except subprocess.TimeoutExpired:
+        return "--selftest 1 did not finish in 60 s"
+    finally:
+        shutil.rmtree(data, ignore_errors=True)
+    if r.returncode != 0 or not frames or any(not f.endswith(" ok") for f in frames):
+        return "--selftest failed (frames: %s):\n%s" % (frames, (r.stdout + r.stderr)[-1500:])
+    print("ok   %-12s sim, 3 screenshots, main loop (%d lines)" % (app_id, text.count("\n")))
+    return ""
+
+def main():
+    args = sys.argv[1:]
+    out = None
+    if "--out" in args:
+        i = args.index("--out")
+        out = args[i + 1]
+        del args[i:i + 2]
+    if not args:
+        raise SystemExit(__doc__)
+    out = os.path.abspath(out or tempfile.mkdtemp(prefix="azoth_check_"))
+    os.makedirs(out, exist_ok=True)
+    failed = 0
+    for app_id in args:
+        try:
+            err = check(app_id, out)
+        except SystemExit as e:
+            err = str(e)
+        except Exception as e:
+            err = "%s: %s" % (type(e).__name__, e)
+        if err:
+            failed += 1
+            print("FAIL %-12s %s" % (app_id, err))
+    print("contact sheets: %s%s<id>_sheet.png" % (out, os.sep))
+    sys.exit(1 if failed else 0)
+
+if __name__ == "__main__":
+    main()
