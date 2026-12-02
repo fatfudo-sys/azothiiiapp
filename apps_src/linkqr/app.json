@@ -1,0 +1,12 @@
+{
+  "id": "linkqr",
+  "name": {"zh": "網址轉 QR Code", "en": "Link to QR"},
+  "category": "tools",
+  "tagline": {"zh": "複製網址，鍵盤螢幕立刻變成 QR Code，手機一掃就開", "en": "Copy a web address and scan it from the keyboard screen with your phone"},
+  "intro": {"zh": "在 Chrome 或任何瀏覽器的網址列按 Ctrl＋C，鍵盤螢幕就會把這個網址畫成 QR Code，用手機相機掃一下就能在手機上打開同一個網頁。顯示前會先拿掉 utm_、fbclid、gclid 等追蹤參數，讓碼更小、更好掃；旁邊會標出網站名稱與網址長度。網址太長、螢幕畫不下可掃的碼時，會顯示「LINK TOO LONG」和網站名稱，不會硬畫一個掃不了的碼。", "en": "Press Ctrl+C on the address bar of Chrome or any other browser and the keyboard screen draws that address as a QR code: point your phone's camera at it to open the same page on the phone. Tracking parameters such as utm_, fbclid and gclid are removed first so the code is smaller and scans more easily; the site's name and the length of the address are shown beside it. An address too long for a code the screen can show gives LINK TOO LONG with the site's name instead of an unscannable code."},
+  "keys": [["INS", "再顯示上一個網址／隱藏"], ["INS＋Enter", "反轉黑白（有些手機比較好掃）"], ["INS＋Esc", "離開"], ["F9", "備用：顯示／隱藏"], ["F10", "備用：反轉黑白"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只會使用「整段剛好是一個 http／https 網址」的複製內容；複製其他文字（密碼、筆記、含帳號密碼的網址等）一律忽略，不顯示、不保留、不寫入檔案。網址只放在記憶體裡，不存檔也不傳送到任何地方（只有黑白反轉的設定會存檔）；程式啟動前就已複製的內容不會被讀取。剪貼簿每 0.5 秒檢查一次是否有變動，有變動時才讀取文字。QR Code 最多版本 6（約 134 個字元），每格至少 2 像素；顯示 3 分鐘後會自動隱藏以保護螢幕，按 INS 可再顯示。只有按住 INS 時才會攔截 Enter，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。畫面文字為英文。", "en": "Only copied text that is exactly one http or https address is used; anything else you copy (passwords, notes, addresses with a user name and password in them) is ignored: not shown, not kept, not written anywhere. The address stays in memory only and is never saved or sent anywhere (only the inverted-colour setting is saved); whatever was copied before the app started is not read. The clipboard is checked for changes every 0.5 s and its text is read only when it changed. Codes go up to version 6 (about 134 characters) with modules of at least 2 pixels; a code hides itself after 3 minutes to spare the screen, and INS shows it again. Enter is taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_youtube.png", "2_cleaned.png", "3_waiting.png"]}
+}
