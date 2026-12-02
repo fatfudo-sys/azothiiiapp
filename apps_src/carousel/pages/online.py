@@ -160,10 +160,10 @@ def render(s):
         cv.rrect(X0, 0, X1 - X0 + 1, H, 8, col)
         csmooth(cv, "INTERNET", 10, 9, BLACK, 0.19)
         csmooth(cv, "IS BACK" if on else "IS DOWN", 28, 20, BLACK, 0.19)
-        csmooth(cv, ("AFTER " + s["down"] if s["down"] else "ONLINE AGAIN") if on else "SINCE " + s["last"], 57, 8, BLACK, 0.18)
+        csmooth(cv, "ONLINE AGAIN" if on else "SINCE " + s["last"], 57, 8, BLACK, 0.18)
         csmooth(cv, "ANY KEY: OK", 73, 7, BLACK, 0.17)
         return cv
-    header(cv, "INTERNET", col if not wait else SYS_GREEN, "" if wait else "FOR " + s["span"])
+    header(cv, "INTERNET", col if not wait else SYS_GREEN, "")
     size = fit_size(word, R - L - 16, (20, 18, 16), 0.18)
     w = smooth_width(word, size, 0.18)
     x = CX - (w + 14) / 2.0
@@ -173,11 +173,13 @@ def render(s):
     draw_smooth(cv, word, x + 14, 16 + (20 - size) // 2, size, col, 0.18)
     if wait:
         csmooth(cv, "FIRST CHECK RUNNING", 44, 7, LABEL2, 0.15)
-    elif not s["count"]:
-        csmooth(cv, "NO OUTAGE TODAY", 42, 8, LABEL, 0.15)
     else:
-        csmooth(cv, "TODAY %d %s" % (s["count"], "OUTAGE" if s["count"] == 1 else "OUTAGES"), 41, 8, LABEL, 0.15)
-        csmooth(cv, "DOWN " + s["down"], 52, 7, SYS_RED if not on else LABEL2, 0.15)
+        csmooth(cv, "FOR " + s["span"], 41, 8, LABEL, 0.16)
+        today = "NO OUTAGE TODAY" if not s["count"] else "%d %s  DOWN %s" % (
+            s["count"], "OUTAGE" if s["count"] == 1 else "OUTAGES", s["down"])
+        if smooth_width(today, 7, 0.15) > R - L:             # many outages and a long time: drop the word
+            today = today.replace("DOWN ", "")
+        csmooth(cv, today, 53, 7, SYS_RED if not on else LABEL2, 0.15)
     draw_strip(cv, s["strip"])
     if s["last"]:
         draw_smooth(cv, "LAST " + s["last"], L, 77, 7, GRAY1, 0.15)
@@ -235,7 +237,7 @@ def sim():
     c, calls = conn({"1.1.1.1": ConnectionRefusedError()})
     check("refused is an answer", reachable(connect=c), True)
     check("strip", (strip([], 4, 8), strip([True, False, True], 4, 8), strip([False] + [True] * 8, 4, 8),
-                    strip([True] * 180).count("u"), len(strip([True] * 500))), ("----", "--du", "uuuu", 57, 57))
+                    strip([True] * 180).count("u"), len(strip([True] * 500))), ("----", "--ud", "uuuu", 57, 57))
     check("for", [fmt_for(v) for v in (0, 59, 60, 3599, 3 * 3600 + 12 * 60, 2 * 86400 + 5 * 3600)],
           ["<1M", "<1M", "1M", "59M", "3H 12M", "2D 05H"])
     check("down", [fmt_down(v) for v in (0, 29, 250, 3599, 3900)], ["0S", "20S", "4M 10S", "59M 50S", "1H 05M"])
