@@ -7,17 +7,50 @@
   },
   "category": "dev",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "幾個公開專案最新一次 GitHub Actions 是否通過",
+    "en": "Did the latest GitHub Actions run of a few repositories pass?"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "一次一個專案：大字顯示 PASSING、FAILING、RUNNING 或 NO RUNS 與對應顏色的圓點，下面是工作流程名稱、分支、執行編號和多久前更新。另一個畫面把所有專案連同圓點列成清單。預設追蹤 python/cpython、microsoft/vscode 和 rust-lang/rust，可在存檔的 repos 設定改成你自己的公開專案（最多五個，格式 owner/name）。原本通過的專案變成失敗時，畫面會整片變紅一分鐘。",
+    "en": "One repository per screen: PASSING, FAILING, RUNNING or NO RUNS in large print with a coloured dot, the workflow, its branch, the run number and how long ago it was updated. A second view lists all repositories with their dots. It starts with python/cpython, microsoft/vscode and rust-lang/rust; put your own public repositories in the repos setting of the save file (at most five, owner/name). When a repository that passed now fails, the screen turns red for a minute."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→／INS＋1",
+      "下一個專案"
+    ],
+    [
+      "INS＋←／INS＋2",
+      "上一個專案"
+    ],
+    [
+      "INS＋↓／INS＋3",
+      "切換單一專案／清單"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個專案"
+    ],
+    [
+      "F10",
+      "備用：上一個專案"
+    ],
+    [
+      "F11",
+      "備用：單一／清單"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自公開的 GitHub REST API（api.github.com 的 actions/runs），不用金鑰，只能讀公開專案。GitHub 對每個網路位址每小時只允許 60 次這類請求，所以每個專案最多每 10 分鐘讀一次；被限流時會顯示 RATE LIMITED 並等待。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，專案由通過變失敗時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: the public GitHub REST API (actions/runs on api.github.com) without a key, so public repositories only. GitHub allows 60 such requests an hour per address, so each repository is read at most every 10 minutes, and the page shows RATE LIMITED and waits when GitHub says so. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when a repository starts failing)."
   },
   "version": "1.0.0",
   "network": true,

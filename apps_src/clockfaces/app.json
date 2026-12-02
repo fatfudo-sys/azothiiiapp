@@ -7,17 +7,50 @@
   },
   "category": "time",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "一個時鐘，四種錶面：翻頁、二進位、指針、進度條",
+    "en": "One clock, four faces: flip, binary, analog and bars"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "FLIP 是翻頁鐘風格的大數字；BINARY 把時、分、秒的每一位數畫成一列代表 8、4、2、1 的圓點；ANALOG 是有時針、分針的錶盤，旁邊附日期；BARS 用三條進度條顯示今天、這一小時和這一分鐘過了多少。可切換 12／24 小時制和五種配色。",
+    "en": "FLIP: big digits on flip-clock cards. BINARY: each digit of the hours, minutes and seconds as a column of dots worth 8, 4, 2 and 1. ANALOG: a dial with hour and minute hands and the date beside it. BARS: how far the day, the hour and the minute have got. Switch between a 12 and a 24 hour clock and five colour themes."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "下一種錶面"
+    ],
+    [
+      "INS＋H／INS＋2",
+      "12／24 小時制"
+    ],
+    [
+      "INS＋C／INS＋3",
+      "換配色"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一種錶面"
+    ],
+    [
+      "F10",
+      "備用：12／24 小時制"
+    ],
+    [
+      "F11",
+      "備用：換配色"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。時間取自這台電腦的時鐘，不需要網路。BINARY 與 BARS 每秒更新，FLIP 與 ANALOG 每分鐘更新。選擇的錶面、時制與配色會存檔。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The time comes from this PC's clock; no internet needed. BINARY and BARS move every second, FLIP and ANALOG every minute. The face, hour format and theme are saved. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": false,

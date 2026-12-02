@@ -7,17 +7,38 @@
   },
   "category": "system",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "筆電電量、充電狀態與剩餘時間",
+    "en": "Battery charge, charging state and time left"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "大字顯示電池電量，旁邊是一顆隨電量填滿的電池圖示，充電時出現閃電。下方顯示 Windows 估計的剩餘時間，以及目前使用電源或電池。電量用電池降到 20% 和 10% 時，整個畫面變成低電量警告一分鐘，按一下鍵或接上電源即解除。桌上型電腦沒有電池時會直接說明。",
+    "en": "The charge of this PC's battery in large print beside a battery that fills with it, with a bolt while it charges. Below it the time left as Windows estimates it, and whether the PC runs on mains or on the battery. When the charge falls to 20 % and again to 10 % on battery, the whole screen turns into a low-battery warning for a minute; a key or plugging in ends it. A desktop PC without a battery says so."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "關閉低電量警告"
+    ],
+    [
+      "INS＋Enter／INS＋Backspace",
+      "關閉低電量警告"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：關閉低電量警告"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。數值每 5 秒向 Windows 讀取一次（kernel32 GetSystemPowerStatus），沒有任何資料離開這台電腦。這部分是依 Windows 官方文件撰寫，無法在沒有實機的情況下完整測試；剩餘時間是 Windows 的估計，剛拔掉電源時可能要等一下才會出現。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，低電量時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. The numbers are read from Windows every 5 seconds (kernel32 GetSystemPowerStatus); nothing leaves this PC. That part was written against the Windows documentation and could not be fully tested without the hardware. The time left is Windows' own estimate and may take a while to appear after unplugging. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front on low battery)."
   },
   "version": "1.0.0",
   "network": false,

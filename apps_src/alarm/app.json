@@ -7,17 +7,54 @@
   },
   "category": "time",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "三組鬧鐘，可設每天、平日、週末或單次",
+    "en": "Three alarms: every day, weekdays, weekends or once"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "畫面顯示現在時間、下一個會響的鬧鐘和距離現在多久，以及三組鬧鐘各自的時間、開關與重複規則（EVERY DAY、WEEKDAYS、WEEKENDS、ONCE）。時間到時整個畫面閃爍、電腦每隔幾秒嗶一聲，最多一分鐘，按一下鍵就停。單次（ONCE）鬧鐘響過後會自動關閉。設定時逐一選取時、分、開關與重複規則，20 秒沒按鍵就自動結束設定。",
+    "en": "Shows the time now, the alarm that rings next with how long until then, and the three alarms with their time, on/off switch and repeat rule (EVERY DAY, WEEKDAYS, WEEKENDS, ONCE). When an alarm's minute arrives the screen flashes and the PC beeps every few seconds, for one minute at most or until you press a key. A ONCE alarm switches itself off when it rings. Setting steps through hour, minute, on/off and repeat for each alarm, and ends by itself after 20 seconds without a key."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "設定：依序選下一個欄位（看完三組回到主畫面）"
+    ],
+    [
+      "INS＋↑／INS＋2",
+      "目前欄位的值加一（可按住連續調整）"
+    ],
+    [
+      "INS＋↓／INS＋3",
+      "目前欄位的值減一（可按住連續調整）"
+    ],
+    [
+      "INS（響鈴時）",
+      "停止鈴聲"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個欄位"
+    ],
+    [
+      "F10",
+      "備用：值加一"
+    ],
+    [
+      "F11",
+      "備用：值減一"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。只有這個程式在執行、電腦沒有睡眠時鬧鐘才會響；聲音用電腦的嗶聲（winsound），音量跟著系統。響鈴時按 INS 或 F9–F11 任一鍵即停止。鬧鐘設定會存檔，與輪播看板裡的鬧鐘頁各自獨立。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，鬧鐘響起時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Alarms ring only while this app runs and the PC is awake; the sound is the PC's beep (winsound) at the system volume. INS or any of F9-F11 stops a ringing alarm. The alarms are saved, separately from the alarm page in the Carousel. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when an alarm rings)."
   },
   "version": "1.0.0",
   "network": false,

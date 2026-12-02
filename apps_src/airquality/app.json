@@ -7,17 +7,42 @@
   },
   "category": "weather",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "所在城市的空氣品質指數與四種污染物",
+    "en": "The air quality index where you are, with four pollutants"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "圓環顯示空氣品質指數與等級（GOOD 到 HAZARDOUS，顏色隨等級變化），下方列出 PM2.5、PM10、臭氧和二氧化氮的濃度（微克／立方公尺）。可切換美國 AQI（0–500）或歐洲 AQI。第一次執行會用你的網路位址判斷所在城市（只到城市層級）並記住，也可以改選內建的 26 個城市。每 30 分鐘更新一次，斷線時保留上一次的資料並標示更新時間。",
+    "en": "A ring shows the air quality index and its band (GOOD to HAZARDOUS, coloured to match), with fine particles PM2.5 and PM10, ozone and nitrogen dioxide in micrograms per cubic metre below it. Switch between the US AQI (0-500) and the European AQI. On first start your city is found from your internet address (city level only) and remembered; you can also pick one of 26 built-in cities. Refreshes every 30 minutes; when offline the last data stays and shows how old it is."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "切換美國 AQI／歐洲 AQI"
+    ],
+    [
+      "INS＋→／INS＋3",
+      "下一個地點（AUTO 自動，之後是內建城市）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：切換美國／歐洲 AQI"
+    ],
+    [
+      "F11",
+      "備用：下一個地點"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F11、F12。空氣品質資料來自 Open-Meteo.com 的 CAMS 模式（免費、免金鑰，只送出座標）；這是約 11 公里（歐洲以外約 45 公里）網格的模式推估，不是你家街上的感測器。自動定位使用 ipwho.is，備援為 get.geojs.io，這兩個服務會看到你的 IP 位址。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F11 and F12 are swallowed while it runs. Air quality data by Open-Meteo.com from CAMS models (free, no key; only coordinates are sent). It is a model for an area of about 11 km (45 km outside Europe), not a sensor on your street. Location lookup uses ipwho.is with get.geojs.io as the fallback; those two services see your IP address. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": true,

@@ -7,17 +7,50 @@
   },
   "category": "finance",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "黃金、白銀、原油、天然氣與銅的期貨價格",
+    "en": "Gold, silver, oil, natural gas and copper futures"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "看板列出六種近月期貨：黃金、白銀、WTI 原油、布蘭特原油、天然氣和銅，每列有價格和相對前一日收盤的漲跌幅。選一種打開成卡片，顯示大字價格、漲跌和今天的走勢圖（虛線是前一日收盤價）。休市時標示 CLOSED，資料太舊時標示 OLD。",
+    "en": "A board of six front-month futures, gold, silver, WTI and Brent crude oil, natural gas and copper, each with its price and change since the previous close. Open one as a card for the big price, the change and today's chart (the dotted line is the previous close). A closed market is marked CLOSED and stale data OLD."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋→／INS＋2",
+      "下一種"
+    ],
+    [
+      "INS＋↓／INS＋Enter／INS＋3",
+      "切換看板／卡片"
+    ],
+    [
+      "INS＋1",
+      "看板上：打開卡片；卡片上：上一種"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：打開卡片／上一種"
+    ],
+    [
+      "F10",
+      "備用：下一種"
+    ],
+    [
+      "F11",
+      "備用：看板／卡片"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。資料來自 Yahoo Finance 的圖表資料（代號 GC=F、SI=F、CL=F、BZ=F、NG=F、HG=F），這是非官方來源、沒有任何保證：報價可能延遲，也可能隨時失效。每種價格每五分鐘更新一次，一次只送一個請求。僅供參考，不構成投資建議。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Data: Yahoo Finance chart data (symbols GC=F, SI=F, CL=F, BZ=F, NG=F, HG=F), an unofficial source without any guarantee: prices can be delayed and it may stop working. Each price is refreshed every five minutes, one request at a time. Not investment advice. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": true,

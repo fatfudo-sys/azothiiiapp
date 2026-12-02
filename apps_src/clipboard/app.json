@@ -7,17 +7,42 @@
   },
   "category": "tools",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "剪貼簿裡現在是什麼：字數、詞數、行數",
+    "en": "What is on the clipboard: characters, words and lines"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "剪貼簿是文字時顯示字元數、單字數和行數；是其他東西時只顯示 IMAGE、FILES 或 EMPTY。可以打開預覽看文字的前兩行。也能清空剪貼簿：按兩次確認（5 秒內），避免誤按。",
+    "en": "For text on the clipboard it shows the number of characters, words and lines; for anything else just IMAGE, FILES or EMPTY. A preview of the first two lines of the text can be switched on. It can also clear the clipboard, after a second press within five seconds so a slip does no harm."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋3",
+      "預覽開／關"
+    ],
+    [
+      "INS＋Del／INS＋1",
+      "清空剪貼簿（5 秒內再按一次確認）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：清空剪貼簿（按兩次）"
+    ],
+    [
+      "F11",
+      "備用：預覽開／關"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F11、F12。隱私：每次啟動時預覽都是關閉的，只顯示數字。內容不會寫入硬碟，也不會離開這台電腦；文字數完就丟掉，只有清理過的兩行預覽留在記憶體。看起來像密碼或金鑰的字串（沒有空白、12 個字元以上、字母混合數字或符號）即使開了預覽也會遮住。剪貼簿透過 Windows（user32）讀取，只在內容有變動時才讀，這部分依 Windows 官方文件撰寫。Ctrl、Shift＋INS（複製、貼上）照常運作。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F11 and F12 are swallowed while it runs. Privacy: the preview is off every time the app starts and only counts are shown. Nothing is written to disk and nothing leaves this PC; the text is dropped as soon as it has been counted, and only the two cleaned preview lines stay in memory. Anything that looks like a password or key (no spaces, 12 or more characters, letters mixed with digits or symbols) is masked even with the preview on. The clipboard is read through Windows (user32), only when it has changed; that part was written against the Windows documentation. Ctrl or Shift+INS (copy, paste) work as usual. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": false,

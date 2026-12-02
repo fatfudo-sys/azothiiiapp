@@ -7,17 +7,50 @@
   },
   "category": "focus",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "用電腦 50 分鐘就提醒你起來休息，或用 20-20-20 護眼",
+    "en": "A break after 50 minutes at the PC, or the 20-20-20 eye rule"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "計算你實際在電腦前活動的時間，累積 50 分鐘後整個畫面顯示 TAKE A BREAK 和五分鐘倒數。把工作長度設成 20 分鐘就變成 20-20-20 護眼規則：每 20 分鐘看遠方 20 秒。圓環顯示離下次休息還有多久，並記錄今天休息了幾次。離開電腦 3 分鐘以上（或一整段休息時間）沒有任何輸入，就當作你自己休息過了，圓環重新開始。",
+    "en": "Counts the time you are active at the PC and, after 50 minutes of it, fills the screen with TAKE A BREAK and a five-minute countdown. Set the work length to 20 minutes and it becomes the 20-20-20 eye rule: every 20 minutes look at something far away for 20 seconds. A ring shows how close the next break is, and breaks taken today are counted. Three minutes (or a whole break length) without any input count as a break you took by yourself: the ring starts again."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "立刻開始休息／休息中則跳過"
+    ],
+    [
+      "INS＋T／INS＋2",
+      "工作長度 20／25／30／45／50／60 分鐘"
+    ],
+    [
+      "INS＋L／INS＋3",
+      "休息延後 5 分鐘"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：開始休息／跳過"
+    ],
+    [
+      "F10",
+      "備用：工作長度"
+    ],
+    [
+      "F11",
+      "備用：延後 5 分鐘"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。「活動中」是向 Windows 讀取距離上次鍵盤或滑鼠輸入的時間（GetLastInputInfo），這部分依 Windows 官方文件撰寫；讀不到時改用它看到的按鍵次數（只記錄「有按鍵」，從不記錄按了哪個鍵），再不行就一直計時。休息長度（break_min，1–30 分鐘，預設 5）可在存檔中修改。跳過的休息不列入次數。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作，該休息時該頁會跳到前面）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. \"Active\" is read from Windows as the time since the last key or mouse input (GetLastInputInfo), written against the Windows documentation. Where that cannot be read it goes by the key presses it sees (only THAT a key was pressed, never which one), else it counts all the time. The break length (break_min, 1-30 minutes, default 5) can be changed in the save file. A skipped break is not counted. The same page is also in the Carousel (there it uses INS+1/2/3, and comes to the front when a break is due)."
   },
   "version": "1.0.0",
   "network": false,

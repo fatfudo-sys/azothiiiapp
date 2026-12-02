@@ -7,17 +7,50 @@
   },
   "category": "tools",
   "tagline": {
-    "zh": "",
-    "en": ""
+    "zh": "擲骰子、丟硬幣、抽 1 到 100 的數字",
+    "en": "Roll dice, flip a coin or draw a number from 1 to 100"
   },
   "intro": {
-    "zh": "",
-    "en": ""
+    "zh": "六種模式：一顆、兩顆或三顆六面骰（畫出點數並加總）、二十面骰、硬幣，以及 1 到 100 的隨機數字。下方列出目前模式最近五次的結果，標題旁的編號讓你知道確實又擲了一次。",
+    "en": "Six modes: one, two or three six-sided dice (drawn with their pips, plus the sum), a twenty-sided die, a coin, or a number from 1 to 100. The last five results of the mode on screen are listed below it, and a counter by the title shows that a new roll happened."
   },
-  "keys": [],
+  "keys": [
+    [
+      "INS／INS＋1",
+      "擲骰／丟硬幣"
+    ],
+    [
+      "INS＋→／INS＋2",
+      "下一種模式"
+    ],
+    [
+      "INS＋←／INS＋3",
+      "上一種模式"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：擲骰／丟硬幣"
+    ],
+    [
+      "F10",
+      "備用：下一種模式"
+    ],
+    [
+      "F11",
+      "備用：上一種模式"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
   "notes": {
-    "zh": "",
-    "en": ""
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。結果由 Python 的亂數產生，適合遊戲與日常小決定，不適合抽獎等需要公證的場合。選擇的模式會存檔。同一個頁面也在「輪播看板」裡（在那裡用 INS＋1／2／3 操作）。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs. Results come from Python's random numbers: fine for games and small decisions, not for draws that need to be provably fair. The mode is saved. The same page is also in the Carousel (there it uses INS+1/2/3)."
   },
   "version": "1.0.0",
   "network": false,
