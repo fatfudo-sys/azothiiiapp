@@ -324,24 +324,26 @@ class App:
 def render(s):
     if not s["page"]:
         cv = Canvas()
-        ctext(cv, "CAROUSEL", 14, 2, AMBER)
-        ctext(cv, s["err"] or "NO PAGES", 40, 1, GRAY)
-        ctext(cv, "CHOOSE PAGES ON THE", 58, 1, DIM)
-        ctext(cv, "STORE PAGE", 68, 1, DIM)
+        csmooth(cv, "CAROUSEL", 14, 14, SYS_BLUE, 0.17)
+        csmooth(cv, s["err"] or "NO PAGES", 40, 8, LABEL2)
+        csmooth(cv, "CHOOSE PAGES ON", 58, 7, GRAY2)
+        csmooth(cv, "THE STORE PAGE", 68, 7, GRAY2)
         return cv
     try:
         cv = page_ns(s["page"])["render"](s["s"])
     except Exception as e:                                     # a page that cannot draw must not stop the others
         cv = Canvas()
-        ctext(cv, s["page"].upper()[:19], 24, 1, AMBER)
-        ctext(cv, type(e).__name__[:19], 40, 1, GRAY)
-    if s["toast"]:                                             # after F6/F7/F8: which page this is
+        csmooth(cv, s["page"].upper()[:16], 24, 9, SYS_ORANGE, 0.17)
+        csmooth(cv, type(e).__name__[:20], 42, 7, LABEL2)
+    if s["toast"]:                                             # after F6/F7/F8: which page this is, on a small banner
         name, pos, pinned = s["toast"]
-        cv.rect(X0, 0, X1 - X0 + 1, 12, BLACK)
-        cv.rect(X0, 11, X1 - X0 + 1, 1, DIM)
+        cv.rect(X0, 0, X1 - X0 + 1, 14, BLACK)
+        cv.rrect(X0 + 1, 0, X1 - X0 - 1, 13, 6, GRAY5)
         tail = (pos + " PIN").strip() if pinned else pos
-        draw_text(cv, name[:(R - L - text_width(tail, 1) - 4) // 6], L, 2, 1, AMBER)
-        rtext(cv, tail, R, 2, 1, WHITE)
+        while smooth_width(name, 8, 0.17) > R - L - 8 - smooth_width(tail, 8) - 4 and len(name) > 1:
+            name = name[:-1]
+        draw_smooth(cv, name, L + 3, 3, 8, LABEL, 0.17)
+        rsmooth(cv, tail, R - 3, 3, 8, SYS_ORANGE if pinned else LABEL2, 0.15)
     return cv
 
 def _first(pid, i=0):

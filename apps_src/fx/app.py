@@ -10,7 +10,7 @@ come from open.er-api.com (Rates By Exchange Rate API) without history.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-import argparse, datetime, json, os, queue, struct, subprocess, sys, tempfile, threading, time, urllib.request, zlib
+import argparse, datetime, json, math, os, queue, struct, subprocess, sys, tempfile, threading, time, urllib.request, zlib
 import ctypes, ctypes.wintypes as wt
 
 import glob as _glob, os as _os
@@ -65,6 +65,69 @@ class Canvas:
                 col = ink.get(ch)
                 if col:
                     self.rect(x + c * sc, y + r * sc, sc, sc, col)
+    def blend(self, x, y, c, a):
+        """Mix colour c into one pixel with opacity a (0..1). Every smooth shape below is built on this."""
+        if a > 0 and 0 <= x < W and 0 <= y < H:
+            i, p = (y * W + x) * 3, self.px
+            if a >= 1:
+                p[i], p[i + 1], p[i + 2] = c[2], c[1], c[0]
+            else:
+                p[i] += int((c[2] - p[i]) * a)
+                p[i + 1] += int((c[1] - p[i + 1]) * a)
+                p[i + 2] += int((c[0] - p[i + 2]) * a)
+    def rrect(self, x, y, w, h, r, c, a=1.0):
+        """Filled rectangle with smooth round corners of radius r (r >= h / 2 makes a capsule)."""
+        r = max(0.0, min(float(r), w / 2.0, h / 2.0))
+        k = int(r + 0.999)                                    # columns that can touch a corner
+        for yy in range(y, y + h):
+            py = yy + 0.5
+            dy = y + r - py if py < y + r else py - (y + h - r) if py > y + h - r else 0.0
+            if a >= 1 and (dy <= 0 or w > 2 * k):             # the straight part of the row in one go
+                self.rect(x if dy <= 0 else x + k, yy, w if dy <= 0 else w - 2 * k, 1, c)
+                cols = () if dy <= 0 else list(range(x, x + k)) + list(range(x + w - k, x + w))
+            else:
+                cols = range(x, x + w)
+            for xx in cols:
+                px = xx + 0.5
+                dx = x + r - px if px < x + r else px - (x + w - r) if px > x + w - r else 0.0
+                self.blend(xx, yy, c, a if dx <= 0 or dy <= 0 else a * _cov(r - (dx * dx + dy * dy) ** 0.5))
+    def rframe(self, x, y, w, h, r, c, t=1.0, a=1.0):
+        """Outline of a rounded rectangle, t pixels thick, drawn inside the given box."""
+        r = max(0.0, min(float(r), w / 2.0, h / 2.0))
+        hx, hy, mx, my = w / 2.0 - r, h / 2.0 - r, x + w / 2.0, y + h / 2.0
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                qx, qy = abs(xx + 0.5 - mx) - hx, abs(yy + 0.5 - my) - hy
+                sd = (max(qx, 0.0) ** 2 + max(qy, 0.0) ** 2) ** 0.5 + min(max(qx, qy), 0.0) - r
+                self.blend(xx, yy, c, a * _cov(t / 2.0 - abs(sd + t / 2.0)))
+    def dot(self, cx, cy, r, c, a=1.0):
+        """Smooth filled circle; centre and radius may be fractions."""
+        for yy in range(int(cy - r - 1), int(cy + r + 2)):
+            for xx in range(int(cx - r - 1), int(cx + r + 2)):
+                self.blend(xx, yy, c, a * _cov(r - ((xx + 0.5 - cx) ** 2 + (yy + 0.5 - cy) ** 2) ** 0.5))
+    def polyline(self, pts, t, c, a=1.0):
+        """Smooth line through the points, t pixels thick, with round ends and joints (also a single segment)."""
+        for (x, y), v in _coverage(pts, t).items():
+            self.blend(x, y, c, a * v)
+    def ring(self, cx, cy, r, t, c, frac=1.0, start=-90.0, a=1.0):
+        """Smooth circle line of radius r, t pixels thick. frac < 1 draws that share of it clockwise from `start`
+        degrees (-90 is the top) with round ends: a progress ring."""
+        if frac <= 0:
+            return
+        h, a0, sweep = t / 2.0, math.radians(start), 2 * math.pi * min(1.0, frac)
+        ends = [(cx + r * math.cos(v), cy + r * math.sin(v)) for v in (a0, a0 + sweep)]
+        lim = int(r + h + 2)
+        for yy in range(int(cy) - lim, int(cy) + lim + 1):
+            for xx in range(int(cx) - lim, int(cx) + lim + 1):
+                dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+                cov = _cov(h - abs((dx * dx + dy * dy) ** 0.5 - r))
+                if frac < 1.0:
+                    if cov > 0 and (math.atan2(dy, dx) - a0) % (2 * math.pi) > sweep:
+                        cov = 0.0
+                    if cov < 1:
+                        for ex, ey in ends:
+                            cov = max(cov, _cov(h - ((xx + 0.5 - ex) ** 2 + (yy + 0.5 - ey) ** 2) ** 0.5))
+                self.blend(xx, yy, c, a * cov)
     def save_bmp(self, path):
         rows = b"".join(bytes(self.px[(H - 1 - y) * W * 3:(H - y) * W * 3]) for y in range(H))
         hdr = b"BM" + struct.pack("<IHHI", 54 + len(rows), 0, 0, 54)
@@ -174,6 +237,172 @@ def draw_big(cv, s, x, y, sc, color):
 
 WHITE, GRAY, DIM, BLACK = (255, 255, 255), (120, 120, 120), (48, 48, 56), (0, 0, 0)
 RED, GREEN, CYAN, AMBER = (255, 90, 80), (80, 225, 130), (80, 210, 255), (255, 200, 60)
+
+# ---------------------------------------------------------------- smooth drawing: the look of the newer pages
+# Black background, a few system colours, rounded shapes, big rounded numerals. See "The look" in the kit README.
+SYS_RED, SYS_ORANGE, SYS_YELLOW, SYS_GREEN = (255, 69, 58), (255, 159, 10), (255, 214, 10), (48, 209, 88)
+SYS_MINT, SYS_TEAL, SYS_CYAN, SYS_BLUE = (99, 230, 226), (64, 200, 224), (100, 210, 255), (10, 132, 255)
+SYS_INDIGO, SYS_PURPLE, SYS_PINK = (94, 92, 230), (191, 90, 242), (255, 55, 95)
+LABEL, LABEL2, LABEL3 = (255, 255, 255), (152, 152, 159), (99, 99, 102)       # text: main, secondary, faint
+GRAY1, GRAY2, GRAY3, GRAY4, GRAY5, GRAY6 = ((142, 142, 147), (99, 99, 102), (72, 72, 74), (58, 58, 60),
+                                            (44, 44, 46), (28, 28, 30))       # fills, lightest to darkest
+
+def _cov(d):
+    """How much of a pixel is covered when its centre lies d pixels inside (+) or outside (-) an edge."""
+    return 0.0 if d <= -0.5 else 1.0 if d >= 0.5 else d + 0.5
+
+def _coverage(pts, t):
+    """{(x, y): coverage} of a line t pixels thick through the points, each segment only looked at near itself."""
+    out, h = {}, t / 2.0
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]) if len(pts) > 1 else [(pts[0], pts[0])]:
+        dx, dy = x1 - x0, y1 - y0
+        n = dx * dx + dy * dy
+        for yy in range(int(min(y0, y1) - h - 1), int(max(y0, y1) + h + 2)):
+            for xx in range(int(min(x0, x1) - h - 1), int(max(x0, x1) + h + 2)):
+                px, py = xx + 0.5 - x0, yy + 0.5 - y0
+                u = 0.0 if n == 0 else max(0.0, min(1.0, (px * dx + py * dy) / n))
+                v = _cov(h - ((px - u * dx) ** 2 + (py - u * dy) ** 2) ** 0.5)
+                if v > out.get((xx, yy), 0.0):
+                    out[(xx, yy)] = v
+    return out
+
+def _arc(cx, cy, rx, ry, a0, a1, n=10):
+    """Points on an ellipse from angle a0 to a1 in degrees (0 = right, 90 = down)."""
+    return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+# The smooth typeface: every glyph is a few strokes on a grid where the capital height is 1 (y grows downwards),
+# drawn with a round pen. Value: (width, strokes). All digits share one width so that numbers do not jump.
+GLYPHS = {
+    " ": (0.30, []),
+    "0": (0.60, [_arc(0.30, 0.50, 0.30, 0.50, 0, 360, 20)]),
+    "1": (0.60, [[(0.12, 0.24), (0.36, 0.00), (0.36, 1.00)]]),
+    "2": (0.60, [_arc(0.30, 0.28, 0.28, 0.28, 190, 400, 10) + [(0.02, 1.00), (0.60, 1.00)]]),
+    "3": (0.60, [_arc(0.29, 0.26, 0.26, 0.26, 205, 450, 9) + _arc(0.29, 0.75, 0.30, 0.25, 270, 515, 10)]),
+    "4": (0.60, [[(0.46, 1.00), (0.46, 0.00), (0.02, 0.70), (0.60, 0.70)]]),
+    "5": (0.60, [[(0.54, 0.00), (0.10, 0.00), (0.068, 0.454)] + _arc(0.28, 0.68, 0.30, 0.32, 225, 510, 12)]),
+    "6": (0.60, [[(0.50, 0.02), (0.30, 0.14), (0.12, 0.36), (0.03, 0.60)] + _arc(0.30, 0.68, 0.28, 0.32, 180, 540, 16)]),
+    "7": (0.60, [[(0.02, 0.00), (0.58, 0.00), (0.22, 1.00)]]),
+    "8": (0.60, [_arc(0.30, 0.25, 0.24, 0.25, 90, 450, 14), _arc(0.30, 0.75, 0.29, 0.25, 270, 630, 16)]),
+    "9": (0.60, [_arc(0.30, 0.32, 0.28, 0.32, 0, 360, 16) + [(0.57, 0.40), (0.48, 0.64), (0.30, 0.86), (0.10, 0.98)]]),
+    "A": (0.66, [[(0.00, 1.00), (0.33, 0.00), (0.66, 1.00)], [(0.12, 0.66), (0.54, 0.66)]]),
+    "B": (0.58, [[(0.00, 0.00), (0.00, 1.00)],
+                 [(0.00, 0.00), (0.30, 0.00)] + _arc(0.30, 0.25, 0.24, 0.25, 270, 450, 8) + [(0.00, 0.50)],
+                 [(0.30, 0.50)] + _arc(0.32, 0.75, 0.26, 0.25, 270, 450, 8) + [(0.00, 1.00)]]),
+    "C": (0.64, [_arc(0.34, 0.50, 0.34, 0.50, 48, 312, 14)]),
+    "D": (0.62, [[(0.00, 1.00), (0.00, 0.00), (0.22, 0.00)] + _arc(0.22, 0.50, 0.40, 0.50, 270, 450, 12) + [(0.00, 1.00)]]),
+    "E": (0.54, [[(0.54, 0.00), (0.00, 0.00), (0.00, 1.00), (0.54, 1.00)], [(0.00, 0.50), (0.46, 0.50)]]),
+    "F": (0.52, [[(0.52, 0.00), (0.00, 0.00), (0.00, 1.00)], [(0.00, 0.50), (0.44, 0.50)]]),
+    "G": (0.68, [[(0.38, 0.52), (0.68, 0.52)] + _arc(0.34, 0.52, 0.34, 0.50, 0, 312, 15)]),
+    "H": (0.62, [[(0.00, 0.00), (0.00, 1.00)], [(0.62, 0.00), (0.62, 1.00)], [(0.00, 0.50), (0.62, 0.50)]]),
+    "I": (0.00, [[(0.00, 0.00), (0.00, 1.00)]]),
+    "J": (0.46, [[(0.46, 0.00), (0.46, 0.72)] + _arc(0.23, 0.72, 0.23, 0.28, 0, 165, 7)]),
+    "K": (0.60, [[(0.00, 0.00), (0.00, 1.00)], [(0.58, 0.00), (0.00, 0.60)], [(0.20, 0.42), (0.60, 1.00)]]),
+    "L": (0.50, [[(0.00, 0.00), (0.00, 1.00), (0.50, 1.00)]]),
+    "M": (0.78, [[(0.00, 1.00), (0.00, 0.00), (0.39, 0.70), (0.78, 0.00), (0.78, 1.00)]]),
+    "N": (0.62, [[(0.00, 1.00), (0.00, 0.00), (0.62, 1.00), (0.62, 0.00)]]),
+    "O": (0.70, [_arc(0.35, 0.50, 0.35, 0.50, 0, 360, 20)]),
+    "P": (0.58, [[(0.00, 1.00), (0.00, 0.00), (0.30, 0.00)] + _arc(0.30, 0.27, 0.26, 0.27, 270, 450, 8) + [(0.00, 0.54)]]),
+    "Q": (0.70, [_arc(0.35, 0.50, 0.35, 0.50, 0, 360, 20), [(0.44, 0.74), (0.70, 1.02)]]),
+    "R": (0.60, [[(0.00, 1.00), (0.00, 0.00), (0.30, 0.00)] + _arc(0.30, 0.27, 0.26, 0.27, 270, 450, 8) + [(0.00, 0.54)],
+                 [(0.28, 0.54), (0.60, 1.00)]]),
+    "S": (0.58, [_arc(0.30, 0.26, 0.26, 0.26, 325, 90, 9) + _arc(0.29, 0.75, 0.29, 0.25, 270, 500, 10)]),
+    "T": (0.62, [[(0.00, 0.00), (0.62, 0.00)], [(0.31, 0.00), (0.31, 1.00)]]),
+    "U": (0.62, [[(0.00, 0.00), (0.00, 0.66)] + _arc(0.31, 0.66, 0.31, 0.34, 180, 0, 10) + [(0.62, 0.00)]]),
+    "V": (0.64, [[(0.00, 0.00), (0.32, 1.00), (0.64, 0.00)]]),
+    "W": (0.88, [[(0.00, 0.00), (0.21, 1.00), (0.44, 0.22), (0.67, 1.00), (0.88, 0.00)]]),
+    "X": (0.60, [[(0.00, 0.00), (0.60, 1.00)], [(0.60, 0.00), (0.00, 1.00)]]),
+    "Y": (0.62, [[(0.00, 0.00), (0.31, 0.52), (0.62, 0.00)], [(0.31, 0.52), (0.31, 1.00)]]),
+    "Z": (0.58, [[(0.02, 0.00), (0.58, 0.00), (0.00, 1.00), (0.58, 1.00)]]),
+    ":": (0.00, [[(0.00, 0.30)], [(0.00, 0.82)]]),
+    ".": (0.00, [[(0.00, 1.00)]]),
+    ",": (0.08, [[(0.08, 0.98), (0.00, 1.16)]]),
+    "-": (0.36, [[(0.00, 0.56), (0.36, 0.56)]]),
+    "+": (0.46, [[(0.00, 0.56), (0.46, 0.56)], [(0.23, 0.33), (0.23, 0.79)]]),
+    "/": (0.40, [[(0.40, 0.00), (0.00, 1.00)]]),
+    "%": (0.72, [_arc(0.15, 0.20, 0.15, 0.20, 0, 360, 10), _arc(0.57, 0.80, 0.15, 0.20, 0, 360, 10),
+                 [(0.60, 0.00), (0.12, 1.00)]]),
+    "\u00b0": (0.26, [_arc(0.13, 0.14, 0.13, 0.14, 0, 360, 10)]),
+    "'": (0.00, [[(0.00, 0.00), (0.00, 0.22)]]),
+    "!": (0.00, [[(0.00, 0.00), (0.00, 0.66)], [(0.00, 1.00)]]),
+    "?": (0.50, [_arc(0.25, 0.25, 0.25, 0.25, 180, 430, 9) + [(0.25, 0.52), (0.25, 0.68)], [(0.25, 1.00)]]),
+    "(": (0.22, [_arc(0.42, 0.50, 0.42, 0.62, 122, 238, 8)]),
+    ")": (0.22, [_arc(-0.20, 0.50, 0.42, 0.62, 58, -58, 8)]),
+    "$": (0.58, [_arc(0.30, 0.30, 0.26, 0.22, 325, 90, 9) + _arc(0.29, 0.72, 0.29, 0.22, 270, 500, 10),
+                 [(0.29, -0.08), (0.29, 1.10)]]),
+    "&": (0.66, [[(0.64, 1.00), (0.16, 0.30)] + _arc(0.30, 0.20, 0.17, 0.20, 150, 400, 8) + [(0.06, 0.62)]
+                 + _arc(0.26, 0.76, 0.24, 0.24, 215, -10, 8) + [(0.64, 0.50)]]),
+    "#": (0.62, [[(0.20, 0.00), (0.10, 1.00)], [(0.52, 0.00), (0.42, 1.00)], [(0.02, 0.34), (0.62, 0.34)],
+                 [(0.00, 0.68), (0.60, 0.68)]]),
+    "=": (0.44, [[(0.00, 0.40), (0.44, 0.40)], [(0.00, 0.70), (0.44, 0.70)]]),
+    "<": (0.42, [[(0.42, 0.20), (0.00, 0.56), (0.42, 0.92)]]),
+    ">": (0.42, [[(0.00, 0.20), (0.42, 0.56), (0.00, 0.92)]]),
+    "_": (0.50, [[(0.00, 1.10), (0.50, 1.10)]]),
+    "\u25b2": (0.50, [[(0.25, 0.30), (0.50, 0.78), (0.00, 0.78), (0.25, 0.30)]]),
+    "\u25bc": (0.50, [[(0.25, 0.78), (0.50, 0.30), (0.00, 0.30), (0.25, 0.78)]]),
+}
+_masks = {}
+
+def _glyph(ch, size, weight):
+    """(advance in pixels, [(dx, dy, coverage), ...]) of one character at a size; kept once computed."""
+    key = (ch, size, weight)
+    m = _masks.get(key)
+    if m is None:
+        width, strokes = GLYPHS.get(ch, GLYPHS[" "])
+        t = max(1.0, size * weight)                           # pen thickness
+        s = size - t                                          # the strokes' centre lines span this height
+        cover = {}
+        for pts in strokes:
+            for k, v in _coverage([(t / 2.0 + px * s, t / 2.0 + py * s) for px, py in pts], t).items():
+                if v > cover.get(k, 0.0):
+                    cover[k] = v
+        gap = max(1, int(size * 0.12 + 0.5)) if strokes else 0
+        m = _masks[key] = (int(width * s + t + 0.999) + gap, [(x, y, v) for (x, y), v in cover.items() if v > 0.03])
+    return m
+
+def smooth_width(s, size, weight=0.15):
+    """Width in pixels of text drawn with draw_smooth."""
+    return sum(_glyph(ch, size, weight)[0] for ch in s) - (max(1, int(size * 0.12 + 0.5)) if s.strip() else 0)
+
+def draw_smooth(cv, s, x, y, size, color, weight=0.15):
+    """Text in the smooth rounded typeface: `size` is the height of capitals and digits in pixels (from about 9 up;
+    use draw_text for small labels), weight the pen thickness as a share of it (0.12 light, 0.15 regular, 0.19 bold)."""
+    x = int(round(x))
+    for ch in s:
+        adv, dots = _glyph(ch, size, weight)
+        for dx, dy, v in dots:
+            cv.blend(x + dx, y + dy, color, v)
+        x += adv
+
+def csmooth(cv, s, y, size, color, weight=0.15, cx=CX):
+    draw_smooth(cv, s, cx - smooth_width(s, size, weight) / 2.0, y, size, color, weight)
+
+def rsmooth(cv, s, xr, y, size, color, weight=0.15):
+    draw_smooth(cv, s, xr - smooth_width(s, size, weight) + 1, y, size, color, weight)
+
+def fit_size(s, max_w, sizes, weight=0.15):
+    """The first of `sizes` (give them largest first) at which the text is at most max_w pixels wide."""
+    for size in sizes:
+        if smooth_width(s, size, weight) <= max_w:
+            return size
+    return sizes[-1]
+
+def header(cv, title, color, right="", right_color=LABEL2):
+    """The top line of a page: its name in the page's colour on the left, secondary information on the right."""
+    draw_smooth(cv, title, L, 2, 8, color, 0.17)
+    if right:
+        rsmooth(cv, right, R, 2, 8, right_color, 0.14)
+
+def footer(cv, s, color=GRAY1):
+    """One line of small text at the bottom: a key hint, a source, a date."""
+    csmooth(cv, s, 77, 7, color, 0.15)
+
+def bar(cv, x, y, w, h, frac, color, track=GRAY5):
+    """A capsule-shaped progress bar."""
+    cv.rrect(x, y, w, h, h / 2.0, track)
+    fill = int(w * max(0.0, min(1.0, frac)) + 0.5)
+    if fill > 0:
+        cv.rrect(x, y, max(fill, h), h, h / 2.0, color)
 
 # ---------------------------------------------------------------- settings (kept in the folder the store gives this app)
 SAVE = os.path.join(os.environ.get("AZOTH_DATA") or os.path.dirname(os.path.abspath(__file__)), "azoth_%s_save.json" % APP)

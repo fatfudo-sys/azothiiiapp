@@ -178,44 +178,45 @@ class App:
         return dict(layout=self.s["layout"], hm=hm, ampm=ampm, wd=local.weekday(), day=local.day, month=local.month,
                     year=local.year, week=local.isocalendar()[1], rows=rows, hint=time.monotonic() < self.hint_until)
 
-ACCENT = (255, 70, 96)
+ACCENT = SYS_ORANGE
+
+def big_time(cv, s, y, sizes):
+    """The time in large smooth digits, centred; AM / PM small beside it."""
+    tag = 16 if s["ampm"] else 0
+    size = fit_size(s["hm"], R - L + 1 - tag, sizes, 0.16)
+    x = CX - (smooth_width(s["hm"], size, 0.16) + tag) // 2
+    draw_smooth(cv, s["hm"], x, y, size, LABEL, 0.16)
+    if s["ampm"]:
+        draw_smooth(cv, s["ampm"], x + smooth_width(s["hm"], size, 0.16) + 3, y + 1, 8, ACCENT, 0.17)
 
 def render(s):
     cv = Canvas()
     if s["layout"] == 0:                                      # WORLD: date, time, two cities
         if s["hint"]:
-            draw_text(cv, "F9 VIEW", L, 2, 1, GRAY); rtext(cv, "F10/11 CITY", R, 2, 1, GRAY)
+            header(cv, "F9 VIEW", LABEL2, "F10/F11 CITY")
         else:
-            draw_text(cv, "%s %02d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), L, 2, 1, GRAY)
-            rtext(cv, "W%02d" % s["week"], R, 2, 1, DIM if False else GRAY)
-        w = big_width(s["hm"], 6)
-        x = CX - (w + (14 if s["ampm"] else 0)) // 2
-        draw_big(cv, s["hm"], x, 13, 6, WHITE)
-        if s["ampm"]:
-            draw_text(cv, s["ampm"], x + w + 3, 13, 1, ACCENT)
-        cv.rect(X0, 48, X1 - X0 + 1, 1, DIM)
-        for i, (name, t, dd) in enumerate(s["rows"]):
-            y = 54 + i * 16
-            mark = ("%+dD" % dd) if dd else ""
-            tw = text_width(t, 1)
-            room = R - L - tw - 4 - (text_width(mark, 1) + 4 if mark else 0)
-            draw_text(cv, name[:max(1, (room + 1) // 6)], L, y, 1, CYAN)
-            rtext(cv, t, R, y, 1, WHITE)
+            header(cv, "%s %d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), ACCENT, "W%02d" % s["week"])
+        big_time(cv, s, 14, (30, 28, 26))
+        for i, (name, t, dd) in enumerate(s["rows"]):         # each city on its own rounded card
+            y = 51 + i * 17
+            cv.rrect(X0 + 1, y, X1 - X0 - 1, 15, 5, GRAY6)
+            tw = smooth_width(t, 9, 0.16)
+            mark = ("%+d" % dd) if dd else ""
+            room = R - L - 6 - tw - (smooth_width(mark, 7) + 4 if mark else 0)
+            while smooth_width(name, 8, 0.15) > room and len(name) > 1:
+                name = name[:-1]
+            draw_smooth(cv, name, L + 3, y + 4, 8, LABEL2, 0.15)
+            rsmooth(cv, t, R - 3, y + 3, 9, LABEL, 0.16)
             if mark:
-                rtext(cv, mark, R - tw - 4, y, 1, AMBER)
-            cv.rect(L, y + 10, R - L + 1, 1, DIM)
+                rsmooth(cv, mark, R - 7 - tw, y + 4, 7, ACCENT, 0.17)
     else:                                                     # BIG: time and the full date
-        w = big_width(s["hm"], 6)
-        x = CX - (w + (14 if s["ampm"] else 0)) // 2
-        draw_big(cv, s["hm"], x, 8, 6, WHITE)
-        if s["ampm"]:
-            draw_text(cv, s["ampm"], x + w + 3, 8, 1, ACCENT)
+        big_time(cv, s, 6, (32, 30, 28, 26))
         if s["hint"]:
-            ctext(cv, "F9 VIEW  F10 12/24H", 50, 1, GRAY)
+            csmooth(cv, "F9 VIEW  F10 12/24H", 48, 7, LABEL2, 0.15)
         else:
-            ctext(cv, DAYS[s["wd"]], 46, 2, ACCENT)
-        ctext(cv, "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"]), 68, 1, GRAY)
-        ctext(cv, "WEEK %d" % s["week"], 78, 1, DIM)
+            csmooth(cv, DAYS[s["wd"]], 45, 12, ACCENT, 0.17)
+        csmooth(cv, "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"]), 63, 8, LABEL2, 0.14)
+        csmooth(cv, "WEEK %d" % s["week"], 76, 7, GRAY2, 0.15)
     return cv
 
 def _fixed(local, utc):

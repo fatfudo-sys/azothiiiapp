@@ -137,49 +137,54 @@ def attention(s):
     h = s["hist"]
     return len(h) >= 10 and min(h[-10:]) >= 90
 
-def load_col(v):
-    return GREEN if v < 60 else AMBER if v < 85 else RED
+CPU_C, RAM_C, DISK_C = SYS_PINK, SYS_GREEN, SYS_CYAN
 
-def bar_row(cv, label, v, y):
-    draw_text(cv, label, L, y, 1, GRAY)
-    cv.rect(L + 22, y, 62, 7, DIM)
-    if v is None:
-        rtext(cv, "--", R, y, 1, DIM)
-    else:
-        cv.rect(L + 22, y, int(62 * v / 100 + 0.5), 7, load_col(v))
-        rtext(cv, "%d%%" % v, R, y, 1, WHITE)
+def load_col(v):
+    return SYS_GREEN if v < 60 else SYS_ORANGE if v < 85 else SYS_RED
+
+def dim(c):
+    return tuple(v // 5 for v in c)
 
 def history(cv, hist, y0, h):
-    """One 2-px column per sample, newest on the right."""
-    cv.rect(X0, y0 + h, X1 - X0 + 1, 1, DIM)
-    for i, v in enumerate(hist[-HISTORY:]):
-        x = R - 2 * (len(hist[-HISTORY:]) - i) + 1
+    """The last minute of CPU load: one thin rounded bar per sample, newest on the right."""
+    hist = hist[-HISTORY:]
+    for i, v in enumerate(hist):
+        x = R - 2 * (len(hist) - i) + 1
         ph = max(1, int(h * v / 100 + 0.5))
-        cv.rect(x, y0 + h - ph, 2, ph, load_col(v))
+        cv.rect(x, y0 + h - ph, 1, ph, load_col(v))
 
 def render(s):
     cv = Canvas()
-    if s["page"] == 0:
-        bar_row(cv, "CPU", s["cpu"], 3)
-        bar_row(cv, "RAM", s["mem"], 15)
-        bar_row(cv, s["drive"], s["disk"], 27)
+    if s["page"] == 0:                                         # three rings and their numbers
+        cx, cy = L + 28, 34
+        rows = (("CPU", s["cpu"], CPU_C, 27), ("RAM", s["mem"], RAM_C, 20), (s["drive"], s["disk"], DISK_C, 13))
+        for i, (name, v, col, r) in enumerate(rows):
+            cv.ring(cx, cy, r, 5.5, dim(col))
+            if v:
+                cv.ring(cx, cy, r, 5.5, col, v / 100.0)
+            y = 4 + i * 21
+            draw_smooth(cv, name, L + 64, y, 7, col, 0.17)
+            draw_smooth(cv, "--" if v is None else "%d%%" % v, L + 64, y + 9, 10, LABEL if v is not None else GRAY2, 0.16)
         if s["hint"]:
-            draw_text(cv, "F9 BIG CPU", L, 39, 1, GRAY)
+            draw_smooth(cv, "F9 BIG CPU", L, 67, 7, LABEL2, 0.15)
         else:
-            draw_text(cv, "UP " + s["up"] if s["up"] else "UP --", L, 39, 1, GRAY)
+            draw_smooth(cv, "UP " + (s["up"] or "--"), L, 67, 7, LABEL2, 0.15)
             if s["bat"] is not None:
-                rtext(cv, "%s %d%%" % ("AC" if s["plugged"] else "BAT", s["bat"]), R, 39, 1,
-                      WHITE if s["plugged"] or s["bat"] > 20 else RED)
-        history(cv, s["hist"], 50, 33)
-    else:
-        draw_text(cv, "CPU", L, 3, 1, GRAY)
-        rtext(cv, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]), R, 3, 1, GRAY)
+                low = not s["plugged"] and s["bat"] <= 20
+                rsmooth(cv, "%s %d%%" % ("AC" if s["plugged"] else "BAT", s["bat"]), R, 67, 7,
+                        SYS_RED if low else LABEL2, 0.15)
+        history(cv, s["hist"], 77, 9)
+    else:                                                      # one big ring for the CPU
+        header(cv, "CPU", CPU_C, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
+        col = GRAY2 if s["cpu"] is None else load_col(s["cpu"])
+        cv.ring(CX, 43, 27, 6, dim(col) if s["cpu"] is not None else GRAY5)
+        if s["cpu"]:
+            cv.ring(CX, 43, 27, 6, col, s["cpu"] / 100.0)
         t = "--" if s["cpu"] is None else str(s["cpu"])
-        w = big_width(t, 6) + 16
-        x = CX - w // 2
-        draw_big(cv, t, x, 13, 6, WHITE if s["cpu"] is None else load_col(s["cpu"]))
-        draw_text(cv, "%", x + big_width(t, 6) + 5, 29, 2, GRAY)
-        history(cv, s["hist"], 48, 35)
+        size = 20 if len(t) < 3 else 16
+        csmooth(cv, t, 43 - size // 2, size, LABEL, 0.16)
+        csmooth(cv, "%", 43 + size // 2 + 3, 7, LABEL2, 0.16)
+        history(cv, s["hist"], 77, 9)
     return cv
 
 class FakeReader:

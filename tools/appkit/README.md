@@ -29,11 +29,45 @@ of every `app.py` change, and installed copies only update when the version goes
   design for glances. Games must be turn-based or step-timed.
 - Keys only. The store starts apps **without arguments**, so every setting is changed with keys inside the app
   and saved.
-- Text: a 5x7 font with **upper-case letters, digits and** `: - + . / % , ' ! ? $ = < > ( ) # & _ * °  ▲ ▼` only
-  (other characters are skipped). 6 px per character at scale 1: 19 characters fit between `L` and `R`
-  (9 at scale 2, 6 at scale 3). `draw_big` draws 3x5 digits for big numbers.
+- Text: **upper-case letters, digits and** `: - + . / % , ' ! ? $ = < > ( ) # & _ °  ▲ ▼` only (other characters
+  are skipped), in a smooth rounded typeface at any size (see "The look"). About 17 characters fit between `L`
+  and `R` at size 8. The older 5x7 pixel font (`draw_text`, 19 characters a line) and 3x5 digits (`draw_big`)
+  still exist.
 - Prefer a black background and a few strong colours. Anything shown for hours should not be a bright static
   block (the panel may be OLED).
+
+## The look
+
+Pages share one visual language, in the spirit of a smartwatch face: calm, round, a few strong colours on black.
+`python3 tools/appkit/gallery.py OUT_DIR` draws the typeface, colours and shapes; `apps_src/clock/body.py`,
+`apps_src/weathernow/body.py` and `apps_src/sysmon/body.py` are the reference pages.
+
+- **Background** black. No boxes around the whole screen, no separator lines: group things with space or with a
+  rounded card (`cv.rrect(x, y, w, h, 5, GRAY6)`).
+- **Type**: the smooth rounded typeface for everything (`draw_smooth`, `csmooth`, `rsmooth`). Sizes are the height
+  of capitals in pixels: 7 for captions and hints, 8 for labels and list text, 9-12 for values in rows, 16-32 for
+  the one big number of the page. Weight 0.15 normally, 0.17 for titles and big numbers, never below size 7.
+  `fit_size(text, width, sizes)` picks the largest size that fits. The old pixel font (`draw_text`) is only for
+  dense tables where 19 characters must fit a line.
+- **Colours**: text is `LABEL` (white), secondary text `LABEL2`, faint text and disabled things `GRAY2`; fills go
+  from `GRAY3` to `GRAY6` (darkest, for cards and tracks). Each page has **one accent** from the system colours
+  (`SYS_RED`, `SYS_ORANGE`, `SYS_YELLOW`, `SYS_GREEN`, `SYS_MINT`, `SYS_TEAL`, `SYS_CYAN`, `SYS_BLUE`, `SYS_INDIGO`,
+  `SYS_PURPLE`, `SYS_PINK`) for its title and its main element. Meaning beats decoration: green = good / up,
+  red = bad / down / alarm, orange = warning. A "track" behind a ring or bar is the colour divided by five
+  (`tuple(v // 5 for v in colour)`) or `GRAY5`.
+- **Layout**: `header(cv, "TITLE", accent, "right text")` on the top line (y 2-9), the content between y 13 and 74,
+  `footer(cv, "F9 NEXT  F10 MODE")` for the key hint or a caption (y 77-83). While the hint shows it replaces a
+  caption, never the content.
+- **Shapes**: progress is a capsule (`bar(cv, x, y, w, h, fraction, colour)`) or a ring
+  (`cv.ring(cx, cy, radius, thickness, colour, fraction)`, drawn over the same ring in the track colour);
+  rounded rectangles for cards and buttons (`cv.rrect`), outlines for the selected item (`cv.rframe`), circles
+  (`cv.dot`), charts as smooth lines (`cv.polyline(points, 1.5, colour)`). Corner radius 4-6 for cards.
+- **Alerts** (a timer that ended): fill the safe area with the accent (`cv.rrect(X0, 0, X1 - X0 + 1, H, 8, accent)`)
+  and draw the text in black.
+- Games and pets may keep pixel sprites (`cv.sprite`) for their characters, with the numbers and labels in the
+  smooth typeface.
+- Everything stays inside x 21..139, and a snapshot must still change at most once a second: the smooth shapes
+  are computed per pixel, so draw what is needed, not decoration.
 
 ## The body
 
@@ -103,10 +137,17 @@ Rules that keep an app checkable and safe:
 
 - `Canvas()`: `pset(x, y, c)`, `rect(x, y, w, h, c)`, `frame(x, y, w, h, c)`, `line(x0, y0, x1, y1, c)`,
   `disc(cx, cy, r, c)`, `sprite(rows, x, y, ink, sc=1)` (rows of characters, `ink` maps a character to a colour).
-- Text: `draw_text(cv, s, x, y, sc, color)`, `ctext(cv, s, y, sc, color)` centred, `rtext(cv, s, xr, y, sc, color)`
-  right-aligned, `text_width(s, sc)`, `wrap_text(s, cols)`.
+- Smooth text: `draw_smooth(cv, s, x, y, size, color, weight=0.15)`, `csmooth(cv, s, y, size, color, weight, cx)`
+  centred on `cx`, `rsmooth(cv, s, xr, y, size, color, weight)` right-aligned, `smooth_width(s, size, weight)`,
+  `fit_size(s, max_width, sizes, weight)`; `header(cv, title, color, right)`, `footer(cv, s)`, `wrap_text(s, cols)`.
+- Smooth shapes on the canvas: `cv.rrect(x, y, w, h, r, c)`, `cv.rframe(x, y, w, h, r, c, t)`, `cv.dot(cx, cy, r, c)`,
+  `cv.polyline(points, thickness, c)`, `cv.ring(cx, cy, r, thickness, c, frac, start)`, `cv.blend(x, y, c, a)`;
+  `bar(cv, x, y, w, h, frac, color, track)`. All take an optional opacity `a`.
+- Pixel text (older): `draw_text(cv, s, x, y, sc, color)`, `ctext(cv, s, y, sc, color)` centred,
+  `rtext(cv, s, xr, y, sc, color)` right-aligned, `text_width(s, sc)`.
 - Big digits: `draw_big(cv, s, x, y, sc, color)`, `big_width(s, sc)`; `s` may contain digits and `: . -`.
-- Constants: `W, H, X0, X1, CX, L, R`, colours `WHITE GRAY DIM BLACK RED GREEN CYAN AMBER`, `APP` (the id).
+- Constants: `W, H, X0, X1, CX, L, R`, `APP` (the id), the colours listed in "The look" (and the older
+  `WHITE GRAY DIM BLACK RED GREEN CYAN AMBER`).
 - `load_settings(defaults)` / `save_settings(d)`: one JSON file in the folder the store gives the app
   (`AZOTH_DATA`). A saved value is used only if it has the same type as its default; validate ranges yourself.
 - `beep((frequency, ms), ...)`: plays on the PC without blocking; silent where `winsound` is missing.

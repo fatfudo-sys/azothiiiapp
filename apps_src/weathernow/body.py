@@ -129,78 +129,91 @@ class App:
         data, at, err, _ = self.poller.get()
         return self.view(data, at, err, time.time())
 
-# 9x9 pixel icons: y sun, m moon, w cloud, g grey cloud / fog, b rain, s snow, z lightning
-ICONS = {
-    "sun": "....y.... .y.....y. ...yyy... ..yyyyy.. y.yyyyy.y ..yyyyy.. ...yyy... .y.....y. ....y....",
-    "moon": "...mmm... ..mm..... .mm...... .mm...... .mm...... .mmm..... ..mmm..m. ...mmmm.. .........",
-    "cloud": "......... ...ww.... ..wwww... .wwwwwww. wwwwwwwww wwwwwwwww .wwwwwww. ......... .........",
-    "partly": "..y..y... ...yy..y. .y.yyy... ...yww... ..wwwwww. .wwwwwwww .wwwwwwww ..wwwwww. .........",
-    "partly_n": "....mm... ...mm.... ...mm.... ...mww... ..wwwwww. .wwwwwwww .wwwwwwww ..wwwwww. .........",
-    "fog": "......... ..ggggg.. ......... ggggggggg ......... .ggggggg. ......... ..ggggg.. .........",
-    "rain": "...gg.... ..gggg... .ggggggg. ggggggggg .ggggggg. ......... .b..b..b. b..b..b.. .........",
-    "snow": "...gg.... ..gggg... .ggggggg. ggggggggg .ggggggg. ......... .s..s..s. ......... ..s..s...",
-    "storm": "...gg.... ..gggg... .ggggggg. ggggggggg .ggggggg. ....zz... ...zz.... ..zzzz... ....z....",
-}
-INK = {"y": (255, 200, 40), "m": (230, 225, 170), "w": (225, 230, 240), "g": (150, 158, 172), "b": (70, 160, 255),
-       "s": (240, 248, 255), "z": (255, 230, 60)}
-WARM, COOL, WET = (255, 150, 90), (110, 170, 255), (70, 160, 255)
+SUN, MOON, CLOUD, RAINCLOUD = SYS_YELLOW, (236, 228, 188), (228, 232, 240), (150, 156, 168)
 
-def draw_icon(cv, kind, x, y, sc=1):
-    for r, row in enumerate(ICONS[kind].split()):
-        for c, ch in enumerate(row):
-            if ch != ".":
-                cv.rect(x + c * sc, y + r * sc, sc, sc, INK[ch])
+def _cloud(cv, cx, cy, s, c):
+    """A cloud about two s wide: three bumps on a flat base."""
+    cv.dot(cx - 0.45 * s, cy + 0.10 * s, 0.42 * s, c)
+    cv.dot(cx + 0.05 * s, cy - 0.20 * s, 0.56 * s, c)
+    cv.dot(cx + 0.60 * s, cy + 0.12 * s, 0.40 * s, c)
+    cv.rrect(int(cx - 0.86 * s), int(cy + 0.06 * s), int(1.86 * s + 0.5), max(2, int(0.50 * s + 0.5)), 0.25 * s, c)
+
+def draw_icon(cv, kind, cx, cy, s):
+    """A weather symbol drawn from smooth shapes, about 2 s across, centred on (cx, cy)."""
+    pen = max(1.0, 0.17 * s)
+    if kind in ("sun", "partly"):
+        ox, oy, r = (cx, cy, 0.50 * s) if kind == "sun" else (cx + 0.42 * s, cy - 0.38 * s, 0.36 * s)
+        cv.dot(ox, oy, r, SUN)
+        for i in range(8):
+            a = math.pi / 4 * i
+            cv.polyline([(ox + math.cos(a) * r * 1.5, oy + math.sin(a) * r * 1.5),
+                         (ox + math.cos(a) * r * 2.0, oy + math.sin(a) * r * 2.0)], pen, SUN)
+    if kind in ("moon", "partly_n"):
+        ox, oy, r = (cx, cy, 0.66 * s) if kind == "moon" else (cx + 0.42 * s, cy - 0.40 * s, 0.44 * s)
+        cv.dot(ox, oy, r, MOON)
+        cv.dot(ox + 0.45 * r, oy - 0.28 * r, 0.80 * r, BLACK)        # the bite that makes it a crescent
+    if kind in ("partly", "partly_n"):
+        _cloud(cv, cx - 0.12 * s, cy + 0.28 * s, 0.80 * s, CLOUD)
+    elif kind == "cloud":
+        _cloud(cv, cx, cy, s, CLOUD)
+    elif kind == "fog":
+        for i in range(3):
+            w = (0.85, 0.65, 0.80)[i] * s
+            cv.polyline([(cx - w, cy - 0.5 * s + i * 0.5 * s), (cx + w, cy - 0.5 * s + i * 0.5 * s)], pen * 1.2, RAINCLOUD)
+    elif kind in ("rain", "snow", "storm"):
+        _cloud(cv, cx, cy - 0.32 * s, 0.88 * s, RAINCLOUD)
+        if kind == "storm":
+            cv.polyline([(cx + 0.18 * s, cy + 0.22 * s), (cx - 0.16 * s, cy + 0.62 * s), (cx + 0.14 * s, cy + 0.62 * s),
+                         (cx - 0.12 * s, cy + 1.02 * s)], pen, SYS_YELLOW)
+        for i in (-1, 0, 1) if kind != "storm" else ():
+            x = cx + i * 0.52 * s
+            if kind == "rain":
+                cv.polyline([(x + 0.10 * s, cy + 0.42 * s), (x - 0.10 * s, cy + 0.86 * s)], pen, SYS_CYAN)
+            else:
+                cv.dot(x, cy + 0.62 * s + (0.16 * s if i == 0 else 0), max(0.9, 0.14 * s), LABEL)
 
 def render(s):
     cv = Canvas()
     if s["wait"]:
-        ctext(cv, "WEATHER NOW", 10, 1, CYAN)
-        ctext(cv, "LOCATING" if s["wait"] == "AUTO" else s["wait"], 30, 2 if len(s["wait"]) < 9 else 1, WHITE)
-        ctext(cv, ("NO DATA: " + s["err"])[:19] if s["err"] else "LOADING", 52, 1, AMBER if s["err"] else GRAY)
-        ctext(cv, "OPEN-METEO.COM", 74, 1, DIM)
+        csmooth(cv, "WEATHER", 10, 12, SYS_CYAN, 0.17)
+        place = "LOCATING" if s["wait"] == "AUTO" else s["wait"]
+        csmooth(cv, place, 32, fit_size(place, R - L, (12, 10, 8)), LABEL)
+        csmooth(cv, ("NO DATA: " + s["err"])[:22] if s["err"] else "LOADING", 52, 7, SYS_ORANGE if s["err"] else LABEL2)
+        footer(cv, "OPEN-METEO.COM", GRAY2)
         return cv
     if s["page"] == 0:                                         # NOW
         if s["hint"]:
-            draw_text(cv, "F9 WEEK F10 C/F F11", L, 2, 1, GRAY)
+            header(cv, "F9 WEEK", LABEL2, "F10 C/F  F11 CITY")
         else:
-            draw_text(cv, s["name"][:12], L, 2, 1, CYAN)
-            rtext(cv, "OLD" if s["old"] else s["at"], R, 2, 1, AMBER if s["old"] or s["err"] else GRAY)
-        draw_icon(cv, s["kind"], L + 2, 13, 3)
-        t = str(s["t"])
-        x = L + 38
-        draw_big(cv, t, x, 14, 5, WHITE)
-        x += big_width(t, 5) + 3
-        cv.frame(x, 14, 5, 5, WHITE)                           # degree sign
-        draw_text(cv, s["unit"], x + 7, 14, 1, GRAY)
-        draw_text(cv, "FEELS %d  HUM %d%%" % (s["feel"], s["hum"]), L, 43, 1, GRAY)
-        cv.rect(X0, 52, X1 - X0 + 1, 1, DIM)
+            header(cv, s["name"][:13], SYS_CYAN, "OLD" if s["old"] else s["at"],
+                   SYS_ORANGE if s["old"] or s["err"] else LABEL2)
+        draw_icon(cv, s["kind"], L + 16, 29, 11)
+        t = "%d\u00b0" % s["t"]
+        draw_smooth(cv, t, L + 38, 15, 24, LABEL, 0.15)
+        draw_smooth(cv, s["unit"], L + 40 + smooth_width(t, 24), 16, 8, LABEL2, 0.16)
+        draw_smooth(cv, "FEELS %d\u00b0  HUM %d%%" % (s["feel"], s["hum"]), L, 44, 7, LABEL2, 0.15)
         for i, (h, temp, pop, kind) in enumerate(s["hours"]):
-            x = L + i * 19
-            draw_text(cv, "%02d" % h, x + 2, 55, 1, GRAY)
-            draw_icon(cv, kind, x + 3, 64)
-            tt = str(temp)
-            draw_text(cv, tt, x + 8 - text_width(tt, 1) // 2, 75, 1, WHITE)
-            cv.rect(x + 1, 84, 15, 1, DIM)
-            cv.rect(x + 1, 84, int(15 * pop / 100 + 0.5), 1, WET)
+            x = L + i * 19 + 9                                 # centre of the column
+            csmooth(cv, "%02d" % h, 54, 7, LABEL2, 0.15, x)
+            draw_icon(cv, kind, x, 66, 4.4)
+            csmooth(cv, str(temp), 73, 8, LABEL, 0.16, x)
+            if pop >= 10:
+                bar(cv, x - 7, 83, 14, 2, pop / 100.0, SYS_CYAN, GRAY5)
     else:                                                      # WEEK
         for i, (wd, kind, hi, lo, pop) in enumerate(s["days"]):
-            x = X0 + i * 17
-            draw_text(cv, WD[wd], x + 3, 2, 1, WHITE if i == 0 else GRAY)
-            draw_icon(cv, kind, x + 4, 13)
-            for val, y, col in ((hi, 27, WARM), (lo, 38, COOL)):
-                tt = str(val)
-                draw_text(cv, tt, x + 8 - text_width(tt, 1) // 2, y, 1, col)
-            cv.rect(x + 2, 49, 13, 3, DIM)
-            cv.rect(x + 2, 49, int(13 * pop / 100 + 0.5), 3, WET)
+            x = X0 + i * 17 + 8
+            csmooth(cv, WD[wd], 2, 7, LABEL if i == 0 else LABEL2, 0.16, x)
+            draw_icon(cv, kind, x, 19, 4.6)
+            csmooth(cv, str(hi), 30, 8, LABEL, 0.16, x)
+            csmooth(cv, str(lo), 42, 8, LABEL2, 0.15, x)
+            bar(cv, x - 6, 54, 13, 3, pop / 100.0, SYS_CYAN, GRAY5)
             if pop >= 30:
-                tt = str(pop)
-                draw_text(cv, tt, x + 8 - text_width(tt, 1) // 2, 55, 1, WET)
-        cv.rect(X0, 66, X1 - X0 + 1, 1, DIM)
+                csmooth(cv, str(pop), 60, 7, SYS_CYAN, 0.15, x)
         if s["hint"]:
-            draw_text(cv, "F9 NOW F10 C/F F11", L, 72, 1, GRAY)
+            footer(cv, "F9 NOW  F10 C/F  F11 CITY")
         else:
-            draw_text(cv, s["name"][:12], L, 72, 1, CYAN)
-            rtext(cv, "°" + s["unit"], R, 72, 1, GRAY)
+            draw_smooth(cv, s["name"][:13], L, 75, 8, SYS_CYAN, 0.17)
+            rsmooth(cv, "\u00b0" + s["unit"], R, 75, 8, LABEL2, 0.15)
     return cv
 
 # one real Open-Meteo response (trimmed), used by the previews and the checks

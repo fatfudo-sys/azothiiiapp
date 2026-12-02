@@ -19,7 +19,7 @@ import ast, io, json, os, pprint, re, sys, tokenize
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(ROOT, "apps_src")
-BASE = ["argparse", "json", "os", "queue", "struct", "subprocess", "sys", "tempfile", "threading", "time", "zlib"]
+BASE = ["argparse", "json", "math", "os", "queue", "struct", "subprocess", "sys", "tempfile", "threading", "time", "zlib"]
 MAX_LINE = 132
 
 def part(name):
