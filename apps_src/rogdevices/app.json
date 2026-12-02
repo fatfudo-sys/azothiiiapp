@@ -1,0 +1,12 @@
+{
+  "id": "rogdevices",
+  "name": {"zh": "已連接的 ROG 裝置", "en": "ROG Devices"},
+  "category": "system",
+  "tagline": {"zh": "一眼看出這台電腦接了哪些 ROG／ASUS USB 裝置", "en": "See which ROG / ASUS USB devices are plugged into this PC"},
+  "intro": {"zh": "列出這台電腦以 USB 連接的 ASUS／ROG 產品（USB 廠商代碼 0B05），標題顯示總數，每台裝置一張卡片：依名稱猜出的類型圖示（鍵盤、滑鼠、音訊、其他）、裝置名稱與 VID:PID。有多個介面的鍵盤只算一台。每 3 秒重新讀取一次，新插上的裝置會短暫標示 NEW，拔掉的標示 REMOVED。按 INS＋Enter 可切換成清單一次看全部。", "en": "Lists the ASUS / ROG products connected to this PC by USB (USB vendor ID 0B05). The title shows how many there are, and each device gets a card with an icon for its kind (keyboard, mouse, audio, other), its name and its VID:PID. A keyboard with several USB interfaces counts once. The list is read again every 3 seconds: a device that is plugged in shows NEW for a moment, one that is unplugged REMOVED. INS+Enter switches to a list of all of them."},
+  "keys": [["INS", "下一台裝置"], ["INS＋Enter", "卡片／清單切換"], ["INS＋← / →", "上一台／下一台"], ["INS＋Esc", "離開"], ["F9 / F10 / F11", "備用：下一台／卡片清單切換／上一台"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只讀取 Windows 的裝置清單（SetupAPI），不安裝任何東西，也不會傳送任何資料。只有按住 INS 時才會攔截 Enter 與方向鍵，放開 INS 一切照常打字；F9–F12 執行時會被攔截。名稱來自公開的 usb.ids 清單中少數已知型號、裝置本身回報的產品名稱或 Windows 的裝置描述；不認得的型號可能只顯示通用名稱，或顯示為「ASUS DEVICE」加產品代碼。只列出 USB 連接（含無線接收器）的裝置，藍牙連線的裝置不會出現。", "en": "Reads the Windows device list only (SetupAPI): nothing is installed and nothing is sent. Enter and the arrow keys are taken only while INS is held; F9-F12 are swallowed while it runs. Names come from a few known models in the public usb.ids list, from the product name the device reports, or from Windows' device description, so an unknown model may get a generic name or show as ASUS DEVICE plus its product ID. Only USB devices (including wireless receivers) are listed; Bluetooth connections are not."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_card.png", "2_list.png", "3_new.png"]}
+}

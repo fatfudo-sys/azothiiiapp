@@ -1,0 +1,62 @@
+{
+  "id": "freesteam",
+  "source": "freegames/pages/freegames.py",
+  "name": {
+    "zh": "Steam 遊戲限免",
+    "en": "Steam Free Games"
+  },
+  "category": "games",
+  "tagline": {
+    "zh": "Steam 上限時免費的遊戲與 DLC，一個一個看",
+    "en": "Games and DLC free for a limited time on Steam"
+  },
+  "intro": {
+    "zh": "顯示目前 Steam 有幾個限時免費的贈送活動，再一次一個顯示：名稱、原價（劃掉）→ FREE、類型（遊戲／DLC／道具）、還剩多久結束，以及要到哪個商店領。上次執行之後才出現的會標上 NEW 並發出提示音；按 INS＋Enter 標記為已看過，之後就會跳過，只顯示已看過的數量。",
+    "en": "Shows how many limited-time giveaways are live on Steam, then one at a time: the name, the usual price (struck through) and FREE, whether it is a game, DLC or loot, how long it stays free and which store has it. Giveaways that appeared since the last run get a NEW badge and a short beep; INS+Enter marks one as seen, after which it is skipped and only counted."
+  },
+  "keys": [
+    [
+      "INS",
+      "下一個"
+    ],
+    [
+      "INS＋→",
+      "下一個"
+    ],
+    [
+      "INS＋←",
+      "上一個"
+    ],
+    [
+      "INS＋Enter",
+      "標記為已看過（全部看過時：重新顯示）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9 / F10 / F11",
+      "備用：下一個／上一個／標記已看過"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來自 GamerPower（www.gamerpower.com，免費、不需金鑰），每 30 分鐘更新一次；它列的是限時免費的「遊戲、DLC 與遊戲內道具」，不是所有免費 App。鍵盤螢幕無法開啟連結，畫面只會顯示商店網域（例如 STEAMPOWERED.COM），請在電腦上自行前往領取。結束時間以 GamerPower 提供的為準。已看過的紀錄存在本機。資料提供：GamerPower.com。",
+    "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: GamerPower (www.gamerpower.com, free, no key), read every 30 minutes. It lists free GAMES, DLC and in-game loot for a limited time, not every free app. The keyboard screen cannot open links: it shows only the store's domain (e.g. STEAMPOWERED.COM), so claim the giveaway on the PC. End times are as GamerPower reports them. What you marked as seen is kept on this PC. Data by GamerPower.com."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_new.png",
+      "2_no_end.png",
+      "3_all_seen.png"
+    ]
+  }
+}
