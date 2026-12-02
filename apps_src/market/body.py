@@ -211,11 +211,11 @@ def render(s):
             size = fit_size(pct(chg), R - L - 9 - smooth_width(name, 8, weight), (8, 7), 0.16)
             rsmooth(cv, pct(chg), R - 3, y + 10 - size, size, trend(chg, GRAY2), 0.16)
         if s["hint"]:
-            footer(cv, "F9/F10 MOVE  F11 ONE")
+            footer(cv, "INS+< > MOVE  INS+3 ONE")
         else:
             page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
         return cv
-    hint = "F9/F10 NEXT  F11 LIST"
+    hint = "INS+< > NEXT  INS+3 LIST"
     header(cv, s["name"], ACCENT)
     if s["wait"]:
         waiting(cv, s["err"], "YAHOO FINANCE", hint)

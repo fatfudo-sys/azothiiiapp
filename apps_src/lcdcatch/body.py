@@ -166,13 +166,13 @@ def render(s):
             csmooth(cv, "SCORE %d  BEST %d" % (s["score"], s["best"]), 45, fit_size(
                 "SCORE %d  BEST %d" % (s["score"], s["best"]), X1 - X0 - 25, (8, 7)), LABEL2)
     if s["state"] == "ready":
-        footer(cv, "F11 START  F9 F10 MOVE")
+        footer(cv, "INS START  INS+< > MOVE")
     elif s["state"] == "over":
-        footer(cv, "F11 NEW GAME")
+        footer(cv, "INS NEW GAME")
     elif s["state"] == "pause":
-        footer(cv, "F11 GO ON")
+        footer(cv, "INS GO ON")
     elif s["hint"]:
-        footer(cv, "F9 LEFT  F10 RIGHT  F11 PAUSE")
+        footer(cv, "INS+< > MOVE  INS PAUSE")
     else:
         draw_smooth(cv, "LEVEL %d" % s["level"], L, 77, 7, LABEL2)
         rsmooth(cv, "BEST %d" % s["best"], R, 77, 7, GRAY1)

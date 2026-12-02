@@ -185,7 +185,7 @@ def render(s):
         return cv
     if s["page"] == 0:                                         # NOW
         if s["hint"]:
-            header(cv, "F9 WEEK", LABEL2, "F10 C/F  F11 CITY")
+            header(cv, "INS WEEK", LABEL2, "INS+> CITY")
         else:
             header(cv, s["name"][:13], SYS_CYAN, "OLD" if s["old"] else s["at"],
                    SYS_ORANGE if s["old"] or s["err"] else LABEL2)
@@ -212,7 +212,7 @@ def render(s):
             if pop >= 30:
                 csmooth(cv, str(pop), 60, 7, SYS_CYAN, 0.15, x)
         if s["hint"]:
-            footer(cv, "F9 NOW  F10 C/F  F11 CITY")
+            footer(cv, "INS NOW  INS+ENTER C/F")
         else:
             draw_smooth(cv, s["name"][:13], L, 75, 8, SYS_CYAN, 0.17)
             rsmooth(cv, "\u00b0" + s["unit"], R, 75, 8, LABEL2, 0.15)

@@ -394,7 +394,7 @@ def render(s):
     draw_smooth(cv, "WHITE" if white else "BLACK", PX + 7, 36, 7, LABEL2, 0.15)
     if s["paused"]:
         draw_smooth(cv, "PAUSED", PX, 49, 7, ACC, 0.17)
-        draw_smooth(cv, "F9", PX, 67, 7, LABEL, 0.17)
+        draw_smooth(cv, "INS", PX, 67, 7, LABEL, 0.17)
         draw_smooth(cv, "PLAY", PX, 76, 7, GRAY1, 0.15)
         return cv
     if s["msg"]:
@@ -402,14 +402,14 @@ def render(s):
         color = SYS_GREEN if good else SYS_ORANGE if s["msg"] in ("SHOWN", "ILLEGAL") else SYS_RED
         draw_smooth(cv, s["msg"], PX, 49, fit_size(s["msg"], X1 - PX + 1, (8, 7), 0.17), color, 0.17)
     elif s["hint"] >= 0:
-        key, word = (("ENTER", "MOVE"), ("F11", "SHOW"), ("F9", "PAUSE"))[s["hint"]]
+        key, word = (("ENTER", "MOVE"), ("INS+3", "SHOW"), ("INS", "PAUSE"))[s["hint"]]
         draw_smooth(cv, key, PX, 49, 7, LABEL, 0.17)
         draw_smooth(cv, word, PX, 58, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "SOLVED", PX, 49, 7, LABEL2, 0.15)
         draw_smooth(cv, "%d/%d" % (s["solved"], len(PUZZLES)), PX, 58, 7, LABEL, 0.16)
     if s["done"]:
-        draw_smooth(cv, "F10", PX, 67, 7, LABEL, 0.17)
+        draw_smooth(cv, "INS+2", PX, 67, 7, LABEL, 0.17)
         draw_smooth(cv, "NEXT", PX, 76, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "STREAK", PX, 67, 7, LABEL2, 0.15)

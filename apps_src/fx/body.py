@@ -174,10 +174,10 @@ def render(s):
     cv = Canvas()
     if s["wait"]:
         header(cv, "1 %s =" % s["base"], ACCENT)
-        waiting(cv, s["err"], "ECB RATES", "F9 BASE  F10 PAGE")
+        waiting(cv, s["err"], "ECB RATES", "INS+\u25b2 BASE  INS PAGE")
         return cv
     # while the key hint shows, its first part takes the place of the date
-    right, right_col = ("F9 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
+    right, right_col = ("INS+\u25b2 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
     if s["chart"]:                                             # one pair: rate, change since the day before, chart
         header(cv, s["pair"], ACCENT, right, right_col)
         big_number(cv, s["rate"])
@@ -187,7 +187,7 @@ def render(s):
         else:
             csmooth(cv, "NO HISTORY", 59, 7, GRAY2)
         if s["hint"]:
-            footer(cv, "F10 PAGE  F11 NEXT")
+            footer(cv, "INS PAGE  INS+3 NEXT")
         else:
             draw_smooth(cv, s["src"], L, 77, 7, GRAY2)
             if s["days"] >= 2:
@@ -204,7 +204,7 @@ def render(s):
         size = fit_size(rate, xr - L - 6 - smooth_width(q, 8, 0.16), (8, 7), 0.16)
         rsmooth(cv, rate, xr, y + 10 - size, size, LABEL, 0.16)
     if s["hint"]:
-        footer(cv, "F10 PAGE  F11 CHART")
+        footer(cv, "INS PAGE  INS+3 CHART")
     else:
         draw_smooth(cv, s["src"] + " %CHG" if s["src"] == "ECB" else s["src"], L, 77, 7, GRAY2)
         page_dots(cv, s["page"], s["pages"], R - 1.5 - 6 * (s["pages"] - 1), 80.5)

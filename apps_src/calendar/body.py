@@ -53,7 +53,7 @@ class App:
 
 ACCENT = SYS_RED
 WEEKEND = tuple((v * 2 + 255) // 3 for v in ACCENT)             # the accent, softened: Saturdays and Sundays
-HINT = "F9<  F10>  F11 TODAY"
+HINT = "INS+< >  INS+3 TODAY"
 TOP, ROW = 22, 10                                              # first row of day numbers, row height
 
 def _centred(cv, txt, x, y, size, color, weight=0.15):

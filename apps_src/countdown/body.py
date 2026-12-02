@@ -122,7 +122,7 @@ def render(s):
         field(cv, "%02d" % s["hh"], x, 54, 54, c == 5)
         field(cv, "%02d" % s["mi"], x + 63, 54, 54, c == 6)
         cv.dot(CX + 0.5, 60, 1.2, LABEL2); cv.dot(CX + 0.5, 65, 1.2, LABEL2)
-        footer(cv, "F9 NEXT  F10 +  F11 -")
+        footer(cv, "INS+1 NEXT  INS+\u25b2/\u25bc +/-")
         return cv
     fg, sub = LABEL, LABEL2
     acc = PAST if s["past"] and not s["due"] else ACCENT       # the alert keeps the page's colour while it lasts
@@ -142,7 +142,7 @@ def render(s):
         pair = smooth_width("00", size, 0.17)                  # each unit sits under its two digits
         for name, cx in zip(s["unit"].split("  "), (x + pair / 2.0, x + smooth_width(s["big"], size, 0.17) - pair / 2.0)):
             csmooth(cv, name, 56, 8, acc, 0.17, cx)
-    footer(cv, "F9 SET  F10/F11 NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
+    footer(cv, "INS+1 SET  INS NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
     return cv
 
 def previews():

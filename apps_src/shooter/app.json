@@ -3,10 +3,10 @@
   "name": {"zh": "飛機射擊", "en": "Plane Shooter"},
   "category": "games",
   "tagline": {"zh": "左右閃躲，自動開火，擊落敵機", "en": "Steer left and right, auto-fire"},
-  "intro": {"zh": "你的飛機會自動連續射擊，用方向鍵左右移動，擊落從上面掉下來的敵機。擊落越多分數越高、敵機越快。被撞到或讓敵機漏掉都會扣血，3 條命用完遊戲結束。螢幕一秒更新約兩次，所以遊戲是一步一步走的。"},
-  "keys": [["← / → 或 A / D", "左右移動"], ["Space", "遊戲結束後重新開始"], ["Esc", "離開"]],
-  "notes": {"zh": "不需要網路。"},
-  "version": "1.0.0",
+  "intro": {"zh": "你的飛機會自動連續射擊，左右移動擊落從上面掉下來的敵機，按 INS 可以多補一發。擊落越多分數越高、敵機越快。被撞到或讓敵機漏掉都會扣血，3 條命用完遊戲結束。螢幕一秒更新約兩次，所以遊戲是一步一步走的。最高分會存檔。", "en": "Your ship fires on its own; steer left and right to shoot down the ships falling from the top, and press INS for an extra shot. The more you hit, the higher the score and the faster they come. A ship that rams you or gets past costs a life; after three the game is over. The screen refreshes about twice a second, so the game moves step by step. The best score is saved."},
+  "keys": [["INS", "開始／多射一發"], ["INS＋← / →", "左右移動（按住持續移動）"], ["INS＋Enter 或 INS＋2", "暫停／繼續"], ["INS＋Esc", "離開"], ["← / → 或 A / D", "遊戲進行中：左右移動"], ["Space", "遊戲進行中：多射一發"], ["Esc", "遊戲進行中：離開"], ["F9 / F10", "備用：開始或射擊／暫停"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有遊戲進行中才會攔截方向鍵、A、D、Space 和 Esc；開始前、暫停時和遊戲結束後（1.5 秒後）這些鍵都會還給其他程式。遊戲結束後改用 INS 重新開始（原本是 Space）。INS 組合鍵隨時可用，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。遊戲步調和舊版相同。", "en": "Arrow keys, A, D, Space and Esc are swallowed only while a game runs; before the start, while paused and from 1.5 seconds after a game they reach other programs. After a game, INS starts the next one (it used to be Space). INS chords always work; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. The pace is the same as in the earlier version."},
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "bmp", "shots": ["1_start.bmp", "2_fight.bmp", "4_over.bmp"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_start.png", "2_fight.png", "3_over.png"]}
 }

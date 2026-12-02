@@ -237,15 +237,15 @@ def render(s):
             draw_smooth(cv, "PAUSED", PX, 2, 7, ACC, 0.17)
             pair(cv, "LEVEL", "%d/%d" % (s["k"] + 1, N), 13)
             pair(cv, "BEST", best, 36)
-        draw_smooth(cv, "F9 PLAY", PX, 60, 7, LABEL, 0.17)
-        draw_smooth(cv, "F10 F11", PX, 69, 7, GRAY1, 0.15)
+        draw_smooth(cv, "INS PLAY", PX, 60, 7, LABEL, 0.17)
+        draw_smooth(cv, "INS+2/3", PX, 69, 7, GRAY1, 0.15)
         draw_smooth(cv, "LEVEL", PX, 78, 7, GRAY1, 0.15)
         return cv
     draw_smooth(cv, "LV %d" % (s["k"] + 1), PX, 2, 7, ACC, 0.17)
     pair(cv, "MOVES", str(s["moves"]), 15)
     pair(cv, "BEST", best, 38)
     if s["hint"] >= 0:
-        key, word = (("F10", "UNDO"), ("F11", "RESET"), ("F9", "PAUSE"))[s["hint"]]
+        key, word = (("INS+2", "UNDO"), ("INS+3", "RESET"), ("INS", "PAUSE"))[s["hint"]]
         draw_smooth(cv, key, PX, 65, 7, LABEL, 0.17)
         draw_smooth(cv, word, PX, 75, 7, GRAY1, 0.15)
     else:

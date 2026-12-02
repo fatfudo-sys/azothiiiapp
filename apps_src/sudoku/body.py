@@ -317,9 +317,8 @@ def render(s):
             draw_smooth(cv, name, L + 5, y + 3, 7, ACC if on else LABEL2, 0.17 if on else 0.15)
             best = s["best"][k]
             rsmooth(cv, ("BEST " + clock(best)) if best else "NEW", R - 5, y + 3, 7, LABEL if on else GRAY1, 0.15)
-        if s["cells"] != s["solution"]:
-            csmooth(cv, "F9 BACK TO THE GAME", 62, 7, LABEL2, 0.15)
-        footer(cv, "F10 LEVEL  F11 NEW")
+        csmooth(cv, "INS+N NEW  INS RESUME" if s["cells"] != s["solution"] else "INS+N NEW PUZZLE", 62, 7, LABEL2, 0.15)
+        footer(cv, "INS+ENTER LEVEL")
         return cv
     draw_grid(cv, s)
     draw_smooth(cv, SHORT[s["level"]], PX, 2, 7, ACC, 0.17)
@@ -331,16 +330,21 @@ def render(s):
         draw_smooth(cv, "DONE!", PX, 52, 8, SYS_GREEN, 0.17)
         if s["new_best"]:
             draw_smooth(cv, "BEST!", PX, 64, 7, SYS_YELLOW, 0.17)
-        draw_smooth(cv, "F11", PX, 77, 7, GRAY1, 0.15)
+        draw_smooth(cv, "INS+N", PX, 77, 7, GRAY1, 0.15)
     elif s["msg"]:
         ok = s["msg"] == "ALL OK"
         word = s["msg"].split()
         draw_smooth(cv, word[0], PX, 54, 9 if not ok else 7, SYS_GREEN if ok else SYS_RED, 0.17)
         draw_smooth(cv, word[1], PX, 66, 7, SYS_GREEN if ok else SYS_RED, 0.15)
     elif s["hint"] >= 0:
-        key, word = (("F10", "CHECK"), ("F11", "NEW"), ("F9", "PAUSE"))[s["hint"]]
-        draw_smooth(cv, key, PX, 54, 8, LABEL, 0.17)
-        draw_smooth(cv, word, PX, 66, 7, GRAY1, 0.15)
+        key, word = (("INS+ENTER", "CHECK"), ("INS+N", "NEW"), ("INS", "PAUSE"))[s["hint"]]
+        if smooth_width(key, 8, 0.17) > X1 - PX + 1:      # too wide for the panel: INS+ on a line of its own
+            draw_smooth(cv, "INS+", PX, 52, 7, LABEL, 0.17)
+            draw_smooth(cv, key[4:], PX, 61, 8, LABEL, 0.17)
+            draw_smooth(cv, word, PX, 72, 7, GRAY1, 0.15)
+        else:
+            draw_smooth(cv, key, PX, 54, 8, LABEL, 0.17)
+            draw_smooth(cv, word, PX, 66, 7, GRAY1, 0.15)
     else:
         panel_pair(cv, "LEFT", str(s["left"]), 52)
     return cv

@@ -168,7 +168,7 @@ def render(s):
             draw_smooth(cv, name, L + 64, y, 7, col, 0.17)
             draw_smooth(cv, "--" if v is None else "%d%%" % v, L + 64, y + 9, 10, LABEL if v is not None else GRAY2, 0.16)
         if s["hint"]:
-            draw_smooth(cv, "F9 BIG CPU", L, 67, 7, LABEL2, 0.15)
+            draw_smooth(cv, "INS BIG CPU", L, 67, 7, LABEL2, 0.15)
         else:
             draw_smooth(cv, "UP " + (s["up"] or "--"), L, 67, 7, LABEL2, 0.15)
             if s["bat"] is not None:
@@ -177,7 +177,7 @@ def render(s):
                         SYS_RED if low else LABEL2, 0.15)
         history(cv, s["hist"], 77, 9)
     else:                                                      # one big ring for the CPU
-        header(cv, "CPU", CPU_C, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
+        header(cv, "CPU", CPU_C, "INS OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
         col = GRAY2 if s["cpu"] is None else load_col(s["cpu"])
         cv.ring(CX, 43, 27, 6, dim(col) if s["cpu"] is not None else GRAY5)
         if s["cpu"]:

@@ -238,17 +238,17 @@ def render(s):
         col = SYS_GREEN if good else SYS_RED if bad else LABEL2
         txt = s["result"] + ("  %+d" % s["net"] if s["net"] else "")
         csmooth(cv, txt, 65, fit_size(txt, R - L, (8, 7), 0.17), col, 0.17)
-        footer(cv, "F9 DEAL  F11 BET %d" % s["bet"])
+        footer(cv, "INS DEAL  INS+3 BET %d" % s["bet"])
     elif s["state"] == "play":
         draw_smooth(cv, "BET %d" % s["stake"], L, 65, 8, LABEL2, 0.15)
         if s["refill"]:
             rsmooth(cv, "NEW BANK!", R, 66, 7, SYS_ORANGE, 0.17)
         elif s["double"]:
-            rsmooth(cv, "F11 DOUBLE", R, 66, 7, GRAY1, 0.15)
-        footer(cv, "F9 HIT  F10 STAND")
+            rsmooth(cv, "INS+3 DOUBLE", R, 66, 7, GRAY1, 0.15)
+        footer(cv, "INS HIT  INS+2 STAND")
     else:
         csmooth(cv, "NEW BANK $%d" % s["bank"] if s["refill"] else "DEALER STANDS ON 17", 65, 7, LABEL2, 0.15)
-        footer(cv, "F9 DEAL  F11 BET %d" % s["bet"])
+        footer(cv, "INS DEAL  INS+3 BET %d" % s["bet"])
     return cv
 
 def rigged(cards, bank=START, bet=BETS[0]):

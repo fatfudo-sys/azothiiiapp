@@ -298,9 +298,9 @@ def render(s):
         size = fit_size(big, R - L - 8, range(22, 6, -1), 0.17)
         rsmooth(cv, big, R - 4, min(71 - size, 66 - size // 2 - 6), size, col, 0.17)
     if s["on"]:
-        footer(cv, "ENTER =  F9 DONE" if s["line"] and not s["final"] and not s["hint"] else "ESC CLEAR  F9 DONE")
+        footer(cv, "ENTER =  INS DONE" if s["line"] and not s["final"] and not s["hint"] else "ESC CLEAR  INS DONE")
     else:
-        footer(cv, "F9 TYPE A SUM")
+        footer(cv, "INS TYPE A SUM")
     return cv
 
 def _app(keys, on=True):

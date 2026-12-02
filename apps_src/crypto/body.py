@@ -105,7 +105,7 @@ class App:
         return self.view(data, at, err, time.time())
 
 ACCENT = SYS_ORANGE
-HINT = "F9/F10 COIN  F11 CUR"
+HINT = "INS+< > COIN  INS+3 CUR"
 
 def trend(chg, unknown):
     """Green for up, red for down, the given gray when the change is not known."""

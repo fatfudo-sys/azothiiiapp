@@ -3,10 +3,10 @@
   "name": {"zh": "打字測速", "en": "Typing / KPS"},
   "category": "games",
   "tagline": {"zh": "螢幕出現單字，限時打完，顯示 KPS 與準確率", "en": "Type the word before the bar runs out"},
-  "intro": {"zh": "鍵盤螢幕出現一個英文單字，在時間條跑完之前打完它。沒有「遊戲結束」，超時就跳過下一個。即時顯示分數、KPS（每秒按鍵數）、最高 KPS 和準確率。"},
-  "keys": [["A–Z", "打單字"], ["Space", "開始 / 重置分數與 KPS"], ["Esc", "離開"]],
-  "notes": {"zh": "執行時字母鍵會被攔截，不會打進其他視窗；Ctrl / Alt 組合鍵照常運作。"},
-  "version": "1.0.0",
+  "intro": {"zh": "鍵盤螢幕出現一個英文單字，在時間條跑完之前打完它。沒有「遊戲結束」，超時就跳過下一個。即時顯示分數、KPS（每秒按鍵數）、本回合最高 KPS 和準確率，歷來最高 KPS 會存檔。按 INS 開始，再按一次暫停，暫停時鍵盤完全還給其他程式。", "en": "A word appears on the keyboard screen: type it before the time bar runs out. There is no game over; a word that runs out of time is skipped. Score, KPS (keys per second), the round's best KPS and accuracy are shown live, and your best KPS ever is saved. INS starts a round and pauses it; while paused the keyboard belongs to other programs again."},
+  "keys": [["INS", "開始／暫停／繼續"], ["INS＋Enter 或 INS＋2", "新的一回合（分數與 KPS 歸零）"], ["INS＋1", "開始／暫停／繼續"], ["INS＋Esc", "離開"], ["A–Z", "回合進行中：打單字"], ["Space", "回合進行中：新的一回合"], ["Esc", "回合進行中：離開"], ["F9 / F10", "備用：開始或暫停／新的一回合"], ["F12", "備用：離開"]],
+  "notes": {"zh": "只有回合進行中才會攔截 A–Z、Space 和 Esc，不會打進其他視窗；開始前、暫停時，或 30 秒沒有按鍵自動暫停後，所有按鍵照常打字。開始改用 INS（原本是 Space）。Ctrl / Alt 組合鍵照常運作；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。螢幕更新約慢半秒，每個單字的時限已包含這段延遲。", "en": "A-Z, Space and Esc are swallowed only while a round runs; before the start, while paused, or after 30 seconds without a key (it pauses itself) every key types as usual. A round now starts with INS (it used to be Space). Ctrl / Alt shortcuts always work, and Ctrl, Shift or Alt+INS (copy, paste) are left alone. The screen lags about half a second, which every word's time limit includes."},
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "bmp", "shots": ["ready.bmp", "play.bmp", "stats.bmp"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_ready.png", "2_play.png", "3_paused.png"]}
 }

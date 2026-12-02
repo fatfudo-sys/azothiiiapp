@@ -195,7 +195,7 @@ def render(s):
     cv = Canvas()
     if s["layout"] == 0:                                      # WORLD: date, time, two cities
         if s["hint"]:
-            header(cv, "F9 VIEW", LABEL2, "F10/F11 CITY")
+            header(cv, "INS VIEW", LABEL2, "INS+>\u25bc CITY")
         else:
             header(cv, "%s %d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), ACCENT, "W%02d" % s["week"])
         big_time(cv, s, 14, (30, 28, 26))
@@ -214,7 +214,7 @@ def render(s):
     else:                                                     # BIG: time and the full date
         big_time(cv, s, 6, (32, 30, 28, 26))
         if s["hint"]:
-            csmooth(cv, "F9 VIEW  F10 12/24H", 48, 7, LABEL2, 0.15)
+            csmooth(cv, "INS VIEW  INS+> 12/24H", 48, 7, LABEL2, 0.15)
         else:
             csmooth(cv, DAYS[s["wd"]], 45, 12, ACCENT, 0.17)
         csmooth(cv, "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"]), 63, 8, LABEL2, 0.14)

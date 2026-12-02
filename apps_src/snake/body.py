@@ -166,7 +166,7 @@ def render(s):
         if s["state"] == "over":
             t1, t2 = ("BOARD FULL!", SYS_GREEN) if s["full"] else ("GAME OVER", SYS_RED), "SCORE %d" % s["score"]
         elif s["state"] == "ready":
-            t1, t2 = ("%s  SPEED %d" % (MODES[s["wrap"]], s["speed"]), ACCENT), "F10 SPEED  F11 MODE"
+            t1, t2 = ("%s  SPEED %d" % (MODES[s["wrap"]], s["speed"]), ACCENT), "INS+2 SPD  INS+3 MODE"
         else:
             t1, t2 = ("PAUSED", LABEL), "KEYS ARE FREE"
         lower = body[0][1] < ROWS // 2                         # away from the head, and from the food if it can
@@ -178,12 +178,12 @@ def render(s):
         csmooth(cv, t1[0], top + 3, 8, t1[1], 0.17)
         csmooth(cv, t2, top + 13, 7, LABEL2, 0.15)
     if s["state"] == "run" and not s["paused"]:
-        footer(cv, "ARROWS  F9 PAUSE" if s["hint"] else "SPEED %d  BEST %d" % (s["speed"], s["best"]),
+        footer(cv, "ARROWS  INS PAUSE" if s["hint"] else "SPEED %d  BEST %d" % (s["speed"], s["best"]),
                GRAY1 if s["hint"] else LABEL2)
     elif s["newbest"]:
-        footer(cv, "NEW BEST!  F9 AGAIN", SYS_GREEN)
+        footer(cv, "NEW BEST!  INS AGAIN", SYS_GREEN)
     else:
-        footer(cv, ("F9 AGAIN" if s["state"] == "over" else "F9 PLAY") + "  BEST %d" % s["best"])
+        footer(cv, ("INS AGAIN" if s["state"] == "over" else "INS PLAY") + "  BEST %d" % s["best"])
     return cv
 
 class FakeClock:

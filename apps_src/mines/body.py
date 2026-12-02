@@ -219,9 +219,9 @@ def render(s):
         cv.rframe(CX - 38, 26, 76, 36, 6, GRAY3)
         csmooth(cv, "PAUSED", 31, 9, LABEL, 0.17)
         csmooth(cv, "KEYS ARE FREE", 46, 7, LABEL2, 0.15)
-        footer(cv, "F9 PLAY  F11 LEVEL")
+        footer(cv, "INS PLAY  INS+3 LEVEL")
     elif s["hint"]:
-        footer(cv, "F10 FLAG  F9 PAUSE")
+        footer(cv, "INS+2 FLAG  INS PAUSE")
     elif s["state"] == "won":
         footer(cv, "NEW BEST! ENTER NEW" if s["newbest"] else "CLEARED!  ENTER NEW", SYS_GREEN)
     elif s["state"] == "lost":

@@ -194,11 +194,11 @@ def render(s):
     if s["msg"]:
         footer(cv, s["msg"], SYS_ORANGE)
     elif s["paused"]:
-        footer(cv, "PAUSED  F10 PLAY", ACC)
+        footer(cv, "PAUSED  INS PLAY", ACC)
     elif s["over"]:
-        footer(cv, ("SAVED IT!" if s["won"] else "GIFT FELL") + "  F9 NEXT", SYS_GREEN if s["won"] else SYS_RED)
+        footer(cv, ("SAVED IT!" if s["won"] else "GIFT FELL") + "  INS+1 NEXT", SYS_GREEN if s["won"] else SYS_RED)
     elif s["hint"]:
-        footer(cv, "F10 PAUSE  F11 TOPIC")
+        footer(cv, "INS PAUSE  INS+3 TOPIC")
     else:
         footer(cv, "%d BALLOONS LEFT" % (LIVES - s["wrong"]) if s["wrong"] < LIVES - 1 else "LAST BALLOON!",
                GRAY1 if s["wrong"] < LIVES - 1 else SYS_ORANGE)

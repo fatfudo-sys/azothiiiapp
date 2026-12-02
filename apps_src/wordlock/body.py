@@ -179,13 +179,13 @@ def render(s):
     if s["paused"]:
         draw_smooth(cv, "PAUSED", PX, 22, 8, LABEL, 0.17)
         draw_smooth(cv, "KEYS ARE", PX, 36, 7, LABEL2, 0.15); draw_smooth(cv, "FREE", PX, 46, 7, LABEL2, 0.15)
-        rsmooth(cv, "F10 PLAY", R, 77, 7, GRAY1, 0.15)
+        rsmooth(cv, "INS PLAY", R, 77, 7, GRAY1, 0.15)
     elif s["over"]:
         for i, (name, v) in enumerate((("STREAK", str(s["streak"])), ("WON", "%d/%d" % (s["wins"], s["played"])))):
             draw_smooth(cv, name, PX, 20 + i * 26, 7, LABEL2, 0.15)
             size = fit_size(v, R - PX + 1, (12, 10, 9, 8, 7), 0.16)
             draw_smooth(cv, v, PX, 30 + i * 26, size, LABEL, 0.16)
-        rsmooth(cv, "F9 MORE", R, 77, 7, GRAY1, 0.15)
+        rsmooth(cv, "INS+1 MORE", R, 77, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "TRY %d/%d" % (len(s["rows"]) + 1, TRIES), PX, 14, 8, LABEL, 0.15)
         known = dict(s["letters"])
@@ -196,7 +196,7 @@ def render(s):
             draw_smooth(cv, ch, x + (8 - smooth_width(ch, 7, 0.15)) // 2, 30 + (i // 7) * 10, 7,
                         LABEL2 if v is None else HIT if v == 2 else NEAR if v == 1 else GRAY4, 0.15 if not v else 0.17)
         if not s["msg"]:
-            rsmooth(cv, "F10 PAUSE", R, 77, 7, GRAY2, 0.15)
+            rsmooth(cv, "INS PAUSE", R, 77, 7, GRAY2, 0.15)
     return cv
 
 def previews():

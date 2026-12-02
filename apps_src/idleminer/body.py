@@ -178,9 +178,9 @@ def render(s):
     if s["msg"]:
         footer(cv, s["msg"], SYS_GREEN if s["msg"].startswith(("GOT", "AWAY")) else SYS_ORANGE)
     elif s["hint"]:
-        footer(cv, "F9 NEXT  F11 BUY")
+        footer(cv, "INS+> NEXT  INS+3 BUY")
     else:
-        footer(cv, "F10 TO MINE", GRAY2)
+        footer(cv, "INS TO MINE", GRAY2)
     return cv
 
 def previews():

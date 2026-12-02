@@ -192,9 +192,9 @@ def render(s):
         csmooth(cv, card[0], 31, 10, card[1], 0.18)
         csmooth(cv, card[2], 47, 7, LABEL2, 0.15)
     if s["paused"]:
-        footer(cv, "F9 PLAY  F11 LAYOUT")
+        footer(cv, "INS PLAY  INS+3 LAYOUT")
     elif s["hint"]:
-        footer(cv, "ENTER TURN  F9 PAUSE")
+        footer(cv, "ENTER TURN  INS PAUSE")
     elif s["state"] == "won":
         footer(cv, "ENTER NEW GAME", SYS_GREEN)
     else:

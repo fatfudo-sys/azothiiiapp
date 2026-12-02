@@ -162,18 +162,18 @@ def render(s):
     elif s["state"] == "win":
         card = ("2048!", ACCENT, "ARROW: KEEP GOING")
     elif s["state"] == "over":
-        card = ("NO MOVES", SYS_RED, "F10 UNDO  F11 NEW" if s["undo"] else "F11 NEW GAME")
+        card = ("NO MOVES", SYS_RED, "INS+2 UNDO  INS+3 NEW" if s["undo"] else "INS+3 NEW GAME")
     if card:
         cv.rrect(CX - 53, 26, 106, 34, 7, BLACK)
         cv.rframe(CX - 53, 26, 106, 34, 7, GRAY3)
         csmooth(cv, card[0], 32, 10, card[1], 0.18)
         csmooth(cv, card[2], 48, 7, LABEL2, 0.15)
     if s["confirm"]:
-        footer(cv, "F11 AGAIN: NEW GAME", SYS_ORANGE)
+        footer(cv, "PRESS AGAIN: NEW GAME", SYS_ORANGE)
     elif s["paused"]:
-        footer(cv, "F9 PLAY  BEST %d" % s["best"])
+        footer(cv, "INS PLAY  BEST %d" % s["best"])
     elif s["hint"]:
-        footer(cv, "F10 UNDO  F9 PAUSE")
+        footer(cv, "INS+2 UNDO  INS PAUSE")
     else:
         footer(cv, "BEST %d" % s["best"], LABEL2)
     return cv

@@ -182,7 +182,7 @@ def render(s):
         if sel:
             cv.rframe(X0 + 1, y, X1 - X0 - 1, ROW_H - 1, 5, SYS_RED if warn else LABEL2, 1.0)
         check_circle(cv, L + 6, y + 5.5, done, LABEL2 if sel else GRAY2)
-        t, size = fit_text("DELETE? F11" if warn else text, R - L - 17)
+        t, size = fit_text("DELETE? INS+BKSP" if warn else text, R - L - 17)
         draw_smooth(cv, t, L + 13, y + 10 - size, size, SYS_RED if warn else GRAY2 if done else LABEL, 0.16)
         y += ROW_H
     if s["new"]:
@@ -191,15 +191,15 @@ def render(s):
             cv.rrect(X0 + 1, y, X1 - X0 - 1, ROW_H - 1, 5, GRAY5)
         draw_smooth(cv, "+ NEW", L + 13, y + 2, 8, ACCENT if sel else GRAY2, 0.16)
         if sel:
-            rsmooth(cv, "F10", R - 3, y + 3, 7, LABEL2)
+            rsmooth(cv, "INS+ENTER", R - 3, y + 3, 7, LABEL2)
     if not s["rows"]:
         csmooth(cv, "NOTHING TO DO", 38, 9, LABEL2, 0.16)
     if s["msg"]:
         footer(cv, s["msg"], SYS_ORANGE)
     elif not s["rows"]:
-        footer(cv, "F10 ADD AN ITEM")
+        footer(cv, "INS+ENTER ADD AN ITEM")
     elif s["hint"]:
-        footer(cv, "F9 NEXT  F10 DONE  F11 DEL")
+        footer(cv, "INS NEXT  INS+2 DONE")
     elif s["more_down"]:
         csmooth(cv, "MORE \u25bc", 77, 7, GRAY2)
     return cv
