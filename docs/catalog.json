@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-02T14:06:42Z",
+ "updated": "2026-12-02T14:08:40Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -8,6 +8,54 @@
   "size": 24997
  },
  "apps": [
+  {
+   "id": "blackjack",
+   "name": {
+    "zh": "21 點",
+    "en": "Blackjack"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "和莊家對決的 21 點，籌碼會存檔",
+    "en": "You against the dealer, with a saved chip bank"
+   },
+   "intro": {
+    "zh": "一個人對莊家，使用一副洗好的牌。點數比莊家接近 21 又不爆牌就贏；A 可算 1 或 11。莊家 16 點以下補牌，17 點（含軟 17）停牌。Blackjack 賠 3:2，一般贏 1:1，平手退回賭注；前兩張牌時可以加倍（只再拿一張牌、賭注加倍）。籌碼會存檔，輸光時自動補回 100。",
+    "en": "One player against the dealer, from a single shuffled deck. Get closer to 21 than the dealer without going over; aces count 1 or 11. The dealer draws to 16 and stands on every 17, soft ones too. Blackjack pays 3:2, a win 1:1, a tie returns the bet, and you may double on your first two cards (one more card, twice the bet). Your bank is saved; when it runs dry you get a fresh 100."
+   },
+   "keys": [
+    [
+     "F9",
+     "發牌；牌局中要牌"
+    ],
+    [
+     "F10",
+     "停牌"
+    ],
+    [
+     "F11",
+     "牌局中加倍；兩局之間切換賭注 10／20／50／100"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 F9–F12，方向鍵、Enter 和字母鍵都照常運作，不需要暫停。和 Ctrl、Alt 一起按的組合鍵不會被攔截。不提供分牌和保險。籌碼只是遊戲點數，與真錢無關。",
+    "en": "Only F9-F12 are swallowed; the arrow keys, Enter and letters keep working, so there is no pause. Keys pressed with Ctrl or Alt are never swallowed. There is no split or insurance. The chips are play points, not money."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/blackjack/1.0.0/app.py",
+   "sha256": "cafae1722d193479817098daebf52052157daf30dc44ce9e4f568f9b74c01195",
+   "size": 48222,
+   "shots": [
+    "apps/blackjack/1.0.0/shot1.png",
+    "apps/blackjack/1.0.0/shot2.png",
+    "apps/blackjack/1.0.0/shot3.png"
+   ]
+  },
   {
    "id": "calendar",
    "name": {
@@ -1201,6 +1249,170 @@
    ]
   },
   {
+   "id": "memory",
+   "name": {
+    "zh": "記憶翻牌",
+    "en": "Memory"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "翻開蓋著的牌，找出所有成對的圖案",
+    "en": "Turn the cards and find every matching pair"
+   },
+   "intro": {
+    "zh": "牌面朝下排成 3x4、4x4 或 4x6。用方向鍵移動游標，按 Enter 翻牌，每一步翻兩張：圖案相同就留著，不同的話過一下（或按下一個鍵時）會蓋回去。用最少步數翻完全部，每種排法各自記錄最佳步數。圖案是彩色的圓點、圓圈、方塊、三角形、菱形和十字。",
+    "en": "Cards lie face down in a 3x4, 4x4 or 4x6 grid. Move the cursor with the arrow keys and press Enter to turn a card, two per move: a matching pair stays open, two different cards turn back after a moment or at your next key. Clear the board in as few moves as you can; the best of each layout is saved. The symbols are coloured dots, rings, squares, triangles, diamonds and crosses."
+   },
+   "keys": [
+    [
+     "方向鍵",
+     "移動游標（遊戲進行中才攔截）"
+    ],
+    [
+     "Enter",
+     "翻牌；完成後開新局"
+    ],
+    [
+     "F9",
+     "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
+    ],
+    [
+     "F10",
+     "開新局"
+    ],
+    [
+     "F11",
+     "切換排法 3x4／4x4／4x6（開新局）"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "遊戲進行中會攔截方向鍵和 Enter，其他程式收不到；按 F9 暫停即可正常打字，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。",
+    "en": "While a game is active the arrow keys and Enter are swallowed and do not reach other programs; press F9 to pause and type normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/memory/1.0.0/app.py",
+   "sha256": "1c5f6a9affdc9402dd46c96dd75c24d63f8497603f7bfe70122471486d7f372c",
+   "size": 45406,
+   "shots": [
+    "apps/memory/1.0.0/shot1.png",
+    "apps/memory/1.0.0/shot2.png",
+    "apps/memory/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "merge",
+   "name": {
+    "zh": "數字合併 2048",
+    "en": "Merge"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "滑動方塊、合併相同數字，挑戰 2048",
+    "en": "Slide the tiles, join equal numbers, reach 2048"
+   },
+   "intro": {
+    "zh": "4x4 的數字方塊盤面。按方向鍵讓所有方塊往那個方向滑動，兩個相同數字碰在一起會合併成兩者之和（每個方塊一次移動只合併一次），然後出現新的 2 或 4。湊出 2048 就贏了，也可以繼續玩下去。F10 可以退回上一步（一次）。盤面、分數和最高分都會存檔，下次打開接著玩。",
+    "en": "A 4x4 board of numbered tiles. An arrow key slides every tile that way; two equal tiles that meet become one with their sum (each tile joins only once per move), and a new 2 or 4 appears. Reach 2048 to win, then keep going if you like. F10 takes back the last move, once. The board, score and best score are saved, so you can pick up where you left off."
+   },
+   "keys": [
+    [
+     "方向鍵",
+     "滑動方塊（遊戲進行中才攔截）"
+    ],
+    [
+     "F9",
+     "暫停／繼續：暫停時方向鍵還給其他程式"
+    ],
+    [
+     "F10",
+     "退回上一步（一次）"
+    ],
+    [
+     "F11",
+     "開新局（連按兩次確認）"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "遊戲進行中會攔截方向鍵，其他程式收不到；按 F9 暫停即可正常使用方向鍵，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。Enter 和字母鍵完全不攔截。",
+    "en": "While a game is active the arrow keys are swallowed and do not reach other programs; press F9 to pause and use them normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. Enter and the letter keys are never swallowed."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/merge/1.0.0/app.py",
+   "sha256": "6d73e0b16ff621695f646f84de42706fd2d884da98886cc0d172ebc071401a2d",
+   "size": 44135,
+   "shots": [
+    "apps/merge/1.0.0/shot1.png",
+    "apps/merge/1.0.0/shot2.png",
+    "apps/merge/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "mines",
+   "name": {
+    "zh": "踩地雷",
+    "en": "Mines"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "鍵盤螢幕上的 12x7 踩地雷，第一下一定安全",
+    "en": "Minesweeper on a 12x7 field; the first click is always safe"
+   },
+   "intro": {
+    "zh": "用方向鍵移動游標，Enter 翻開格子，F10 插旗。第一個翻開的格子和它周圍一定沒有地雷，空白區域會自動展開；在已翻開的數字上按 Enter，若周圍旗子數量正確，會一次翻開其餘鄰格。上方顯示剩餘地雷數和計時，三種難度各自記錄最佳時間。",
+    "en": "Move the cursor with the arrow keys, press Enter to open a cell and F10 to plant a flag. The first cell you open and its neighbours never hold a mine, and empty areas open by themselves; Enter on an opened number whose flags are all set opens the rest of its neighbours. Mines left and the clock are on top, and the best time of each of the three difficulties is saved."
+   },
+   "keys": [
+    [
+     "方向鍵",
+     "移動游標（遊戲進行中才攔截）"
+    ],
+    [
+     "Enter",
+     "翻開格子；遊戲結束後開新局"
+    ],
+    [
+     "F9",
+     "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"
+    ],
+    [
+     "F10",
+     "插旗／拔旗"
+    ],
+    [
+     "F11",
+     "切換難度（簡單／普通／困難）並開新局"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "遊戲進行中會攔截方向鍵和 Enter，其他程式收不到；按 F9 暫停即可正常打字，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每秒更新兩次，所以計時以秒為單位。",
+    "en": "While a game is active the arrow keys and Enter are swallowed and do not reach other programs; press F9 to pause and type normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about twice a second, so the clock counts whole seconds."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/mines/1.0.0/app.py",
+   "sha256": "c7aaaa1f7b8f09a4af66f2f80412a89ca1e9d6c12d1fda623bf3b12e25ede2d2",
+   "size": 47687,
+   "shots": [
+    "apps/mines/1.0.0/shot1.png",
+    "apps/mines/1.0.0/shot2.png",
+    "apps/mines/1.0.0/shot3.png"
+   ]
+  },
+  {
    "id": "news",
    "name": {
     "zh": "即時新聞",
@@ -1380,6 +1592,58 @@
     "apps/shooter/1.0.0/shot1.png",
     "apps/shooter/1.0.0/shot2.png",
     "apps/shooter/1.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "snake",
+   "name": {
+    "zh": "貪食蛇",
+    "en": "Snake"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "一步一步慢慢走的貪食蛇，四種速度",
+    "en": "The classic snake, one calm step at a time"
+   },
+   "intro": {
+    "zh": "蛇每一步前進一格（最快約螢幕每更新一次走一步），用方向鍵轉彎。吃到紅點會變長並得分，撞到自己（或在「牆壁」模式撞到邊框）就結束；「穿越」模式會從另一邊出來。共四種速度，速度越快每顆分數越高，兩種模式各自記錄最高分。",
+    "en": "The snake moves one cell per step (at the top speed about one step per screen refresh); turn it with the arrow keys. Eat the red dots to grow and score; running into yourself, or into the border in WALLS mode, ends the game, while in WRAP mode the snake comes out on the other side. Four speeds, faster ones score more per dot, and the high score of each mode is saved."
+   },
+   "keys": [
+    [
+     "方向鍵",
+     "轉彎（蛇在移動時才攔截）"
+    ],
+    [
+     "F9",
+     "開始／暫停；結束後再玩一局"
+    ],
+    [
+     "F10",
+     "切換速度 1–4"
+    ],
+    [
+     "F11",
+     "切換牆壁／穿越模式（重新開始）"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只有蛇在移動時才攔截方向鍵；暫停、準備中或遊戲結束時方向鍵會照常送到其他程式。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。螢幕約每 0.55 秒更新一次，所以設計成一步一步走，不需要反應神經。",
+    "en": "The arrow keys are swallowed only while the snake is moving; when paused, ready or over they reach other programs as usual. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are. The screen refreshes about every 0.55 s, so the snake moves in calm steps rather than needing quick reflexes."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/snake/1.0.0/app.py",
+   "sha256": "3a782365b7772eafc0178fd1d37c1ed4a0ca6555133fa9c704d96c6c5a95dc89",
+   "size": 46511,
+   "shots": [
+    "apps/snake/1.0.0/shot1.png",
+    "apps/snake/1.0.0/shot2.png",
+    "apps/snake/1.0.0/shot3.png"
    ]
   },
   {

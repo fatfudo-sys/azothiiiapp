@@ -167,11 +167,14 @@ def render(s):
             t1, t2 = ("%s  SPEED %d" % (MODES[s["wrap"]], s["speed"]), ACCENT), "F10 SPEED  F11 MODE"
         else:
             t1, t2 = ("PAUSED", LABEL), "KEYS ARE FREE"
-        top = BY + 2 if body[0][1] >= ROWS // 2 else BY + ROWS * PITCH - 26   # away from the head
-        cv.rrect(CX - 52, top, 104, 24, 6, BLACK, 0.85)
-        cv.rframe(CX - 52, top, 104, 24, 6, GRAY3)
+        lower = body[0][1] < ROWS // 2                         # away from the head, and from the food if it can
+        if s["food"] and body[0][1] == ROWS // 2 and s["food"][1] < ROWS // 2:
+            lower = True
+        top = BY + ROWS * PITCH - 24 if lower else BY + 1
+        cv.rrect(CX - 56, top, 112, 23, 6, BLACK, 0.9)
+        cv.rframe(CX - 56, top, 112, 23, 6, GRAY3)
         csmooth(cv, t1[0], top + 3, 8, t1[1], 0.17)
-        csmooth(cv, t2, top + 14, 7, LABEL2, 0.15)
+        csmooth(cv, t2, top + 13, 7, LABEL2, 0.15)
     if s["state"] == "run" and not s["paused"]:
         footer(cv, "ARROWS  F9 PAUSE" if s["hint"] else "SPEED %d  BEST %d" % (s["speed"], s["best"]),
                GRAY1 if s["hint"] else LABEL2)

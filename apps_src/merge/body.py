@@ -147,8 +147,13 @@ def render(s):
         fill, ink = TILES.get(v, (LABEL, BLACK))
         cv.rrect(x, y, TW, TH, 4, fill)
         txt = str(v)
-        size = fit_size(txt, TW - 4, (9, 8, 7), 0.18)
-        csmooth(cv, txt, y + (TH - size) // 2, size, ink, 0.18, x + TW / 2.0)
+        if len(txt) <= 4:
+            size = fit_size(txt, TW - 4, (9, 8, 7), 0.18)
+            csmooth(cv, txt, y + (TH - size) // 2, size, ink, 0.18, x + TW / 2.0)
+        else:                                                  # five digits: closer together so they fit
+            step = (TW - 4) / float(len(txt))
+            for k, ch in enumerate(txt):
+                csmooth(cv, ch, y + 4, 6, ink, 0.17, x + 2 + step * (k + 0.5))
     card = None
     if s["paused"]:
         card = ("PAUSED", LABEL, "KEYS ARE FREE")

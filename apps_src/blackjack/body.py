@@ -239,7 +239,9 @@ def render(s):
         footer(cv, "F9 DEAL  F11 BET %d" % s["bet"])
     elif s["state"] == "play":
         draw_smooth(cv, "BET %d" % s["stake"], L, 65, 8, LABEL2, 0.15)
-        if s["double"]:
+        if s["refill"]:
+            rsmooth(cv, "NEW BANK!", R, 66, 7, SYS_ORANGE, 0.17)
+        elif s["double"]:
             rsmooth(cv, "F11 DOUBLE", R, 66, 7, GRAY1, 0.15)
         footer(cv, "F9 HIT  F10 STAND")
     else:
