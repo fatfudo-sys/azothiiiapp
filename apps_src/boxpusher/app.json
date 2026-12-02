@@ -1,0 +1,12 @@
+{
+  "id": "boxpusher",
+  "name": {"zh": "推箱子", "en": "Box Pusher"},
+  "category": "games",
+  "tagline": {"zh": "把每個箱子推到目標上，二十關原創關卡", "en": "Push every crate onto a target in twenty original levels"},
+  "intro": {"zh": "經典的倉庫推箱子：用方向鍵走動，一次只能推一個箱子，而且不能拉回來，所以推進角落前要想清楚。全部箱子都放到黃色目標上就過關，箱子會變成綠色。共有二十關原創關卡，由簡單到難；每關最少步數會存檔，可以隨時悔一步或重來。", "en": "The classic warehouse puzzle: walk with the arrows and push crates one at a time; you can never pull, so think before pushing one into a corner. Put every crate on a yellow target (it turns green) to clear the level. Twenty original levels from easy to tricky; your fewest moves per level are saved, and you can undo or restart at any time."},
+  "keys": [["方向鍵", "走動／推箱子"], ["F9", "暫停／選關選單：把方向鍵還給其他程式；選單中再按一次開始"], ["F10", "悔一步（選單中：上一關）"], ["F11", "重來這一關（選單中：下一關）"], ["F12", "離開"]],
+  "notes": {"zh": "只有在玩關卡時才會攔截方向鍵；暫停／選關選單和過關畫面中方向鍵會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。關卡是本程式原創（由反向推箱產生器做出再挑選），每一關都經內建求解器驗證可以解開。", "en": "The arrows are swallowed only while a level is being played; in the pause / level menu and after clearing a level they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The levels are original (made with a reverse-play generator and hand-picked), and the built-in solver proves every one solvable."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_playing.png", "2_solved.png", "3_menu.png"]}
+}

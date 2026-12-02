@@ -586,8 +586,8 @@ def render(s):
     elif s["state"] == "over":
         card = ("NO MOVES", SYS_RED, "F10 UNDO  F11 NEW" if s["undo"] else "F11 NEW GAME")
     if card:
-        cv.rrect(CX - 46, 27, 92, 32, 6, BLACK, 0.88)
-        cv.rframe(CX - 46, 27, 92, 32, 6, GRAY3)
+        cv.rrect(CX - 53, 26, 106, 34, 7, BLACK)
+        cv.rframe(CX - 53, 26, 106, 34, 7, GRAY3)
         csmooth(cv, card[0], 32, 10, card[1], 0.18)
         csmooth(cv, card[2], 48, 7, LABEL2, 0.15)
     if s["confirm"]:

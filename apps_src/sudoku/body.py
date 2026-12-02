@@ -19,7 +19,7 @@ LEVELS = ("EASY", "MEDIUM", "HARD")
 SHORT = ("EASY", "MED", "HARD")
 
 # Puzzles made by a backtracking generator (random full grid, then clues removed while the solution stays unique).
-# sim() checks every one with the solver below. EASY has 38 clues, MEDIUM 30, HARD 22-28 (no clue can be removed).
+# sim() checks every one with the solver below. EASY has 38 clues, MEDIUM 30, HARD 23-28 (no clue can be removed).
 SEEDS = ("""
 ...3..8..153.48967....671239.28..354..16...9....9..6....978.2....815.47.....96..8
 ...347528.3.9..4.1..51..9.7.2....1...982.13......34.95.6.41..5.7.365...91527.....
@@ -280,11 +280,11 @@ def draw_grid(cv, s):
     for i in range(81):
         x, y = cell_xy(i)
         v, given = s["cells"][i], s["givens"][i]
-        fill, ink, wt = GRAY6, LABEL if given else ACC, 0.17 if given else 0.16
+        fill, ink, wt = GRAY5, LABEL if given else ACC, 0.17 if given else 0.16
         if cur >= 0 and (i // 9 == cur // 9 or i % 9 == cur % 9 or BOX[i] == BOX[cur]):
-            fill = GRAY5                                       # the row, column and box of the cursor
+            fill = GRAY4                                       # the row, column and box of the cursor
         if same and v == same:
-            fill = GRAY3
+            fill = GRAY2
         if done:
             ink = LABEL if given else SYS_GREEN
         if i in bad:
@@ -380,7 +380,7 @@ def sim():
         counts = [solve(parse(p), 2)[0] for p in seeds]
         check("every %s seed has exactly one solution" % LEVELS[k], counts, [1] * len(seeds))
         check("%s seeds are clean" % LEVELS[k], [p for p in seeds if len(p) != 81], [])
-    check("clue counts", [min(81 - p.count(".") for p in s) for s in SEEDS], [38, 30, 22])
+    check("clue counts", [min(81 - p.count(".") for p in s) for s in SEEDS], [38, 30, 23])
     rng = random.Random(3)
     t0 = time.time()
     for level in (0, 1, 2):
@@ -440,14 +440,16 @@ def sim():
         if not a.cells[i]:
             a.cur = i; a.on_key(str(a.solution[i]))
     s = a.snapshot()
-    check("solved", (s["mode"], s["won"], s["best"], s["time"], typing_paused.is_set()), ("done", [1, 0, 0], [40, 0, 0], 40, True))
+    check("solved", (s["mode"], s["won"], s["best"], s["time"], typing_paused.is_set()),
+          ("done", [1, 0, 0], [40, 0, 0], 40, True))
     render(s)
     a.on_key("F11")
     check("F11 after solving opens the menu", a.mode, "menu")
     a.on_key("F10"); a.on_key("F10")
     check("F10 picks the level", a.pick, 2)
     a.on_key("F11")
-    check("new hard puzzle", (a.mode, a.level, a.time(), a.cells == a.givens, typing_paused.is_set()), ("play", 2, 0.0, True, False))
+    check("new hard puzzle", (a.mode, a.level, a.time(), a.cells == a.givens, typing_paused.is_set()),
+          ("play", 2, 0.0, True, False))
     a.on_key("F11")
     check("F11 while playing opens the menu", (a.mode, a.pick), ("menu", 2))
     a.on_key("F9")

@@ -1,0 +1,12 @@
+{
+  "id": "memory",
+  "name": {"zh": "記憶翻牌", "en": "Memory"},
+  "category": "games",
+  "tagline": {"zh": "翻開蓋著的牌，找出所有成對的圖案", "en": "Turn the cards and find every matching pair"},
+  "intro": {"zh": "牌面朝下排成 3x4、4x4 或 4x6。用方向鍵移動游標，按 Enter 翻牌，每一步翻兩張：圖案相同就留著，不同的話過一下（或按下一個鍵時）會蓋回去。用最少步數翻完全部，每種排法各自記錄最佳步數。圖案是彩色的圓點、圓圈、方塊、三角形、菱形和十字。", "en": "Cards lie face down in a 3x4, 4x4 or 4x6 grid. Move the cursor with the arrow keys and press Enter to turn a card, two per move: a matching pair stays open, two different cards turn back after a moment or at your next key. Clear the board in as few moves as you can; the best of each layout is saved. The symbols are coloured dots, rings, squares, triangles, diamonds and crosses."},
+  "keys": [["方向鍵", "移動游標（遊戲進行中才攔截）"], ["Enter", "翻牌；完成後開新局"], ["F9", "暫停／繼續：暫停時方向鍵和 Enter 還給其他程式"], ["F10", "開新局"], ["F11", "切換排法 3x4／4x4／4x6（開新局）"], ["F12", "離開"]],
+  "notes": {"zh": "遊戲進行中會攔截方向鍵和 Enter，其他程式收不到；按 F9 暫停即可正常打字，一分鐘沒按鍵也會自動暫停。F9–F11 一直會被攔截。和 Ctrl、Alt 一起按的組合鍵不會被攔截。", "en": "While a game is active the arrow keys and Enter are swallowed and do not reach other programs; press F9 to pause and type normally. The game also pauses by itself after a minute without a key. F9-F11 are always swallowed; keys pressed with Ctrl or Alt never are."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_playing.png", "2_cleared.png", "3_small.png"]}
+}
