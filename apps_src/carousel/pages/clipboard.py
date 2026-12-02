@@ -133,7 +133,7 @@ def digest(kind, text):
     if kind != "text" or not text:
         return dict(kind=kind if kind != "text" else "empty", chars=0, words=0, lines=0, secret=False, pre=[], big=False)
     secret = looks_secret(text.strip())
-    return dict(kind="text", chars=len(text), words=len(text.split()), lines=len(text.splitlines()) or 1,
+    return dict(kind="text", chars=len(text.replace("\r\n", "\n")), words=len(text.split()), lines=len(text.splitlines()) or 1,
                 secret=secret, pre=[] if secret else preview_lines(text), big=len(text) >= CAP)
 
 class App:
@@ -227,6 +227,8 @@ def render(s):
         footer(cv, s["note"], LABEL2)
     elif s["hint"]:
         footer(cv, "F9 CLEAR  F11 PREVIEW")
+    elif kind == "text":
+        footer(cv, "NOTHING IS SAVED", GRAY2)
     return cv
 
 class FakeClip:
@@ -248,7 +250,8 @@ class FakeClip:
 
 def previews():
     t = [100.0]
-    c = FakeClip("text", "Meeting moved to Thursday 14:30, room B2.\r\nPlease bring the Q4 numbers and the draft.\r\n\r\nThanks, Ana")
+    c = FakeClip("text", "Meeting moved to Thursday 14:30, room B2.\r\nPlease bring the Q4 numbers and the draft.\r\n"
+                         "\r\nThanks, Ana")
     a = App(c, lambda: t[0], persist=False)
     a.hint_until = 0
     one = a.snapshot()
@@ -270,8 +273,8 @@ def sim():
     check("not secrets", [looks_secret(w) for w in ("short1A!", "internationalization", "https://example.com/page",
                                                     "two words 12345678", "hello-world-again", "", "123456789012",
                                                     "ALLCAPSLONGWORD")], [False] * 8)
-    check("cleaning to the screen's characters", [clean_line(x) for x in ("Hello,  World!\t ok", "café 你好世界 x", "a*b~c",
-                                                                           "", "  éé  ")],
+    odd = ["Hello,  World!\t ok", "caf\u00e9 \u4f60\u597d\u4e16\u754c x", "a*b~c", "", "  \u00e9\u00e9  "]
+    check("cleaning to the screen's characters", [clean_line(x) for x in odd],
           ["HELLO, WORLD! OK", "CAF? ? X", "A?B?C", "", "?"])
     long = fit_line("THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG")
     check("a long line is cut to the card", (long.endswith(".."), smooth_width(long, 8) <= PREVIEW_W, len(long) > 8),
@@ -280,12 +283,12 @@ def sim():
     check("preview: two non-blank lines, secrets masked word by word",
           preview_lines("\n\n  user: bob \n\npassword: Xy7$kkPq92LmZZ\nthird line"), ["USER: BOB", "PASSWORD: ####"])
     d = digest("text", "one two\r\nthree\n\nfour five six\n")
-    check("counting", (d["chars"], d["words"], d["lines"], d["secret"], d["big"]), (31, 6, 4, False, False))
+    check("counting", (d["chars"], d["words"], d["lines"], d["secret"], d["big"]), (29, 6, 4, False, False))
     check("one word, no line break", [digest("text", "word")[k] for k in ("chars", "words", "lines")], [4, 1, 1])
     d = digest("text", "  AKIAIOSFODNN7EXAMPLE\n")
     check("a lone secret: counted, never previewed", (d["chars"], d["secret"], d["pre"]), (23, True, []))
-    check("the digest holds no text", sorted(digest("text", "some text here")), ["big", "chars", "kind", "lines", "pre", "secret",
-                                                                                 "words"])
+    check("the digest holds no text", sorted(digest("text", "some text here")),
+          ["big", "chars", "kind", "lines", "pre", "secret", "words"])
     check("other kinds carry nothing", [(digest(k, "x")["kind"], digest(k, "x")["chars"]) for k in ("image", "files", "na")],
           [("image", 0), ("files", 0), ("na", 0)])
     check("empty text is empty", digest("text", "")["kind"], "empty")

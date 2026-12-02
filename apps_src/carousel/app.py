@@ -17863,6 +17863,1942 @@ def _page_uptime():
         return ok
     return locals()
 
+def _page_breakreminder():
+    APP = "breakreminder"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    WORKS = (20, 25, 30, 45, 50, 60)
+    SNOOZE_S, ALERT_S = 300, 60    # F11 puts the break off this long; the page asks for attention at most this long
+    ACTIVE_S, AWAY_S, GAP_S = 60, 180, 30   # input within 60 s = active; 180 s without = away; a longer tick = PC slept
+    SEEN = [0]                     # key presses seen by the hook: a count only, written there and read by the app
+
+    def watch_key(vk):
+        SEEN[0] += 1
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", ctypes.c_uint32), ("dwTime", ctypes.c_uint32)]
+
+    class Idle:
+        """Seconds since the last keyboard or mouse input anywhere in Windows; None where that cannot be read."""
+        def __init__(self):
+            self.u = self.k = None
+            self.tried = False
+        def _load(self):
+            self.tried = True
+            if os.name != "nt":
+                return
+            try:
+                u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+                u.GetLastInputInfo.argtypes = [ctypes.POINTER(LASTINPUTINFO)]
+                u.GetLastInputInfo.restype = ctypes.c_int
+                k.GetTickCount.argtypes = []
+                k.GetTickCount.restype = ctypes.c_uint32
+                self.u, self.k = u, k
+            except Exception:
+                pass
+        def seconds(self):
+            if not self.tried:
+                self._load()
+            if not self.u:
+                return None
+            try:
+                info = LASTINPUTINFO()
+                info.cbSize = ctypes.sizeof(info)
+                if not self.u.GetLastInputInfo(ctypes.byref(info)):
+                    return None
+                return ((self.k.GetTickCount() - info.dwTime) & 0xFFFFFFFF) / 1000.0    # both wrap after 49.7 days
+            except Exception:
+                return None
+
+    def day_of(t):
+        try:
+            return datetime.date.fromtimestamp(t).isoformat()
+        except (OverflowError, OSError, ValueError):
+            return "1970-01-01"
+
+    def break_secs(work, break_min):
+        """The 20-minute setting is the 20-20-20 eye rule: a 20-second look into the distance."""
+        return 20 if work == 20 else break_min * 60
+
+    def clean(d):
+        """Saved data -> (work minutes, break minutes, day, breaks today, active seconds so far, when that was saved)."""
+        d = d if isinstance(d, dict) else {}
+        def num(v, lo, hi):
+            return type(v) in (int, float) and lo <= v <= hi           # not a number (NaN) fails every comparison
+        work = d.get("work") if d.get("work") in WORKS and type(d.get("work")) is int else 50
+        brk = d["break_min"] if type(d.get("break_min")) is int and 1 <= d["break_min"] <= 30 else 5
+        day = d["day"] if isinstance(d.get("day"), str) else ""
+        n = d["breaks"] if type(d.get("breaks")) is int and 0 <= d["breaks"] < 1000 else 0
+        acc = float(d["acc"]) if num(d.get("acc"), 0, work * 60) else 0.0
+        return work, brk, day, n, acc, float(d["at"]) if num(d.get("at"), 1, 1e11) else 0.0
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, idle=None, keys=None, day=day_of, persist=True, saved=None,
+                     sound=None):
+            self.now, self.mono, self.day, self.persist = now, mono, day, persist
+            self.idle, self.keys = idle or Idle().seconds, keys or (lambda: SEEN[0])
+            self.sound = sound                                     # set in start(): previews and checks stay silent
+            d = {"work": 50, "break_min": 5, "day": "", "breaks": 0, "acc": 0.0, "at": 0.0}
+            self.work, self.break_min, self.today, self.breaks, self.acc, at = clean(
+                saved if saved is not None else load_settings(d) if persist else d)
+            t, m = now(), mono()
+            if not 0 <= t - at < AWAY_S:                           # saved long ago: that pause was a break
+                self.acc = 0.0
+            self.mode, self.break_end, self.alert_until = "work", 0.0, 0.0
+            self.last, self.saved_at, self.seen_n, self.key_at, self.away = m, m, self.keys(), None, False
+            self.hint_until = m + 8
+            self._tick()
+        def start(self):
+            if self.sound is None:
+                self.sound = beep
+        def stop(self):
+            self._save()
+        def state(self):
+            return {"work": self.work, "break_min": self.break_min, "day": self.today, "breaks": self.breaks,
+                    "acc": round(self.acc, 1), "at": float(self.now())}
+        def _save(self):
+            self.saved_at = self.mono()
+            if self.persist:
+                save_settings(self.state())
+        def _beep(self, *tones):
+            if self.sound:
+                self.sound(*tones)
+        def _idle(self, m):
+            """Seconds without input: from Windows, else from the key presses seen, else 0 (always active)."""
+            n = self.keys()
+            if n != self.seen_n:
+                self.seen_n, self.key_at = n, m
+            try:
+                v = self.idle()
+            except Exception:
+                v = None
+            if v is None:
+                v = m - self.key_at if self.key_at is not None else 0.0
+            return max(0.0, v)
+        def _begin(self, m):
+            secs = break_secs(self.work, self.break_min)
+            self.mode, self.break_end, self.alert_until = "break", m + secs, m + min(ALERT_S, secs)
+            self._beep((660, 150), (880, 250))
+        def _tick(self):
+            m = self.mono()
+            dt, self.last = m - self.last, m
+            idle = self._idle(m)
+            self.away = idle >= ACTIVE_S
+            today = self.day(self.now())
+            if today != self.today:
+                self.today, self.breaks = today, 0
+                self._save()
+            if self.mode == "work":
+                rest = max(AWAY_S, break_secs(self.work, self.break_min))
+                if not 0 <= dt <= GAP_S:                           # the PC slept, or the clock jumped
+                    idle = max(idle, dt)
+                elif not self.away:
+                    self.acc += dt
+                if idle >= rest and self.acc:                      # away long enough: that was a break of your own
+                    self.acc = 0.0
+                    self._save()
+                if self.acc >= self.work * 60:
+                    self._begin(m)
+            elif m >= self.break_end:                              # the break is over: count it, start the next stretch
+                self.mode, self.acc, self.breaks = "work", 0.0, self.breaks + 1
+                self._beep((880, 150), (660, 250))
+                self._save()
+            if m - self.saved_at >= 60:
+                self._save()
+        def on_key(self, key):
+            self._tick()
+            m = self.mono()
+            self.alert_until = 0.0                                 # any key answers the reminder
+            if self.mode == "break":
+                if key == "F9":                                    # skipped: it does not count as a break
+                    self.mode, self.acc = "work", 0.0
+                elif key == "F11":
+                    self.mode, self.acc = "work", max(0.0, self.work * 60.0 - SNOOZE_S)
+            elif key == "F9":
+                self._begin(m)
+                self.alert_until = 0.0                             # asked for: no need to call for attention
+            elif key == "F10":
+                self.work = WORKS[(WORKS.index(self.work) + 1) % len(WORKS)]
+                self.acc = min(self.acc, self.work * 60.0 - 60)    # a shorter length never fires at once
+            self.hint_until = m + 5
+            self._save()
+        def snapshot(self):
+            self._tick()
+            m = self.mono()
+            total, on = self.work * 60.0, self.mode == "break"
+            left = max(0.0, self.break_end - m) if on else max(0.0, total - self.acc)
+            return dict(mode=self.mode, work=self.work, brk=break_secs(self.work, self.break_min),
+                        left=int(math.ceil(left)) if on else int(math.ceil(left / 60.0)),
+                        pct=0 if on else int(100 * self.acc / total), breaks=self.breaks, away=self.away and not on,
+                        alert=on and m < self.alert_until, hint=m < self.hint_until)
+
+    def attention(s):
+        """Inside the carousel: come to the front when a break is due, for at most a minute or until a key answers."""
+        return bool(s.get("alert"))
+
+    ACCENT = SYS_TEAL
+
+    def brk_text(secs):
+        return "%d S" % secs if secs < 60 else "%d MIN" % (secs // 60)
+
+    def render(s):
+        cv = Canvas()
+        eyes = s["work"] == 20
+        if s["mode"] == "break":
+            ink = BLACK if s["alert"] else ACCENT
+            if s["alert"]:
+                cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+            title = "LOOK FAR AWAY" if eyes else "TAKE A BREAK"
+            csmooth(cv, title, 7, fit_size(title, 108, (13, 12, 11, 10), 0.18), ink, 0.18)
+            left = s["left"]
+            csmooth(cv, "%d" % left if s["brk"] < 60 else "%d:%02d" % divmod(left, 60), 26, 28, ink if s["alert"] else LABEL,
+                    0.16)
+            csmooth(cv, "RELAX YOUR EYES" if eyes else "STAND UP AND STRETCH", 60, 7, ink if s["alert"] else LABEL2, 0.16)
+            csmooth(cv, "F9 SKIP  F11 SNOOZE", 73, 7, ink if s["alert"] else GRAY1, 0.16)
+            return cv
+        header(cv, "BREAK", ACCENT, "20-20-20" if eyes else "%d MIN" % s["work"])
+        cx, cy = 51, 43
+        cv.ring(cx, cy, 25, 5, tuple(v // 5 for v in ACCENT))
+        cv.ring(cx, cy, 25, 5, GRAY2 if s["away"] else ACCENT, s["pct"] / 100.0)
+        csmooth(cv, "%d" % s["left"], cy - 11, 16, GRAY1 if s["away"] else LABEL, 0.17, cx)
+        csmooth(cv, "MIN", cy + 9, 7, LABEL2, 0.16, cx)
+        rx = 110
+        csmooth(cv, "BREAKS", 17, 7, LABEL2, 0.16, rx)
+        csmooth(cv, "%d" % s["breaks"], 28, 18, ACCENT if s["breaks"] else GRAY2, 0.17, rx)
+        csmooth(cv, "TODAY", 50, 7, LABEL2, 0.16, rx)
+        csmooth(cv, "AWAY" if s["away"] else "ACTIVE", 63, 7, GRAY2 if s["away"] else SYS_GREEN, 0.16, rx)
+        if s["hint"]:
+            footer(cv, "F9 BREAK  F10 LENGTH")
+        else:
+            footer(cv, "THEN LOOK AWAY 20 S" if eyes else "THEN A %s BREAK" % brk_text(s["brk"]), GRAY2)
+        return cv
+
+    class Fake:
+        """Clocks, idle time and key counter for previews and checks; days are cut at multiples of 86400 s."""
+        def __init__(self, hour=9.0):
+            self.t, self.m, self.idle, self.n, self.beeps = 20789 * 86400 + hour * 3600, 500.0, 0.0, 0, []
+        def go(self, secs, step=10.0):
+            """Let time pass in steps, as the page's once-a-second snapshot would, and return the app's last snapshot."""
+            while secs > 1e-9:
+                d = min(step, secs)
+                self.t += d; self.m += d; secs -= d
+                if self.a:
+                    self.s = self.a.snapshot()
+            return self.s
+        a = s = None
+        def app(self, saved=None, idle=True):
+            self.a = App(lambda: self.t, lambda: self.m, (lambda: self.idle) if idle else (lambda: None), lambda: self.n,
+                         lambda t: "D%d" % (t // 86400), persist=False, saved=saved, sound=lambda *x: self.beeps.append(x))
+            self.s = self.a.snapshot()
+            return self.a
+
+    def previews():
+        f = Fake(14.0)
+        a = f.app({"work": 50, "break_min": 5, "day": "D20789", "breaks": 3, "acc": 1620.0, "at": f.t})
+        a.hint_until = 0
+        one = a.snapshot()
+        f.go(23 * 60 + 28)                                         # the 50 minutes are up; 28 s into the break
+        two = f.s
+        g = Fake(16.0)
+        b = g.app({"work": 20, "break_min": 5, "day": "D20789", "breaks": 7, "acc": 1195.0, "at": g.t})
+        g.go(8); b.on_key("F10")                                   # 20-20-20: a key answered it, so the dark version
+        return [("1_working.png", one), ("2_break_due.png", two), ("3_eye_rule.png", g.go(1, 1))]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        f = Fake(); a = f.app()
+        s = a.snapshot()
+        check("fresh start", (s["mode"], s["work"], s["brk"], s["left"], s["pct"], s["breaks"], s["alert"], s["hint"]),
+              ("work", 50, 300, 50, 0, 0, False, True))
+        s = f.go(600)
+        check("ten active minutes", (s["left"], s["pct"], s["away"], s["hint"]), (40, 20, False, False))
+        f.idle = 90.0
+        s = f.go(120)
+        check("no input for over a minute: the count stands still", (s["left"], s["away"]), (40, True))
+        f.idle = 0.0
+        s = f.go(39 * 60 + 50)
+        check("just before the break", (s["mode"], s["left"], attention(s)), ("work", 1, False))
+        s = f.go(10)
+        check("50 active minutes: break due, asking for attention", (s["mode"], s["left"], s["alert"], attention(s)),
+              ("break", 300, True, True))
+        check("with a sound", f.beeps, [((660, 150), (880, 250))])
+        s = f.go(59)
+        check("attention lasts", (s["alert"], s["left"]), (True, 241))
+        s = f.go(2)
+        check("but at most a minute", (s["alert"], s["mode"]), (False, "break"))
+        s = f.go(238)
+        check("the last second of the break", (s["mode"], s["left"], s["breaks"]), ("break", 1, 0))
+        s = f.go(1)
+        check("break over: counted, the ring starts again", (s["mode"], s["breaks"], s["left"], s["pct"]), ("work", 1, 50, 0))
+        check("and a second sound", len(f.beeps), 2)
+        # keys
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9 starts a break now, without calling for attention", (s["mode"], s["left"], s["alert"]), ("break", 300, False))
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9 again skips it: not counted", (s["mode"], s["breaks"], s["left"]), ("work", 1, 50))
+        s = f.go(3000)
+        check("due again", (s["mode"], s["alert"]), ("break", True))
+        a.on_key("F10")
+        s = a.snapshot()
+        check("any key answers the reminder, the break goes on", (s["mode"], s["alert"], s["work"]), ("break", False, 50))
+        a.on_key("F11")
+        s = a.snapshot()
+        check("F11 snoozes for five minutes", (s["mode"], s["left"], s["pct"]), ("work", 5, 90))
+        s = f.go(SNOOZE_S)
+        check("then it is back", (s["mode"], s["alert"]), ("break", True))
+        s = f.go(300)
+        check("taken this time", (s["mode"], s["breaks"]), ("work", 2))
+        # work length and the eye rule
+        seq = []
+        for _ in range(6):
+            a.on_key("F10"); seq.append((a.work, a.snapshot()["brk"]))
+        check("F10 cycles the work length; 20 means a 20 s break",
+              seq, [(60, 300), (20, 20), (25, 300), (30, 300), (45, 300), (50, 300)])
+        f.go(40 * 60); a.on_key("F10"); a.on_key("F10")            # 40 minutes in, then down to 20
+        s = a.snapshot()
+        check("a shorter length leaves a minute, it does not fire at once", (s["work"], s["mode"], s["left"]), (20, "work", 1))
+        s = f.go(60)
+        check("20-20-20: a 20 second break", (s["mode"], s["left"], s["alert"]), ("break", 20, True))
+        s = f.go(19)
+        check("attention for the whole short break", (s["alert"], s["left"]), (True, 1))
+        s = f.go(1)
+        check("and done", (s["mode"], s["breaks"], s["alert"]), ("work", 3, False))
+        # a break of your own, sleep, midnight
+        f.go(600); f.idle = 170.0
+        s = f.go(10)
+        check("away, but not yet for three minutes", (s["left"], s["away"]), (10, True))
+        f.idle = 181.0
+        s = f.go(10)
+        check("three minutes without input: the ring starts again, nothing counted", (s["left"], s["pct"], s["breaks"]), (20, 0, 3))
+        f.idle = 0.0
+        f.go(300); f.t += 3600; f.m += 3600
+        s = a.snapshot()
+        check("the PC slept for an hour: that was a break too", (s["left"], s["mode"]), (20, "work"))
+        f.go(300); f.t += 20; f.m += 20
+        check("a short stall is neither work nor a break", a.snapshot()["left"], 15)
+        f.idle = 1000.0
+        f.go(86400 - 4000, 600)
+        check("a new day starts the count of breaks again", (a.snapshot()["breaks"], a.today), (0, "D20790"))
+        # no idle reading: go by the keys seen, and with no keys at all count everything
+        f = Fake(); a = f.app(idle=False)
+        s = f.go(300)
+        check("nothing to go by: all time counts", (s["left"], s["away"]), (45, False))
+        f.n += 1
+        s = f.go(50)
+        check("a key was seen: still active", (s["left"], s["away"]), (45, False))
+        s = f.go(100)
+        check("then no key for over a minute: away", (s["left"], s["away"]), (44, True))
+        watch_key(0x41)
+        check("the hook only counts", SEEN[0] > 0, True)
+        def boom():
+            raise OSError("no reading")
+        b = App(lambda: f.t, lambda: f.m, boom, lambda: 0, persist=False)
+        check("a failing idle reader is survived", b.snapshot()["mode"], "work")
+        # save data
+        f = Fake(); a = f.app(); f.go(900); a.on_key("F10")
+        st = json.loads(json.dumps(a.state()))
+        check("saved state", (st["work"], st["acc"], st["breaks"], st["day"]), (60, 900.0, 0, "D20789"))
+        f.go(100, 100); a2 = f.app(st)
+        check("a quick restart keeps the active time", a2.snapshot()["left"], 45)
+        f.t += 1000; a3 = f.app(st)
+        check("a restart after a long pause starts again", a3.snapshot()["left"], 60)
+        base = (50, 5, "", 0, 0.0, 0.0)
+        check("malformed save data becomes the defaults",
+              [clean(x) for x in (None, [], {}, {"work": 33, "break_min": 0, "day": 5, "breaks": -1, "acc": "x", "at": None},
+                                  {"work": True, "break_min": 99, "acc": float("nan"), "at": float("inf")})], [base] * 5)
+        check("a good save is kept", clean({"work": 25, "break_min": 10, "day": "D1", "breaks": 4, "acc": 61.5, "at": 9.0}),
+              (25, 10, "D1", 4, 61.5, 9.0))
+        check("break lengths", (break_secs(20, 5), break_secs(50, 5), break_secs(25, 10), brk_text(20), brk_text(600)),
+              (20, 300, 600, "20 S", "10 MIN"))
+        check("idle time away from Windows", Idle().seconds() if os.name != "nt" else None, None)
+        check("day names", day_of(time.mktime((2026, 12, 2, 15, 0, 0, 0, 0, -1))), "2026-12-02")
+        d = App(persist=False)
+        check("without arguments", (d.snapshot()["mode"], attention(d.snapshot())), ("work", False))
+        render(d.snapshot())
+        for sn in (s, dict(s, away=True), dict(s, hint=True), dict(s, work=20, brk=20, hint=False), dict(s, breaks=12, left=60)):
+            render(sn)
+        for alert in (True, False):
+            render(dict(s, mode="break", left=300, alert=alert))
+            render(dict(s, mode="break", work=20, brk=20, left=7, alert=alert))
+        for _, sn in previews():
+            render(sn)
+        print("breakreminder sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_focustree():
+    APP = "focustree"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    LENGTHS = (15, 25, 45, 60)
+    ALERT_S, CONFIRM_S, LATE_S, ROW = 60, 5, 120, 8   # LATE_S: a session that ended longer ago finishes without a call
+
+    def local_day(t):
+        try:
+            return datetime.date.fromtimestamp(t).isoformat()
+        except (OverflowError, OSError, ValueError):
+            return "1970-01-01"
+
+    def clean(d):
+        """Saved data -> (length, day, trees today, trees in all, start of the running session, its minutes or 0)."""
+        d = d if isinstance(d, dict) else {}
+        def count(v):
+            return v if type(v) is int and 0 <= v < 10 ** 6 else 0
+        mins = d["len"] if type(d.get("len")) is int and d["len"] in LENGTHS else 25
+        run = d["run"] if type(d.get("run")) is int and d["run"] in LENGTHS else 0
+        t0 = float(d["t0"]) if type(d.get("t0")) in (int, float) and 1 <= d["t0"] <= 1e11 else 0.0
+        if not t0 or not run:
+            run, t0 = 0, 0.0
+        today = count(d.get("today"))
+        return mins, d["day"] if isinstance(d.get("day"), str) else "", today, max(today, count(d.get("total"))), t0, run
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, day=local_day, persist=True, saved=None, sound=None):
+            self.now, self.mono, self.day_of, self.persist, self.sound = now, mono, day, persist, sound
+            d = {"len": 25, "day": "", "today": 0, "total": 0, "t0": 0.0, "run": 0}
+            self.len, self.day, self.today, self.total, self.t0, self.run = clean(
+                saved if saved is not None else load_settings(d) if persist else d)
+            m = mono()
+            self.show, self.show_until, self.alert_until = "", 0.0, 0.0    # "done" / "dead": the screen after a session
+            self.lost, self.armed_until, self.hint_until = (0, 0), 0.0, m + 8
+            self._tick()
+        def start(self):
+            if self.sound is None:
+                self.sound = beep
+        def stop(self): pass
+        def state(self):
+            return {"len": self.len, "day": self.day, "today": self.today, "total": self.total, "t0": float(self.t0),
+                    "run": self.run}
+        def _save(self):
+            if self.persist:
+                save_settings(self.state())
+        def _tick(self):
+            t, m = self.now(), self.mono()
+            day = self.day_of(t)
+            if day != self.day:
+                self.day, self.today = day, 0
+                self._save()
+            if self.run:
+                if t < self.t0:                                    # the clock was set back: the session starts over
+                    self.t0 = t
+                elif t >= self.t0 + self.run * 60:
+                    late = t - (self.t0 + self.run * 60)
+                    self.lost, self.run = (self.run, self.run), 0
+                    self.today, self.total = self.today + 1, self.total + 1
+                    if late < LATE_S:                              # finished just now: show it and ask for attention
+                        self.show, self.show_until, self.alert_until = "done", m + ALERT_S, m + ALERT_S
+                        if self.sound:
+                            self.sound((660, 120), (880, 120), (1320, 260))
+                    self._save()
+            if self.show == "done" and m >= self.show_until:
+                self.show = ""
+        def on_key(self, key):
+            self._tick()
+            t, m = self.now(), self.mono()
+            armed, self.armed_until = m < self.armed_until, 0.0    # any key but the confirming F11 calls it off
+            self.alert_until = 0.0
+            if self.show:                                          # any key puts the finished or withered tree away
+                self.show = ""
+            elif self.run:
+                if key == "F11":
+                    if armed:
+                        self.lost, self.run = (int(t - self.t0) // 60, self.run), 0
+                        self.show = "dead"
+                    else:
+                        self.armed_until = m + CONFIRM_S
+            elif key == "F9":
+                self.run, self.t0 = self.len, t
+            elif key == "F10":
+                self.len = LENGTHS[(LENGTHS.index(self.len) + 1) % len(LENGTHS)]
+            self.hint_until = m + 5
+            self._save()
+        def snapshot(self):
+            self._tick()
+            t, m = self.now(), self.mono()
+            view = self.show or ("grow" if self.run else "idle")
+            mins = self.run if self.run else self.lost[1] if self.show else self.len
+            left = max(0, int(math.ceil(self.t0 + self.run * 60 - t))) if self.run else 0
+            gone = self.run * 60 - left if self.run else 0         # whole seconds, so that the stages change on the dot
+            return dict(view=view, mins=mins, left=left, pct=gone * 100 // (mins * 60),
+                        stage=5 if view == "done" else min(4, gone * 5 // (mins * 60)),
+                        at=self.lost[0] if self.show == "dead" else 0, today=self.today, total=self.total,
+                        armed=m < self.armed_until, alert=view == "done" and m < self.alert_until, hint=m < self.hint_until)
+
+    def attention(s):
+        """Inside the carousel: come to the front when a tree is fully grown, for at most a minute or until a key."""
+        return bool(s.get("alert"))
+
+    ACCENT = SYS_GREEN
+    LEAF, LEAF2, BARK, SOIL = (48, 209, 88), (36, 150, 66), (150, 100, 60), (70, 50, 34)
+    DEADLEAF, DEADBARK = (150, 116, 60), (140, 122, 104)
+
+    def draw_tree(cv, cx, base, stage, dead=False):
+        """The tree at one of six stages (0 seed .. 5 fully grown) standing on `base`; withered when dead."""
+        bark, leaf, leaf2 = (DEADBARK, DEADLEAF, DEADLEAF) if dead else (BARK, LEAF, LEAF2)
+        cv.rrect(cx - 17, base, 34, 3, 1.5, SOIL)
+        if stage <= 0:
+            cv.dot(cx, base - 1.5, 2.2, bark)
+            return
+        h = (0, 7, 14, 18, 22, 25)[stage]                          # trunk height
+        r = (0, 0, 4.5, 7.5, 10.5, 12.5)[stage]                    # crown radius
+        if dead:                                                   # a bent bare stem, a branch or two, leaves on the ground
+            top = (cx + 4, base - h * 0.8)
+            cv.polyline([(cx, base), (cx - 1, base - h * 0.45), top], 2.0 if stage > 2 else 1.5, bark)
+            if stage > 1:
+                cv.polyline([(cx - 1, base - h * 0.45), (cx - 6, base - h * 0.7)], 1.3, bark)
+                cv.polyline([top, (cx + 9, top[1] - 3)], 1.3, bark)
+            for dx in (-11, -5, 8, 13)[:stage + 1]:
+                cv.dot(cx + dx, base - 1.2, 1.5, leaf)
+            return
+        if stage == 1:
+            cv.polyline([(cx, base), (cx, base - h)], 1.5, leaf2)
+            cv.dot(cx - 3, base - h - 1, 2.4, leaf); cv.dot(cx + 3, base - h - 2, 2.4, leaf)
+            return
+        w = (0, 0, 2, 4, 5, 6)[stage]
+        cv.rrect(cx - w // 2, base - h, w, h + 1, 1.5, bark)
+        cy = base - h - r * 0.45
+        cv.dot(cx - r * 0.62, cy + r * 0.38, r * 0.72, leaf2); cv.dot(cx + r * 0.62, cy + r * 0.38, r * 0.72, leaf2)
+        cv.dot(cx, cy, r, leaf)
+        if stage >= 4:
+            cv.dot(cx - r * 0.3, cy - r * 0.3, r * 0.42, (110, 232, 136))    # light on the crown
+        if stage == 5:
+            for dx, dy in ((-0.55, 0.35), (0.45, -0.1), (0.1, 0.6)):
+                cv.dot(cx + r * dx, cy + r * dy, 1.6, SYS_RED)
+
+    def small_tree(cv, cx, base, on):
+        cv.rect(cx - 1, base - 6, 2, 6, BARK if on else GRAY5)
+        cv.dot(cx, base - 10, 5.0, LEAF if on else GRAY6)
+
+    def clock(secs):
+        return "%d:%02d" % divmod(secs, 60)
+
+    def render(s):
+        cv = Canvas()
+        view = s["view"]
+        if view == "done" and s["alert"]:                          # the finished tree, as an alert
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+            csmooth(cv, "TREE GROWN", 8, 13, BLACK, 0.18)
+            csmooth(cv, "%d MIN" % s["mins"], 29, 22, BLACK, 0.17)
+            csmooth(cv, "TODAY %d   TOTAL %d" % (s["today"], s["total"]), 60, 7, BLACK, 0.17)
+            csmooth(cv, "ANY KEY: OK", 73, 7, BLACK, 0.16)
+            return cv
+        header(cv, "FOCUS TREE", ACCENT, "%d MIN" % s["mins"])
+        if view == "idle":
+            n = min(s["today"], ROW)
+            for i in range(ROW):                                   # today's row of the forest
+                small_tree(cv, CX - 49 + i * 14, 36, i < n)
+            cv.rrect(CX - 56, 36, 112, 2, 1, SOIL)
+            for x, cap, v in ((X0 + 1, "TODAY", s["today"]), (X0 + 61, "ALL TREES", s["total"])):
+                cv.rrect(x, 45, 57, 28, 5, GRAY6)
+                csmooth(cv, cap, 48, 7, LABEL2, 0.15, x + 28)
+                csmooth(cv, "%d" % v, 59, 10, ACCENT if v else GRAY2, 0.17, x + 28)
+            if s["hint"]:
+                footer(cv, "F9 PLANT  F10 LENGTH")
+            return cv
+        dead = view == "dead"
+        draw_tree(cv, 50, 68, 4 if dead and s["stage"] > 4 else s["stage"], dead)
+        rx = 106
+        if view == "grow":
+            csmooth(cv, clock(s["left"]), 20, 15, LABEL, 0.17, rx)
+            bar(cv, rx - 26, 42, 52, 5, s["pct"] / 100.0, ACCENT, tuple(v // 5 for v in ACCENT))
+            csmooth(cv, "GROWING", 53, 7, LABEL2, 0.15, rx)
+            if s["armed"]:
+                footer(cv, "GIVE UP? F11 AGAIN", SYS_ORANGE)
+            elif s["hint"]:
+                footer(cv, "F11 TWICE: GIVE UP")
+            else:
+                footer(cv, "STAY FOCUSED", GRAY2)
+        elif dead:
+            csmooth(cv, "WITHERED", 22, 9, SYS_ORANGE, 0.17, rx)
+            csmooth(cv, "AFTER", 39, 7, LABEL2, 0.15, rx)
+            csmooth(cv, "%d MIN" % s["at"], 50, 9, LABEL, 0.17, rx)
+            footer(cv, "ANY KEY: NEW START")
+        else:                                                      # finished, the alert already answered
+            csmooth(cv, "GROWN", 22, 11, ACCENT, 0.17, rx)
+            csmooth(cv, "TODAY", 41, 7, LABEL2, 0.15, rx)
+            csmooth(cv, "%d" % s["today"], 51, 11, LABEL, 0.17, rx)
+            footer(cv, "ANY KEY: OK")
+        return cv
+
+    class Fake:
+        """Clocks for previews and checks; days are cut at multiples of 86400 s."""
+        def __init__(self, hour=9.0):
+            self.t, self.m, self.beeps = 20789 * 86400 + hour * 3600, 500.0, []
+        def go(self, secs):
+            self.t += secs; self.m += secs
+        def app(self, saved=None):
+            return App(lambda: self.t, lambda: self.m, lambda t: "D%d" % (t // 86400), persist=False, saved=saved,
+                       sound=lambda *x: self.beeps.append(x))
+
+    def previews():
+        f = Fake(14.0)
+        a = f.app({"len": 25, "day": "D20789", "today": 3, "total": 41, "t0": 0.0, "run": 0})
+        a.hint_until = 0
+        one = a.snapshot()
+        a.on_key("F9"); f.go(16 * 60 + 36)
+        two = a.snapshot()
+        f.go(8 * 60 + 24)
+        return [("1_forest.png", one), ("2_growing.png", two), ("3_grown.png", a.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        f = Fake(); a = f.app()
+        s = a.snapshot()
+        check("fresh start", (s["view"], s["mins"], s["today"], s["total"], s["alert"], s["hint"]), ("idle", 25, 0, 0, False, True))
+        seq = []
+        for _ in range(4):
+            a.on_key("F10"); seq.append(a.snapshot()["mins"])
+        check("F10 cycles the length", seq, [45, 60, 15, 25])
+        a.on_key("F11")
+        check("F11 with nothing planted does nothing", a.snapshot()["view"], "idle")
+        a.on_key("F9")
+        s = a.snapshot()
+        check("F9 plants: a seed", (s["view"], s["left"], s["stage"], s["pct"], clock(s["left"])), ("grow", 1500, 0, 0, "25:00"))
+        a.on_key("F10"); a.on_key("F9")
+        check("length and planting are locked while it grows", (a.len, a.snapshot()["left"]), (25, 1500))
+        stages = []
+        for _ in range(5):
+            stages.append(a.snapshot()["stage"]); f.go(300)
+        check("it grows through the stages", stages, [0, 1, 2, 3, 4])
+        f.go(-1)
+        s = a.snapshot()
+        check("one second to go", (s["view"], s["left"], s["stage"], s["pct"], attention(s)), ("grow", 1, 4, 99, False))
+        f.go(1)
+        s = a.snapshot()
+        check("grown: counted, and asking for attention", (s["view"], s["stage"], s["today"], s["total"], s["alert"], attention(s)),
+              ("done", 5, 1, 1, True, True))
+        check("with a sound", len(f.beeps), 1)
+        f.go(ALERT_S - 1)
+        check("attention lasts", attention(a.snapshot()), True)
+        f.go(1)
+        s = a.snapshot()
+        check("but at most a minute, then back to the forest", (s["view"], s["alert"], s["today"]), ("idle", False, 1))
+        a.on_key("F9"); f.go(1500)
+        check("the next tree", a.snapshot()["alert"], True)
+        a.on_key("F9")
+        s = a.snapshot()
+        check("any key answers it, and does nothing else", (s["view"], s["alert"], s["today"], a.run), ("idle", False, 2, 0))
+        # giving up
+        a.on_key("F10"); a.on_key("F9"); f.go(12 * 60 + 30); a.on_key("F11")
+        s = a.snapshot()
+        check("F11 asks first", (s["view"], s["armed"], s["mins"]), ("grow", True, 45))
+        f.go(CONFIRM_S + 1); a.on_key("F11")
+        check("the question times out, so this F11 only asks again", (a.snapshot()["view"], a.snapshot()["armed"]), ("grow", True))
+        a.on_key("F9"); a.on_key("F11")
+        check("another key calls it off", (a.snapshot()["view"], a.snapshot()["armed"]), ("grow", True))
+        a.on_key("F11")
+        s = a.snapshot()
+        check("the second F11 kills the sapling: nothing counted",
+              (s["view"], s["at"], s["today"], s["total"], attention(s), s["mins"]),
+              ("dead", 12, 2, 2, False, 45))
+        f.go(3600)
+        check("the withered tree stays", a.snapshot()["view"], "dead")
+        a.on_key("F9")
+        check("until a key puts it away", (a.snapshot()["view"], a.run), ("idle", 0))
+        # the clock and restarts
+        a.on_key("F9"); f.go(600)
+        st = json.loads(json.dumps(a.state()))
+        f.go(300); b = f.app(st)
+        s = b.snapshot()
+        check("a restart keeps the session", (s["view"], s["left"], s["mins"], s["today"]), ("grow", 1800, 45, 2))
+        f.go(1800 + 30)
+        s = b.snapshot()
+        check("it finishes on time", (s["view"], s["today"], s["alert"]), ("done", 3, True))
+        f.go(-30); c = f.app(st); f.go(86400)
+        s = c.snapshot()
+        check("ended while the PC was off: counted, no call, and the day starts at zero",
+              (s["view"], s["today"], s["total"], s["alert"]),
+              ("idle", 0, 3, False))
+        g = Fake(); d = g.app(st); d.on_key("F9"); g.go(100); g.t -= 7200
+        s = d.snapshot()
+        check("the clock set back: the session starts over, never a negative time", (s["view"], s["left"], s["pct"]),
+              ("grow", 2700, 0))
+        f = Fake(23.9); a = f.app({"len": 15, "day": "D20789", "today": 4, "total": 9, "t0": 0.0, "run": 0})
+        a.on_key("F9"); f.go(900)
+        s = a.snapshot()
+        check("a tree finished after midnight belongs to the new day", (s["view"], s["today"], s["total"]), ("done", 1, 10))
+        base = (25, "", 0, 0, 0.0, 0)
+        check("malformed save data becomes the defaults",
+              [clean(x) for x in (None, [], {}, {"len": 20, "day": 3, "today": -1, "total": "x", "t0": "y", "run": 25},
+                                  {"len": True, "run": 33, "t0": 5.0, "today": 2.5, "total": float("nan")})], [base] * 5)
+        check("a good save is kept; the total is never below today",
+              clean({"len": 60, "day": "D1", "today": 5, "total": 2, "t0": 1e9, "run": 15}), (60, "D1", 5, 5, 1e9, 15))
+        check("local day", local_day(time.mktime((2026, 12, 2, 15, 0, 0, 0, 0, -1))), "2026-12-02")
+        e = App(persist=False)
+        check("without arguments", (e.snapshot()["view"], attention(e.snapshot())), ("idle", False))
+        render(e.snapshot())
+        for view in ("idle", "grow", "done", "dead"):
+            for stage in range(6):
+                for extra in (dict(), dict(hint=True), dict(armed=True), dict(alert=view == "done"), dict(today=99, total=99999)):
+                    render(dict(s, view=view, stage=stage, left=754, pct=20 * stage, at=7, **extra))
+        for _, sn in previews():
+            render(sn)
+        print("focustree sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_screentime():
+    APP = "screentime"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9"}
+    REPEAT = ()
+    IDLE_S, GAP_S, KEEP = 300, 30, 8        # active = input within 5 min; a longer tick = the PC slept; days kept
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [("cbSize", ctypes.c_uint32), ("dwTime", ctypes.c_uint32)]
+
+    class Idle:
+        """Seconds since the last keyboard or mouse input anywhere in Windows; None where that cannot be read."""
+        def __init__(self):
+            self.u = self.k = None
+            self.tried = False
+        def _load(self):
+            self.tried = True
+            if os.name != "nt":
+                return
+            try:
+                u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+                u.GetLastInputInfo.argtypes = [ctypes.POINTER(LASTINPUTINFO)]
+                u.GetLastInputInfo.restype = ctypes.c_int
+                k.GetTickCount.argtypes = []
+                k.GetTickCount.restype = ctypes.c_uint32
+                self.u, self.k = u, k
+            except Exception:
+                pass
+        def seconds(self):
+            if not self.tried:
+                self._load()
+            if not self.u:
+                return None
+            try:
+                info = LASTINPUTINFO()
+                info.cbSize = ctypes.sizeof(info)
+                if not self.u.GetLastInputInfo(ctypes.byref(info)):
+                    return None
+                return ((self.k.GetTickCount() - info.dwTime) & 0xFFFFFFFF) / 1000.0    # both wrap after 49.7 days
+            except Exception:
+                return None
+
+    def local(t):
+        """(day as YYYY-MM-DD, minute of the day) of a wall-clock time."""
+        try:
+            d = datetime.datetime.fromtimestamp(t)
+            return d.date().isoformat(), d.hour * 60 + d.minute
+        except (OverflowError, OSError, ValueError):
+            return "1970-01-01", 0
+
+    def is_day(s):
+        try:
+            return isinstance(s, str) and datetime.date.fromisoformat(s).isoformat() == s
+        except ValueError:
+            return False
+
+    def clean(d):
+        """Saved data -> ({day: seconds}, day of `first`, first active minute of that day or -1, view)."""
+        d = d if isinstance(d, dict) else {}
+        days = {}
+        if isinstance(d.get("days"), dict):
+            for k, v in d["days"].items():
+                if is_day(k) and type(v) in (int, float) and 0 <= v <= 90000:
+                    days[k] = float(v)
+        first = d["first"] if type(d.get("first")) is int and 0 <= d["first"] < 1440 else -1
+        day = d["day"] if is_day(d.get("day")) else ""
+        return days, day, first if day else -1, 1 if d.get("view") == 1 else 0
+
+    def week(days, today):
+        """[(weekday letter, seconds)] for the seven days ending today, oldest first."""
+        d0 = datetime.date.fromisoformat(today)
+        out = []
+        for back in range(6, -1, -1):
+            d = d0 - datetime.timedelta(days=back)
+            out.append(("MTWTFSS"[d.weekday()], days.get(d.isoformat(), 0.0)))
+        return out
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, idle=None, local=local, persist=True, saved=None):
+            self.now, self.mono, self.local, self.persist = now, mono, local, persist
+            self.idle = idle or Idle().seconds
+            d = {"days": {}, "day": "", "first": -1, "view": 0}
+            self.days, self.day, self.first, self.view = clean(saved if saved is not None else load_settings(d) if persist else d)
+            m = mono()
+            self.last, self.saved_at, self.active, self.hint_until = m, m, False, m + 8
+            self._tick()
+        def start(self): pass
+        def stop(self):
+            self._save()
+        def state(self):
+            return {"days": {k: int(v) for k, v in self.days.items()}, "day": self.day, "first": self.first, "view": self.view}
+        def _save(self):
+            self.saved_at = self.mono()
+            if self.persist:
+                save_settings(self.state())
+        def _tick(self):
+            m = self.mono()
+            dt, self.last = m - self.last, m
+            day, minute = self.local(self.now())
+            if not is_day(day):
+                return
+            if day != self.day:                                    # a new day (or the first run): keep the last eight
+                self.day, self.first = day, -1
+                lo = (datetime.date.fromisoformat(day) - datetime.timedelta(days=KEEP - 1)).isoformat()
+                self.days = {k: v for k, v in self.days.items() if lo <= k <= day}
+                self._save()
+            try:
+                idle = self.idle()
+            except Exception:
+                idle = None
+            self.active = idle is None or idle < IDLE_S            # no reading: count all the time
+            if self.active:
+                if self.first < 0:
+                    self.first = minute
+                    self._save()
+                if 0 <= dt <= GAP_S:                               # a longer step means the PC slept: not screen time
+                    self.days[day] = self.days.get(day, 0.0) + dt
+            if m - self.saved_at >= 60:
+                self._save()
+        def on_key(self, key):
+            self._tick()
+            if key == "F9":
+                self.view = 1 - self.view
+            self.hint_until = self.mono() + 5
+            self._save()
+        def snapshot(self):
+            self._tick()
+            wk = [(c, int(v) // 60) for c, v in week(self.days, self.day)] if self.day else [("-", 0)] * 7
+            used = [v for _, v in wk if v > 0]
+            return dict(view=self.view, mins=wk[-1][1], week=wk, avg=sum(used) // len(used) if used else 0,
+                        total=sum(used), first="%02d:%02d" % divmod(self.first, 60) if self.first >= 0 else "--:--",
+                        active=self.active, hint=self.mono() < self.hint_until)
+
+    ACCENT = SYS_PURPLE
+
+    def hm(mins):
+        return "%d:%02d" % divmod(mins, 60)
+
+    def card(cv, x, w, caption, value, colour=LABEL):
+        cv.rrect(x, 49, w, 24, 5, GRAY6)
+        csmooth(cv, caption, 52, 7, LABEL2, 0.15, x + w // 2)
+        csmooth(cv, value, 62, 8, colour, 0.17, x + w // 2)
+
+    def render(s):
+        cv = Canvas()
+        on = s["active"]
+        if s["view"] == 0:
+            header(cv, "SCREEN TIME", ACCENT, "ACTIVE" if on else "IDLE", SYS_GREEN if on else GRAY2)
+            csmooth(cv, hm(s["mins"]), 15, 28, LABEL if on else GRAY1, 0.16)
+            card(cv, X0 + 1, 57, "FIRST", s["first"])
+            card(cv, X0 + 61, 57, "AVERAGE", hm(s["avg"]) if s["avg"] else "-:--")
+            footer(cv, "F9 WEEK" if s["hint"] else "HOURS AT THE PC TODAY", GRAY1 if s["hint"] else GRAY2)
+            return cv
+        header(cv, "SCREEN TIME", ACCENT, "7 DAYS")
+        draw_smooth(cv, "AVG " + hm(s["avg"]), L, 14, 8, LABEL, 0.16)
+        rsmooth(cv, "SUM " + hm(s["total"]), R, 14, 8, LABEL2, 0.15)
+        top = max([v for _, v in s["week"]] + [60])                # an empty week still has a scale
+        y0, y1, x = 26, 64, CX - 54
+        for i, (c, v) in enumerate(s["week"]):
+            bx = x + i * 16
+            cv.rrect(bx, y0, 12, y1 - y0, 3, GRAY6)
+            if v > 0:
+                h = max(4, int((y1 - y0) * v / float(top) + 0.5))
+                cv.rrect(bx, y1 - h, 12, h, 3, ACCENT if i == 6 else GRAY2)
+            csmooth(cv, c, 67, 7, LABEL if i == 6 else LABEL2, 0.16, bx + 6)
+        if s["hint"]:
+            footer(cv, "F9 TODAY")
+        return cv
+
+    class Fake:
+        """Clocks and idle time for previews and checks; days are cut in UTC so that the checks do not depend on the zone."""
+        def __init__(self, hour=9.0, day=20789):                   # day 20789 = 2026-12-02, a Wednesday
+            self.t, self.m, self.idle, self.a = day * 86400 + hour * 3600, 500.0, 0.0, None
+        def local(self, t):
+            d = datetime.date.fromordinal(719163 + int(t // 86400))
+            return d.isoformat(), int(t % 86400) // 60
+        def go(self, secs, step=20.0):
+            """Let time pass in steps, as the page's once-a-second snapshot would."""
+            while secs > 1e-9:
+                d = min(step, secs)
+                self.t += d; self.m += d; secs -= d
+                self.a.snapshot()
+            return self.a.snapshot()
+        def app(self, saved=None, idle=True):
+            self.a = App(lambda: self.t, lambda: self.m, (lambda: self.idle) if idle else (lambda: None), self.local,
+                         persist=False, saved=saved)
+            return self.a
+
+    SAMPLE = {"2026-11-26": 19560, "2026-11-27": 25380, "2026-11-28": 7440, "2026-11-29": 3120, "2026-11-30": 28260,
+              "2026-12-01": 22500, "2026-12-02": 16620}
+
+    def previews():
+        f = Fake(15.6)
+        a = f.app({"days": dict(SAMPLE), "day": "2026-12-02", "first": 8 * 60 + 42, "view": 0})
+        a.hint_until = 0
+        one = a.snapshot()
+        a.on_key("F9")
+        two = a.snapshot()
+        g = Fake(7.1)                                              # a fresh install, first minutes of the day
+        b = g.app()
+        b.hint_until = 0
+        g.go(125)
+        return [("1_today.png", one), ("2_week.png", two), ("3_first_day.png", b.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        f = Fake(8.5); a = f.app()
+        s = a.snapshot()
+        check("fresh start", (s["view"], s["mins"], s["first"], s["avg"], s["active"], s["hint"], len(s["week"])),
+              (0, 0, "08:30", 0, True, True, 7))
+        s = f.go(3600)
+        check("an active hour", (s["mins"], hm(s["mins"]), s["avg"], s["total"], s["hint"]), (60, "1:00", 60, 60, False))
+        f.idle = 299.0
+        s = f.go(60)
+        check("input within five minutes still counts", (s["mins"], s["active"]), (61, True))
+        f.idle = 300.0
+        s = f.go(1800)
+        check("no input for five minutes: the clock stops", (s["mins"], s["active"]), (61, False))
+        f.idle = 0.0
+        s = f.go(600)
+        check("and goes on with the next input", (s["mins"], s["active"], s["first"]), (71, True, "08:30"))
+        f.t += 7200; f.m += 7200
+        check("the PC slept: not counted", a.snapshot()["mins"], 71)
+        a.on_key("F9")
+        check("F9 shows the week", (a.snapshot()["view"], a.snapshot()["hint"]), (1, True))
+        a.on_key("F10")
+        check("other keys change nothing", a.snapshot()["view"], 1)
+        a.on_key("F9")
+        check("F9 again: today", a.snapshot()["view"], 0)
+        # midnight
+        f = Fake(23.5); a = f.app(); f.idle = 0.0
+        f.go(1800 - 20)
+        check("before midnight", (a.snapshot()["mins"], a.day), (29, "2026-12-02"))
+        s = f.go(20 + 900)
+        check("after midnight today starts again", (s["mins"], a.day, s["first"]), (15, "2026-12-03", "00:00"))
+        check("yesterday is kept in the week", ([v for _, v in s["week"]][-2:], s["week"][-1][0], s["week"][-2][0]),
+              ([29, 15], "T", "W"))
+        check("the average is over the days with data", (s["avg"], s["total"]), (22, 44))
+        f.idle = 9999.0
+        s = f.go(3 * 86400, 600)
+        check("idle days: nothing today, no first time", (s["mins"], s["first"], a.day, s["avg"]), (0, "--:--", "2026-12-06", 22))
+        f.idle = 0.0
+        s = f.go(60)
+        check("first activity of the new day", (s["first"], s["mins"]), ("00:15", 1))
+        f.go(6 * 86400, 600)
+        check("only eight days are kept", (len(a.days) <= KEEP, "2026-12-02" in a.days, "2026-12-03" in a.days),
+              (True, False, False))
+        # no reading: always active
+        f = Fake(10.0); a = f.app(idle=False)
+        check("no idle reading: all the time counts", (f.go(1200)["mins"], a.active), (20, True))
+        def boom():
+            raise OSError("no reading")
+        b = App(lambda: f.t, lambda: f.m, boom, f.local, persist=False)
+        check("a failing reader counts as active", b.snapshot()["active"], True)
+        # save data
+        st = json.loads(json.dumps(a.state()))
+        check("saved state", st, {"days": {"2026-12-02": 1200}, "day": "2026-12-02", "first": 600, "view": 0})
+        f.go(300); c = f.app(st)
+        s = f.go(600)
+        check("a restart goes on from the saved time", (s["mins"], s["first"]), (30, "10:00"))
+        check("malformed save data becomes the defaults",
+              [clean(x) for x in (None, [], {}, {"days": [1], "day": 7, "first": "x", "view": 5},
+                                  {"days": {"yesterday": 5, "2026-13-40": 9, "2026-12-01": -3, "2026-12-02": "x"},
+                                   "day": "2026-2-3", "first": 100})], [({}, "", -1, 0)] * 5)
+        check("a good save is kept", clean({"days": {"2026-12-01": 3600}, "day": "2026-12-02", "first": 61, "view": 1}),
+              ({"2026-12-01": 3600.0}, "2026-12-02", 61, 1))
+        check("week of a day", week({"2026-12-02": 60.0, "2026-11-26": 120.0, "2026-11-25": 999.0}, "2026-12-02"),
+              [("T", 120.0), ("F", 0.0), ("S", 0.0), ("S", 0.0), ("M", 0.0), ("T", 0.0), ("W", 60.0)])
+        check("local day and minute", local(time.mktime((2026, 12, 2, 15, 30, 0, 0, 0, -1))), ("2026-12-02", 930))
+        check("idle time away from Windows", Idle().seconds() if os.name != "nt" else None, None)
+        check("day names", (is_day("2026-12-02"), is_day("2026-12-2"), is_day(None), is_day("x")), (True, False, False, False))
+        d = App(persist=False)
+        check("without arguments", d.snapshot()["view"], 0)
+        render(d.snapshot())
+        for view in (0, 1):
+            for sn in (s, dict(s, active=False), dict(s, hint=True), dict(s, mins=0, avg=0, total=0, week=[("-", 0)] * 7),
+                       dict(s, mins=1439, avg=1439, total=7 * 1439, week=[("M", 1439)] * 7)):
+                render(dict(sn, view=view))
+        for _, sn in previews():
+            render(sn)
+        print("screentime sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_typingstats():
+    APP = "typingstats"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x7A: "F11"}
+    REPEAT = ()
+    CONFIRM_S, KEEP = 5, 8
+    TAPS = [0, 0]                  # [keys, typing characters] since the start: two counters, written only by the hook
+
+    def kind(vk):
+        """0 = not counted (modifiers, function keys), 1 = a key, 2 = a key that types a character."""
+        if vk in (0x10, 0x11, 0x12, 0x14, 0x5B, 0x5C, 0x5D) or 0x70 <= vk <= 0x87 or 0xA0 <= vk <= 0xA5 or not 8 <= vk <= 0xFE:
+            return 0
+        return 2 if vk == 0x20 or 0x30 <= vk <= 0x39 or 0x41 <= vk <= 0x5A or 0x60 <= vk <= 0x6F or 0xBA <= vk <= 0xC0 \
+            or 0xDB <= vk <= 0xDF or vk == 0xE2 else 1
+
+    def watch_key(vk):
+        """Called by the keyboard hook for every key press. Counts, and forgets the key."""
+        k = kind(vk)
+        if k:
+            TAPS[0] += 1
+            if k == 2:
+                TAPS[1] += 1
+
+    def local_day(t):
+        try:
+            return datetime.date.fromtimestamp(t).isoformat()
+        except (OverflowError, OSError, ValueError):
+            return "1970-01-01"
+
+    def is_day(s):
+        try:
+            return isinstance(s, str) and datetime.date.fromisoformat(s).isoformat() == s
+        except ValueError:
+            return False
+
+    def clean(d):
+        """Saved data -> ({day: [keys, characters, peak wpm]}, view)."""
+        d = d if isinstance(d, dict) else {}
+        days = {}
+        if isinstance(d.get("days"), dict):
+            for k, v in d["days"].items():
+                if is_day(k) and isinstance(v, list) and len(v) == 3 and all(type(n) is int and 0 <= n < 10 ** 8 for n in v):
+                    days[k] = [v[0], min(v[1], v[0]), min(v[2], 400)]
+        return days, 1 if d.get("view") == 1 else 0
+
+    def week(days, today):
+        """[(weekday letter, keys)] for the seven days ending today, oldest first."""
+        d0 = datetime.date.fromisoformat(today)
+        out = []
+        for back in range(6, -1, -1):
+            d = d0 - datetime.timedelta(days=back)
+            out.append(("MTWTFSS"[d.weekday()], days.get(d.isoformat(), [0, 0, 0])[0]))
+        return out
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, taps=None, day=local_day, persist=True, saved=None):
+            self.now, self.mono, self.day_of, self.persist = now, mono, day, persist
+            self.taps = taps or (lambda: (TAPS[0], TAPS[1]))
+            d = {"days": {}, "view": 0}
+            self.days, self.view = clean(saved if saved is not None else load_settings(d) if persist else d)
+            m = mono()
+            self.base = tuple(self.taps())                         # only what is typed from now on counts
+            self.buckets = collections.deque()                     # [second, characters typed in it], the last minute
+            self.day, self.dirty, self.saved_at = "", False, m
+            self.armed_until, self.hint_until = 0.0, m + 8
+            self._tick()
+        def start(self): pass
+        def stop(self):
+            self._save()
+        def state(self):
+            return {"days": {k: list(v) for k, v in self.days.items()}, "view": self.view}
+        def _save(self):
+            self.saved_at, self.dirty = self.mono(), False
+            if self.persist:
+                save_settings(self.state())
+        def _speeds(self, sec):
+            """(wpm over the last 10 s, wpm over the last 60 s); five characters make a word."""
+            while self.buckets and self.buckets[0][0] <= sec - 60:
+                self.buckets.popleft()
+            c10 = sum(n for t, n in self.buckets if t > sec - 10)
+            return int(c10 * 6 / 5.0 + 0.5), int(sum(n for _, n in self.buckets) / 5.0 + 0.5)
+        def _tick(self):
+            m = self.mono()
+            day = self.day_of(self.now())
+            if day != self.day and is_day(day):
+                self.day = day
+                lo = (datetime.date.fromisoformat(day) - datetime.timedelta(days=KEEP - 1)).isoformat()
+                self.days = {k: v for k, v in self.days.items() if lo <= k <= day}
+                self.dirty = True
+            try:
+                cur = tuple(self.taps())
+            except Exception:
+                cur = self.base
+            dk, dc = cur[0] - self.base[0], cur[1] - self.base[1]
+            self.base = cur
+            sec = int(m)
+            if dk > 0 and dc >= 0 and self.day:                    # a counter that went backwards is only a new baseline
+                row = self.days.setdefault(self.day, [0, 0, 0])
+                row[0] += dk; row[1] += dc
+                if dc:
+                    if self.buckets and self.buckets[-1][0] == sec:
+                        self.buckets[-1][1] += dc
+                    else:
+                        self.buckets.append([sec, dc])
+                self.dirty = True
+            w10, w60 = self._speeds(sec)
+            if self.day and w60 > self.days.get(self.day, [0, 0, 0])[2]:
+                self.days.setdefault(self.day, [0, 0, 0])[2] = min(w60, 400)
+                self.dirty = True
+            if self.dirty and m - self.saved_at >= 30:
+                self._save()
+            return w10, w60
+        def on_key(self, key):
+            self._tick()
+            m = self.mono()
+            armed, self.armed_until = m < self.armed_until, 0.0    # any key but the confirming F11 calls the reset off
+            if key == "F9":
+                self.view = 1 - self.view
+            elif key == "F11":
+                if armed:
+                    self.days.pop(self.day, None)
+                    self.buckets.clear()
+                else:
+                    self.armed_until = m + CONFIRM_S
+            self.hint_until = m + 5
+            self._save()
+        def snapshot(self):
+            w10, w60 = self._tick()
+            m = self.mono()
+            keys, chars, peak = self.days.get(self.day, [0, 0, 0])
+            wk = week(self.days, self.day) if self.day else [("-", 0)] * 7
+            used = [v for _, v in wk if v > 0]
+            return dict(view=self.view, wpm=w10, wpm60=w60, peak=peak, keys=keys, words=chars // 5, week=wk,
+                        avg=sum(used) // len(used) if used else 0, armed=m < self.armed_until, hint=m < self.hint_until)
+
+    ACCENT = SYS_ORANGE
+
+    def num(n):
+        return "{:,}".format(n) if n < 1000000 else "%.1fM" % (n / 1e6)
+
+    def render(s):
+        cv = Canvas()
+        if s["view"] == 0:
+            header(cv, "TYPING", ACCENT, "COUNTS ONLY", GRAY2)
+            live = s["wpm"] > 0
+            big = "%d" % s["wpm"]
+            draw_smooth(cv, big, L + 1, 16, 28, LABEL if live else GRAY2, 0.16)
+            draw_smooth(cv, "WPM", L + 5 + smooth_width(big, 28, 0.16), 37, 7, ACCENT if live else GRAY2, 0.17)
+            for y, cap, v in ((13, "1 MIN", s["wpm60"]), (32, "PEAK", s["peak"])):
+                rsmooth(cv, cap, R, y, 7, LABEL2, 0.15)
+                rsmooth(cv, "%d" % v, R, y + 9, 8, LABEL if v else GRAY2, 0.17)
+            cv.rrect(X0 + 1, 52, X1 - X0 - 1, 22, 5, GRAY6)
+            for cx, cap, v in ((X0 + 31, "KEYS", s["keys"]), (X0 + 89, "WORDS", s["words"])):
+                csmooth(cv, cap, 54, 7, LABEL2, 0.15, cx)
+                csmooth(cv, num(v), 64, 8, LABEL, 0.17, cx)
+        else:
+            header(cv, "TYPING", ACCENT, "7 DAYS")
+            draw_smooth(cv, "AVG " + num(s["avg"]), L, 14, 8, LABEL, 0.16)
+            rsmooth(cv, "KEYS", R, 14, 8, LABEL2, 0.15)
+            top = max([v for _, v in s["week"]] + [100])           # an empty week still has a scale
+            y0, y1, x = 26, 64, CX - 54
+            for i, (c, v) in enumerate(s["week"]):
+                bx = x + i * 16
+                cv.rrect(bx, y0, 12, y1 - y0, 3, GRAY6)
+                if v > 0:
+                    h = max(4, int((y1 - y0) * v / float(top) + 0.5))
+                    cv.rrect(bx, y1 - h, 12, h, 3, ACCENT if i == 6 else GRAY2)
+                csmooth(cv, c, 67, 7, LABEL if i == 6 else LABEL2, 0.16, bx + 6)
+        if s["armed"]:
+            footer(cv, "RESET TODAY? F11", SYS_ORANGE)
+        elif s["hint"]:
+            footer(cv, "F9 WEEK  F11 RESET" if s["view"] == 0 else "F9 TODAY  F11 RESET")
+        elif s["view"] == 0:
+            footer(cv, "NO TEXT IS RECORDED", GRAY2)
+        return cv
+
+    class Fake:
+        """Clocks and a key counter for previews and checks; days are cut in UTC (day 20789 = 2026-12-02, a Wednesday)."""
+        def __init__(self, hour=9.0):
+            self.t, self.m, self.keys, self.chars, self.a = 20789 * 86400 + hour * 3600, 500.0, 0, 0, None
+        def day(self, t):
+            return datetime.date.fromordinal(719163 + int(t // 86400)).isoformat()
+        def type(self, secs, cps, other=0):
+            """Type cps characters (and `other` control keys) a second for secs seconds; the app looks once a second."""
+            for _ in range(int(secs)):
+                self.keys += cps + other; self.chars += cps
+                self.t += 1; self.m += 1
+                self.a.snapshot()
+            return self.a.snapshot()
+        def app(self, saved=None):
+            self.a = App(lambda: self.t, lambda: self.m, lambda: (self.keys, self.chars), self.day, persist=False, saved=saved)
+            return self.a
+
+    SAMPLE = {"2026-11-26": [9120, 8100, 71], "2026-11-27": [14380, 12600, 84], "2026-11-28": [2210, 1900, 55],
+              "2026-11-30": [11870, 10300, 77], "2026-12-01": [16240, 14100, 81], "2026-12-02": [12480, 10960, 78]}
+
+    def previews():
+        f = Fake(15.5)
+        a = f.app({"days": {k: list(v) for k, v in SAMPLE.items()}, "view": 0})
+        a.hint_until = 0
+        f.type(40, 4); f.type(20, 6)                               # a minute of steady typing, faster at the end
+        one = a.snapshot()
+        a.on_key("F9"); a.hint_until = 0
+        two = a.snapshot()
+        a.on_key("F9"); f.type(70, 0); a.on_key("F11")             # a pause, then the reset question
+        return [("1_typing.png", one), ("2_week.png", two), ("3_reset.png", a.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        # the hook: counting only
+        before = list(TAPS)
+        for vk in (0x41, 0x5A, 0x31, 0x20, 0xBC, 0x0D, 0x08, 0x10, 0xA0, 0x11, 0x78, 0x7B, 0x5B, 0x25, 0x14):
+            watch_key(vk)
+        check("letters, digit, space, comma type; Enter, Backspace, arrow are keys; modifiers and F-keys are not counted",
+              (TAPS[0] - before[0], TAPS[1] - before[1]), (8, 5))
+        check("nothing but two numbers is kept", (len(TAPS), [type(v) for v in TAPS]), (2, [int, int]))
+        check("key classes", [kind(v) for v in (0x41, 0x0D, 0x10, 0x70, 0x00, 0xFF, 0x60, 0xDB)], [2, 1, 0, 0, 0, 0, 2, 2])
+        f = Fake(); f.keys, f.chars = 5000, 4000                   # typed before the page started: not counted
+        a = f.app()
+        s = a.snapshot()
+        check("fresh start", (s["keys"], s["words"], s["wpm"], s["wpm60"], s["peak"], s["view"], s["armed"], s["hint"]),
+              (0, 0, 0, 0, 0, 0, False, True))
+        s = f.type(10, 5)
+        check("ten seconds at 5 characters a second: 60 wpm now", (s["wpm"], s["wpm60"], s["keys"], s["words"]), (60, 10, 50, 10))
+        s = f.type(50, 5)
+        check("a full minute: both windows agree, and that is the peak", (s["wpm"], s["wpm60"], s["peak"], s["keys"]),
+              (60, 60, 60, 300))
+        s = f.type(10, 10, other=2)
+        check("a burst shows in the 10 s window first", (s["wpm"], s["wpm60"], s["peak"], s["keys"], s["words"]),
+              (120, 70, 70, 420, 80))
+        s = f.type(10, 0)
+        check("ten seconds of silence: now 0", (s["wpm"], s["wpm60"], s["peak"]), (0, 60, 70))
+        s = f.type(60, 0)
+        check("a minute of silence: both 0, the peak stays", (s["wpm"], s["wpm60"], s["peak"], s["keys"]), (0, 0, 70, 420))
+        s = f.type(5, 0, other=3)
+        check("control keys count as keys, not as words", (s["keys"], s["words"], s["wpm"]), (435, 80, 0))
+        f.keys, f.chars = 3, 1
+        s = a.snapshot()
+        check("a counter that starts again is a new baseline, not a negative count", (s["keys"], a.base), (435, (3, 1)))
+        # keys
+        a.on_key("F9")
+        check("F9 shows the week", (a.snapshot()["view"], a.snapshot()["week"][-1]), (1, ("W", 435)))
+        a.on_key("F9"); a.on_key("F11")
+        s = a.snapshot()
+        check("F11 asks first", (s["armed"], s["keys"]), (True, 435))
+        a.on_key("F9")
+        check("another key calls the reset off", (a.snapshot()["armed"], a.snapshot()["keys"]), (False, 435))
+        a.on_key("F9"); a.on_key("F11"); f.type(6, 0); a.on_key("F11")
+        check("the question times out, so this F11 only asks again", (a.snapshot()["armed"], a.snapshot()["keys"]), (True, 435))
+        a.on_key("F11")
+        s = a.snapshot()
+        check("the second F11 clears today", (s["armed"], s["keys"], s["words"], s["peak"], s["wpm60"]), (False, 0, 0, 0, 0))
+        # days
+        f = Fake(23.99); a = f.app({"days": {"2026-12-01": [900, 800, 40], "2026-11-20": [5, 5, 5]}, "view": 0})
+        check("old days are dropped on start", sorted(a.days), ["2026-12-01"])
+        f.type(30, 5); s = f.type(30, 5)
+        check("typing across midnight is split between the days",
+              (a.days["2026-12-02"][:2], a.days["2026-12-03"][:2], a.day, s["keys"]), ([175, 175], [125, 125], "2026-12-03", 125))
+        check("the week and its average", ([v for _, v in s["week"]][-3:], s["avg"]), ([900, 175, 125], 400))
+        st = json.loads(json.dumps(a.state()))
+        check("only numbers per day are saved", (sorted(st), sorted(st["days"]), all(len(v) == 3 for v in st["days"].values())),
+              (["days", "view"], ["2026-12-01", "2026-12-02", "2026-12-03"], True))
+        b = f.app(st)
+        check("a restart keeps today's count", b.snapshot()["keys"], 125)
+        f.t += 9 * 86400
+        check("after more than a week nothing old is left", (b.snapshot()["keys"], sorted(b.days)), (0, []))
+        check("malformed save data becomes the defaults",
+              [clean(x) for x in (None, [], {}, {"days": 5, "view": "x"},
+                                  {"days": {"x": [1, 1, 1], "2026-12-02": [1, 2], "2026-12-01": [1, -1, 0],
+                                            "2026-11-30": [1.5, 1, 1], "2026-11-29": "abc"}})], [({}, 0)] * 5)
+        check("a good save is kept, impossible values cut", clean({"days": {"2026-12-02": [10, 50, 999]}, "view": 1}),
+              ({"2026-12-02": [10, 10, 400]}, 1))
+        def boom():
+            raise OSError("no counter")
+        c = App(lambda: f.t, lambda: f.m, lambda: (0, 0), f.day, persist=False)
+        c.taps = boom
+        check("a failing counter is survived", c.snapshot()["keys"], 0)
+        check("numbers", (num(0), num(12480), num(2500000)), ("0", "12,480", "2.5M"))
+        check("local day", local_day(time.mktime((2026, 12, 2, 15, 0, 0, 0, 0, -1))), "2026-12-02")
+        d = App(persist=False)
+        check("without arguments", (d.snapshot()["keys"], d.snapshot()["view"]), (0, 0))
+        render(d.snapshot())
+        for view in (0, 1):
+            for sn in (s, dict(s, hint=True), dict(s, armed=True), dict(s, wpm=0, wpm60=0, peak=0, keys=0, words=0),
+                       dict(s, wpm=240, wpm60=188, peak=400, keys=99999999, words=19999999, avg=99999999,
+                            week=[("M", 99999999)] * 7), dict(s, week=[("-", 0)] * 7, avg=0)):
+                render(dict(sn, view=view))
+        for _, sn in previews():
+            render(sn)
+        print("typingstats sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_onair():
+    APP = "onair"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    # (lines of the sign, colour)
+    STATES = ((("ON AIR",), SYS_RED), (("IN A", "MEETING"), SYS_ORANGE), (("FOCUS",), SYS_PURPLE), (("FREE",), SYS_GREEN),
+              (("BACK SOON",), SYS_CYAN))
+    FREE, BACK = 3, 4
+    STEP_S, MAX_S = 300, 3 * 3600
+
+    def clock_text(t):
+        try:
+            return time.strftime("%H:%M", time.localtime(t))
+        except (OverflowError, OSError, ValueError):
+            return "--:--"
+
+    def clean(d):
+        """Saved data -> (state, since when, when BACK SOON runs out)."""
+        d = d if isinstance(d, dict) else {}
+        def stamp(v):
+            return float(v) if type(v) in (int, float) and 1 <= v <= 1e11 else 0.0
+        state = d["state"] if type(d.get("state")) is int and 0 <= d["state"] < len(STATES) else FREE
+        return state, stamp(d.get("since")), stamp(d.get("back")) if state == BACK else 0.0
+
+    class App:
+        def __init__(self, now=time.time, mono=time.monotonic, clock=clock_text, persist=True, saved=None):
+            self.now, self.mono, self.clock, self.persist = now, mono, clock, persist
+            d = {"state": FREE, "since": 0.0, "back": 0.0}
+            self.state, self.since, self.back = clean(saved if saved is not None else load_settings(d) if persist else d)
+            t = now()
+            if not 0 < self.since <= t:                            # never set, or the clock was set back
+                self.since = t
+            self.back = min(self.back, t + MAX_S)
+            self.hint_until = mono() + 8
+        def start(self): pass
+        def stop(self): pass
+        def saved_state(self):
+            return {"state": self.state, "since": float(self.since), "back": float(self.back)}
+        def _set(self, state, t):
+            if state != self.state:
+                self.state, self.since = state, t
+                self.back = t + STEP_S if state == BACK else 0.0
+        def on_key(self, key):
+            t = self.now()
+            if key == "F9":
+                self._set((self.state + 1) % len(STATES), t)
+            elif key == "F10":
+                if self.state != BACK:
+                    self._set(BACK, t)
+                else:                                              # more time; a countdown that ran out starts from now
+                    self.back = min(max(self.back, t) + STEP_S, t + MAX_S)
+            elif key == "F11":
+                self._set(FREE, t)
+            self.hint_until = self.mono() + 5
+            if self.persist:
+                save_settings(self.saved_state())
+        def snapshot(self):
+            t, left = self.now(), self.hint_until - self.mono()
+            mins = int(math.ceil((self.back - t) / 60.0)) if self.state == BACK else -1
+            return dict(state=self.state, since=self.clock(self.since), left=max(0, mins),
+                        hint=0 if left <= 0 else 2 if left <= 2.5 else 1)
+
+    def left_text(mins):
+        if mins <= 0:
+            return "ANY MINUTE"
+        return "%d MIN" % mins if mins < 60 else "%d:%02d H" % divmod(mins, 60)
+
+    def render(s):
+        cv = Canvas()
+        lines, colour = STATES[s["state"] if 0 <= s["state"] < len(STATES) else FREE]
+        header(cv, "STATUS", colour, "SINCE " + s["since"])
+        x, y, w, h = X0 + 1, 13, X1 - X0 - 1, 61
+        cv.rrect(x, y, w, h, 8, tuple(v // 6 for v in colour))     # a dark tint and a bright edge: no bright block for hours
+        cv.rframe(x, y, w, h, 8, colour, 2.0)
+        if s["state"] == BACK:
+            csmooth(cv, lines[0], 22, fit_size(lines[0], w - 14, (15, 14, 13, 12), 0.18), colour, 0.18)
+            text = left_text(s["left"])
+            csmooth(cv, text, 46, fit_size(text, w - 14, (17, 15, 13), 0.17), LABEL, 0.17)
+        elif len(lines) == 1:
+            size = fit_size(lines[0], w - 16, (28, 26, 24, 22, 20, 18), 0.19)
+            csmooth(cv, lines[0], y + (h - size) // 2, size, colour, 0.19)
+        else:
+            csmooth(cv, lines[0], 21, 14, colour, 0.18)
+            csmooth(cv, lines[1], 43, fit_size(lines[1], w - 14, (22, 20, 18, 16), 0.19), colour, 0.19)
+        if s["hint"] == 1:
+            footer(cv, "F9 NEXT  F11 FREE")
+        elif s["hint"]:
+            footer(cv, "F10 BACK SOON +5")
+        return cv
+
+    class Fake:
+        def __init__(self, hour=14.0):
+            self.t, self.m = 20789 * 86400 + hour * 3600, 500.0
+        def go(self, secs):
+            self.t += secs; self.m += secs
+        def clock(self, t):
+            return "%02d:%02d" % (t % 86400 // 3600, t % 3600 // 60)
+        def app(self, saved=None):
+            return App(lambda: self.t, lambda: self.m, self.clock, persist=False, saved=saved)
+
+    def previews():
+        f = Fake(14.1)
+        a = f.app({"state": 0, "since": f.t - 1500.0, "back": 0.0})
+        a.hint_until = 0
+        one = a.snapshot()
+        a.on_key("F9"); a.hint_until = 0
+        two = a.snapshot()
+        f.go(2400); a.on_key("F10"); a.on_key("F10"); a.on_key("F10"); f.go(200); a.hint_until = 0
+        return [("1_on_air.png", one), ("2_meeting.png", two), ("3_back_soon.png", a.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        f = Fake(); a = f.app()
+        check("fresh start: free, since now", a.snapshot(), dict(state=FREE, since="14:00", left=0, hint=1))
+        f.go(6); check("the second hint line", a.snapshot()["hint"], 2)
+        f.go(3); check("then no hint", a.snapshot()["hint"], 0)
+        f.go(591); a.on_key("F9")
+        s = a.snapshot()
+        check("F9 goes on to BACK SOON with five minutes", (s["state"], s["since"], s["left"], left_text(s["left"])),
+              (BACK, "14:10", 5, "5 MIN"))
+        f.go(61)
+        check("the countdown runs in whole minutes, rounded up", a.snapshot()["left"], 4)
+        a.on_key("F10"); a.on_key("F10")
+        s = a.snapshot()
+        check("F10 adds five minutes each; since does not move", (s["left"], s["since"]), (14, "14:10"))
+        f.go(14 * 60)
+        s = a.snapshot()
+        check("run out: the sign stays", (s["state"], s["left"], left_text(s["left"])), (BACK, 0, "ANY MINUTE"))
+        f.go(1200); a.on_key("F10")
+        check("more time after it ran out counts from now", a.snapshot()["left"], 5)
+        for _ in range(60):
+            a.on_key("F10")
+        s = a.snapshot()
+        check("at most three hours", (s["left"], left_text(s["left"]), left_text(75)), (180, "3:00 H", "1:15 H"))
+        seq = []
+        for _ in range(5):
+            a.on_key("F9"); seq.append(STATES[a.snapshot()["state"]][0][-1])
+        check("F9 cycles the five signs", seq, ["ON AIR", "MEETING", "FOCUS", "FREE", "BACK SOON"])
+        a.on_key("F11"); t0 = a.since
+        check("F11: free, the countdown is gone", (a.state, a.back, a.snapshot()["left"]), (FREE, 0.0, 0))
+        f.go(600); a.on_key("F11")
+        check("F11 when already free keeps since", a.since, t0)
+        a.on_key("F10")
+        check("F10 from any sign: BACK SOON, 5 min", (a.state, a.snapshot()["left"]), (BACK, 5))
+        # remembered
+        st = json.loads(json.dumps(a.saved_state()))
+        f.go(120); b = f.app(st)
+        s = b.snapshot()
+        check("a restart keeps sign, since and countdown", (s["state"], s["since"], s["left"]), (BACK, a.snapshot()["since"], 3))
+        f.go(-7200); c = f.app(st)
+        s = c.snapshot()
+        check("the clock set back: since is now, the countdown is capped",
+              (s["since"], s["left"] <= 180, c.since), (f.clock(f.t), True, f.t))
+        check("malformed save data becomes the defaults",
+              [clean(x) for x in (None, [], {}, {"state": 9, "since": "x", "back": None},
+                                  {"state": True, "since": float("nan"), "back": float("inf")}, {"state": 2, "back": 5e9})],
+              [(FREE, 0.0, 0.0)] * 5 + [(2, 0.0, 0.0)])
+        check("a good save is kept", clean({"state": 4, "since": 1e9, "back": 1e9 + 300}), (4, 1e9, 1e9 + 300))
+        check("clock text", clock_text(time.mktime((2026, 12, 2, 9, 5, 0, 0, 0, -1))), "09:05")
+        check("every line fits the sign", [l for ls, _ in STATES for l in ls if smooth_width(l, 12, 0.19) > 103], [])
+        d = App(persist=False)
+        check("without arguments", d.snapshot()["state"], FREE)
+        render(d.snapshot())
+        for state in range(len(STATES)):
+            for extra in (dict(), dict(hint=1), dict(hint=2), dict(left=0), dict(left=180), dict(left=7)):
+                render(dict(s, state=state, **extra))
+        render(dict(s, state=99))
+        for _, sn in previews():
+            render(sn)
+        print("onair sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_mediaremote():
+    APP = "mediaremote"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    # key -> (button, virtual-key code, what the footer says)
+    ACTIONS = {"F9": (0, 0xB1, "PREVIOUS TRACK"), "F10": (1, 0xB3, "PLAY / PAUSE"), "F11": (2, 0xB0, "NEXT TRACK")}
+    LIT_S, NOTE_S = 1.5, 4.0       # how long the pressed button stays lit, and how long the footer names the action
+
+    def send_media(vk):
+        """Press and release one media key for the whole system. True when it was sent, False away from Windows.
+    The kit's keyboard hook ignores injected keys, so this press does not come back to the app."""
+        if os.name != "nt":
+            return False
+        try:
+            u = ctypes.WinDLL("user32")
+            u.keybd_event.argtypes = [ctypes.c_ubyte, ctypes.c_ubyte, ctypes.c_uint32, ctypes.c_size_t]
+            u.keybd_event.restype = None
+            u.keybd_event(vk, 0, 0x1, 0)                           # KEYEVENTF_EXTENDEDKEY: key down
+            u.keybd_event(vk, 0, 0x1 | 0x2, 0)                     # ... | KEYEVENTF_KEYUP
+            return True
+        except Exception:
+            return False
+
+    class App:
+        def __init__(self, send=None, mono=time.monotonic, persist=True):
+            self.send, self.mono, self.persist = send or send_media, mono, persist     # nothing to save: no settings
+            self.btn, self.at, self.ok, self.sent = -1, 0.0, True, 0
+        def start(self): pass
+        def stop(self): pass
+        def on_key(self, key):
+            if key not in ACTIONS:
+                return
+            self.btn, vk, _ = ACTIONS[key]
+            try:
+                self.ok = bool(self.send(vk))
+            except Exception:
+                self.ok = False
+            self.sent += self.ok
+            self.at = self.mono()
+        def snapshot(self):
+            age = self.mono() - self.at if self.btn >= 0 else NOTE_S
+            return dict(lit=self.btn if age < LIT_S else -1, note=self.btn if age < NOTE_S else -1, ok=self.ok)
+
+    ACCENT = SYS_PINK
+    NOTES = [a[2] for a in sorted(ACTIONS.values())]
+
+    def tri(cv, x, y, w, h, c, left=False):
+        """A filled triangle w x h pointing right (or left)."""
+        for r in range(h):
+            n = max(1, int(w * (1 - abs((r + 0.5) / h * 2 - 1)) + 0.5))
+            cv.rect(x + w - n if left else x, y + r, n, 1, c)
+
+    def icon(cv, kind, cx, cy, c):
+        """Previous (0), play / pause (1) or next (2), 17 x 13 pixels around (cx, cy)."""
+        x, y = cx - 8, cy - 6
+        if kind == 0:
+            cv.rect(x, y, 2, 13, c); tri(cv, x + 3, y, 7, 13, c, True); tri(cv, x + 10, y, 7, 13, c, True)
+        elif kind == 2:
+            tri(cv, x, y, 7, 13, c); tri(cv, x + 7, y, 7, 13, c); cv.rect(x + 15, y, 2, 13, c)
+        else:
+            tri(cv, x, y, 8, 13, c); cv.rect(x + 10, y, 3, 13, c); cv.rect(x + 14, y, 3, 13, c)
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "MEDIA KEYS", ACCENT)
+        for i, name in enumerate(("F9", "F10", "F11")):
+            x, lit = X0 + 1 + i * 40, s["lit"] == i
+            cv.rrect(x, 15, 37, 43, 6, (ACCENT if s["ok"] else SYS_ORANGE) if lit else GRAY6)
+            icon(cv, i, x + 18, 36, BLACK if lit else LABEL)
+            csmooth(cv, name, 63, 7, LABEL if lit else LABEL2, 0.16, x + 18)
+        if s["note"] < 0:
+            for i, name in enumerate(("PREV", "PLAY", "NEXT")):
+                csmooth(cv, name, 77, 7, GRAY2, 0.15, X0 + 19 + i * 40)
+        elif s["ok"]:
+            footer(cv, NOTES[s["note"]], LABEL2)
+        else:
+            footer(cv, "COULD NOT SEND KEY", SYS_ORANGE)
+        return cv
+
+    def previews():
+        t = [100.0]
+        a = App(send=lambda vk: True, mono=lambda: t[0], persist=False)
+        one = a.snapshot()
+        a.on_key("F10")
+        two = a.snapshot()
+        a.on_key("F11")
+        return [("1_ready.png", one), ("2_play_pause.png", two), ("3_next.png", a.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        t, sent = [50.0], []
+        def send(vk):
+            sent.append(vk); return True
+        a = App(send=send, mono=lambda: t[0], persist=False)
+        check("nothing lit at first", a.snapshot(), dict(lit=-1, note=-1, ok=True))
+        for key in ("F9", "F10", "F11"):
+            a.on_key(key)
+        check("the three media keys, in order", sent, [0xB1, 0xB3, 0xB0])
+        check("the pressed button lights up", a.snapshot(), dict(lit=2, note=2, ok=True))
+        t[0] += LIT_S - 0.1
+        check("still lit just before the time is up", a.snapshot()["lit"], 2)
+        t[0] += 0.2
+        check("then only the footer names it", (a.snapshot()["lit"], a.snapshot()["note"]), (-1, 2))
+        t[0] += NOTE_S
+        check("and then the page is quiet again", a.snapshot(), dict(lit=-1, note=-1, ok=True))
+        a.on_key("F9"); t[0] += 0.5; a.on_key("F10")
+        check("a second press moves the light", (a.snapshot()["lit"], a.sent), (1, 5))
+        a.on_key("F5")
+        check("other keys do nothing", (sent[-1], len(sent), a.snapshot()["lit"]), (0xB3, 5, 1))
+        b = App(send=lambda vk: False, mono=lambda: t[0], persist=False)
+        b.on_key("F10")
+        check("a key that could not be sent is reported", (b.snapshot()["ok"], b.sent), (False, 0))
+        c = App(send=lambda vk: 1 // 0, mono=lambda: t[0], persist=False)
+        c.on_key("F11")
+        check("a failing sender does not crash the page", c.snapshot(), dict(lit=2, note=2, ok=False))
+        check("away from Windows nothing is sent", send_media(0xB3) if os.name != "nt" else False, False)
+        check("footer texts in button order", NOTES, ["PREVIOUS TRACK", "PLAY / PAUSE", "NEXT TRACK"])
+        d = App(persist=False)
+        render(d.snapshot())
+        for sn in (a.snapshot(), b.snapshot(), c.snapshot(), dict(lit=0, note=0, ok=True)):
+            render(sn)
+        for _, sn in previews():
+            render(sn)
+        print("mediaremote sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_clipboard():
+    APP = "clipboard"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x7A: "F11"}
+    REPEAT = ()
+    POLL_S, CONFIRM_S = 0.5, 5
+    CAP = 2000000                  # characters read at most; a longer text is shown as "2M+"
+    HEAD = 600                     # the preview only ever looks at this much of the start of the text
+    PREVIEW_W = 107                # pixels a preview line may take
+
+    class Clip:
+        """The Windows clipboard. Every method answers None when it cannot (not Windows, or another program holds it)."""
+        def __init__(self):
+            self.u = self.k = None
+            self.tried = False
+        def _load(self):
+            self.tried = True
+            if os.name != "nt":
+                return
+            try:
+                u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+                V, I, U = ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32   # handles and pointers are 64 bits wide: c_void_p
+                for fn, args, res in ((u.GetClipboardSequenceNumber, [], U), (u.OpenClipboard, [V], I),
+                                      (u.CloseClipboard, [], I), (u.EmptyClipboard, [], I), (u.CountClipboardFormats, [], I),
+                                      (u.IsClipboardFormatAvailable, [U], I), (u.GetClipboardData, [U], V),
+                                      (k.GlobalLock, [V], V), (k.GlobalUnlock, [V], I), (k.GlobalSize, [V], ctypes.c_size_t)):
+                    fn.argtypes, fn.restype = args, res
+                self.u, self.k = u, k
+            except Exception:
+                pass
+        def _ready(self):
+            if not self.tried:
+                self._load()
+            return self.u is not None
+        def seq(self):
+            """A number that changes whenever the clipboard does."""
+            try:
+                return int(self.u.GetClipboardSequenceNumber()) if self._ready() else None
+            except Exception:
+                return None
+        def read(self):
+            """(kind, text): kind is text / empty / image / files / other; text only for "text"."""
+            if not self._ready():
+                return None
+            try:
+                if not self.u.OpenClipboard(None):
+                    return None                                    # busy: another program has it open
+                try:
+                    if self.u.IsClipboardFormatAvailable(13):      # CF_UNICODETEXT
+                        h = self.u.GetClipboardData(13)            # owned by the clipboard: never freed here
+                        p = self.k.GlobalLock(h) if h else None
+                        if not p:
+                            return "other", ""
+                        try:
+                            n = min(self.k.GlobalSize(h) // 2, CAP)        # never read past the block
+                            text = ctypes.wstring_at(p, n).split("\0", 1)[0]
+                        finally:
+                            self.k.GlobalUnlock(h)
+                        return ("text", text) if text else ("empty", "")
+                    for fmt, kind in ((15, "files"), (8, "image"), (2, "image")):      # CF_HDROP, CF_DIB, CF_BITMAP
+                        if self.u.IsClipboardFormatAvailable(fmt):
+                            return kind, ""
+                    return ("other" if self.u.CountClipboardFormats() else "empty"), ""
+                finally:
+                    self.u.CloseClipboard()
+            except Exception:
+                return None
+        def clear(self):
+            if not self._ready():
+                return None
+            try:
+                if not self.u.OpenClipboard(None):
+                    return None
+                try:
+                    return bool(self.u.EmptyClipboard())
+                finally:
+                    self.u.CloseClipboard()
+            except Exception:
+                return None
+
+    def looks_secret(w):
+        """A password, token or key: one unbroken run of 12+ characters with letters and digits, or three kinds of
+    characters (lower case, upper case, digits, symbols). Plain words and simple web addresses are not."""
+        if len(w) < 12 or any(c.isspace() for c in w):
+            return False
+        lo, up = any(c.islower() for c in w), any(c.isupper() for c in w)
+        dg, sy = any(c.isdigit() for c in w), any(not c.isalnum() for c in w)
+        return ((lo or up) and dg) or lo + up + dg + sy >= 3
+
+    def clean_line(s):
+        """A line in the characters the screen has: upper case, anything it cannot draw becomes one '?'."""
+        out = []
+        for c in s.upper():
+            if c in GLYPHS:
+                out.append(c)
+            elif c.isspace():
+                out.append(" ")
+            elif not out or out[-1] != "?":
+                out.append("?")
+        return " ".join("".join(out).split())
+
+    def fit_line(s, width=PREVIEW_W, size=8):
+        if smooth_width(s, size) <= width:
+            return s
+        while s and smooth_width(s + "..", size) > width:
+            s = s[:-1]
+        return s.rstrip() + ".."
+
+    def preview_lines(text, n=2):
+        """The first n non-blank lines, each word that looks like a secret replaced by ####, cut to the screen."""
+        out = []
+        for line in text[:HEAD].splitlines():
+            words = ["####" if looks_secret(w) else w for w in line.split()]
+            if words:
+                out.append(fit_line(clean_line(" ".join(words))))
+                if len(out) == n:
+                    break
+        return out
+
+    def digest(kind, text):
+        """Everything the page keeps of a clipboard content: counts and the masked preview, never the text."""
+        if kind != "text" or not text:
+            return dict(kind=kind if kind != "text" else "empty", chars=0, words=0, lines=0, secret=False, pre=[], big=False)
+        secret = looks_secret(text.strip())
+        return dict(kind="text", chars=len(text.replace("\r\n", "\n")), words=len(text.split()), lines=len(text.splitlines()) or 1,
+                    secret=secret, pre=[] if secret else preview_lines(text), big=len(text) >= CAP)
+
+    class App:
+        def __init__(self, clip=None, mono=time.monotonic, persist=True):
+            self.clip, self.mono, self.persist = clip or Clip(), mono, persist       # nothing is saved, whatever persist says
+            self.preview = False                                   # off at every start, on purpose
+            self.info, self.last_seq, self.next_poll = digest("na", ""), None, 0.0
+            m = mono()
+            self.armed_until, self.hint_until, self.note, self.note_until = 0.0, m + 8, "", 0.0
+            self._poll()
+        def start(self): pass
+        def stop(self):
+            self.info = digest("na", "")
+        def _poll(self, force=False):
+            m = self.mono()
+            if m < self.next_poll and not force:
+                return
+            self.next_poll = m + POLL_S
+            try:
+                seq = self.clip.seq()
+                if seq is None:
+                    self.info, self.last_seq = digest("na", ""), None
+                elif seq != self.last_seq:
+                    got = self.clip.read()                         # None: busy, try again at the next poll
+                    if got is not None:
+                        self.info, self.last_seq = digest(*got), seq
+            except Exception:
+                self.info, self.last_seq = digest("na", ""), None
+        def on_key(self, key):
+            m = self.mono()
+            armed, self.armed_until = m < self.armed_until, 0.0    # any key but the confirming F9 calls it off
+            if key == "F9":
+                if armed:
+                    try:
+                        done = self.clip.clear()
+                    except Exception:
+                        done = None
+                    self.note, self.note_until = "CLEARED" if done else "COULD NOT CLEAR", m + 3
+                    self._poll(True)
+                elif self.info["kind"] not in ("na", "empty"):
+                    self.armed_until = m + CONFIRM_S
+            elif key == "F11":
+                self.preview = not self.preview
+            self.hint_until = m + 5
+        def snapshot(self):
+            self._poll()
+            m, i = self.mono(), self.info
+            return dict(kind=i["kind"], chars=i["chars"], words=i["words"], lines=i["lines"], secret=i["secret"], big=i["big"],
+                        preview=self.preview, pre=list(i["pre"]) if self.preview else [], armed=m < self.armed_until,
+                        note=self.note if m < self.note_until else "", hint=m < self.hint_until)
+
+    ACCENT = SYS_TEAL
+    KIND_TEXT = {"image": ("IMAGE", "A PICTURE IS COPIED"), "files": ("FILES", "FILES ARE COPIED"),
+                 "other": ("DATA", "NOT TEXT"), "empty": ("EMPTY", "NOTHING IS COPIED"), "na": ("--", "CANNOT BE READ HERE")}
+
+    def short(n):
+        if n < 10000:
+            return "%d" % n
+        return "%.1fK" % (n / 1000.0) if n < 100000 else "%dK" % (n // 1000) if n < 1000000 else "%.1fM" % (n / 1e6)
+
+    def render(s):
+        cv = Canvas()
+        kind = s["kind"]
+        header(cv, "CLIPBOARD", ACCENT, "TEXT" if kind == "text" else "")
+        if kind == "text":
+            vals = (short(s["chars"]) + ("+" if s["big"] else ""), short(s["words"]), short(s["lines"]))
+            for i, cap in enumerate(("CHARS", "WORDS", "LINES")):
+                x = X0 + 1 + i * 40
+                cv.rrect(x, 13, 37, 26, 5, GRAY6)
+                csmooth(cv, vals[i], 17, fit_size(vals[i], 33, (10, 9, 8), 0.17), LABEL, 0.17, x + 18)
+                csmooth(cv, cap, 30, 7, LABEL2, 0.15, x + 18)
+            cv.rrect(X0 + 1, 42, X1 - X0 - 1, 32, 5, GRAY6)
+            if not s["preview"]:
+                csmooth(cv, "PREVIEW OFF", 48, 8, GRAY1, 0.16)
+                csmooth(cv, "F11 SHOWS 2 LINES", 61, 7, GRAY2, 0.15)
+            elif s["secret"]:
+                csmooth(cv, "HIDDEN", 48, 8, SYS_ORANGE, 0.17)
+                csmooth(cv, "LOOKS LIKE A SECRET", 61, 7, LABEL2, 0.15)
+            else:
+                for i, line in enumerate(s["pre"][:2]):
+                    draw_smooth(cv, line, L + 3, 47 + i * 13, 8, LABEL if i == 0 else LABEL2, 0.15)
+                if not s["pre"]:
+                    csmooth(cv, "ONLY BLANK SPACE", 54, 7, GRAY1, 0.15)
+        else:
+            big, small = KIND_TEXT.get(kind, KIND_TEXT["other"])
+            csmooth(cv, big, 26, 20, GRAY1 if kind in ("empty", "na") else LABEL, 0.17)
+            csmooth(cv, small, 56, 7, LABEL2, 0.15)
+        if s["armed"]:
+            footer(cv, "CLEAR IT? F9 AGAIN", SYS_ORANGE)
+        elif s["note"]:
+            footer(cv, s["note"], LABEL2)
+        elif s["hint"]:
+            footer(cv, "F9 CLEAR  F11 PREVIEW")
+        elif kind == "text":
+            footer(cv, "NOTHING IS SAVED", GRAY2)
+        return cv
+
+    class FakeClip:
+        """A clipboard for previews and checks."""
+        def __init__(self, kind="empty", text=""):
+            self.n, self.kind, self.text, self.reads, self.busy, self.dead = 1, kind, text, 0, False, False
+        def put(self, kind, text=""):
+            self.n, self.kind, self.text = self.n + 1, kind, text
+        def seq(self):
+            return None if self.dead else self.n
+        def read(self):
+            self.reads += 1
+            return None if self.busy else (self.kind, self.text)
+        def clear(self):
+            if self.busy:
+                return None
+            self.put("empty")
+            return True
+
+    def previews():
+        t = [100.0]
+        c = FakeClip("text", "Meeting moved to Thursday 14:30, room B2.\r\nPlease bring the Q4 numbers and the draft.\r\n"
+                             "\r\nThanks, Ana")
+        a = App(c, lambda: t[0], persist=False)
+        a.hint_until = 0
+        one = a.snapshot()
+        a.on_key("F11"); a.hint_until = 0
+        two = a.snapshot()
+        c.put("text", "ghp_x8Kq2LmN7pR4sT9vW1yZ3bD5fH6jA0cE")
+        t[0] += 1
+        return [("1_counts_only.png", one), ("2_preview.png", two), ("3_secret_masked.png", a.snapshot())]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        # what counts as a secret
+        check("secrets", [looks_secret(w) for w in ("hunter2hunter2", "Tr0ub4dor&3xyz", "sk-abcDEF123456", "A1b2C3d4E5f6G7h8",
+                                                    "CorrectHorse-Battery", "550e8400-e29b-41d4-a716-446655440000")], [True] * 6)
+        check("not secrets", [looks_secret(w) for w in ("short1A!", "internationalization", "https://example.com/page",
+                                                        "two words 12345678", "hello-world-again", "", "123456789012",
+                                                        "ALLCAPSLONGWORD")], [False] * 8)
+        odd = ["Hello,  World!\t ok", "caf\u00e9 \u4f60\u597d\u4e16\u754c x", "a*b~c", "", "  \u00e9\u00e9  "]
+        check("cleaning to the screen's characters", [clean_line(x) for x in odd],
+              ["HELLO, WORLD! OK", "CAF? ? X", "A?B?C", "", "?"])
+        long = fit_line("THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG")
+        check("a long line is cut to the card", (long.endswith(".."), smooth_width(long, 8) <= PREVIEW_W, len(long) > 8),
+              (True, True, True))
+        check("a short line is left alone", fit_line("HELLO"), "HELLO")
+        check("preview: two non-blank lines, secrets masked word by word",
+              preview_lines("\n\n  user: bob \n\npassword: Xy7$kkPq92LmZZ\nthird line"), ["USER: BOB", "PASSWORD: ####"])
+        d = digest("text", "one two\r\nthree\n\nfour five six\n")
+        check("counting", (d["chars"], d["words"], d["lines"], d["secret"], d["big"]), (29, 6, 4, False, False))
+        check("one word, no line break", [digest("text", "word")[k] for k in ("chars", "words", "lines")], [4, 1, 1])
+        d = digest("text", "  AKIAIOSFODNN7EXAMPLE\n")
+        check("a lone secret: counted, never previewed", (d["chars"], d["secret"], d["pre"]), (23, True, []))
+        check("the digest holds no text", sorted(digest("text", "some text here")),
+              ["big", "chars", "kind", "lines", "pre", "secret", "words"])
+        check("other kinds carry nothing", [(digest(k, "x")["kind"], digest(k, "x")["chars"]) for k in ("image", "files", "na")],
+              [("image", 0), ("files", 0), ("na", 0)])
+        check("empty text is empty", digest("text", "")["kind"], "empty")
+        check("a huge text is marked", digest("text", "a" * CAP)["big"], True)
+        # the page
+        t = [10.0]
+        c = FakeClip("text", "Hello there\nGeneral Kenobi")
+        a = App(c, lambda: t[0], persist=False)
+        s = a.snapshot()
+        check("start: counts only, preview off", (s["kind"], s["chars"], s["words"], s["lines"], s["preview"], s["pre"], s["hint"]),
+              ("text", 26, 4, 2, False, [], True))
+        t[0] += 30
+        for _ in range(5):
+            a.snapshot()
+        check("an unchanged clipboard is read once", c.reads, 1)
+        a.on_key("F11")
+        s = a.snapshot()
+        check("F11 shows the preview", (s["preview"], s["pre"]), (True, ["HELLO THERE", "GENERAL KENOBI"]))
+        c.put("text", "tok_9fK2mQ7xL0pZ4wB8")
+        check("a change is not seen before the next poll", a.snapshot()["chars"], 26)
+        t[0] += POLL_S
+        s = a.snapshot()
+        check("a secret is masked even with the preview on", (s["chars"], s["secret"], s["pre"], c.reads), (20, True, [], 2))
+        c.busy = True; c.put("image"); t[0] += 1
+        check("clipboard busy: the old reading stays", (a.snapshot()["kind"], a.snapshot()["chars"]), ("text", 20))
+        c.busy = False; t[0] += 1
+        check("and is read at the next poll", (a.snapshot()["kind"], a.snapshot()["chars"], a.snapshot()["pre"]), ("image", 0, []))
+        a.on_key("F11")
+        check("F11 again hides it", a.snapshot()["preview"], False)
+        # clearing
+        c.put("text", "to be cleared"); t[0] += 1; a.snapshot()
+        a.on_key("F9")
+        check("F9 asks first", (a.snapshot()["armed"], c.kind), (True, "text"))
+        a.on_key("F11")
+        check("another key calls it off", (a.snapshot()["armed"], c.kind), (False, "text"))
+        a.on_key("F9"); t[0] += CONFIRM_S + 0.1; a.on_key("F9")
+        check("the question times out, so this F9 only asks again", (a.snapshot()["armed"], c.kind), (True, "text"))
+        a.on_key("F9")
+        s = a.snapshot()
+        check("the second F9 clears the clipboard, seen at once", (s["armed"], s["kind"], s["note"], c.kind),
+              (False, "empty", "CLEARED", "empty"))
+        a.on_key("F9")
+        check("nothing to clear: no question", a.snapshot()["armed"], False)
+        t[0] += 4
+        check("the note goes away", a.snapshot()["note"], "")
+        c.put("files"); t[0] += 1; a.snapshot(); c.busy = True
+        a.on_key("F9"); a.on_key("F9")
+        check("a clear that fails says so", (a.snapshot()["note"], a.snapshot()["kind"]), ("COULD NOT CLEAR", "files"))
+        c.dead = True; t[0] += 1
+        check("no clipboard at all", (a.snapshot()["kind"], a.snapshot()["chars"]), ("na", 0))
+        a.stop()
+        check("nothing is kept after stop, and there is no save data", (a.info["pre"], hasattr(a, "state")), ([], False))
+        b = App(persist=True, clip=FakeClip("text", "x"), mono=lambda: t[0])
+        check("the preview is off at every start, also when saving is allowed", b.snapshot()["preview"], False)
+        class Broken:
+            def seq(self): raise OSError("no")
+            def read(self): raise OSError("no")
+            def clear(self): raise OSError("no")
+        e = App(Broken(), lambda: t[0], persist=False)
+        e.on_key("F9"); e.on_key("F9")
+        check("a failing clipboard is survived", e.snapshot()["kind"], "na")
+        check("away from Windows", (Clip().seq(), Clip().read(), Clip().clear()) if os.name != "nt" else (None,) * 3, (None,) * 3)
+        check("short numbers", [short(n) for n in (0, 9999, 12480, 250000, 2000000)], ["0", "9999", "12.5K", "250K", "2.0M"])
+        g = App(persist=False)
+        render(g.snapshot())
+        for kind in ("text", "image", "files", "other", "empty", "na", "bogus"):
+            for extra in (dict(), dict(hint=True), dict(armed=True), dict(note="CLEARED"), dict(preview=True, pre=["A", "B"]),
+                          dict(preview=True, secret=True), dict(preview=True, pre=[]), dict(chars=CAP, big=True, words=333333)):
+                render(dict(s, kind=kind, **extra))
+        for _, sn in previews():
+            render(sn)
+        print("clipboard sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
 PAGE_META = [
     {'id': 'clock', 'name': {'zh': '世界時鐘', 'en': 'World Clock'}, 'group': 'time', 'default': True},
     {'id': 'calendar', 'name': {'zh': '月曆', 'en': 'Calendar'}, 'group': 'time', 'default': True},
@@ -17973,6 +19909,21 @@ PAGE_META = [
      'default': False,
      'alert': {'zh': '使用電池時電量降到 20% 與 10%', 'en': 'The charge falls to 20% and to 10% while on battery', 'on': True}},
     {'id': 'uptime', 'name': {'zh': '開機時間', 'en': 'Uptime'}, 'group': 'system', 'default': False},
+    {'id': 'breakreminder',
+     'name': {'zh': '休息提醒', 'en': 'Break Reminder'},
+     'group': 'focus',
+     'default': False,
+     'alert': {'zh': '該休息時（最多 60 秒）', 'en': 'A break is due (for up to 60 seconds)', 'on': True}},
+    {'id': 'focustree',
+     'name': {'zh': '專注樹', 'en': 'Focus Tree'},
+     'group': 'focus',
+     'default': False,
+     'alert': {'zh': '專注時段完成、樹長成時（最多 60 秒）', 'en': 'A focus session completes (for up to 60 seconds)', 'on': True}},
+    {'id': 'screentime', 'name': {'zh': '螢幕使用時間', 'en': 'Screen Time'}, 'group': 'system', 'default': False},
+    {'id': 'typingstats', 'name': {'zh': '打字統計', 'en': 'Typing Stats'}, 'group': 'system', 'default': False},
+    {'id': 'onair', 'name': {'zh': '狀態燈牌', 'en': 'On-Air Sign'}, 'group': 'tools', 'default': False},
+    {'id': 'mediaremote', 'name': {'zh': '媒體遙控', 'en': 'Media Remote'}, 'group': 'tools', 'default': False},
+    {'id': 'clipboard', 'name': {'zh': '剪貼簿', 'en': 'Clipboard'}, 'group': 'tools', 'default': False},
 ]
 PAGE_FUNCS = {
     "clock": _page_clock,
@@ -18030,6 +19981,13 @@ PAGE_FUNCS = {
     "topprocess": _page_topprocess,
     "battery": _page_battery,
     "uptime": _page_uptime,
+    "breakreminder": _page_breakreminder,
+    "focustree": _page_focustree,
+    "screentime": _page_screentime,
+    "typingstats": _page_typingstats,
+    "onair": _page_onair,
+    "mediaremote": _page_mediaremote,
+    "clipboard": _page_clipboard,
 }
 
 # ---------------------------------------------------------------- the app
