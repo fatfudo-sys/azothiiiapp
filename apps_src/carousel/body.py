@@ -9,7 +9,8 @@ applies within a second. Rules, strongest first:
   4. the set of pages for the current time of day, if one is defined
   5. the normal rotation, each page for its own number of seconds
 Keys (only these are swallowed, normal typing is untouched):
-  F6 pin this page / resume   F7 previous page   F8 next page
+  INS next page   INS+LEFT/RIGHT page back/forward   INS+UP pin / resume   INS+ENTER, INS+1/2/3 the page's keys
+  (spare keys: F6 pin / resume   F7 previous page   F8 next page   F9-F11 the page's keys)
   F9 F10 F11 belong to the page on screen (see that page's own description)   F12 quit
 After you press a key the page stays for 30 seconds before the rotation continues.
 A page that fails is skipped; the others keep running.
@@ -19,6 +20,9 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: contextlib, datetime, io
 KEYS = {0x75: "F6", 0x76: "F7", 0x77: "F8", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79, 0x7A)                    # the page on screen decides whether a held key repeats (see on_key)
+# hold INS: tap = next page, INS+LEFT/RIGHT = page back/forward, INS+UP = pin, INS+ENTER or INS+1/2/3 = the page's F9/F10/F11
+INS_KEYS = {"INS": "F8", "INS+RIGHT": "F8", "INS+LEFT": "F7", "INS+UP": "F6", "INS+ENTER": "F9",
+            "INS+1": "F9", "INS+2": "F10", "INS+3": "F11", "INS+BACKSPACE": None}
 VK = {name: vk for vk, name in KEYS.items()}
 HOLD_S, TOAST_S, TICK_S = 30, 2.0, 1.0
 PAGE_IDS = [m["id"] for m in PAGE_META]

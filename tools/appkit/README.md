@@ -133,6 +133,27 @@ Rules that keep an app checkable and safe:
 - To observe every key press without swallowing it, define `def watch_key(vk): ...` at module level. It runs
   inside the hook: do nothing but count or `queue.put`.
 
+### INS: the main way to control an app
+
+INS works like a modifier: **only while INS is held** are the keys after it taken, so the app never gets in the way
+of typing. The kit turns each INS chord into a key name the app already handles, so `on_key` does not change.
+
+- A tap of INS on its own is `"INS"`; INS held + another key is `"INS+" + name`: `LEFT UP RIGHT DOWN ENTER SPACE
+  BACKSPACE ESC DEL TAB`, digits `0`-`9` (main row and number pad) and letters `A`-`Z`.
+- Defaults when the app says nothing: INS = F9, INS+ENTER = F10, INS+BACKSPACE = F11, INS+1/2/3 = F9/F10/F11,
+  INS+arrows = the arrow keys, INS+ESC = quit. A default naming a key the app does not have is dropped.
+- Map chords to fit the app with a module-level dict; `None` removes a default:
+
+  ```python
+  INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+LEFT": "F11", "INS+BACKSPACE": None}
+  ```
+
+  Every value must be a name in `KEYS` (or `"QUIT"`); `--sim` checks this in every app.
+- INS chords work whether or not `typing_paused` is set, and auto-repeat only for keys in `REPEAT`.
+  Ctrl, Shift or Alt + INS (copy, paste) are never taken. F9-F12 keep working as spare keys.
+- Key hints on screen name INS first, e.g. `INS NEXT  INS+> PAGE`. `app.json` `keys` lists the INS chords first and
+  the F keys after them as spares (備用).
+
 ### Helpers available to the body (from `parts/head.py`)
 
 - `Canvas()`: `pset(x, y, c)`, `rect(x, y, w, h, c)`, `frame(x, y, w, h, c)`, `line(x0, y0, x1, y1, c)`,
