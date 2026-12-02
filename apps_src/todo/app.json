@@ -1,12 +1,81 @@
 {
   "id": "todo",
-  "name": {"zh": "待辦清單", "en": "To-Do"},
+  "name": {
+    "zh": "待辦清單",
+    "en": "To-Do"
+  },
   "category": "focus",
-  "tagline": {"zh": "鍵盤螢幕上的小小待辦清單", "en": "A small to-do list on your keyboard's screen"},
-  "intro": {"zh": "一次顯示五個待辦事項，每項是一列圓角卡片加上勾選圓圈，右上角顯示完成數。用 F9 選擇項目、F10 打勾或取消、F11 連按兩下刪除。選到最後的「+ NEW」再按 F10 就能直接在鍵盤上打字新增一項，Enter 儲存、Esc 取消。清單存成純文字檔，也可以用記事本直接編輯。", "en": "Shows five to-do items at a time as rounded rows with a check circle, and how many are done. F9 selects an item, F10 ticks it off or back on, F11 pressed twice deletes it. Select \"+ NEW\" at the end and press F10 to type a new item right on the keyboard: Enter saves, Esc cancels. The list is a plain text file you can also edit in Notepad."},
-  "keys": [["F9", "下一個項目（最後是「+ NEW」）"], ["F10", "完成／取消完成；在「+ NEW」上：開始輸入新項目"], ["F11", "刪除（連按兩下）"], ["A–Z、0–9、空白、- . ,", "輸入新項目時：打字"], ["Backspace", "輸入新項目時：刪除一個字"], ["Enter", "輸入新項目時：儲存"], ["Esc", "輸入新項目時：取消，把鍵盤還給其他程式"], ["F12", "離開"]],
-  "notes": {"zh": "平常只攔截 F9–F12，打字完全不受影響。只有在「輸入新項目」時才會攔截字母、數字、空白、Backspace、Enter 和 Esc；按 Enter 或 Esc 就結束輸入，一分鐘沒有按鍵也會自動結束。清單存在 App 資料夾裡的 todo.txt：一行一項，已完成的項目前面加「x 」。可以用任何文字編輯器修改，幾秒內就會更新到螢幕上。螢幕只能顯示英文大寫字母、數字和部分符號，中文等其他字元不會顯示。", "en": "Normally only F9-F12 are swallowed and typing is untouched. Only while you type a new item are letters, digits, space, Backspace, Enter and Esc swallowed; Enter or Esc ends it, and it also ends by itself after a minute without a key. The list is todo.txt in the app's data folder: one item per line, \"x \" in front of an item that is done. Edit it with any text editor and the screen follows within seconds. The screen shows upper-case letters, digits and a few symbols only; other characters are skipped."},
+  "tagline": {
+    "zh": "鍵盤螢幕上的小小待辦清單",
+    "en": "A small to-do list on your keyboard's screen"
+  },
+  "intro": {
+    "zh": "一次顯示五個待辦事項，每項是一列圓角卡片加上勾選圓圈，右上角顯示完成數。用 F9 選擇項目、F10 打勾或取消、F11 連按兩下刪除。選到最後的「+ NEW」再按 F10 就能直接在鍵盤上打字新增一項，Enter 儲存、Esc 取消。清單存成純文字檔，也可以用記事本直接編輯。",
+    "en": "Shows five to-do items at a time as rounded rows with a check circle, and how many are done. F9 selects an item, F10 ticks it off or back on, F11 pressed twice deletes it. Select \"+ NEW\" at the end and press F10 to type a new item right on the keyboard: Enter saves, Esc cancels. The list is a plain text file you can also edit in Notepad."
+  },
+  "keys": [
+    [
+      "INS／INS＋1／INS＋↓",
+      "下一個項目（最後是「+ NEW」）"
+    ],
+    [
+      "INS＋Enter／INS＋2",
+      "完成／取消完成；在「+ NEW」上：開始輸入新項目"
+    ],
+    [
+      "INS＋Backspace／INS＋3",
+      "刪除（連按兩下）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個項目（最後是「+ NEW」）"
+    ],
+    [
+      "F10",
+      "備用：完成／取消完成；在「+ NEW」上：開始輸入新項目"
+    ],
+    [
+      "F11",
+      "備用：刪除（連按兩下）"
+    ],
+    [
+      "A–Z、0–9、空白、- . ,",
+      "輸入新項目時：打字"
+    ],
+    [
+      "Backspace",
+      "輸入新項目時：刪除一個字"
+    ],
+    [
+      "Enter",
+      "輸入新項目時：儲存"
+    ],
+    [
+      "Esc",
+      "輸入新項目時：取消，把鍵盤還給其他程式"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "平常只攔截 F9–F12，打字完全不受影響。只有在「輸入新項目」時才會攔截字母、數字、空白、Backspace、Enter 和 Esc；按 Enter 或 Esc 就結束輸入，一分鐘沒有按鍵也會自動結束。清單存在 App 資料夾裡的 todo.txt：一行一項，已完成的項目前面加「x 」。可以用任何文字編輯器修改，幾秒內就會更新到螢幕上。螢幕只能顯示英文大寫字母、數字和部分符號，中文等其他字元不會顯示。",
+    "en": "Normally only F9-F12 are swallowed and typing is untouched. Only while you type a new item are letters, digits, space, Backspace, Enter and Esc swallowed; Enter or Esc ends it, and it also ends by itself after a minute without a key. The list is todo.txt in the app's data folder: one item per line, \"x \" in front of an item that is done. Edit it with any text editor and the screen follows within seconds. The screen shows upper-case letters, digits and a few symbols only; other characters are skipped."
+  },
   "version": "1.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_list.png", "2_add.png", "3_delete.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_list.png",
+      "2_add.png",
+      "3_delete.png"
+    ]
+  }
 }

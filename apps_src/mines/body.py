@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x25, 0x26, 0x27, 0x28)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+ENTER": "ENTER", "INS+SPACE": "F10", "INS+BACKSPACE": "F11"}
 COLS, ROWS = 12, 7
 DIFFS = (("EASY", 8), ("NORMAL", 12), ("HARD", 16))
 IDLE = 60                                      # seconds without a key before the game pauses and frees the keys

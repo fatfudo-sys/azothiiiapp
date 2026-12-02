@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x25, 0x26, 0x27, 0x28)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+ENTER": "ENTER", "INS+SPACE": "ENTER", "INS+BACKSPACE": "F11"}
 LAYOUTS = (("3X4", 3, 4), ("4X4", 4, 4), ("4X6", 4, 6))       # name, rows, columns
 SHOW = 1.6                                     # seconds two different cards stay open (two or three frames)
 IDLE = 60

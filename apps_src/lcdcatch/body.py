@@ -11,6 +11,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x78, 0x79)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F11", "INS+LEFT": "F9", "INS+RIGHT": "F10", "INS+ENTER": "F11", "INS+BACKSPACE": None}
 LANES, ROWS, LIVES, PER_LEVEL = 5, 5, 3, 10          # items fall through rows 0..ROWS-1, then reach the basket
 
 def step_seconds(level):

@@ -1,12 +1,65 @@
 {
   "id": "lcdcatch",
-  "name": {"zh": "接接樂", "en": "LCD Catch"},
+  "name": {
+    "zh": "接接樂",
+    "en": "LCD Catch"
+  },
   "category": "games",
-  "tagline": {"zh": "移動籃子接金幣、躲炸彈的懷舊小遊戲", "en": "Catch the coins, dodge the bombs, LCD-handheld style"},
-  "intro": {"zh": "金幣和炸彈沿著五條跑道一格一格往下掉。用 F9、F10 把籃子移到金幣下方、避開炸彈：漏接金幣或接到炸彈都會失去一條命，共三條命。每接到十個金幣升一級，掉落速度變快，金幣分數也跟著提高。節奏刻意配合這塊螢幕約每秒兩格的更新，玩起來輕鬆不緊張。最高分會存檔。", "en": "Coins and bombs fall down five lanes, one row per step. Use F9 and F10 to move the basket under the coins and away from the bombs: a missed coin or a caught bomb costs one of three lives. Every ten coins the level goes up, the steps get quicker and coins are worth more. The pace is made for this screen's two frames a second, so it stays calm. Your best score is saved."},
-  "keys": [["F9", "籃子往左"], ["F10", "籃子往右"], ["F11", "開始／暫停／繼續；結束後開新局"], ["F12", "離開"]],
-  "notes": {"zh": "只攔截 F9–F12，其他按鍵（包括打字）照常運作，可以一邊打字一邊玩。畫面文字為英文。", "en": "Only F9-F12 are swallowed; every other key, including normal typing, works as usual, so you can play while you type."},
+  "tagline": {
+    "zh": "移動籃子接金幣、躲炸彈的懷舊小遊戲",
+    "en": "Catch the coins, dodge the bombs, LCD-handheld style"
+  },
+  "intro": {
+    "zh": "金幣和炸彈沿著五條跑道一格一格往下掉。用 F9、F10 把籃子移到金幣下方、避開炸彈：漏接金幣或接到炸彈都會失去一條命，共三條命。每接到十個金幣升一級，掉落速度變快，金幣分數也跟著提高。節奏刻意配合這塊螢幕約每秒兩格的更新，玩起來輕鬆不緊張。最高分會存檔。",
+    "en": "Coins and bombs fall down five lanes, one row per step. Use F9 and F10 to move the basket under the coins and away from the bombs: a missed coin or a caught bomb costs one of three lives. Every ten coins the level goes up, the steps get quicker and coins are worth more. The pace is made for this screen's two frames a second, so it stays calm. Your best score is saved."
+  },
+  "keys": [
+    [
+      "INS／INS＋Enter／INS＋3",
+      "開始／暫停／繼續；結束後開新局"
+    ],
+    [
+      "INS＋1／INS＋←",
+      "籃子往左"
+    ],
+    [
+      "INS＋2／INS＋→",
+      "籃子往右"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：籃子往左"
+    ],
+    [
+      "F10",
+      "備用：籃子往右"
+    ],
+    [
+      "F11",
+      "備用：開始／暫停／繼續；結束後開新局"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只攔截 F9–F12，其他按鍵（包括打字）照常運作，可以一邊打字一邊玩。畫面文字為英文。",
+    "en": "Only F9-F12 are swallowed; every other key, including normal typing, works as usual, so you can play while you type."
+  },
   "version": "1.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_play.png", "2_pause.png", "3_over.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_play.png",
+      "2_pause.png",
+      "3_over.png"
+    ]
+  }
 }

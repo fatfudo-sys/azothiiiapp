@@ -15,6 +15,9 @@ KEYS.update({0x30 + d: str(d) for d in range(1, 10)})
 KEYS.update({0x60 + d: str(d) for d in range(10)})            # number pad
 KEYS.update({0x78: "F9", 0x79: "F10", 0x7A: "F11"})
 REPEAT = (0x25, 0x26, 0x27, 0x28)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "CLEAR", "INS+0": "0", "INS+N": "F11", "INS+1": "1", "INS+2": "2",
+            "INS+3": "3", "INS+4": "4", "INS+5": "5", "INS+6": "6", "INS+7": "7", "INS+8": "8", "INS+9": "9"}
 LEVELS = ("EASY", "MEDIUM", "HARD")
 SHORT = ("EASY", "MED", "HARD")
 

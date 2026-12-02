@@ -1,12 +1,65 @@
 {
   "id": "countdown",
-  "name": {"zh": "倒數日", "en": "Countdown"},
+  "name": {
+    "zh": "倒數日",
+    "en": "Countdown"
+  },
   "category": "time",
-  "tagline": {"zh": "距離你設定的日期還有幾天幾小時", "en": "Days, hours and minutes until a date you set"},
-  "intro": {"zh": "顯示距離指定日期還有幾天、幾小時、幾分鐘。有三組倒數可以切換，預設是下一個新年。最後一天改顯示「時:分」，最後一小時改顯示「分:秒」；時間到會嗶聲並閃爍，之後顯示已經過了多久。日期、時間和名稱都用按鍵設定（名稱從內建清單挑選），並會存檔。", "en": "Shows how many days, hours and minutes are left until a date you set. There are three countdowns to switch between; the first one starts as the next New Year. In the last day it shows hours:minutes, in the last hour minutes:seconds; when the moment arrives it beeps and flashes, then shows how long ago it was. Date, time and label (picked from a built-in list) are set with the keys and saved."},
-  "keys": [["F9", "依序切換：檢視 → 名稱 → 年 → 月 → 日 → 時 → 分"], ["F10", "檢視時：下一組；設定時：數值加（可按住）"], ["F11", "檢視時：上一組；設定時：數值減（可按住）"], ["F12", "離開"]],
-  "notes": {"zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。20 秒沒有按鍵會自動離開設定。嗶聲從電腦喇叭發出。", "en": "Only F9-F12 are swallowed; every other key works as usual. Setting ends by itself after 20 seconds without a key. The beep comes from the PC's speakers."},
+  "tagline": {
+    "zh": "距離你設定的日期還有幾天幾小時",
+    "en": "Days, hours and minutes until a date you set"
+  },
+  "intro": {
+    "zh": "顯示距離指定日期還有幾天、幾小時、幾分鐘。有三組倒數可以切換，預設是下一個新年。最後一天改顯示「時:分」，最後一小時改顯示「分:秒」；時間到會嗶聲並閃爍，之後顯示已經過了多久。日期、時間和名稱都用按鍵設定（名稱從內建清單挑選），並會存檔。",
+    "en": "Shows how many days, hours and minutes are left until a date you set. There are three countdowns to switch between; the first one starts as the next New Year. In the last day it shows hours:minutes, in the last hour minutes:seconds; when the moment arrives it beeps and flashes, then shows how long ago it was. Date, time and label (picked from a built-in list) are set with the keys and saved."
+  },
+  "keys": [
+    [
+      "INS／INS＋2／INS＋→／INS＋↑",
+      "檢視時：下一組；設定時：數值加（可按住）"
+    ],
+    [
+      "INS＋Enter／INS＋1",
+      "依序切換：檢視 → 名稱 → 年 → 月 → 日 → 時 → 分"
+    ],
+    [
+      "INS＋3／INS＋←／INS＋↓",
+      "檢視時：上一組；設定時：數值減（可按住）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：依序切換：檢視 → 名稱 → 年 → 月 → 日 → 時 → 分"
+    ],
+    [
+      "F10",
+      "備用：檢視時：下一組；設定時：數值加（可按住）"
+    ],
+    [
+      "F11",
+      "備用：檢視時：上一組；設定時：數值減（可按住）"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。20 秒沒有按鍵會自動離開設定。嗶聲從電腦喇叭發出。",
+    "en": "Only F9-F12 are swallowed; every other key works as usual. Setting ends by itself after 20 seconds without a key. The beep comes from the PC's speakers."
+  },
   "version": "1.1.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_days.png", "2_set.png", "3_last_day.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_days.png",
+      "2_set.png",
+      "3_last_day.png"
+    ]
+  }
 }

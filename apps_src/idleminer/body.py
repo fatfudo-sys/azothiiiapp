@@ -9,6 +9,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x79,)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F10", "INS+SPACE": "F10", "INS+RIGHT": "F9", "INS+ENTER": "F11", "INS+BACKSPACE": None}
 AWAY_CAP = 8 * 3600                                   # offline earnings stop after this many seconds
 
 # (name, first price, ore per second each; the pick adds ore per hit instead)

@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: collections, shutil
 KEYS = {0x78: "F9"}
 REPEAT = ()
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9"}
 HISTORY = 58                                                 # CPU samples kept: one per second, drawn 2 px wide
 
 # fixed-width types, so the layouts are the same wherever this file is checked

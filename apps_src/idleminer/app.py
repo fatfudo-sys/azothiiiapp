@@ -439,6 +439,8 @@ def beep(*tones):
 # ---------------------------------------------------------------- the app
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x79,)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F10", "INS+SPACE": "F10", "INS+RIGHT": "F9", "INS+ENTER": "F11", "INS+BACKSPACE": None}
 AWAY_CAP = 8 * 3600                                   # offline earnings stop after this many seconds
 
 # (name, first price, ore per second each; the pick adds ore per hit instead)
@@ -689,10 +691,92 @@ keys_q = queue.SimpleQueue()
 quit_flag = threading.Event()
 typing_paused = threading.Event()              # while set, only function keys are swallowed (letters reach other programs)
 
-def start_hook(swallow, repeat=(), watch=None):
+# ---- the INS layer: hold INS and press another key. Only then are those keys taken; without INS everything types as usual.
+INS_VK = 0x2D
+INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER", 0x20: "SPACE", 0x08: "BACKSPACE",
+             0x1B: "ESC", 0x2E: "DEL", 0x09: "TAB"}
+INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
+INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
+INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
+# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
+INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
+               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
+
+def ins_table(keys, own=None):
+    """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
+    names = set(dict.values(keys))
+    t = {k: v for k, v in INS_DEFAULT.items() if v == "QUIT" or v in names}
+    for k, v in (own or {}).items():
+        if v is None:
+            t.pop(k, None)
+        else:
+            t[k] = v
+    return t
+
+class InsLayer:
+    """The INS layer as plain logic, so it can be tested without Windows. Each call answers
+    (swallow the key?, key name to hand to the app or None, is it a new press rather than auto-repeat?)."""
+    def __init__(self, table):
+        self.table, self.down, self.used, self.held = table, False, False, set()
+    def key_down(self, vk, mods=False):
+        if vk == INS_VK:
+            if self.down:
+                return True, None, False                       # INS auto-repeat
+            if mods:
+                return False, None, False                      # Ctrl/Shift/Alt+Ins (copy, paste ...) are left alone
+            self.down, self.used = True, False
+            return True, None, False
+        if self.down and vk in INS_NAMES and not mods:
+            fresh = vk not in self.held
+            self.held.add(vk)
+            self.used = True
+            return True, self.table.get("INS+" + INS_NAMES[vk]), fresh
+        return False, None, False
+    def key_up(self, vk):
+        if vk == INS_VK and self.down:
+            self.down = False
+            return True, (None if self.used else self.table.get("INS")), True
+        if vk in self.held:
+            self.held.discard(vk)
+            return True, None, False
+        return False, None, False
+
+def ins_check(keys, own):
+    """Logic checks of the INS layer, run by --sim in every app."""
+    bad = [v for v in (own or {}).values() if v is not None and v != "QUIT" and v not in set(dict.values(keys))]
+    if bad:
+        print("INS_KEYS names keys the app does not have:", bad); return False
+    t = {"INS": "A", "INS+RIGHT": "B", "INS+ESC": "QUIT"}
+    L, ok = InsLayer(t), True
+    def want(got, exp, what):
+        nonlocal ok
+        if got != exp:
+            ok = False; print("INS layer:", what, "got", got, "want", exp)
+    want(L.key_down(INS_VK), (True, None, False), "INS down")
+    want(L.key_down(INS_VK), (True, None, False), "INS repeat")
+    want(L.key_up(INS_VK), (True, "A", True), "INS tap")
+    L.key_down(INS_VK)
+    want(L.key_down(0x27), (True, "B", True), "INS+RIGHT")
+    want(L.key_down(0x27), (True, "B", False), "INS+RIGHT repeat")
+    want(L.key_up(0x27), (True, None, False), "RIGHT up")
+    want(L.key_up(INS_VK), (True, None, True), "INS up after a chord")
+    want(L.key_down(0x27), (False, None, False), "RIGHT without INS")
+    want(L.key_down(INS_VK, True), (False, None, False), "Shift+INS")
+    want(L.key_up(INS_VK), (False, None, False), "Shift+INS up")
+    L.key_down(INS_VK)
+    want(L.key_down(0x41), (True, None, True), "INS+A is held back")
+    L.key_down(0x1B)
+    want(L.key_up(INS_VK), (True, None, True), "INS up")
+    want(L.key_up(0x41), (True, None, False), "A up after INS")
+    want(ins_table({1: "F9", 2: "LEFT"}, {"INS": "LEFT", "INS+2": None}),
+         {"INS": "LEFT", "INS+1": "F9", "INS+LEFT": "LEFT", "INS+ESC": "QUIT"}, "table")
+    return ok
+
+def start_hook(swallow, repeat=(), watch=None, ins=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
     F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
-    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once."""
+    `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once.
+    `ins` (from ins_table) turns INS chords into the app's own key names; see InsLayer."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -705,6 +789,18 @@ def start_hook(swallow, repeat=(), watch=None):
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
     seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
+    layer = InsLayer(ins or {})
+    vk_of = {name: vk for vk, name in dict.items(swallow)}
+
+    def hand_on(name, fresh):
+        if name == "QUIT":
+            quit_flag.set()
+        elif name:
+            tvk = vk_of.get(name)
+            if fresh or tvk in repeat:
+                if fresh and watch is not None and tvk is not None:
+                    watch(tvk)                                         # so the app sees it as a new press of that key
+                keys_q.put(name)
 
     def proc(n, wparam, lparam):
         if n >= 0:
@@ -717,6 +813,11 @@ def start_hook(swallow, repeat=(), watch=None):
                         watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
+                    shift = user32.GetAsyncKeyState(0x10) & 0x8000
+                    take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
+                    if take:
+                        hand_on(name, fresh)
+                        return 1
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
@@ -730,6 +831,10 @@ def start_hook(swallow, repeat=(), watch=None):
                         return 1
                 elif wparam in (0x101, 0x105):                         # key up
                     seen.discard(vk)
+                    take, name, fresh = layer.key_up(vk)
+                    if take:
+                        hand_on(name, fresh)
+                        return 1
                     if vk in held:                                     # of a swallowed key
                         held.discard(vk)
                         return 1
@@ -785,7 +890,8 @@ def main():
     ap.add_argument("--selftest", type=int, default=0, metavar="N", help="send N frames to the keyboard without hooking keys")
     a = ap.parse_args()
     if a.sim:
-        sys.exit(0 if sim() else 1)
+        ins_ok = ins_check(KEYS, globals().get("INS_KEYS"))
+        sys.exit(0 if sim() and ins_ok else 1)
     if a.preview:
         os.makedirs(a.preview, exist_ok=True)
         for name, s in previews():
@@ -796,8 +902,8 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT, globals().get("watch_key"))
-        print("Running. F12 or Ctrl+Alt+Q quits.")
+        start_hook(KEYS, REPEAT, globals().get("watch_key"), ins_table(KEYS, globals().get("INS_KEYS")))
+        print("Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:
         while not quit_flag.is_set():

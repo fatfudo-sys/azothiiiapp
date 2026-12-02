@@ -11,6 +11,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: calendar, datetime
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+RIGHT": "F10", "INS+DOWN": "F11"}
 
 # display name, Windows time-zone id, standard UTC offset (minutes), daylight-saving rule used by the built-in fallback
 CITIES = [

@@ -1,12 +1,65 @@
 {
   "id": "fx",
-  "name": {"zh": "匯率看板", "en": "FX Rates"},
+  "name": {
+    "zh": "匯率看板",
+    "en": "FX Rates"
+  },
   "category": "finance",
-  "tagline": {"zh": "一個基準貨幣對十五種貨幣的匯率與漲跌", "en": "What one unit of your currency buys in fifteen others"},
-  "intro": {"zh": "看板一次列出基準貨幣 1 單位可換到的五種貨幣，以及相對前一個工作日的漲跌百分比；三頁共十五種貨幣。任何一組都可以打開成最近數週的走勢圖。基準貨幣可選 USD、EUR、GBP、JPY、CNY、AUD、CAD、CHF。這是歐洲央行每個工作日公布一次的參考匯率，不是即時交易報價。", "en": "The board lists what one unit of your base currency buys in five others, with the change in percent since the previous working day; three pages cover fifteen currencies. Any pair can be opened as a chart of the last weeks. The base can be USD, EUR, GBP, JPY, CNY, AUD, CAD or CHF. These are European Central Bank reference rates published once per working day, not a live trading feed."},
-  "keys": [["F9", "下一個基準貨幣"], ["F10", "下一頁"], ["F11", "依序打開本頁各組的走勢圖，最後回到看板"], ["F12", "離開"]],
-  "notes": {"zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），約在歐洲中部時間 16:00 更新。連不上時改用 open.er-api.com 的最新匯率（Rates By Exchange Rate API），此時沒有漲跌與走勢。歐洲央行的資料不含新台幣。", "en": "Only the listed function keys are swallowed; every other key works as usual. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated around 16:00 CET. If that cannot be reached, the latest rates come from open.er-api.com (Rates By Exchange Rate API), without change or history."},
+  "tagline": {
+    "zh": "一個基準貨幣對十五種貨幣的匯率與漲跌",
+    "en": "What one unit of your currency buys in fifteen others"
+  },
+  "intro": {
+    "zh": "看板一次列出基準貨幣 1 單位可換到的五種貨幣，以及相對前一個工作日的漲跌百分比；三頁共十五種貨幣。任何一組都可以打開成最近數週的走勢圖。基準貨幣可選 USD、EUR、GBP、JPY、CNY、AUD、CAD、CHF。這是歐洲央行每個工作日公布一次的參考匯率，不是即時交易報價。",
+    "en": "The board lists what one unit of your base currency buys in five others, with the change in percent since the previous working day; three pages cover fifteen currencies. Any pair can be opened as a chart of the last weeks. The base can be USD, EUR, GBP, JPY, CNY, AUD, CAD or CHF. These are European Central Bank reference rates published once per working day, not a live trading feed."
+  },
+  "keys": [
+    [
+      "INS／INS＋2／INS＋→",
+      "下一頁"
+    ],
+    [
+      "INS＋Enter／INS＋3",
+      "依序打開本頁各組的走勢圖，最後回到看板"
+    ],
+    [
+      "INS＋1／INS＋↑",
+      "下一個基準貨幣"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一個基準貨幣"
+    ],
+    [
+      "F10",
+      "備用：下一頁"
+    ],
+    [
+      "F11",
+      "備用：依序打開本頁各組的走勢圖，最後回到看板"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），約在歐洲中部時間 16:00 更新。連不上時改用 open.er-api.com 的最新匯率（Rates By Exchange Rate API），此時沒有漲跌與走勢。歐洲央行的資料不含新台幣。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated around 16:00 CET. If that cannot be reached, the latest rates come from open.er-api.com (Rates By Exchange Rate API), without change or history."
+  },
   "version": "1.1.0",
   "network": true,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_board.png", "2_pair.png", "3_page2.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_board.png",
+      "2_pair.png",
+      "3_page2.png"
+    ]
+  }
 }

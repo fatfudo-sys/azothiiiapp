@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 KEYS = {0x41 + i: chr(65 + i) for i in range(26)}
 KEYS.update({0x78: "F9", 0x79: "F10", 0x7A: "F11"})
 REPEAT = ()
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F10", "INS+ENTER": "F9", "INS+BACKSPACE": None}
 LIVES = 6
 
 CATEGORIES = (

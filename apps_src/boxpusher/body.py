@@ -11,6 +11,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: collections
 KEYS = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x25, 0x26, 0x27, 0x28, 0x79)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+BACKSPACE": "F10", "INS+ENTER": "F11"}
 
 # Original levels, made for this app with a reverse-play generator (crates pulled away from their targets) and
 # hand-picked by difficulty; sim() proves each one solvable. # wall, . target, $ crate, * crate on target, @ you.

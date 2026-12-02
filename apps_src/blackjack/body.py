@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+ENTER": "F10", "INS+SPACE": "F10", "INS+BACKSPACE": "F11"}
 BETS = (10, 20, 50, 100)
 START = 100
 RANKS = {1: "A", 10: "10", 11: "J", 12: "Q", 13: "K"}

@@ -1,12 +1,69 @@
 {
   "id": "hangman",
-  "name": {"zh": "氣球猜字", "en": "Balloon Words"},
+  "name": {
+    "zh": "氣球猜字",
+    "en": "Balloon Words"
+  },
   "category": "games",
-  "tagline": {"zh": "在六顆氣球全破之前猜出英文單字", "en": "Guess the word before all six balloons pop"},
-  "intro": {"zh": "友善版的「吊死鬼」猜字遊戲：六顆氣球吊著一份禮物，每猜錯一個字母就破一顆氣球。在氣球全部破掉、禮物掉下去之前猜出整個英文單字就贏了。右邊的字母表會標出猜對（綠色）和猜錯（暗色）的字母。內建約 300 個常見英文單字，分成動物、食物、運動、音樂等十個類別，可以選全部或單一類別。勝場和連勝會存檔。", "en": "A friendly take on hangman: six balloons hold up a gift and every letter that is not in the word pops one. Guess the whole word before the last balloon pops and the gift falls. The alphabet on the right shows hits in green and misses dimmed. About 300 common English words in ten categories (animals, food, sports, music and more); play all of them or pick one. Wins and streaks are saved."},
-  "keys": [["A–Z", "猜字母"], ["F9", "下一個單字（猜到一半放棄算輸）"], ["F10", "暫停：把字母鍵還給其他程式，再按一次繼續"], ["F11", "切換類別（全部／單一類別）"], ["F12", "離開"]],
-  "notes": {"zh": "只有在猜字中才會攔截 A–Z；暫停時、以及一題結束後字母鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。單字清單為本程式自行整理的常見英文單字，不需要網路。", "en": "A-Z are swallowed only while a word is being guessed; while paused and after a round ends the letters go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The word list is a hand-made list of common English words; no network needed."},
+  "tagline": {
+    "zh": "在六顆氣球全破之前猜出英文單字",
+    "en": "Guess the word before all six balloons pop"
+  },
+  "intro": {
+    "zh": "友善版的「吊死鬼」猜字遊戲：六顆氣球吊著一份禮物，每猜錯一個字母就破一顆氣球。在氣球全部破掉、禮物掉下去之前猜出整個英文單字就贏了。右邊的字母表會標出猜對（綠色）和猜錯（暗色）的字母。內建約 300 個常見英文單字，分成動物、食物、運動、音樂等十個類別，可以選全部或單一類別。勝場和連勝會存檔。",
+    "en": "A friendly take on hangman: six balloons hold up a gift and every letter that is not in the word pops one. Guess the whole word before the last balloon pops and the gift falls. The alphabet on the right shows hits in green and misses dimmed. About 300 common English words in ten categories (animals, food, sports, music and more); play all of them or pick one. Wins and streaks are saved."
+  },
+  "keys": [
+    [
+      "INS／INS＋2",
+      "暫停：把字母鍵還給其他程式，再按一次繼續"
+    ],
+    [
+      "INS＋Enter／INS＋1",
+      "下一個單字（猜到一半放棄算輸）"
+    ],
+    [
+      "INS＋3",
+      "切換類別（全部／單一類別）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "A–Z",
+      "猜字母"
+    ],
+    [
+      "F9",
+      "備用：下一個單字（猜到一半放棄算輸）"
+    ],
+    [
+      "F10",
+      "備用：暫停：把字母鍵還給其他程式，再按一次繼續"
+    ],
+    [
+      "F11",
+      "備用：切換類別（全部／單一類別）"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只有在猜字中才會攔截 A–Z；暫停時、以及一題結束後字母鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。單字清單為本程式自行整理的常見英文單字，不需要網路。",
+    "en": "A-Z are swallowed only while a word is being guessed; while paused and after a round ends the letters go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The word list is a hand-made list of common English words; no network needed."
+  },
   "version": "1.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_guessing.png", "2_saved.png", "3_fell.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_guessing.png",
+      "2_saved.png",
+      "3_fell.png"
+    ]
+  }
 }

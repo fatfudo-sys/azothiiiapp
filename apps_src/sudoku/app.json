@@ -1,12 +1,89 @@
 {
   "id": "sudoku",
-  "name": {"zh": "數獨", "en": "Sudoku"},
+  "name": {
+    "zh": "數獨",
+    "en": "Sudoku"
+  },
   "category": "games",
-  "tagline": {"zh": "9x9 數獨，三種難度，每題都只有唯一解", "en": "Classic 9x9 sudoku in three levels, every puzzle with one solution"},
-  "intro": {"zh": "在螢幕上玩完整的 9x9 數獨：讓每一列、每一行、每個 3x3 宮格都剛好有 1 到 9。右邊顯示難度、計時和該難度的最佳時間。按 F10 檢查會用紅色標出互相衝突的數字（不會直接告訴你答案）。題目來自內建、確認過唯一解的題庫，每次再隨機打亂數字、行列和區塊，所以很少看到同一題。進度會自動存檔，下次打開可以接著玩。", "en": "A full 9x9 sudoku on the keyboard screen: make every row, column and 3x3 box hold 1 to 9. The side panel shows the level, the clock and your best time for that level. F10 marks digits that clash with another one in red, without giving away the answer. Puzzles come from a built-in set, each checked to have exactly one solution, and are reshuffled (digits, rows, columns, bands) every time. Your game is saved, so you can carry on later."},
-  "keys": [["方向鍵", "移動游標"], ["1–9", "填入數字（數字鍵或九宮格鍵盤）"], ["0／Backspace", "清除格子"], ["F9", "暫停選單：把方向鍵和數字鍵還給其他程式；選單中再按一次回到遊戲"], ["F10", "檢查衝突（選單中：切換難度）"], ["F11", "新題目（打開選單，再按 F11 開始）"], ["F12", "離開"]],
-  "notes": {"zh": "只有在解題中才會攔截方向鍵、數字鍵、九宮格數字和 Backspace；暫停選單、解完之後這些鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。暫停時計時會停止。題庫由回溯法產生器製作，全部經過程式驗證只有唯一解。", "en": "Arrows, digits (also on the number pad) and Backspace are swallowed only while a puzzle is being played; in the pause menu and after solving they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The clock stops while paused. The puzzles were made by a backtracking generator and each is verified to have exactly one solution."},
+  "tagline": {
+    "zh": "9x9 數獨，三種難度，每題都只有唯一解",
+    "en": "Classic 9x9 sudoku in three levels, every puzzle with one solution"
+  },
+  "intro": {
+    "zh": "在螢幕上玩完整的 9x9 數獨：讓每一列、每一行、每個 3x3 宮格都剛好有 1 到 9。右邊顯示難度、計時和該難度的最佳時間。按 F10 檢查會用紅色標出互相衝突的數字（不會直接告訴你答案）。題目來自內建、確認過唯一解的題庫，每次再隨機打亂數字、行列和區塊，所以很少看到同一題。進度會自動存檔，下次打開可以接著玩。",
+    "en": "A full 9x9 sudoku on the keyboard screen: make every row, column and 3x3 box hold 1 to 9. The side panel shows the level, the clock and your best time for that level. F10 marks digits that clash with another one in red, without giving away the answer. Puzzles come from a built-in set, each checked to have exactly one solution, and are reshuffled (digits, rows, columns, bands) every time. Your game is saved, so you can carry on later."
+  },
+  "keys": [
+    [
+      "INS",
+      "暫停選單：把方向鍵和數字鍵還給其他程式；選單中再按一次回到遊戲"
+    ],
+    [
+      "INS＋Enter",
+      "檢查衝突（選單中：切換難度）"
+    ],
+    [
+      "INS＋Backspace",
+      "清除格子"
+    ],
+    [
+      "INS＋0–9",
+      "填入數字（數字鍵或九宮格鍵盤）"
+    ],
+    [
+      "INS＋N",
+      "新題目（打開選單，再按 F11 開始）"
+    ],
+    [
+      "INS＋方向鍵",
+      "移動游標"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "方向鍵",
+      "移動游標"
+    ],
+    [
+      "1–9",
+      "填入數字（數字鍵或九宮格鍵盤）"
+    ],
+    [
+      "0／Backspace",
+      "清除格子"
+    ],
+    [
+      "F9",
+      "備用：暫停選單：把方向鍵和數字鍵還給其他程式；選單中再按一次回到遊戲"
+    ],
+    [
+      "F10",
+      "備用：檢查衝突（選單中：切換難度）"
+    ],
+    [
+      "F11",
+      "備用：新題目（打開選單，再按 F11 開始）"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只有在解題中才會攔截方向鍵、數字鍵、九宮格數字和 Backspace；暫停選單、解完之後這些鍵都會還給其他程式，只剩 F9–F12。和 Ctrl、Alt 一起按的組合鍵不會被攔截。暫停時計時會停止。題庫由回溯法產生器製作，全部經過程式驗證只有唯一解。",
+    "en": "Arrows, digits (also on the number pad) and Backspace are swallowed only while a puzzle is being played; in the pause menu and after solving they go back to other programs and only F9-F12 are taken. Keys pressed with Ctrl or Alt are never swallowed. The clock stops while paused. The puzzles were made by a backtracking generator and each is verified to have exactly one solution."
+  },
   "version": "1.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_check.png", "2_menu.png", "3_solved.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_check.png",
+      "2_menu.png",
+      "3_solved.png"
+    ]
+  }
 }

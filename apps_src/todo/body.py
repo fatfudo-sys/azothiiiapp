@@ -17,6 +17,8 @@ KEYS.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 KEYS.update({0x20: " ", 0xBD: "-", 0xBE: ".", 0xBC: ",", 0x6D: "-", 0x6E: ".",
              0x0D: "ENTER", 0x08: "BACK", 0x1B: "ESC", 0x78: "F9", 0x79: "F10", 0x7A: "F11"})
 REPEAT = (0x08,)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+DOWN": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11"}
 MAX_LEN, SHOW, IDLE_S, RELOAD_S, CONFIRM_S = 40, 5, 60, 3, 4
 
 def parse_todo(text):

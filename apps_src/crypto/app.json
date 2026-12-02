@@ -1,12 +1,65 @@
 {
   "id": "crypto",
-  "name": {"zh": "加密貨幣行情", "en": "Crypto Ticker"},
+  "name": {
+    "zh": "加密貨幣行情",
+    "en": "Crypto Ticker"
+  },
   "category": "finance",
-  "tagline": {"zh": "十種主流幣的價格、24 小時漲跌與走勢", "en": "Price, 24-hour change and chart for ten major coins"},
-  "intro": {"zh": "一次顯示一種幣：價格、過去 24 小時的漲跌幅，以及 24 小時走勢線（虛線是 24 小時前的價位）。內建 BTC、ETH、SOL、XRP、BNB、DOGE、ADA、TRX、LTC、DOT，可用美元、歐元、英鎊或日圓計價。每兩分鐘更新一次，斷線時保留上一次的資料並標示 OLD。", "en": "One coin at a time: price, change over the last 24 hours and a 24-hour chart (the dotted line is the level 24 hours ago). BTC, ETH, SOL, XRP, BNB, DOGE, ADA, TRX, LTC and DOT are built in, priced in US dollars, euros, pounds or yen. Refreshes every two minutes; when offline the last data stays and is marked OLD."},
-  "keys": [["F9", "下一種幣"], ["F10", "上一種幣"], ["F11", "切換計價貨幣（USD／EUR／GBP／JPY）"], ["F12", "離開"]],
-  "notes": {"zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。", "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."},
+  "tagline": {
+    "zh": "十種主流幣的價格、24 小時漲跌與走勢",
+    "en": "Price, 24-hour change and chart for ten major coins"
+  },
+  "intro": {
+    "zh": "一次顯示一種幣：價格、過去 24 小時的漲跌幅，以及 24 小時走勢線（虛線是 24 小時前的價位）。內建 BTC、ETH、SOL、XRP、BNB、DOGE、ADA、TRX、LTC、DOT，可用美元、歐元、英鎊或日圓計價。每兩分鐘更新一次，斷線時保留上一次的資料並標示 OLD。",
+    "en": "One coin at a time: price, change over the last 24 hours and a 24-hour chart (the dotted line is the level 24 hours ago). BTC, ETH, SOL, XRP, BNB, DOGE, ADA, TRX, LTC and DOT are built in, priced in US dollars, euros, pounds or yen. Refreshes every two minutes; when offline the last data stays and is marked OLD."
+  },
+  "keys": [
+    [
+      "INS／INS＋1／INS＋→",
+      "下一種幣"
+    ],
+    [
+      "INS＋Enter／INS＋3",
+      "切換計價貨幣（USD／EUR／GBP／JPY）"
+    ],
+    [
+      "INS＋2／INS＋←",
+      "上一種幣"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：下一種幣"
+    ],
+    [
+      "F10",
+      "備用：上一種幣"
+    ],
+    [
+      "F11",
+      "備用：切換計價貨幣（USD／EUR／GBP／JPY）"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只攔截列出的功能鍵，其他按鍵照常運作。畫面文字為英文。資料由 CoinGecko 提供（免費公開 API、免金鑰）；連不上時改從 Coinbase Exchange 讀取畫面上那一種幣（僅美元）。價格可能延遲，不構成投資建議。",
+    "en": "Only the listed function keys are swallowed; every other key works as usual. Data provided by CoinGecko (free public API, no key); if it cannot be reached, the coin on screen is read from Coinbase Exchange (US dollars only). Prices can be delayed. Not investment advice."
+  },
   "version": "1.1.0",
   "network": true,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_btc.png", "2_eth.png", "3_yen.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_btc.png",
+      "2_eth.png",
+      "3_yen.png"
+    ]
+  }
 }

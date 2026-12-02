@@ -19,6 +19,9 @@ KEYS.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 KEYS.update({0xBE: ".", 0x6E: ".", 0x08: "BACK", 0x0D: "ENTER", 0x1B: "ESC",
              0x77: "F8", 0x78: "F9", 0x79: "F10", 0x7A: "F11"})
 REPEAT = (0x08,)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F8", "INS+LEFT": "F9", "INS+RIGHT": "F10", "INS+UP": "F11", "INS+DOWN": "F11",
+            "INS+ENTER": "ENTER", "INS+BACKSPACE": "BACK", "INS+1": None, "INS+2": None, "INS+3": None}
 CURRENCIES = ("USD", "EUR", "JPY", "GBP", "CNY", "HKD", "KRW", "SGD", "AUD", "CAD", "CHF", "NZD", "SEK", "INR",
               "THB", "MXN", "BRL")
 POLL_S, OLD_DAYS, IDLE_S, MAX_LEN = 3 * 3600, 3, 60, 12

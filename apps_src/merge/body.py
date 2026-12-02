@@ -12,6 +12,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 # imports: random
 KEYS = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+BACKSPACE": "F10", "INS+ENTER": "F11"}
 N, GOAL, IDLE = 4, 2048, 60
 LINES = {"LEFT": [[r * N + c for c in range(N)] for r in range(N)],
          "RIGHT": [[r * N + c for c in reversed(range(N))] for r in range(N)],

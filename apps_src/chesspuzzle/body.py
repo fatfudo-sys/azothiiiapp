@@ -11,6 +11,8 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 """
 KEYS = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER", 0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = (0x25, 0x26, 0x27, 0x28)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+ENTER": "ENTER", "INS+SPACE": "ENTER", "INS+BACKSPACE": None}
 
 # (position as the first two FEN fields, solution in UCI). Original positions: composed for this app by a search
 # over small piece sets around an exposed king, keeping only those with a single mating idea; every other one is

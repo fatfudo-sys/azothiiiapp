@@ -1,12 +1,65 @@
 {
   "id": "clock",
-  "name": {"zh": "世界時鐘", "en": "World Clock"},
+  "name": {
+    "zh": "世界時鐘",
+    "en": "World Clock"
+  },
   "category": "time",
-  "tagline": {"zh": "大字時鐘加日期，同時看另外兩個城市的時間", "en": "Big clock with the date and two other cities"},
-  "intro": {"zh": "用大數字顯示電腦的本地時間，上方是日期和週數，下面兩行是另外兩個城市的時間；和你不同日期的城市會標出 +1D 或 -1D。另一個版面只顯示時間和完整日期，可切換 12／24 小時制。內建 40 個城市。城市時間採用 Windows 自己的時區規則（由 Windows Update 維護），讀不到時改用內建的規則表。選擇會存檔。", "en": "Your PC's local time in big digits with the date and week number, plus the time in two other cities; a city on a different date is marked +1D or -1D. A second layout shows only the time and the full date, in 12 or 24 hour format. 40 cities are built in. City times use Windows' own time-zone rules (kept current by Windows Update), with a built-in table as the fallback. Your choices are saved."},
-  "keys": [["F9", "切換版面（世界／大字）"], ["F10", "換第一個城市（大字版面：12／24 小時）"], ["F11", "換第二個城市"], ["F12", "離開"]],
-  "notes": {"zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。", "en": "Only F9-F12 are swallowed; every other key works as usual."},
+  "tagline": {
+    "zh": "大字時鐘加日期，同時看另外兩個城市的時間",
+    "en": "Big clock with the date and two other cities"
+  },
+  "intro": {
+    "zh": "用大數字顯示電腦的本地時間，上方是日期和週數，下面兩行是另外兩個城市的時間；和你不同日期的城市會標出 +1D 或 -1D。另一個版面只顯示時間和完整日期，可切換 12／24 小時制。內建 40 個城市。城市時間採用 Windows 自己的時區規則（由 Windows Update 維護），讀不到時改用內建的規則表。選擇會存檔。",
+    "en": "Your PC's local time in big digits with the date and week number, plus the time in two other cities; a city on a different date is marked +1D or -1D. A second layout shows only the time and the full date, in 12 or 24 hour format. 40 cities are built in. City times use Windows' own time-zone rules (kept current by Windows Update), with a built-in table as the fallback. Your choices are saved."
+  },
+  "keys": [
+    [
+      "INS／INS＋1",
+      "切換版面（世界／大字）"
+    ],
+    [
+      "INS＋Enter／INS＋2／INS＋→",
+      "換第一個城市（大字版面：12／24 小時）"
+    ],
+    [
+      "INS＋Backspace／INS＋3／INS＋↓",
+      "換第二個城市"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F9",
+      "備用：切換版面（世界／大字）"
+    ],
+    [
+      "F10",
+      "備用：換第一個城市（大字版面：12／24 小時）"
+    ],
+    [
+      "F11",
+      "備用：換第二個城市"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。",
+    "en": "Only F9-F12 are swallowed; every other key works as usual."
+  },
   "version": "1.1.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_world.png", "2_big.png", "3_cities.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_world.png",
+      "2_big.png",
+      "3_cities.png"
+    ]
+  }
 }

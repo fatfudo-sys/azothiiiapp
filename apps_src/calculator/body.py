@@ -36,6 +36,9 @@ KEYS.update({0x6A: "*", 0x6B: "+", 0x6D: "-", 0x6E: ".", 0x6F: "/",  # number pa
              0xBB: "=", 0xBD: "-", 0xBE: ".", 0xBF: "/",            # = - . / on the main keys
              0x0D: "ENTER", 0x08: "BACK", 0x1B: "ESC", 0x78: "F9"})
 REPEAT = (0x08,)
+# hold INS (see the kit README): the chords this app answers to, on top of its F keys
+INS_KEYS = {"INS": "F9", "INS+ENTER": "ENTER", "INS+BACKSPACE": "BACK", "INS+0": "0", "INS+1": "1", "INS+2": "2",
+            "INS+3": "3", "INS+4": "4", "INS+5": "5", "INS+6": "6", "INS+7": "7", "INS+8": "8", "INS+9": "9"}
 MAX_LEN, IDLE_S = 40, 120
 OPS = "+-*/"
 TOKEN = re.compile(r"\s*(?:(\d+\.?\d*(?:E[+-]?\d+)?|\.\d+(?:E[+-]?\d+)?)|(.))")

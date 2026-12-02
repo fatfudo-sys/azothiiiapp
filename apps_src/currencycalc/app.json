@@ -1,12 +1,89 @@
 {
   "id": "currencycalc",
-  "name": {"zh": "匯率換算機", "en": "Currency Calc"},
+  "name": {
+    "zh": "匯率換算機",
+    "en": "Currency Calc"
+  },
   "category": "finance",
-  "tagline": {"zh": "輸入金額，立刻換算成另一種貨幣", "en": "Type an amount, see it in another currency"},
-  "intro": {"zh": "顯示一種貨幣的金額、換算成另一種貨幣後的價值（大字），以及匯率和日期。按 F8 後直接用數字鍵輸入金額；F9、F10 切換兩邊的貨幣，F11 對調。匯率會存在 App 資料夾裡，離線時也能換算；超過三天的匯率會以橘色標示 OLD。", "en": "Shows an amount in one currency, what it is worth in another (big), and the rate with its date. Press F8 and type the amount on the number keys; F9 and F10 change the two currencies and F11 swaps them. Rates are kept in the app's data folder so it also works offline; rates older than three days are marked OLD in orange."},
-  "keys": [["F8", "輸入金額（輸入時才會攔截數字鍵）；再按一次確認"], ["F9", "下一個「從」貨幣"], ["F10", "下一個「換成」貨幣"], ["F11", "對調兩種貨幣"], ["0–9 .", "輸入時：輸入金額（上排或數字鍵盤）"], ["Backspace", "輸入時：刪除一個字"], ["Enter", "輸入時：確認金額"], ["Esc", "輸入時：取消，保留原本的金額"], ["F12", "離開"]],
-  "notes": {"zh": "平常只攔截 F8–F12，打字完全不受影響。按 F8 輸入金額時，數字、小數點、Backspace、Enter 和 Esc 會被攔截；按 Enter、Esc、F8 或一分鐘沒有按鍵就會把按鍵還回去。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），每個工作日約歐洲中部時間 16:00 更新一次，不是即時交易報價；連不上時改用 open.er-api.com（Rates By Exchange Rate API）。歐洲央行的資料不含新台幣。可選貨幣：USD、EUR、JPY、GBP、CNY、HKD、KRW、SGD、AUD、CAD、CHF、NZD、SEK、INR、THB、MXN、BRL。", "en": "Normally only F8-F12 are swallowed and typing is untouched. While you type an amount after F8, digits, the decimal point, Backspace, Enter and Esc are swallowed; Enter, Esc, F8 or a minute without a key gives them back. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated once per working day around 16:00 CET, not a live trading feed; if that cannot be reached, open.er-api.com (Rates By Exchange Rate API) is used. The ECB data has no TWD. Currencies: USD, EUR, JPY, GBP, CNY, HKD, KRW, SGD, AUD, CAD, CHF, NZD, SEK, INR, THB, MXN, BRL."},
+  "tagline": {
+    "zh": "輸入金額，立刻換算成另一種貨幣",
+    "en": "Type an amount, see it in another currency"
+  },
+  "intro": {
+    "zh": "顯示一種貨幣的金額、換算成另一種貨幣後的價值（大字），以及匯率和日期。按 F8 後直接用數字鍵輸入金額；F9、F10 切換兩邊的貨幣，F11 對調。匯率會存在 App 資料夾裡，離線時也能換算；超過三天的匯率會以橘色標示 OLD。",
+    "en": "Shows an amount in one currency, what it is worth in another (big), and the rate with its date. Press F8 and type the amount on the number keys; F9 and F10 change the two currencies and F11 swaps them. Rates are kept in the app's data folder so it also works offline; rates older than three days are marked OLD in orange."
+  },
+  "keys": [
+    [
+      "INS",
+      "輸入金額（輸入時才會攔截數字鍵）；再按一次確認"
+    ],
+    [
+      "INS＋Enter",
+      "輸入時：確認金額"
+    ],
+    [
+      "INS＋Backspace",
+      "輸入時：刪除一個字"
+    ],
+    [
+      "INS＋←",
+      "下一個「從」貨幣"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F8",
+      "備用：輸入金額（輸入時才會攔截數字鍵）；再按一次確認"
+    ],
+    [
+      "F9",
+      "備用：下一個「從」貨幣"
+    ],
+    [
+      "F10",
+      "備用：下一個「換成」貨幣"
+    ],
+    [
+      "F11",
+      "備用：對調兩種貨幣"
+    ],
+    [
+      "0–9 .",
+      "輸入時：輸入金額（上排或數字鍵盤）"
+    ],
+    [
+      "Backspace",
+      "輸入時：刪除一個字"
+    ],
+    [
+      "Enter",
+      "輸入時：確認金額"
+    ],
+    [
+      "Esc",
+      "輸入時：取消，保留原本的金額"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "平常只攔截 F8–F12，打字完全不受影響。按 F8 輸入金額時，數字、小數點、Backspace、Enter 和 Esc 會被攔截；按 Enter、Esc、F8 或一分鐘沒有按鍵就會把按鍵還回去。匯率來自歐洲央行參考匯率（經 frankfurter.dev，免費、免金鑰），每個工作日約歐洲中部時間 16:00 更新一次，不是即時交易報價；連不上時改用 open.er-api.com（Rates By Exchange Rate API）。歐洲央行的資料不含新台幣。可選貨幣：USD、EUR、JPY、GBP、CNY、HKD、KRW、SGD、AUD、CAD、CHF、NZD、SEK、INR、THB、MXN、BRL。",
+    "en": "Normally only F8-F12 are swallowed and typing is untouched. While you type an amount after F8, digits, the decimal point, Backspace, Enter and Esc are swallowed; Enter, Esc, F8 or a minute without a key gives them back. Rates are European Central Bank reference rates via frankfurter.dev (free, no key), updated once per working day around 16:00 CET, not a live trading feed; if that cannot be reached, open.er-api.com (Rates By Exchange Rate API) is used. The ECB data has no TWD. Currencies: USD, EUR, JPY, GBP, CNY, HKD, KRW, SGD, AUD, CAD, CHF, NZD, SEK, INR, THB, MXN, BRL."
+  },
   "version": "1.0.0",
   "network": true,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_convert.png", "2_typing.png", "3_old.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_convert.png",
+      "2_typing.png",
+      "3_old.png"
+    ]
+  }
 }
