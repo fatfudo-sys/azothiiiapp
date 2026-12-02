@@ -1,8 +1,10 @@
 """ROG AZOTH II month calendar.
 
 The current month as a grid with today highlighted, the ISO week number, and how far the year has come.
-Keys (only these are swallowed, normal typing is untouched; hold F9/F10 to flip quickly):
-  F9 previous month   F10 next month   F11 back to today (on the current month: week starts Monday / Sunday)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched; hold the chord to flip quickly):
+  INS or INS+RIGHT next month   INS+LEFT previous month   INS+ENTER back to today (on the current month: week starts
+  Monday / Sunday)   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 previous month   F10 next month   F11 back to today   F12 quit
 After a minute without a key it returns to the current month by itself.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
@@ -482,7 +484,7 @@ class App:
 
 ACCENT = SYS_RED
 WEEKEND = tuple((v * 2 + 255) // 3 for v in ACCENT)             # the accent, softened: Saturdays and Sundays
-HINT = "F9<  F10>  F11 TODAY"
+HINT = "INS+< >  INS+3 TODAY"
 TOP, ROW = 22, 10                                              # first row of day numbers, row height
 
 def _centred(cv, txt, x, y, size, color, weight=0.15):
@@ -695,16 +697,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

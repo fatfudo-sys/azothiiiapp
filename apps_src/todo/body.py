@@ -3,9 +3,11 @@
 Up to five items at a time as rounded rows with a check circle, and how many are done. The list is kept in a
 plain text file, todo.txt, in the app's data folder: one item per line, "x " in front of an item that is done.
 You can edit that file with any text editor; changes show within a few seconds.
-Keys (outside typing, only F9-F12 are swallowed, normal typing is untouched):
-  F9 next item (after the last item comes "+ NEW")   F10 done / not done; on "+ NEW": start typing a new item
-  F11 delete (press twice)   F12 quit
+Keys (outside typing, only INS chords and F9-F12 are swallowed, normal typing is untouched):
+  INS or INS+DOWN next item (after the last item comes "+ NEW")
+  INS+ENTER or INS+2 done / not done; on "+ NEW": start typing a new item
+  INS+BACKSPACE or INS+3 delete (press twice)   INS+ESC quit
+  Spare keys: F9 next item   F10 done / new item   F11 delete   F12 quit
   While typing a new item: A-Z, 0-9, space, - . , and Backspace go to the item, Enter saves, Esc cancels.
   Typing also ends by itself after a minute without a key.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.

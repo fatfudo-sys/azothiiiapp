@@ -2,8 +2,9 @@
 
 Overview: CPU load, memory in use and how full the system drive is as bars with percentages, uptime, battery
 (laptops) and a one-minute CPU history. A second page shows the CPU load in big digits with a larger history.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 overview / big CPU page   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS overview / big CPU page   INS+ESC quit   (INS+1 works too)
+  Spare keys: F9 overview / big CPU page   F12 quit
 The numbers come straight from Windows (kernel32); nothing is installed and nothing leaves this PC.
 There are no temperatures or fan speeds: Windows does not offer those without extra drivers.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.

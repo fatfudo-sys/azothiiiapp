@@ -1,9 +1,10 @@
 """ROG AZOTH II Idle Miner -- dig ore, buy drills, and let the mine work while you do something else.
 
-A gentle idle game: press F10 to swing the pick, spend the ore on better picks and on machines that dig by
+A gentle idle game: tap INS to swing the pick, spend the ore on better picks and on machines that dig by
 themselves, and watch the counter grow. The mine keeps working while the app is closed (up to 8 hours).
-Keys (only these are swallowed, so typing elsewhere is never blocked):
-  F9 next upgrade   F10 mine   F11 buy the upgrade shown   F12 quit
+Keys: hold INS (only INS chords are swallowed, so typing elsewhere is never blocked):
+  INS or INS+SPACE mine   INS+RIGHT next upgrade   INS+ENTER buy the upgrade shown   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next upgrade   F10 mine   F11 buy   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -608,9 +609,9 @@ def render(s):
     if s["msg"]:
         footer(cv, s["msg"], SYS_GREEN if s["msg"].startswith(("GOT", "AWAY")) else SYS_ORANGE)
     elif s["hint"]:
-        footer(cv, "F9 NEXT  F11 BUY")
+        footer(cv, "INS+> NEXT  INS+3 BUY")
     else:
-        footer(cv, "F10 TO MINE", GRAY2)
+        footer(cv, "INS TO MINE", GRAY2)
     return cv
 
 def previews():
@@ -808,16 +809,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

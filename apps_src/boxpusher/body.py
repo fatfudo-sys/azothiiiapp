@@ -2,9 +2,10 @@
 
 A Sokoban-style puzzle: you can push one crate at a time and never pull, so think before you push into a corner.
 Twenty original levels, from warm-up to tricky; your fewest moves per level are saved.
-Keys while a level is being played (only these are swallowed): arrows move.
-  F9 pause / level menu: gives the arrows back to other programs (in the menu F10 / F11 pick the level, F9 plays)
-  F10 undo   F11 restart the level   F12 quit
+Keys while a level is being played (only these are swallowed): arrows move (INS+arrows too).
+  INS pause / level menu: gives the arrows back to other programs (in the menu INS+2 / INS+3 pick the level, INS plays)
+  INS+BACKSPACE or INS+2 undo   INS+ENTER or INS+3 restart the level   INS+ESC quit
+  Spare keys: F9 pause / play   F10 undo / previous level   F11 restart / next level   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

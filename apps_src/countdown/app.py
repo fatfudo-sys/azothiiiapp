@@ -3,9 +3,11 @@
 Shows how many days, hours and minutes are left until a date you set (three slots: for example New Year, a
 trip, a deadline). In the last day it switches to hours:minutes, in the last hour to minutes:seconds; when the
 moment arrives it beeps and flashes, then shows how long ago it was.
-Keys (only these are swallowed, normal typing is untouched; hold F10/F11 to change a value quickly):
-  F9 step through: view -> label -> year -> month -> day -> hour -> minute -> view
-  F10 / F11 in view: next / previous countdown; while setting: value up / down   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched; hold the chord to change a value quickly):
+  INS+ENTER step through: view -> label -> year -> month -> day -> hour -> minute -> view
+  INS, INS+RIGHT or INS+UP / INS+LEFT or INS+DOWN in view: next / previous countdown; while setting: value up / down
+  INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 step through   F10 / F11 next / previous or up / down   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -551,7 +553,7 @@ def render(s):
         field(cv, "%02d" % s["hh"], x, 54, 54, c == 5)
         field(cv, "%02d" % s["mi"], x + 63, 54, 54, c == 6)
         cv.dot(CX + 0.5, 60, 1.2, LABEL2); cv.dot(CX + 0.5, 65, 1.2, LABEL2)
-        footer(cv, "F9 NEXT  F10 +  F11 -")
+        footer(cv, "INS+1 NEXT  INS+\u25b2/\u25bc +/-")
         return cv
     fg, sub = LABEL, LABEL2
     acc = PAST if s["past"] and not s["due"] else ACCENT       # the alert keeps the page's colour while it lasts
@@ -571,7 +573,7 @@ def render(s):
         pair = smooth_width("00", size, 0.17)                  # each unit sits under its two digits
         for name, cx in zip(s["unit"].split("  "), (x + pair / 2.0, x + smooth_width(s["big"], size, 0.17) - pair / 2.0)):
             csmooth(cv, name, 56, 8, acc, 0.17, cx)
-    footer(cv, "F9 SET  F10/F11 NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
+    footer(cv, "INS+1 SET  INS NEXT" if s["hint"] else s["when"], sub if s["flash"] else GRAY1)
     return cv
 
 def previews():
@@ -751,16 +753,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

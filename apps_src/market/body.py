@@ -2,8 +2,9 @@
 
 One instrument at a time: price, change since the previous close and today's chart, with CLOSED shown when its
 market is shut. A second view lists six instruments with their change.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 next   F10 previous   F11 single view / list   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS or INS+RIGHT next   INS+LEFT previous   INS+ENTER single view / list   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next   F10 previous   F11 single view / list   F12 quit
 Data: Yahoo Finance chart data, an unofficial source without any guarantee: it can be delayed and may stop
 working. The instrument on screen refreshes every minute; the others take turns in the background.
 Not investment advice.

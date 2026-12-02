@@ -4,8 +4,10 @@ Cards lie face down in a grid (3x4, 4x4 or 4x6). Move the cursor with the arrow 
 turn two per move. A matching pair stays open, two different cards turn back after a moment (or at your next key).
 Clear the board in as few moves as you can: the best of each layout is saved.
 Keys: while a game is active the arrow keys and Enter are swallowed (other programs do not receive them).
-  F9 pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
-  F10 new game   F11 next layout (new game)   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
+  INS+2 new game   INS+BACKSPACE or INS+3 next layout (new game)   INS+arrows / INS+ENTER / INS+SPACE move and turn
+  INS+ESC quit   (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 pause / resume   F10 new game   F11 next layout   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

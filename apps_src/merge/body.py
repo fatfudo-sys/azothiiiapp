@@ -2,10 +2,12 @@
 
 A 4x4 board of numbered tiles. An arrow key slides every tile that way; two equal tiles that meet become one with
 their sum (each tile joins only once per move), and a new 2 or 4 appears. Reach 2048 to win, then keep going if you
-like. F10 takes the last move back (once). The board, the score and the best score are saved.
+like. INS+BACKSPACE takes the last move back (once). The board, the score and the best score are saved.
 Keys: while a game is active the arrow keys are swallowed (other programs do not receive them).
-  F9 pause / resume: gives the arrow keys back to other programs (also after a minute without a key)
-  F10 undo the last move   F11 new game (press twice)   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause / resume: gives the arrow keys back to other programs (also after a minute without a key)
+  INS+BACKSPACE or INS+2 undo the last move   INS+ENTER or INS+3 new game (press twice)   INS+arrows slide too
+  INS+ESC quit   (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 pause / resume   F10 undo   F11 new game   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

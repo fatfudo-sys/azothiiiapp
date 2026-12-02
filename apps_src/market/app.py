@@ -2,8 +2,9 @@
 
 One instrument at a time: price, change since the previous close and today's chart, with CLOSED shown when its
 market is shut. A second view lists six instruments with their change.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 next   F10 previous   F11 single view / list   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS or INS+RIGHT next   INS+LEFT previous   INS+ENTER single view / list   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next   F10 previous   F11 single view / list   F12 quit
 Data: Yahoo Finance chart data, an unofficial source without any guarantee: it can be delayed and may stop
 working. The instrument on screen refreshes every minute; the others take turns in the background.
 Not investment advice.
@@ -677,11 +678,11 @@ def render(s):
             size = fit_size(pct(chg), R - L - 9 - smooth_width(name, 8, weight), (8, 7), 0.16)
             rsmooth(cv, pct(chg), R - 3, y + 10 - size, size, trend(chg, GRAY2), 0.16)
         if s["hint"]:
-            footer(cv, "F9/F10 MOVE  F11 ONE")
+            footer(cv, "INS+< > MOVE  INS+3 ONE")
         else:
             page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
         return cv
-    hint = "F9/F10 NEXT  F11 LIST"
+    hint = "INS+< > NEXT  INS+3 LIST"
     header(cv, s["name"], ACCENT)
     if s["wait"]:
         waiting(cv, s["err"], "YAHOO FINANCE", hint)
@@ -892,16 +893,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

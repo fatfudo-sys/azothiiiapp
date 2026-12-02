@@ -2,9 +2,10 @@
 
 STOPWATCH counts up and keeps your last laps. TIMER counts down from a preset, then beeps and flashes and
 keeps counting so you can see how long ago it ended. Timing is exact; the screen only refreshes ~1.8x/s.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 start / pause   F10 lap (stopwatch) or +1 minute (timer, hold to add faster)
-  F11 reset; when already reset: switch between STOPWATCH and TIMER   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS start / pause   INS+UP or INS+ENTER lap (stopwatch) or +1 minute (timer, hold to add faster)
+  INS+BACKSPACE reset; when already reset: switch between STOPWATCH and TIMER   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 start / pause   F10 lap or +1 minute   F11 reset / mode   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -533,14 +534,15 @@ def render(s):
             cv.rrect(X0 + 1, y, X1 - X0 - 1, 14, 5, GRAY6)
             draw_smooth(cv, "LAP %d" % (n + i + 1), L + 3, y + 3, 8, LABEL2, 0.15)
             rsmooth(cv, fmt(lap), R - 3, y + 2, 9, LABEL, 0.16)
-        hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP  F10 LAP" if s["running"] else "F9 GO  F11 RESET"
+        hint = "INS GO  INS+BKSP MODE" if s["ready"] else "INS STOP  INS+\u25b2 LAP" if s["running"] else \
+            "INS GO  INS+BKSP RESET"
     else:
         big_time(cv, "+" + t if s.get("done") else t, 12, 34, fg, sub)
         bar(cv, L, 50, R - L + 1, 6, s["frac"], col, BLACK if s["flash"] else tuple(v // 5 for v in col))
         draw_smooth(cv, "OF " + fmt(s["total"]), L, 61, 8, sub, 0.15)
         rsmooth(cv, "%d%%" % int(s["frac"] * 100), R, 61, 8, sub, 0.15)
-        hint = "F9 GO  F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
-            "F9 STOP  F10 +1 MIN" if s["running"] else "F9 GO  F11 RESET"
+        hint = "INS GO  INS+\u25b2 +1 MIN" if s["ready"] else "INS+BKSP RESET" if s.get("done") else \
+            "INS STOP  INS+\u25b2 +1 MIN" if s["running"] else "INS GO  INS+BKSP RESET"
     footer(cv, hint, sub if s["flash"] else GRAY2 if s["running"] else GRAY1)
     return cv
 
@@ -720,16 +722,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

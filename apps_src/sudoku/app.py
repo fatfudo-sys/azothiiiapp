@@ -4,8 +4,10 @@ A full sudoku grid on the screen with a small panel for the level, the clock and
 Every puzzle has exactly one solution: it is made from a built-in set of puzzles (each checked for a unique
 solution) by shuffling digits, rows, columns and bands, so you rarely see the same grid twice.
 Keys while a puzzle is being played (only these are swallowed): arrows move, 1-9 (also on the number pad) enter,
-0 / Backspace clear.   F9 pause menu: gives every key except F9-F12 back to other programs.
-  F10 check: marks digits that clash with another one   F11 new puzzle (menu: F10 level, F11 start)   F12 quit
+0 / Backspace clear.   INS pause menu: gives every key except F9-F12 and the INS chords back to other programs.
+  INS+ENTER check: marks digits that clash with another one   INS+N new puzzle (menu: INS+ENTER level, INS+N start)
+  INS+arrows, INS+0-9 and INS+BACKSPACE work like the plain keys   INS+ESC quit
+  Spare keys: F9 pause menu   F10 check / level   F11 new puzzle / start   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -746,9 +748,8 @@ def render(s):
             draw_smooth(cv, name, L + 5, y + 3, 7, ACC if on else LABEL2, 0.17 if on else 0.15)
             best = s["best"][k]
             rsmooth(cv, ("BEST " + clock(best)) if best else "NEW", R - 5, y + 3, 7, LABEL if on else GRAY1, 0.15)
-        if s["cells"] != s["solution"]:
-            csmooth(cv, "F9 BACK TO THE GAME", 62, 7, LABEL2, 0.15)
-        footer(cv, "F10 LEVEL  F11 NEW")
+        csmooth(cv, "INS+N NEW  INS RESUME" if s["cells"] != s["solution"] else "INS+N NEW PUZZLE", 62, 7, LABEL2, 0.15)
+        footer(cv, "INS+ENTER LEVEL")
         return cv
     draw_grid(cv, s)
     draw_smooth(cv, SHORT[s["level"]], PX, 2, 7, ACC, 0.17)
@@ -760,16 +761,21 @@ def render(s):
         draw_smooth(cv, "DONE!", PX, 52, 8, SYS_GREEN, 0.17)
         if s["new_best"]:
             draw_smooth(cv, "BEST!", PX, 64, 7, SYS_YELLOW, 0.17)
-        draw_smooth(cv, "F11", PX, 77, 7, GRAY1, 0.15)
+        draw_smooth(cv, "INS+N", PX, 77, 7, GRAY1, 0.15)
     elif s["msg"]:
         ok = s["msg"] == "ALL OK"
         word = s["msg"].split()
         draw_smooth(cv, word[0], PX, 54, 9 if not ok else 7, SYS_GREEN if ok else SYS_RED, 0.17)
         draw_smooth(cv, word[1], PX, 66, 7, SYS_GREEN if ok else SYS_RED, 0.15)
     elif s["hint"] >= 0:
-        key, word = (("F10", "CHECK"), ("F11", "NEW"), ("F9", "PAUSE"))[s["hint"]]
-        draw_smooth(cv, key, PX, 54, 8, LABEL, 0.17)
-        draw_smooth(cv, word, PX, 66, 7, GRAY1, 0.15)
+        key, word = (("INS+ENTER", "CHECK"), ("INS+N", "NEW"), ("INS", "PAUSE"))[s["hint"]]
+        if smooth_width(key, 8, 0.17) > X1 - PX + 1:      # too wide for the panel: INS+ on a line of its own
+            draw_smooth(cv, "INS+", PX, 52, 7, LABEL, 0.17)
+            draw_smooth(cv, key[4:], PX, 61, 8, LABEL, 0.17)
+            draw_smooth(cv, word, PX, 72, 7, GRAY1, 0.15)
+        else:
+            draw_smooth(cv, key, PX, 54, 8, LABEL, 0.17)
+            draw_smooth(cv, word, PX, 66, 7, GRAY1, 0.15)
     else:
         panel_pair(cv, "LEFT", str(s["left"]), 52)
     return cv
@@ -1021,16 +1027,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

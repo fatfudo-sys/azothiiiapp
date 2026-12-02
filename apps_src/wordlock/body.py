@@ -5,8 +5,9 @@ right place, a hollow box means the letter is in the word but elsewhere, a dim l
 There is one DAILY word per date (the same for everyone); after it you can keep playing PRACTICE rounds.
 Your streak and results are saved.
 Keys: while it runs, A-Z, Enter and Backspace are swallowed (other programs do not receive them).
-  F9 new practice round   F10 pause: gives the letter keys back to other programs until you press F10 again
-  F12 quit   (keys pressed together with Ctrl or Alt are never swallowed)
+  INS pause: gives the letter keys back to other programs until you tap INS again
+  INS+ENTER (or INS+1) new practice round   INS+ESC quit   (keys pressed together with Ctrl or Alt are never swallowed)
+  Spare keys: F9 new practice round   F10 pause / play   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

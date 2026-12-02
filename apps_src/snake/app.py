@@ -4,8 +4,10 @@ The snake moves one cell per step (about one step per screen refresh at the top 
 Eat the red dots to grow and score; running into yourself (or into the wall, in WALLS mode) ends the game.
 In WRAP mode the snake comes out on the other side. Four speeds; the high score of each mode is saved.
 Keys: while the snake is moving the arrow keys are swallowed (other programs do not receive them).
-  F9 start / pause (paused or over, the arrow keys go back to other programs)   F10 speed   F11 walls / wrap
-  F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS start / pause (paused or over, the arrow keys go back to other programs)   INS+ENTER or INS+2 speed
+  INS+BACKSPACE or INS+3 walls / wrap   INS+arrows steer too   INS+ESC quit
+  (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 start / pause   F10 speed   F11 walls / wrap   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -595,7 +597,7 @@ def render(s):
         if s["state"] == "over":
             t1, t2 = ("BOARD FULL!", SYS_GREEN) if s["full"] else ("GAME OVER", SYS_RED), "SCORE %d" % s["score"]
         elif s["state"] == "ready":
-            t1, t2 = ("%s  SPEED %d" % (MODES[s["wrap"]], s["speed"]), ACCENT), "F10 SPEED  F11 MODE"
+            t1, t2 = ("%s  SPEED %d" % (MODES[s["wrap"]], s["speed"]), ACCENT), "INS+2 SPD  INS+3 MODE"
         else:
             t1, t2 = ("PAUSED", LABEL), "KEYS ARE FREE"
         lower = body[0][1] < ROWS // 2                         # away from the head, and from the food if it can
@@ -607,12 +609,12 @@ def render(s):
         csmooth(cv, t1[0], top + 3, 8, t1[1], 0.17)
         csmooth(cv, t2, top + 13, 7, LABEL2, 0.15)
     if s["state"] == "run" and not s["paused"]:
-        footer(cv, "ARROWS  F9 PAUSE" if s["hint"] else "SPEED %d  BEST %d" % (s["speed"], s["best"]),
+        footer(cv, "ARROWS  INS PAUSE" if s["hint"] else "SPEED %d  BEST %d" % (s["speed"], s["best"]),
                GRAY1 if s["hint"] else LABEL2)
     elif s["newbest"]:
-        footer(cv, "NEW BEST!  F9 AGAIN", SYS_GREEN)
+        footer(cv, "NEW BEST!  INS AGAIN", SYS_GREEN)
     else:
-        footer(cv, ("F9 AGAIN" if s["state"] == "over" else "F9 PLAY") + "  BEST %d" % s["best"])
+        footer(cv, ("INS AGAIN" if s["state"] == "over" else "INS PLAY") + "  BEST %d" % s["best"])
     return cv
 
 class FakeClock:
@@ -871,16 +873,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

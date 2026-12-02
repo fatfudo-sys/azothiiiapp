@@ -2,8 +2,10 @@
 
 Your PC's local time in big digits with the date and week number, plus the time in two other cities.
 A second layout shows only the time and the full date.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 layout (WORLD / BIG)   F10 next city on line 1 (BIG layout: 12/24 h)   F11 next city on line 2   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS layout (WORLD / BIG)   INS+RIGHT next city on line 1 (BIG layout: 12/24 h)   INS+DOWN next city on line 2
+  INS+ESC quit   (INS+1/2/3 and INS+ENTER / INS+BACKSPACE work too)
+  Spare keys: F9 layout   F10 city on line 1 (12/24 h)   F11 city on line 2   F12 quit
 City times use Windows' own time-zone rules, which Windows Update keeps current; a built-in table is the fallback.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.

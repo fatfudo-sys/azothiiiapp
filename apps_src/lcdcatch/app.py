@@ -3,8 +3,10 @@
 Coins and bombs fall down five lanes, one row per step. Move the basket under the coins and away from the bombs:
 a missed coin or a caught bomb costs one of three lives. Every ten coins the level goes up and the steps get
 quicker (never faster than the screen can show). The best score is saved.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 basket left   F10 basket right   F11 start / pause / new game   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS+LEFT basket left   INS+RIGHT basket right   INS or INS+ENTER start / pause / new game   INS+ESC quit
+  (INS+1/2/3 work too)
+  Spare keys: F9 basket left   F10 basket right   F11 start / pause / new game   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -595,13 +597,13 @@ def render(s):
             csmooth(cv, "SCORE %d  BEST %d" % (s["score"], s["best"]), 45, fit_size(
                 "SCORE %d  BEST %d" % (s["score"], s["best"]), X1 - X0 - 25, (8, 7)), LABEL2)
     if s["state"] == "ready":
-        footer(cv, "F11 START  F9 F10 MOVE")
+        footer(cv, "INS START  INS+< > MOVE")
     elif s["state"] == "over":
-        footer(cv, "F11 NEW GAME")
+        footer(cv, "INS NEW GAME")
     elif s["state"] == "pause":
-        footer(cv, "F11 GO ON")
+        footer(cv, "INS GO ON")
     elif s["hint"]:
-        footer(cv, "F9 LEFT  F10 RIGHT  F11 PAUSE")
+        footer(cv, "INS+< > MOVE  INS PAUSE")
     else:
         draw_smooth(cv, "LEVEL %d" % s["level"], L, 77, 7, LABEL2)
         rsmooth(cv, "BEST %d" % s["best"], R, 77, 7, GRAY1)
@@ -828,16 +830,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

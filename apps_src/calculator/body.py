@@ -1,11 +1,12 @@
 """ROG AZOTH II Calculator -- a pocket calculator that you type into on the keyboard.
 
-Press F9 and type a sum with the number pad or the number row: the expression shows above, the result big below
-(live while you type), and the last two results stay on top. Press F9 again (or Esc on an empty display) to give
+Tap INS and type a sum with the number pad or the number row: the expression shows above, the result big below
+(live while you type), and the last two results stay on top. Tap INS again (or Esc on an empty display) to give
 the keys back to your other programs; the result stays on screen.
-Keys: outside typing only F9 is swallowed (normal typing is untouched). While typing (after F9):
+Keys: outside typing only INS chords and F9 are swallowed (normal typing is untouched). While typing (after INS):
   0-9 . + - * / % ( ) on the number row and the number pad, = and Enter (result), Backspace (one character),
-  Esc (clear; on an empty display: stop typing)   F9 stop typing   F12 quit
+  Esc (clear; on an empty display: stop typing)   INS stop typing   INS+ESC quit
+  INS+0-9, INS+ENTER and INS+BACKSPACE work like the plain keys.   Spare keys: F9 start / stop typing   F12 quit
   Typing also stops by itself after two minutes without a key.
 Percent: 50% is 0.5, and 200 + 10% is 220 (like a pocket calculator).
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.

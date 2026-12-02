@@ -3,9 +3,11 @@
 Up to five items at a time as rounded rows with a check circle, and how many are done. The list is kept in a
 plain text file, todo.txt, in the app's data folder: one item per line, "x " in front of an item that is done.
 You can edit that file with any text editor; changes show within a few seconds.
-Keys (outside typing, only F9-F12 are swallowed, normal typing is untouched):
-  F9 next item (after the last item comes "+ NEW")   F10 done / not done; on "+ NEW": start typing a new item
-  F11 delete (press twice)   F12 quit
+Keys (outside typing, only INS chords and F9-F12 are swallowed, normal typing is untouched):
+  INS or INS+DOWN next item (after the last item comes "+ NEW")
+  INS+ENTER or INS+2 done / not done; on "+ NEW": start typing a new item
+  INS+BACKSPACE or INS+3 delete (press twice)   INS+ESC quit
+  Spare keys: F9 next item   F10 done / new item   F11 delete   F12 quit
   While typing a new item: A-Z, 0-9, space, - . , and Backspace go to the item, Enter saves, Esc cancels.
   Typing also ends by itself after a minute without a key.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
@@ -612,7 +614,7 @@ def render(s):
         if sel:
             cv.rframe(X0 + 1, y, X1 - X0 - 1, ROW_H - 1, 5, SYS_RED if warn else LABEL2, 1.0)
         check_circle(cv, L + 6, y + 5.5, done, LABEL2 if sel else GRAY2)
-        t, size = fit_text("DELETE? F11" if warn else text, R - L - 17)
+        t, size = fit_text("DELETE? INS+BKSP" if warn else text, R - L - 17)
         draw_smooth(cv, t, L + 13, y + 10 - size, size, SYS_RED if warn else GRAY2 if done else LABEL, 0.16)
         y += ROW_H
     if s["new"]:
@@ -621,15 +623,15 @@ def render(s):
             cv.rrect(X0 + 1, y, X1 - X0 - 1, ROW_H - 1, 5, GRAY5)
         draw_smooth(cv, "+ NEW", L + 13, y + 2, 8, ACCENT if sel else GRAY2, 0.16)
         if sel:
-            rsmooth(cv, "F10", R - 3, y + 3, 7, LABEL2)
+            rsmooth(cv, "INS+ENTER", R - 3, y + 3, 7, LABEL2)
     if not s["rows"]:
         csmooth(cv, "NOTHING TO DO", 38, 9, LABEL2, 0.16)
     if s["msg"]:
         footer(cv, s["msg"], SYS_ORANGE)
     elif not s["rows"]:
-        footer(cv, "F10 ADD AN ITEM")
+        footer(cv, "INS+ENTER ADD AN ITEM")
     elif s["hint"]:
-        footer(cv, "F9 NEXT  F10 DONE  F11 DEL")
+        footer(cv, "INS NEXT  INS+2 DONE")
     elif s["more_down"]:
         csmooth(cv, "MORE \u25bc", 77, 7, GRAY2)
     return cv
@@ -869,16 +871,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

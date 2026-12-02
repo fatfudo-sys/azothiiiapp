@@ -1,11 +1,13 @@
 """ROG AZOTH II Mines -- Minesweeper on a 12x7 field.
 
-Move the cursor with the arrow keys, Enter opens a cell, F10 plants or lifts a flag. The first cell you open is
+Move the cursor with the arrow keys, Enter opens a cell, INS+SPACE plants or lifts a flag. The first cell you open is
 always safe, empty areas open by themselves, and Enter on an opened number whose flags are all set opens its
 neighbours. The clock and the number of mines left are on top; the best time of each difficulty is saved.
 Keys: while a game is active the arrow keys and Enter are swallowed (other programs do not receive them).
-  F9 pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
-  F10 flag   F11 next difficulty (new game)   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
+  INS+SPACE or INS+2 flag   INS+BACKSPACE or INS+3 next difficulty (new game)   INS+arrows / INS+ENTER move / open
+  INS+ESC quit   (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 pause / resume   F10 flag   F11 next difficulty   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -648,9 +650,9 @@ def render(s):
         cv.rframe(CX - 38, 26, 76, 36, 6, GRAY3)
         csmooth(cv, "PAUSED", 31, 9, LABEL, 0.17)
         csmooth(cv, "KEYS ARE FREE", 46, 7, LABEL2, 0.15)
-        footer(cv, "F9 PLAY  F11 LEVEL")
+        footer(cv, "INS PLAY  INS+3 LEVEL")
     elif s["hint"]:
-        footer(cv, "F10 FLAG  F9 PAUSE")
+        footer(cv, "INS+2 FLAG  INS PAUSE")
     elif s["state"] == "won":
         footer(cv, "NEW BEST! ENTER NEW" if s["newbest"] else "CLEARED!  ENTER NEW", SYS_GREEN)
     elif s["state"] == "lost":
@@ -899,16 +901,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

@@ -3,9 +3,11 @@
 Shows how many days, hours and minutes are left until a date you set (three slots: for example New Year, a
 trip, a deadline). In the last day it switches to hours:minutes, in the last hour to minutes:seconds; when the
 moment arrives it beeps and flashes, then shows how long ago it was.
-Keys (only these are swallowed, normal typing is untouched; hold F10/F11 to change a value quickly):
-  F9 step through: view -> label -> year -> month -> day -> hour -> minute -> view
-  F10 / F11 in view: next / previous countdown; while setting: value up / down   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched; hold the chord to change a value quickly):
+  INS+ENTER step through: view -> label -> year -> month -> day -> hour -> minute -> view
+  INS, INS+RIGHT or INS+UP / INS+LEFT or INS+DOWN in view: next / previous countdown; while setting: value up / down
+  INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 step through   F10 / F11 next / previous or up / down   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

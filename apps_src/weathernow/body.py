@@ -3,8 +3,10 @@
 NOW page: temperature, weather icon, feels-like and humidity, then the next 12 hours in six columns (hour, icon,
 temperature, chance of rain). WEEK page: seven days with high / low and chance of rain.
 Your location is found once from your internet address (city level only) and remembered; or pick a city.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 NOW / WEEK   F10 Celsius / Fahrenheit   F11 next location (AUTO, then built-in cities)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS NOW / WEEK   INS+ENTER Celsius / Fahrenheit   INS+RIGHT next location (AUTO, then built-in cities)
+  INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 NOW / WEEK   F10 Celsius / Fahrenheit   F11 next location   F12 quit
 Weather data by Open-Meteo.com (free, no key; only coordinates are sent), refreshed every 15 minutes.
 Location lookup: ipwho.is, with get.geojs.io as the fallback.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.

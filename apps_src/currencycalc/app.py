@@ -1,11 +1,12 @@
 """ROG AZOTH II Currency Calculator -- convert an amount between two currencies.
 
 Shows the amount in one currency, what it is worth in another (big), and the rate with its date. Type the amount
-on the keyboard after F8. The rates are kept in the app's data folder, so it still works offline; rates older
+on the keyboard after a tap of INS. The rates are kept in the app's data folder, so it still works offline; rates older
 than three days are marked OLD.
-Keys: outside typing only F8-F12 are swallowed (normal typing is untouched):
-  F8 type an amount   F9 next "from" currency   F10 next "to" currency   F11 swap the two   F12 quit
-  While typing (after F8): 0-9 and . on the number row and the number pad, Backspace; Enter keeps the amount,
+Keys: outside typing only INS chords and F8-F12 are swallowed (normal typing is untouched):
+  INS type an amount   INS+LEFT next "from" currency   INS+RIGHT next "to" currency   INS+UP / INS+DOWN swap the two
+  INS+ESC quit   Spare keys: F8 type an amount   F9 "from"   F10 "to"   F11 swap   F12 quit
+  While typing (after INS): 0-9 and . on the number row and the number pad, Backspace; Enter keeps the amount,
   Esc keeps the old one. Typing also ends by itself after a minute without a key.
 Rates: European Central Bank reference rates via frankfurter.dev (free, no key), published once per working day
 around 16:00 CET -- not a live trading feed. If that cannot be reached, open.er-api.com (Rates By Exchange Rate API).
@@ -729,13 +730,13 @@ def render(s):
     if s["typing"]:
         footer(cv, "ENTER OK  ESC CANCEL")
     elif s["hint"]:
-        footer(cv, "F8 AMOUNT  F9 F10  F11 SWAP")
+        footer(cv, "INS+< > CUR  INS+\u25b2 SWAP")
     else:
         if s["wait"]:
             draw_smooth(cv, "ECB RATES", L, 77, 7, GRAY2)
         else:                                               # where the rates come from, and their date
             draw_smooth(cv, s["src"] + " " + s["date"], L, 77, 7, SYS_ORANGE if s["old"] else GRAY2)
-        rsmooth(cv, "F8 AMOUNT", R, 77, 7, GRAY2)
+        rsmooth(cv, "INS AMOUNT", R, 77, 7, GRAY2)
     return cv
 
 SAMPLE = {"amount": 1.0, "base": "EUR", "date": "2026-12-01",
@@ -975,16 +976,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

@@ -3,9 +3,11 @@
 A small chess board with forty mate-in-1 and mate-in-2 puzzles. Move the cursor to a piece, press Enter, move it
 to the target square and press Enter again. A right move is answered (in mate-in-2 the defender replies), a wrong
 one is refused. Solved puzzles, your current streak and your best streak are saved.
-Keys while a puzzle is being played (only these are swallowed): arrows move the cursor, Enter picks / drops a piece.
-  F9 pause: gives the arrows and Enter back to other programs   F10 next puzzle   F11 show the move (ends the streak)
-  F12 quit
+Keys while a puzzle is being played (only these are swallowed): arrows move the cursor, Enter picks / drops a piece
+(INS+arrows and INS+ENTER / INS+SPACE too).
+  INS pause: gives the arrows and Enter back to other programs   INS+2 next puzzle   INS+3 show the move (ends the
+  streak)   INS+ESC quit
+  Spare keys: F9 pause   F10 next puzzle   F11 show the move   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -824,7 +826,7 @@ def render(s):
     draw_smooth(cv, "WHITE" if white else "BLACK", PX + 7, 36, 7, LABEL2, 0.15)
     if s["paused"]:
         draw_smooth(cv, "PAUSED", PX, 49, 7, ACC, 0.17)
-        draw_smooth(cv, "F9", PX, 67, 7, LABEL, 0.17)
+        draw_smooth(cv, "INS", PX, 67, 7, LABEL, 0.17)
         draw_smooth(cv, "PLAY", PX, 76, 7, GRAY1, 0.15)
         return cv
     if s["msg"]:
@@ -832,14 +834,14 @@ def render(s):
         color = SYS_GREEN if good else SYS_ORANGE if s["msg"] in ("SHOWN", "ILLEGAL") else SYS_RED
         draw_smooth(cv, s["msg"], PX, 49, fit_size(s["msg"], X1 - PX + 1, (8, 7), 0.17), color, 0.17)
     elif s["hint"] >= 0:
-        key, word = (("ENTER", "MOVE"), ("F11", "SHOW"), ("F9", "PAUSE"))[s["hint"]]
+        key, word = (("ENTER", "MOVE"), ("INS+3", "SHOW"), ("INS", "PAUSE"))[s["hint"]]
         draw_smooth(cv, key, PX, 49, 7, LABEL, 0.17)
         draw_smooth(cv, word, PX, 58, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "SOLVED", PX, 49, 7, LABEL2, 0.15)
         draw_smooth(cv, "%d/%d" % (s["solved"], len(PUZZLES)), PX, 58, 7, LABEL, 0.16)
     if s["done"]:
-        draw_smooth(cv, "F10", PX, 67, 7, LABEL, 0.17)
+        draw_smooth(cv, "INS+2", PX, 67, 7, LABEL, 0.17)
         draw_smooth(cv, "NEXT", PX, 76, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "STREAK", PX, 67, 7, LABEL2, 0.15)
@@ -1073,16 +1075,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

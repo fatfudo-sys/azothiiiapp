@@ -1,11 +1,13 @@
 """ROG AZOTH II Mines -- Minesweeper on a 12x7 field.
 
-Move the cursor with the arrow keys, Enter opens a cell, F10 plants or lifts a flag. The first cell you open is
+Move the cursor with the arrow keys, Enter opens a cell, INS+SPACE plants or lifts a flag. The first cell you open is
 always safe, empty areas open by themselves, and Enter on an opened number whose flags are all set opens its
 neighbours. The clock and the number of mines left are on top; the best time of each difficulty is saved.
 Keys: while a game is active the arrow keys and Enter are swallowed (other programs do not receive them).
-  F9 pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
-  F10 flag   F11 next difficulty (new game)   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
+  INS+SPACE or INS+2 flag   INS+BACKSPACE or INS+3 next difficulty (new game)   INS+arrows / INS+ENTER move / open
+  INS+ESC quit   (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 pause / resume   F10 flag   F11 next difficulty   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

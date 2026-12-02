@@ -3,8 +3,10 @@
 NOW page: temperature, weather icon, feels-like and humidity, then the next 12 hours in six columns (hour, icon,
 temperature, chance of rain). WEEK page: seven days with high / low and chance of rain.
 Your location is found once from your internet address (city level only) and remembered; or pick a city.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 NOW / WEEK   F10 Celsius / Fahrenheit   F11 next location (AUTO, then built-in cities)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS NOW / WEEK   INS+ENTER Celsius / Fahrenheit   INS+RIGHT next location (AUTO, then built-in cities)
+  INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 NOW / WEEK   F10 Celsius / Fahrenheit   F11 next location   F12 quit
 Weather data by Open-Meteo.com (free, no key; only coordinates are sent), refreshed every 15 minutes.
 Location lookup: ipwho.is, with get.geojs.io as the fallback.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
@@ -652,7 +654,7 @@ def render(s):
         return cv
     if s["page"] == 0:                                         # NOW
         if s["hint"]:
-            header(cv, "F9 WEEK", LABEL2, "F10 C/F  F11 CITY")
+            header(cv, "INS WEEK", LABEL2, "INS+> CITY")
         else:
             header(cv, s["name"][:13], SYS_CYAN, "OLD" if s["old"] else s["at"],
                    SYS_ORANGE if s["old"] or s["err"] else LABEL2)
@@ -679,7 +681,7 @@ def render(s):
             if pop >= 30:
                 csmooth(cv, str(pop), 60, 7, SYS_CYAN, 0.15, x)
         if s["hint"]:
-            footer(cv, "F9 NOW  F10 C/F  F11 CITY")
+            footer(cv, "INS NOW  INS+ENTER C/F")
         else:
             draw_smooth(cv, s["name"][:13], L, 75, 8, SYS_CYAN, 0.17)
             rsmooth(cv, "\u00b0" + s["unit"], R, 75, 8, LABEL2, 0.15)
@@ -871,16 +873,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

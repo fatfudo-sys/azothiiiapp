@@ -3,8 +3,10 @@
 Coins and bombs fall down five lanes, one row per step. Move the basket under the coins and away from the bombs:
 a missed coin or a caught bomb costs one of three lives. Every ten coins the level goes up and the steps get
 quicker (never faster than the screen can show). The best score is saved.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 basket left   F10 basket right   F11 start / pause / new game   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS+LEFT basket left   INS+RIGHT basket right   INS or INS+ENTER start / pause / new game   INS+ESC quit
+  (INS+1/2/3 work too)
+  Spare keys: F9 basket left   F10 basket right   F11 start / pause / new game   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

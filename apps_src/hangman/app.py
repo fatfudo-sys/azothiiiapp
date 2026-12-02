@@ -3,8 +3,10 @@
 A friendly take on hangman: six balloons hold up a gift, and every letter that is not in the word pops one.
 Guess the whole word to save the gift. About 300 common English words in ten categories; wins and streaks are saved.
 Keys while a word is being guessed (only these are swallowed): A-Z.
-  F9 next word   F10 pause: gives the letter keys back to other programs until you press F10 again
-  F11 choose the category for the next word   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause: gives the letter keys back to other programs until you tap INS again
+  INS+ENTER or INS+1 next word   INS+3 choose the category for the next word   INS+ESC quit
+  (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 next word   F10 pause / play   F11 category   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -623,11 +625,11 @@ def render(s):
     if s["msg"]:
         footer(cv, s["msg"], SYS_ORANGE)
     elif s["paused"]:
-        footer(cv, "PAUSED  F10 PLAY", ACC)
+        footer(cv, "PAUSED  INS PLAY", ACC)
     elif s["over"]:
-        footer(cv, ("SAVED IT!" if s["won"] else "GIFT FELL") + "  F9 NEXT", SYS_GREEN if s["won"] else SYS_RED)
+        footer(cv, ("SAVED IT!" if s["won"] else "GIFT FELL") + "  INS+1 NEXT", SYS_GREEN if s["won"] else SYS_RED)
     elif s["hint"]:
-        footer(cv, "F10 PAUSE  F11 TOPIC")
+        footer(cv, "INS PAUSE  INS+3 TOPIC")
     else:
         footer(cv, "%d BALLOONS LEFT" % (LIVES - s["wrong"]) if s["wrong"] < LIVES - 1 else "LAST BALLOON!",
                GRAY1 if s["wrong"] < LIVES - 1 else SYS_ORANGE)
@@ -832,16 +834,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

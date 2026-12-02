@@ -3,8 +3,10 @@
 A friendly take on hangman: six balloons hold up a gift, and every letter that is not in the word pops one.
 Guess the whole word to save the gift. About 300 common English words in ten categories; wins and streaks are saved.
 Keys while a word is being guessed (only these are swallowed): A-Z.
-  F9 next word   F10 pause: gives the letter keys back to other programs until you press F10 again
-  F11 choose the category for the next word   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause: gives the letter keys back to other programs until you tap INS again
+  INS+ENTER or INS+1 next word   INS+3 choose the category for the next word   INS+ESC quit
+  (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 next word   F10 pause / play   F11 category   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

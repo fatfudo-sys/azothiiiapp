@@ -1,8 +1,10 @@
 """ROG AZOTH II month calendar.
 
 The current month as a grid with today highlighted, the ISO week number, and how far the year has come.
-Keys (only these are swallowed, normal typing is untouched; hold F9/F10 to flip quickly):
-  F9 previous month   F10 next month   F11 back to today (on the current month: week starts Monday / Sunday)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched; hold the chord to flip quickly):
+  INS or INS+RIGHT next month   INS+LEFT previous month   INS+ENTER back to today (on the current month: week starts
+  Monday / Sunday)   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 previous month   F10 next month   F11 back to today   F12 quit
 After a minute without a key it returns to the current month by itself.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.

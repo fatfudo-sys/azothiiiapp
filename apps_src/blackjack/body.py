@@ -4,8 +4,10 @@ One player against the dealer from a single shuffled deck. Get closer to 21 than
 aces count 1 or 11. The dealer draws to 16 and stands on every 17. Blackjack pays 3:2, a win 1:1, a tie returns the
 bet. You may double on your first two cards (one more card, twice the bet). The bank is saved; when it runs dry
 you get a fresh 100.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 deal / hit   F10 stand   F11 double (during a hand) or change the bet (between hands)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS deal / hit   INS+ENTER or INS+SPACE stand
+  INS+BACKSPACE double (during a hand) or change the bet (between hands)   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 deal / hit   F10 stand   F11 double / bet   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

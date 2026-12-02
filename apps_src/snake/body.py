@@ -4,8 +4,10 @@ The snake moves one cell per step (about one step per screen refresh at the top 
 Eat the red dots to grow and score; running into yourself (or into the wall, in WALLS mode) ends the game.
 In WRAP mode the snake comes out on the other side. Four speeds; the high score of each mode is saved.
 Keys: while the snake is moving the arrow keys are swallowed (other programs do not receive them).
-  F9 start / pause (paused or over, the arrow keys go back to other programs)   F10 speed   F11 walls / wrap
-  F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS start / pause (paused or over, the arrow keys go back to other programs)   INS+ENTER or INS+2 speed
+  INS+BACKSPACE or INS+3 walls / wrap   INS+arrows steer too   INS+ESC quit
+  (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 start / pause   F10 speed   F11 walls / wrap   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

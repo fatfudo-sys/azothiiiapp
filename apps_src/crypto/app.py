@@ -2,8 +2,10 @@
 
 One coin at a time: price, change over the last 24 hours and a 24-hour chart, for ten major coins
 in US dollars, euros, pounds or yen. Prices refresh every two minutes.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 next coin   F10 previous coin   F11 next currency (USD / EUR / GBP / JPY)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS or INS+RIGHT next coin   INS+LEFT previous coin   INS+ENTER next currency (USD / EUR / GBP / JPY)
+  INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next coin   F10 previous coin   F11 next currency   F12 quit
 Data provided by CoinGecko (free public API, no key). If CoinGecko cannot be reached, the coin on screen is
 read from Coinbase Exchange instead (US dollars only). Not investment advice; prices can be delayed.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
@@ -572,7 +574,7 @@ class App:
         return self.view(data, at, err, time.time())
 
 ACCENT = SYS_ORANGE
-HINT = "F9/F10 COIN  F11 CUR"
+HINT = "INS+< > COIN  INS+3 CUR"
 
 def trend(chg, unknown):
     """Green for up, red for down, the given gray when the change is not known."""
@@ -828,16 +830,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

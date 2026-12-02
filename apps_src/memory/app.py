@@ -4,8 +4,10 @@ Cards lie face down in a grid (3x4, 4x4 or 4x6). Move the cursor with the arrow 
 turn two per move. A matching pair stays open, two different cards turn back after a moment (or at your next key).
 Clear the board in as few moves as you can: the best of each layout is saved.
 Keys: while a game is active the arrow keys and Enter are swallowed (other programs do not receive them).
-  F9 pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
-  F10 new game   F11 next layout (new game)   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause / resume: gives the arrow keys and Enter back to other programs (also after a minute without a key)
+  INS+2 new game   INS+BACKSPACE or INS+3 next layout (new game)   INS+arrows / INS+ENTER / INS+SPACE move and turn
+  INS+ESC quit   (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 pause / resume   F10 new game   F11 next layout   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -621,9 +623,9 @@ def render(s):
         csmooth(cv, card[0], 31, 10, card[1], 0.18)
         csmooth(cv, card[2], 47, 7, LABEL2, 0.15)
     if s["paused"]:
-        footer(cv, "F9 PLAY  F11 LAYOUT")
+        footer(cv, "INS PLAY  INS+3 LAYOUT")
     elif s["hint"]:
-        footer(cv, "ENTER TURN  F9 PAUSE")
+        footer(cv, "ENTER TURN  INS PAUSE")
     elif s["state"] == "won":
         footer(cv, "ENTER NEW GAME", SYS_GREEN)
     else:
@@ -857,16 +859,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

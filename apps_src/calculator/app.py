@@ -1,11 +1,12 @@
 """ROG AZOTH II Calculator -- a pocket calculator that you type into on the keyboard.
 
-Press F9 and type a sum with the number pad or the number row: the expression shows above, the result big below
-(live while you type), and the last two results stay on top. Press F9 again (or Esc on an empty display) to give
+Tap INS and type a sum with the number pad or the number row: the expression shows above, the result big below
+(live while you type), and the last two results stay on top. Tap INS again (or Esc on an empty display) to give
 the keys back to your other programs; the result stays on screen.
-Keys: outside typing only F9 is swallowed (normal typing is untouched). While typing (after F9):
+Keys: outside typing only INS chords and F9 are swallowed (normal typing is untouched). While typing (after INS):
   0-9 . + - * / % ( ) on the number row and the number pad, = and Enter (result), Backspace (one character),
-  Esc (clear; on an empty display: stop typing)   F9 stop typing   F12 quit
+  Esc (clear; on an empty display: stop typing)   INS stop typing   INS+ESC quit
+  INS+0-9, INS+ENTER and INS+BACKSPACE work like the plain keys.   Spare keys: F9 start / stop typing   F12 quit
   Typing also stops by itself after two minutes without a key.
 Percent: 50% is 0.5, and 200 + 10% is 220 (like a pocket calculator).
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
@@ -726,9 +727,9 @@ def render(s):
         size = fit_size(big, R - L - 8, range(22, 6, -1), 0.17)
         rsmooth(cv, big, R - 4, min(71 - size, 66 - size // 2 - 6), size, col, 0.17)
     if s["on"]:
-        footer(cv, "ENTER =  F9 DONE" if s["line"] and not s["final"] and not s["hint"] else "ESC CLEAR  F9 DONE")
+        footer(cv, "ENTER =  INS DONE" if s["line"] and not s["final"] and not s["hint"] else "ESC CLEAR  INS DONE")
     else:
-        footer(cv, "F9 TYPE A SUM")
+        footer(cv, "INS TYPE A SUM")
     return cv
 
 def _app(keys, on=True):
@@ -944,16 +945,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

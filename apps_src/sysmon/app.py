@@ -2,8 +2,9 @@
 
 Overview: CPU load, memory in use and how full the system drive is as bars with percentages, uptime, battery
 (laptops) and a one-minute CPU history. A second page shows the CPU load in big digits with a larger history.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 overview / big CPU page   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS overview / big CPU page   INS+ESC quit   (INS+1 works too)
+  Spare keys: F9 overview / big CPU page   F12 quit
 The numbers come straight from Windows (kernel32); nothing is installed and nothing leaves this PC.
 There are no temperatures or fan speeds: Windows does not offer those without extra drivers.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
@@ -597,7 +598,7 @@ def render(s):
             draw_smooth(cv, name, L + 64, y, 7, col, 0.17)
             draw_smooth(cv, "--" if v is None else "%d%%" % v, L + 64, y + 9, 10, LABEL if v is not None else GRAY2, 0.16)
         if s["hint"]:
-            draw_smooth(cv, "F9 BIG CPU", L, 67, 7, LABEL2, 0.15)
+            draw_smooth(cv, "INS BIG CPU", L, 67, 7, LABEL2, 0.15)
         else:
             draw_smooth(cv, "UP " + (s["up"] or "--"), L, 67, 7, LABEL2, 0.15)
             if s["bat"] is not None:
@@ -606,7 +607,7 @@ def render(s):
                         SYS_RED if low else LABEL2, 0.15)
         history(cv, s["hist"], 77, 9)
     else:                                                      # one big ring for the CPU
-        header(cv, "CPU", CPU_C, "F9 OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
+        header(cv, "CPU", CPU_C, "INS OVERVIEW" if s["hint"] else ("RAM --" if s["mem"] is None else "RAM %d%%" % s["mem"]))
         col = GRAY2 if s["cpu"] is None else load_col(s["cpu"])
         cv.ring(CX, 43, 27, 6, dim(col) if s["cpu"] is not None else GRAY5)
         if s["cpu"]:
@@ -806,16 +807,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

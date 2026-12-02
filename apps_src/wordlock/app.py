@@ -5,8 +5,9 @@ right place, a hollow box means the letter is in the word but elsewhere, a dim l
 There is one DAILY word per date (the same for everyone); after it you can keep playing PRACTICE rounds.
 Your streak and results are saved.
 Keys: while it runs, A-Z, Enter and Backspace are swallowed (other programs do not receive them).
-  F9 new practice round   F10 pause: gives the letter keys back to other programs until you press F10 again
-  F12 quit   (keys pressed together with Ctrl or Alt are never swallowed)
+  INS pause: gives the letter keys back to other programs until you tap INS again
+  INS+ENTER (or INS+1) new practice round   INS+ESC quit   (keys pressed together with Ctrl or Alt are never swallowed)
+  Spare keys: F9 new practice round   F10 pause / play   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -608,13 +609,13 @@ def render(s):
     if s["paused"]:
         draw_smooth(cv, "PAUSED", PX, 22, 8, LABEL, 0.17)
         draw_smooth(cv, "KEYS ARE", PX, 36, 7, LABEL2, 0.15); draw_smooth(cv, "FREE", PX, 46, 7, LABEL2, 0.15)
-        rsmooth(cv, "F10 PLAY", R, 77, 7, GRAY1, 0.15)
+        rsmooth(cv, "INS PLAY", R, 77, 7, GRAY1, 0.15)
     elif s["over"]:
         for i, (name, v) in enumerate((("STREAK", str(s["streak"])), ("WON", "%d/%d" % (s["wins"], s["played"])))):
             draw_smooth(cv, name, PX, 20 + i * 26, 7, LABEL2, 0.15)
             size = fit_size(v, R - PX + 1, (12, 10, 9, 8, 7), 0.16)
             draw_smooth(cv, v, PX, 30 + i * 26, size, LABEL, 0.16)
-        rsmooth(cv, "F9 MORE", R, 77, 7, GRAY1, 0.15)
+        rsmooth(cv, "INS+1 MORE", R, 77, 7, GRAY1, 0.15)
     else:
         draw_smooth(cv, "TRY %d/%d" % (len(s["rows"]) + 1, TRIES), PX, 14, 8, LABEL, 0.15)
         known = dict(s["letters"])
@@ -625,7 +626,7 @@ def render(s):
             draw_smooth(cv, ch, x + (8 - smooth_width(ch, 7, 0.15)) // 2, 30 + (i // 7) * 10, 7,
                         LABEL2 if v is None else HIT if v == 2 else NEAR if v == 1 else GRAY4, 0.15 if not v else 0.17)
         if not s["msg"]:
-            rsmooth(cv, "F10 PAUSE", R, 77, 7, GRAY2, 0.15)
+            rsmooth(cv, "INS PAUSE", R, 77, 7, GRAY2, 0.15)
     return cv
 
 def previews():
@@ -824,16 +825,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

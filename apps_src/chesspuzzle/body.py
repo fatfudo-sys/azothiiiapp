@@ -3,9 +3,11 @@
 A small chess board with forty mate-in-1 and mate-in-2 puzzles. Move the cursor to a piece, press Enter, move it
 to the target square and press Enter again. A right move is answered (in mate-in-2 the defender replies), a wrong
 one is refused. Solved puzzles, your current streak and your best streak are saved.
-Keys while a puzzle is being played (only these are swallowed): arrows move the cursor, Enter picks / drops a piece.
-  F9 pause: gives the arrows and Enter back to other programs   F10 next puzzle   F11 show the move (ends the streak)
-  F12 quit
+Keys while a puzzle is being played (only these are swallowed): arrows move the cursor, Enter picks / drops a piece
+(INS+arrows and INS+ENTER / INS+SPACE too).
+  INS pause: gives the arrows and Enter back to other programs   INS+2 next puzzle   INS+3 show the move (ends the
+  streak)   INS+ESC quit
+  Spare keys: F9 pause   F10 next puzzle   F11 show the move   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

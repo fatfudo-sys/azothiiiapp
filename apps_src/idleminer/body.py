@@ -1,9 +1,10 @@
 """ROG AZOTH II Idle Miner -- dig ore, buy drills, and let the mine work while you do something else.
 
-A gentle idle game: press F10 to swing the pick, spend the ore on better picks and on machines that dig by
+A gentle idle game: tap INS to swing the pick, spend the ore on better picks and on machines that dig by
 themselves, and watch the counter grow. The mine keeps working while the app is closed (up to 8 hours).
-Keys (only these are swallowed, so typing elsewhere is never blocked):
-  F9 next upgrade   F10 mine   F11 buy the upgrade shown   F12 quit
+Keys: hold INS (only INS chords are swallowed, so typing elsewhere is never blocked):
+  INS or INS+SPACE mine   INS+RIGHT next upgrade   INS+ENTER buy the upgrade shown   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next upgrade   F10 mine   F11 buy   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

@@ -1,11 +1,12 @@
 """ROG AZOTH II Currency Calculator -- convert an amount between two currencies.
 
 Shows the amount in one currency, what it is worth in another (big), and the rate with its date. Type the amount
-on the keyboard after F8. The rates are kept in the app's data folder, so it still works offline; rates older
+on the keyboard after a tap of INS. The rates are kept in the app's data folder, so it still works offline; rates older
 than three days are marked OLD.
-Keys: outside typing only F8-F12 are swallowed (normal typing is untouched):
-  F8 type an amount   F9 next "from" currency   F10 next "to" currency   F11 swap the two   F12 quit
-  While typing (after F8): 0-9 and . on the number row and the number pad, Backspace; Enter keeps the amount,
+Keys: outside typing only INS chords and F8-F12 are swallowed (normal typing is untouched):
+  INS type an amount   INS+LEFT next "from" currency   INS+RIGHT next "to" currency   INS+UP / INS+DOWN swap the two
+  INS+ESC quit   Spare keys: F8 type an amount   F9 "from"   F10 "to"   F11 swap   F12 quit
+  While typing (after INS): 0-9 and . on the number row and the number pad, Backspace; Enter keeps the amount,
   Esc keeps the old one. Typing also ends by itself after a minute without a key.
 Rates: European Central Bank reference rates via frankfurter.dev (free, no key), published once per working day
 around 16:00 CET -- not a live trading feed. If that cannot be reached, open.er-api.com (Rates By Exchange Rate API).

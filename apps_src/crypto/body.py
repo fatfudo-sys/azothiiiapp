@@ -2,8 +2,10 @@
 
 One coin at a time: price, change over the last 24 hours and a 24-hour chart, for ten major coins
 in US dollars, euros, pounds or yen. Prices refresh every two minutes.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 next coin   F10 previous coin   F11 next currency (USD / EUR / GBP / JPY)   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS or INS+RIGHT next coin   INS+LEFT previous coin   INS+ENTER next currency (USD / EUR / GBP / JPY)
+  INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next coin   F10 previous coin   F11 next currency   F12 quit
 Data provided by CoinGecko (free public API, no key). If CoinGecko cannot be reached, the coin on screen is
 read from Coinbase Exchange instead (US dollars only). Not investment advice; prices can be delayed.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.

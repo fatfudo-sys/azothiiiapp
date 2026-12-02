@@ -2,9 +2,10 @@
 
 STOPWATCH counts up and keeps your last laps. TIMER counts down from a preset, then beeps and flashes and
 keeps counting so you can see how long ago it ended. Timing is exact; the screen only refreshes ~1.8x/s.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 start / pause   F10 lap (stopwatch) or +1 minute (timer, hold to add faster)
-  F11 reset; when already reset: switch between STOPWATCH and TIMER   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS start / pause   INS+UP or INS+ENTER lap (stopwatch) or +1 minute (timer, hold to add faster)
+  INS+BACKSPACE reset; when already reset: switch between STOPWATCH and TIMER   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 start / pause   F10 lap or +1 minute   F11 reset / mode   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

@@ -2,8 +2,10 @@
 
 Your PC's local time in big digits with the date and week number, plus the time in two other cities.
 A second layout shows only the time and the full date.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 layout (WORLD / BIG)   F10 next city on line 1 (BIG layout: 12/24 h)   F11 next city on line 2   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS layout (WORLD / BIG)   INS+RIGHT next city on line 1 (BIG layout: 12/24 h)   INS+DOWN next city on line 2
+  INS+ESC quit   (INS+1/2/3 and INS+ENTER / INS+BACKSPACE work too)
+  Spare keys: F9 layout   F10 city on line 1 (12/24 h)   F11 city on line 2   F12 quit
 City times use Windows' own time-zone rules, which Windows Update keeps current; a built-in table is the fallback.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
@@ -624,7 +626,7 @@ def render(s):
     cv = Canvas()
     if s["layout"] == 0:                                      # WORLD: date, time, two cities
         if s["hint"]:
-            header(cv, "F9 VIEW", LABEL2, "F10/F11 CITY")
+            header(cv, "INS VIEW", LABEL2, "INS+>\u25bc CITY")
         else:
             header(cv, "%s %d %s" % (DAYS[s["wd"]][:3], s["day"], MONTHS[s["month"] - 1][:3]), ACCENT, "W%02d" % s["week"])
         big_time(cv, s, 14, (30, 28, 26))
@@ -643,7 +645,7 @@ def render(s):
     else:                                                     # BIG: time and the full date
         big_time(cv, s, 6, (32, 30, 28, 26))
         if s["hint"]:
-            csmooth(cv, "F9 VIEW  F10 12/24H", 48, 7, LABEL2, 0.15)
+            csmooth(cv, "INS VIEW  INS+> 12/24H", 48, 7, LABEL2, 0.15)
         else:
             csmooth(cv, DAYS[s["wd"]], 45, 12, ACCENT, 0.17)
         csmooth(cv, "%d %s %d" % (s["day"], MONTHS[s["month"] - 1], s["year"]), 63, 8, LABEL2, 0.14)

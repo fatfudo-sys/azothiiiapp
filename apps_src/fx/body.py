@@ -2,8 +2,10 @@
 
 A board of what one unit of your base currency buys in five others, with the change since the previous
 working day; three pages cover fifteen currencies. Any pair can be opened as a chart of the last weeks.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 next base currency   F10 next page   F11 chart of the next pair on the page, then back to the board   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS or INS+RIGHT next page   INS+UP next base currency
+  INS+ENTER chart of the next pair on the page, then back to the board   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next base currency   F10 next page   F11 chart of the next pair   F12 quit
 Rates: European Central Bank reference rates via frankfurter.dev (free, no key), published once per working
 day around 16:00 CET, so this is not a live trading feed. If that source cannot be reached, the latest rates
 come from open.er-api.com (Rates By Exchange Rate API) without history.

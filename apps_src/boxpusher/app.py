@@ -2,9 +2,10 @@
 
 A Sokoban-style puzzle: you can push one crate at a time and never pull, so think before you push into a corner.
 Twenty original levels, from warm-up to tricky; your fewest moves per level are saved.
-Keys while a level is being played (only these are swallowed): arrows move.
-  F9 pause / level menu: gives the arrows back to other programs (in the menu F10 / F11 pick the level, F9 plays)
-  F10 undo   F11 restart the level   F12 quit
+Keys while a level is being played (only these are swallowed): arrows move (INS+arrows too).
+  INS pause / level menu: gives the arrows back to other programs (in the menu INS+2 / INS+3 pick the level, INS plays)
+  INS+BACKSPACE or INS+2 undo   INS+ENTER or INS+3 restart the level   INS+ESC quit
+  Spare keys: F9 pause / play   F10 undo / previous level   F11 restart / next level   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -666,15 +667,15 @@ def render(s):
             draw_smooth(cv, "PAUSED", PX, 2, 7, ACC, 0.17)
             pair(cv, "LEVEL", "%d/%d" % (s["k"] + 1, N), 13)
             pair(cv, "BEST", best, 36)
-        draw_smooth(cv, "F9 PLAY", PX, 60, 7, LABEL, 0.17)
-        draw_smooth(cv, "F10 F11", PX, 69, 7, GRAY1, 0.15)
+        draw_smooth(cv, "INS PLAY", PX, 60, 7, LABEL, 0.17)
+        draw_smooth(cv, "INS+2/3", PX, 69, 7, GRAY1, 0.15)
         draw_smooth(cv, "LEVEL", PX, 78, 7, GRAY1, 0.15)
         return cv
     draw_smooth(cv, "LV %d" % (s["k"] + 1), PX, 2, 7, ACC, 0.17)
     pair(cv, "MOVES", str(s["moves"]), 15)
     pair(cv, "BEST", best, 38)
     if s["hint"] >= 0:
-        key, word = (("F10", "UNDO"), ("F11", "RESET"), ("F9", "PAUSE"))[s["hint"]]
+        key, word = (("INS+2", "UNDO"), ("INS+3", "RESET"), ("INS", "PAUSE"))[s["hint"]]
         draw_smooth(cv, key, PX, 65, 7, LABEL, 0.17)
         draw_smooth(cv, word, PX, 75, 7, GRAY1, 0.15)
     else:
@@ -888,16 +889,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

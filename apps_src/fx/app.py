@@ -2,8 +2,10 @@
 
 A board of what one unit of your base currency buys in five others, with the change since the previous
 working day; three pages cover fifteen currencies. Any pair can be opened as a chart of the last weeks.
-Keys (only these are swallowed, normal typing is untouched):
-  F9 next base currency   F10 next page   F11 chart of the next pair on the page, then back to the board   F12 quit
+Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
+  INS or INS+RIGHT next page   INS+UP next base currency
+  INS+ENTER chart of the next pair on the page, then back to the board   INS+ESC quit   (INS+1/2/3 work too)
+  Spare keys: F9 next base currency   F10 next page   F11 chart of the next pair   F12 quit
 Rates: European Central Bank reference rates via frankfurter.dev (free, no key), published once per working
 day around 16:00 CET, so this is not a live trading feed. If that source cannot be reached, the latest rates
 come from open.er-api.com (Rates By Exchange Rate API) without history.
@@ -640,10 +642,10 @@ def render(s):
     cv = Canvas()
     if s["wait"]:
         header(cv, "1 %s =" % s["base"], ACCENT)
-        waiting(cv, s["err"], "ECB RATES", "F9 BASE  F10 PAGE")
+        waiting(cv, s["err"], "ECB RATES", "INS+\u25b2 BASE  INS PAGE")
         return cv
     # while the key hint shows, its first part takes the place of the date
-    right, right_col = ("F9 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
+    right, right_col = ("INS+\u25b2 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
     if s["chart"]:                                             # one pair: rate, change since the day before, chart
         header(cv, s["pair"], ACCENT, right, right_col)
         big_number(cv, s["rate"])
@@ -653,7 +655,7 @@ def render(s):
         else:
             csmooth(cv, "NO HISTORY", 59, 7, GRAY2)
         if s["hint"]:
-            footer(cv, "F10 PAGE  F11 NEXT")
+            footer(cv, "INS PAGE  INS+3 NEXT")
         else:
             draw_smooth(cv, s["src"], L, 77, 7, GRAY2)
             if s["days"] >= 2:
@@ -670,7 +672,7 @@ def render(s):
         size = fit_size(rate, xr - L - 6 - smooth_width(q, 8, 0.16), (8, 7), 0.16)
         rsmooth(cv, rate, xr, y + 10 - size, size, LABEL, 0.16)
     if s["hint"]:
-        footer(cv, "F10 PAGE  F11 CHART")
+        footer(cv, "INS PAGE  INS+3 CHART")
     else:
         draw_smooth(cv, s["src"] + " %CHG" if s["src"] == "ECB" else s["src"], L, 77, 7, GRAY2)
         page_dots(cv, s["page"], s["pages"], R - 1.5 - 6 * (s["pages"] - 1), 80.5)
@@ -876,16 +878,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

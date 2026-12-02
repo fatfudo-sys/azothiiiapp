@@ -4,8 +4,10 @@ A full sudoku grid on the screen with a small panel for the level, the clock and
 Every puzzle has exactly one solution: it is made from a built-in set of puzzles (each checked for a unique
 solution) by shuffling digits, rows, columns and bands, so you rarely see the same grid twice.
 Keys while a puzzle is being played (only these are swallowed): arrows move, 1-9 (also on the number pad) enter,
-0 / Backspace clear.   F9 pause menu: gives every key except F9-F12 back to other programs.
-  F10 check: marks digits that clash with another one   F11 new puzzle (menu: F10 level, F11 start)   F12 quit
+0 / Backspace clear.   INS pause menu: gives every key except F9-F12 and the INS chords back to other programs.
+  INS+ENTER check: marks digits that clash with another one   INS+N new puzzle (menu: INS+ENTER level, INS+N start)
+  INS+arrows, INS+0-9 and INS+BACKSPACE work like the plain keys   INS+ESC quit
+  Spare keys: F9 pause menu   F10 check / level   F11 new puzzle / start   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """

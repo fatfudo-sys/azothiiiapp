@@ -2,10 +2,12 @@
 
 A 4x4 board of numbered tiles. An arrow key slides every tile that way; two equal tiles that meet become one with
 their sum (each tile joins only once per move), and a new 2 or 4 appears. Reach 2048 to win, then keep going if you
-like. F10 takes the last move back (once). The board, the score and the best score are saved.
+like. INS+BACKSPACE takes the last move back (once). The board, the score and the best score are saved.
 Keys: while a game is active the arrow keys are swallowed (other programs do not receive them).
-  F9 pause / resume: gives the arrow keys back to other programs (also after a minute without a key)
-  F10 undo the last move   F11 new game (press twice)   F12 quit   (keys pressed with Ctrl or Alt are never swallowed)
+  INS pause / resume: gives the arrow keys back to other programs (also after a minute without a key)
+  INS+BACKSPACE or INS+2 undo the last move   INS+ENTER or INS+3 new game (press twice)   INS+arrows slide too
+  INS+ESC quit   (keys pressed with Ctrl or Alt are never swallowed)
+  Spare keys: F9 pause / resume   F10 undo   F11 new game   F12 quit
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -591,18 +593,18 @@ def render(s):
     elif s["state"] == "win":
         card = ("2048!", ACCENT, "ARROW: KEEP GOING")
     elif s["state"] == "over":
-        card = ("NO MOVES", SYS_RED, "F10 UNDO  F11 NEW" if s["undo"] else "F11 NEW GAME")
+        card = ("NO MOVES", SYS_RED, "INS+2 UNDO  INS+3 NEW" if s["undo"] else "INS+3 NEW GAME")
     if card:
         cv.rrect(CX - 53, 26, 106, 34, 7, BLACK)
         cv.rframe(CX - 53, 26, 106, 34, 7, GRAY3)
         csmooth(cv, card[0], 32, 10, card[1], 0.18)
         csmooth(cv, card[2], 48, 7, LABEL2, 0.15)
     if s["confirm"]:
-        footer(cv, "F11 AGAIN: NEW GAME", SYS_ORANGE)
+        footer(cv, "PRESS AGAIN: NEW GAME", SYS_ORANGE)
     elif s["paused"]:
-        footer(cv, "F9 PLAY  BEST %d" % s["best"])
+        footer(cv, "INS PLAY  BEST %d" % s["best"])
     elif s["hint"]:
-        footer(cv, "F10 UNDO  F9 PAUSE")
+        footer(cv, "INS+2 UNDO  INS PAUSE")
     else:
         footer(cv, "BEST %d" % s["best"], LABEL2)
     return cv
@@ -825,16 +827,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
