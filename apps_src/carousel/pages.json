@@ -43,5 +43,17 @@
  {"id": "iss", "name": {"zh": "國際太空站位置", "en": "ISS Tracker"}, "group": "info", "default": false},
  {"id": "launches", "name": {"zh": "火箭發射倒數", "en": "Rocket Launches"}, "group": "info", "default": false,
   "alert": {"zh": "已確認的火箭發射前最後 60 秒", "en": "The last 60 seconds before a confirmed rocket launch", "on": false}},
- {"id": "flights", "name": {"zh": "頭頂航班", "en": "Flights Overhead"}, "group": "info", "default": false}
+ {"id": "flights", "name": {"zh": "頭頂航班", "en": "Flights Overhead"}, "group": "info", "default": false},
+ {"id": "commodities", "name": {"zh": "原物料行情", "en": "Commodities"}, "group": "finance", "default": false},
+ {"id": "feargreed", "name": {"zh": "加密貨幣恐懼貪婪指數", "en": "Crypto Fear & Greed"}, "group": "finance", "default": false},
+ {"id": "livescores", "name": {"zh": "即時比分", "en": "Live Scores"}, "group": "info", "default": false},
+ {"id": "standings", "name": {"zh": "聯賽排名", "en": "League Standings"}, "group": "info", "default": false},
+ {"id": "f1", "name": {"zh": "F1 賽程與積分", "en": "Formula 1"}, "group": "info", "default": false},
+ {"id": "steam", "name": {"zh": "Steam 線上人數", "en": "Steam Players"}, "group": "info", "default": false},
+ {"id": "github", "name": {"zh": "GitHub 星數", "en": "GitHub Stars"}, "group": "dev", "default": false},
+ {"id": "cistatus", "name": {"zh": "CI 狀態", "en": "CI Status"}, "group": "dev", "default": false,
+  "alert": {"zh": "專案最新的 GitHub Actions 執行由成功變為失敗", "en": "A repository's latest GitHub Actions run goes from passing to failing", "on": true}},
+ {"id": "packages", "name": {"zh": "套件下載量", "en": "Package Downloads"}, "group": "dev", "default": false},
+ {"id": "sitemonitor", "name": {"zh": "網站監測", "en": "Site Monitor"}, "group": "dev", "default": false,
+  "alert": {"zh": "原本正常的網站連續兩次檢查失敗", "en": "A site that was up fails two checks in a row", "on": true}}
 ]

@@ -193,7 +193,7 @@ class App:
         alert = (mono < self.alert_until and name == self.alert_repo and bool(d) and d["state"] == "fail")
         if self.s["board"] and not alert:
             rows = [(r.split("/")[1].upper(), st["data"][r]["state"] if r in st["data"] else "",
-                     SHORT.get(st["data"][r]["state"], st["data"][r]["word"]) if r in st["data"] else "--",
+                     SHORT.get(st["data"][r]["state"], st["data"][r]["word"][:6]) if r in st["data"] else "--",
                      r == name) for r in self.repos]
             return dict(board=True, rows=rows, hint=hint, alert=False)
         base = dict(board=False, name=name.upper(), pos=self.s["sel"] + 1, n=len(self.repos), hint=hint, alert=alert,

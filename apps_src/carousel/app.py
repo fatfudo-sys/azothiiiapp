@@ -17,8 +17,8 @@ Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in 
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
 import argparse, base64, calendar, collections, contextlib, datetime, email.utils, io, itertools, json, math, os, queue, random, re
-import shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse, urllib.request, xml.etree.ElementTree
-import zlib
+import shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import xml.etree.ElementTree, zlib
 import ctypes, ctypes.wintypes as wt
 
 import glob as _glob, os as _os
@@ -11906,6 +11906,3792 @@ def _page_flights():
         return ok
     return locals()
 
+def _page_commodities():
+    APP = "commodities"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    # name, Yahoo symbol, what one price is for, short name for the board
+    ITEMS = [("GOLD", "GC=F", "$/OZ", "GOLD"), ("SILVER", "SI=F", "$/OZ", "SILVER"), ("WTI OIL", "CL=F", "$/BBL", "WTI"),
+             ("BRENT", "BZ=F", "$/BBL", "BRENT"), ("NAT GAS", "NG=F", "$/MMBTU", "GAS"), ("COPPER", "HG=F", "$/LB", "COPPER")]
+    POLL_S, RETRY_S, TICK_S, OLD_S = 300, 120, 4, 1800       # per item; after a failure; between requests; marked OLD
+    SP_H = 28
+
+    def parse_chart(j, now):
+        """Yahoo chart JSON -> dict(price, prev, chg, hist, closed). Raises on an answer without a usable price."""
+        r = j["chart"]["result"][0]
+        m = r["meta"]
+        price = float(m["regularMarketPrice"])
+        if not (price == price and abs(price) < 1e12):
+            raise ValueError("bad price")
+        try:
+            prev = float(m.get("chartPreviousClose") or m.get("previousClose") or 0)
+        except (TypeError, ValueError):
+            prev = 0.0
+        quote = (r.get("indicators") or {}).get("quote") or [{}]
+        hist = [float(c) for c in (quote[0] or {}).get("close") or [] if isinstance(c, (int, float)) and c == c]
+        reg = (m.get("currentTradingPeriod") or {}).get("regular") or {}
+        try:
+            closed = bool(reg) and not (reg.get("start", 0) <= now < reg.get("end", 0))
+        except TypeError:
+            closed = False
+        return dict(price=price, prev=prev if prev > 0 else None, hist=hist, closed=closed,
+                    chg=(price - prev) / prev * 100 if prev > 0 else None)
+
+    def fetch(symbol):
+        url = "https://query1.finance.yahoo.com/v8/finance/chart/%s?interval=15m&range=1d" % urllib.parse.quote(symbol)
+        return parse_chart(http_json(url), time.time())
+
+    def pick(now, ats, tried, sel):
+        """Which item to request now: one that is due (never loaded or older than POLL_S) and did not just fail;
+    the stalest first, the one on screen before others of the same age. None when nothing is due."""
+        due = [i for i in range(len(ats)) if now - ats[i] >= POLL_S and now - tried[i] >= RETRY_S]
+        return min(due, key=lambda i: (ats[i], i != sel, i)) if due else None
+
+    class Feed:
+        """Background thread: one entry per item, one request per tick, slower after errors."""
+        def __init__(self):
+            self.lock, self.wake = threading.Lock(), threading.Event()
+            self.data, self.err, self.sel = {}, "", 0
+            self.tried = [0.0] * len(ITEMS)
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def select(self, i):
+            with self.lock:
+                self.sel = i
+        def _run(self):
+            fails = 0
+            while True:
+                self.wake.clear()
+                now = time.time()
+                with self.lock:
+                    ats = [self.data[i]["at"] if i in self.data else 0.0 for i in range(len(ITEMS))]
+                    t = pick(now, ats, self.tried, self.sel)
+                if t is not None:
+                    try:
+                        d = fetch(ITEMS[t][1])
+                        with self.lock:
+                            self.data[t] = dict(d, at=time.time()); self.err = ""
+                        fails = 0
+                    except Exception as e:
+                        fails += 1
+                        with self.lock:
+                            self.err = type(e).__name__
+                            self.tried[t] = time.time()
+                self.wake.wait(min(600, TICK_S * (1 + fails * fails)))
+        def get(self):
+            with self.lock:
+                return {i: dict(d) for i, d in self.data.items()}, self.err
+
+    def fmt_price(p, short=False):
+        a = abs(p)
+        if a >= (1000 if short else 10000): return "{:,.0f}".format(p)
+        if a >= 1000: return "{:,.1f}".format(p)
+        if a >= 10: return "%.2f" % p
+        return "%.3f" % p
+
+    def chart_ys(vals, level):
+        """Pixel rows (0 = top) for the prices, and for `level` (the previous close) when there is one."""
+        if len(vals) < 2:
+            return [], None
+        lo, hi = (min(vals + [level]), max(vals + [level])) if level else (min(vals), max(vals))
+        span = (hi - lo) or 1.0
+        f = lambda v: int(round((SP_H - 1) * (1 - (v - lo) / span)))
+        return [f(v) for v in vals], (f(level) if level else None)
+
+    class App:
+        def __init__(self, persist=True):
+            self.persist = persist
+            d = {"sel": 0, "board": True}
+            self.s = load_settings(d) if persist else d
+            self.s["sel"] %= len(ITEMS)
+            self.feed = Feed()
+            self.feed.sel = self.s["sel"]
+            self.hint_until = time.monotonic() + 8
+        def start(self):
+            self.feed.start()
+        def stop(self): pass
+        def on_key(self, key):
+            step = 0
+            if key == "F9":
+                if self.s["board"]:
+                    self.s["board"] = False
+                else:
+                    step = -1
+            elif key == "F10":
+                step = 1
+            elif key == "F11":
+                self.s["board"] = not self.s["board"]
+            if step:
+                self.s["sel"] = (self.s["sel"] + step) % len(ITEMS)
+                self.feed.select(self.s["sel"])
+            self.hint_until = time.monotonic() + 5
+            if self.persist:
+                save_settings(self.s)
+        def view(self, data, err, now):
+            sel = self.s["sel"]
+            hint = time.monotonic() < self.hint_until
+            if self.s["board"]:
+                rows = []
+                for i in range(len(ITEMS)):
+                    d = data.get(i)
+                    rows.append((ITEMS[i][3], fmt_price(d["price"], True) if d else "--",
+                                 None if not d or d["chg"] is None else round(d["chg"], 2), i == sel))
+                state = ("" if data and all(now - d["at"] <= OLD_S for d in data.values()) else "OLD" if data
+                         else "NO DATA" if err else "LOADING")
+                return dict(board=True, rows=rows, state=state, hint=hint)
+            d = data.get(sel)
+            base = dict(board=False, name=ITEMS[sel][0], unit=ITEMS[sel][2], pos=sel + 1, err=err, hint=hint)
+            if not d:
+                return dict(base, wait=True)
+            ys, level = chart_ys(d["hist"], d["prev"])
+            return dict(base, wait=False, price=fmt_price(d["price"]), ys=ys, level=level, closed=d["closed"],
+                        chg=None if d["chg"] is None else round(d["chg"], 2), old=now - d["at"] > OLD_S)
+        def snapshot(self):
+            data, err = self.feed.get()
+            return self.view(data, err, time.time())
+
+    ACCENT = SYS_YELLOW
+
+    def trend(chg, unknown):
+        """Green for up, red for down, the given gray when the change is not known."""
+        return unknown if chg is None else SYS_GREEN if chg >= 0 else SYS_RED
+
+    def pct(chg, unit="%"):
+        """The change with its sign, -- when it is not known."""
+        return "--" if chg is None else "%+.2f" % (chg + 0.0) + unit           # + 0.0 turns a rounded -0.0 into 0.0
+
+    def waiting(cv, err, source, hint):
+        """Until the first quote arrives: LOADING, or NO DATA with the name of the error ("URLError" -> URL ERROR)."""
+        if err:
+            words = "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                            for i, c in enumerate(err)).upper()
+            lines = wrap_text(words, 19)[:2]
+            y = 24 if len(lines) < 2 else 18
+            csmooth(cv, "NO DATA", y, 12, SYS_ORANGE, 0.17)
+            for i, ln in enumerate(lines):
+                size = fit_size(ln, R - L + 1, (8, 7))
+                while smooth_width(ln, size) > R - L + 1:          # last resort for one very long word
+                    ln = ln[:-1]
+                csmooth(cv, ln, y + 18 + i * 11, size, LABEL2)
+            csmooth(cv, "RETRYING", y + 21 + len(lines) * 11, 7, GRAY2)
+        else:
+            csmooth(cv, "LOADING", 30, 12, LABEL2, 0.17)
+            csmooth(cv, source, 50, 7, GRAY2)
+        footer(cv, hint)
+
+    def big_number(cv, t):
+        """The one big number of the page, at the largest size that fits the width."""
+        size = fit_size(t, R - L + 1, range(20, 9, -1), 0.17)
+        draw_smooth(cv, t, L, 33 - size, size, LABEL, 0.17)
+
+    def change_pill(cv, chg, tag, tag_color=LABEL2):
+        """Under the number: the change as a rounded tag (black on green or red), and a word about it on the right."""
+        t = pct(chg)
+        cv.rrect(L, 37, smooth_width(t, 8, 0.17) + 10, 12, 6, trend(chg, GRAY5))
+        draw_smooth(cv, t, L + 5, 39, 8, LABEL2 if chg is None else BLACK, 0.17)
+        rsmooth(cv, tag, R, 39, 8, tag_color, 0.14)
+
+    def draw_chart(cv, ys, level, col):
+        """Today's prices as a smooth line with a dot at its end; a dotted line marks the row `level` (None: no such line)."""
+        y0, k = 52, 20.0 / (SP_H - 1)                              # ys are rows 0..SP_H-1: here they share 21 rows
+        if level is not None:
+            for x in range(L, R, 4):
+                cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
+        pts = [(L + 1 + (R - L - 3) * i / (len(ys) - 1.0), y0 + 0.5 + y * k) for i, y in enumerate(ys)]
+        cv.polyline(pts, 1.5, col)
+        cv.dot(pts[-1][0], pts[-1][1], 2.2, col)
+
+    def render(s):
+        cv = Canvas()
+        if s["board"]:                                             # six rows, each on its own rounded card
+            for i, (name, price, chg, sel) in enumerate(s["rows"]):
+                y, weight = 2 + i * 12, 0.17 if sel else 0.15
+                cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY4 if sel else GRAY6)
+                draw_smooth(cv, name, L + 3, y + 2, 8, LABEL if sel else LABEL2, weight)
+                rsmooth(cv, price, R - 39, y + 2, 8, LABEL if sel else LABEL2, 0.15)
+                rsmooth(cv, pct(chg), R - 3, y + 3, 7, trend(chg, GRAY2), 0.16)
+            if s["hint"]:
+                footer(cv, "F9 OPEN  F10 NEXT")
+            elif s["state"]:
+                footer(cv, s["state"] + (" - YAHOO FINANCE" if s["state"] != "OLD" else " DATA"),
+                       GRAY2 if s["state"] == "LOADING" else SYS_ORANGE)
+            else:
+                footer(cv, "YAHOO FINANCE", GRAY2)
+            return cv
+        hint = "F9/F10 MOVE  F11 BOARD"
+        header(cv, s["name"], ACCENT, s["unit"])
+        if s["wait"]:
+            waiting(cv, s["err"], "YAHOO FINANCE", hint)
+            return cv
+        big_number(cv, s["price"])
+        change_pill(cv, s["chg"], "OLD" if s["old"] else "CLOSED" if s["closed"] else "TODAY", SYS_ORANGE if s["old"] else LABEL2)
+        if len(s["ys"]) >= 2:                                      # the dotted line is the previous close
+            draw_chart(cv, s["ys"], s["level"], trend(s["chg"], GRAY1))
+        else:
+            csmooth(cv, "NO CHART", 59, 7, GRAY2)
+        if s["hint"]:
+            footer(cv, hint)
+        else:
+            draw_smooth(cv, "YAHOO FINANCE", L, 77, 7, GRAY2)
+            rsmooth(cv, "%d/%d" % (s["pos"], len(ITEMS)), R, 77, 7, GRAY2)
+        return cv
+
+    # the shape of a real answer (trimmed), used by the previews and the checks
+    def _sample(symbol, price, prev, closes, start=100, end=200):
+        return {"chart": {"result": [{"meta": {
+            "currency": "USD", "symbol": symbol, "instrumentType": "FUTURE", "regularMarketPrice": price,
+            "chartPreviousClose": prev, "previousClose": prev, "regularMarketTime": 150,
+            "currentTradingPeriod": {"regular": {"timezone": "EST", "start": start, "end": end, "gmtoffset": -18000}}},
+            "timestamp": list(range(len(closes))), "indicators": {"quote": [{"close": closes}]}}], "error": None}}
+
+    def _app(**kw):
+        a = App(persist=False)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def _canned():
+        gold = [3628 + 0.9 * i + 5 * ((i * 5) % 7 - 3) for i in range(40)]
+        oil = [59.4 - 0.022 * i + 0.12 * ((i * 3) % 5 - 2) for i in range(44)]
+        data = {0: parse_chart(_sample("GC=F", 3652.0, 3627.7, gold), 150),
+                1: parse_chart(_sample("SI=F", 41.385, 41.02, [41.0, 41.2, 41.385]), 150),
+                2: parse_chart(_sample("CL=F", 58.41, 59.32, oil + [None]), 250),
+                3: parse_chart(_sample("BZ=F", 62.07, 62.95, [62.9, 62.4, 62.07]), 150),
+                4: parse_chart(_sample("NG=F", 4.612, 4.495, [4.5, 4.58, 4.612]), 150),
+                5: parse_chart(_sample("HG=F", 5.1235, 5.127, [5.12, 5.13, 5.1235]), 150)}
+        return {i: dict(d, at=1000.0) for i, d in data.items()}
+
+    def previews():
+        data = _canned()
+        return [("1_board.png", _app().view(data, "", 1000.0)),
+                ("2_gold.png", _app(board=False).view(data, "", 1000.0)),
+                ("3_oil_closed.png", _app(board=False, sel=2).view(data, "", 1000.0))]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse_chart(_sample("GC=F", 3652.0, 3627.7, [3630.5, None, 3641.0, 3652.0]), 150)
+        check("quote", (d["price"], d["prev"], round(d["chg"], 3), d["hist"], d["closed"]),
+              (3652.0, 3627.7, 0.67, [3630.5, 3641.0, 3652.0], False))
+        check("market closed outside the session", parse_chart(_sample("CL=F", 1, 1, [1, 1]), 250)["closed"], True)
+        odd = _sample("NG=F", "4.5", None, ["x", 4.4, None])
+        del odd["chart"]["result"][0]["meta"]["currentTradingPeriod"]
+        d2 = parse_chart(odd, 150)
+        check("odd fields", (d2["price"], d2["prev"], d2["chg"], d2["hist"], d2["closed"]), (4.5, None, None, [4.4], False))
+        bare = {"chart": {"result": [{"meta": {"regularMarketPrice": 9}}]}}
+        check("only a price", parse_chart(bare, 0)["hist"], [])
+        for name, bad in (("no result", {"chart": {"result": None, "error": {"code": "Not Found"}}}), ("empty", {}),
+                          ("no price", {"chart": {"result": [{"meta": {}}]}}),
+                          ("nan", _sample("GC=F", float("nan"), 1, []))):
+            try:
+                parse_chart(bad, 0); check(name + " raises", False, True)
+            except (TypeError, KeyError, IndexError, ValueError):
+                pass
+        check("price formats", [fmt_price(3652.0), fmt_price(41.385), fmt_price(4.612), fmt_price(12345.6), fmt_price(58.41)],
+              ["3,652.0", "41.38", "4.612", "12,346", "58.41"])
+        check("change text", [pct(0.674), pct(-1.5), pct(-0.0), pct(None)], ["+0.67%", "-1.50%", "+0.00%", "--"])
+        n = len(ITEMS)
+        check("on-screen item first", pick(1e6, [0.0] * n, [0.0] * n, 3), 3)
+        ats = [1e6 - 10] * n; ats[5] = 1e6 - 400; ats[2] = 1e6 - 900
+        check("then the stalest due one", pick(1e6, ats, [0.0] * n, 3), 2)
+        tried = [0.0] * n; tried[2] = 1e6 - 30
+        check("one that just failed waits", pick(1e6, ats, tried, 3), 5)
+        check("nothing due within five minutes", pick(1e6, [1e6 - 299] * n, [0.0] * n, 0), None)
+        check("chart rows with the previous close", chart_ys([2.0, 3.0], 1.0), ([14, 0], 27))
+        check("chart needs two points", chart_ys([2.0], 1.0), ([], None))
+        data = _canned()
+        a = _app()
+        b = a.view(data, "", 1000.0)
+        check("board", (b["board"], len(b["rows"]), b["rows"][0], b["rows"][2], b["state"]),
+              (True, 6, ("GOLD", "3,652", 0.67, True), ("WTI", "58.41", -1.53, False), ""))
+        a.on_key("F10")
+        check("F10 next on the board", (a.s["sel"], a.s["board"], a.feed.sel), (1, True, 1))
+        a.on_key("F9")
+        v = a.view(data, "", 1000.0)
+        check("F9 opens the card", (v["board"], v["name"], v["unit"], v["price"], v["chg"], v["wait"], v["old"]),
+              (False, "SILVER", "$/OZ", "41.38", 0.89, False, False))
+        a.on_key("F9"); a.on_key("F9")
+        check("F9 on the card goes back and wraps", a.s["sel"], n - 1)
+        a.on_key("F10")
+        check("F10 wraps forward", a.s["sel"], 0)
+        a.on_key("F11")
+        check("F11 back to the board", a.s["board"], True)
+        a.on_key("F8")
+        check("other keys change nothing", (a.s["sel"], a.s["board"]), (0, True))
+        check("old quote is flagged", _app(board=False).view(data, "", 1000.0 + OLD_S + 1)["old"], True)
+        check("board states", [_app().view({}, "", 0.0)["state"], _app().view({}, "URLError", 0.0)["state"],
+                               _app().view(data, "URLError", 1000.0 + OLD_S + 1)["state"]], ["LOADING", "NO DATA", "OLD"])
+        part = _app().view({4: data[4]}, "", 1000.0)
+        check("rows without data", (part["rows"][0][1:3], part["rows"][4][1]), (("--", None), "4.612"))
+        w = _app(board=False, sel=3).view({4: data[4]}, "HTTPError", 0.0)
+        check("card waits for its own quote", (w["wait"], w["err"]), (True, "HTTPError"))
+        for _, sn in previews() + [("", b), ("", v), ("", dict(v, hint=True, old=True, chg=None, ys=[])), ("", dict(b, hint=True)),
+                                   ("", part), ("", w), ("", dict(w, err="")), ("", _app().view({}, "URLError", 0.0)),
+                                   ("", _app().view(data, "", 9e9))]:
+            render(sn)
+        print("commodities sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_feargreed():
+    APP = "feargreed"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9"}
+    REPEAT = ()
+    URL = "https://api.alternative.me/fng/?limit=30"
+    POLL_S, OLD_S = 3600, 6 * 3600
+    BANDS = ((24, "EXTREME FEAR"), (46, "FEAR"), (54, "NEUTRAL"), (75, "GREED"), (100, "EXTREME GREED"))
+    STOPS = ((0, SYS_RED), (30, SYS_ORANGE), (52, SYS_YELLOW), (100, SYS_GREEN))
+
+    def band(v):
+        """The word for a value, by the index's own bands."""
+        return next(name for top, name in BANDS if v <= top)
+
+    def _value(e):
+        """One entry's value as an int 0..100, None when it is missing or not a number (values arrive as strings)."""
+        try:
+            v = float(e.get("value"))
+        except (TypeError, ValueError, AttributeError):
+            return None
+        return int(round(v)) if 0 <= v <= 100 else None
+
+    def parse(j):
+        """API answer -> dict(vals=[today, yesterday, ...], word). Raises when today's value is unusable."""
+        rows = j.get("data") if isinstance(j, dict) else None
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("no data")
+        first = _value(rows[0])
+        if first is None:
+            raise ValueError("no value")
+        vals = [first]
+        for e in rows[1:60]:
+            v = _value(e)
+            vals.append(vals[-1] if v is None else v)             # a broken day repeats its neighbour: positions stay days
+        word = rows[0].get("value_classification")
+        word = "".join(c for c in word.upper() if c.isalpha() or c == " ").strip() if isinstance(word, str) else ""
+        return dict(vals=vals, word=word[:16] or band(first))
+
+    def fetch():
+        return parse(http_json(URL))
+
+    def ago(vals, days):
+        """The value `days` days back, None when the history is shorter."""
+        return vals[days] if len(vals) > days else None
+
+    class App:
+        def __init__(self, persist=True):
+            self.persist = persist
+            d = {"chart": False}
+            self.s = load_settings(d) if persist else d
+            self.poller = Poller(fetch, POLL_S)
+            self.hint_until = time.monotonic() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def on_key(self, key):
+            if key == "F9":
+                self.s["chart"] = not self.s["chart"]
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = time.monotonic() + 5
+        def view(self, data, at, err, now):
+            base = dict(chart=self.s["chart"], err=err, hint=time.monotonic() < self.hint_until)
+            if not data:
+                return dict(base, wait=True)
+            vals = data["vals"]
+            hist = vals[:30][::-1]                                 # oldest first, for drawing
+            return dict(base, wait=False, value=vals[0], word=data["word"], d1=ago(vals, 1), d7=ago(vals, 7),
+                        d30=ago(vals, 29) if len(vals) >= 30 else None, hist=hist, lo=min(hist), hi=max(hist),
+                        avg=int(round(sum(hist) / float(len(hist)))), old=now - at > OLD_S)
+        def snapshot(self):
+            data, at, err, _ = self.poller.get()
+            return self.view(data, at, err, time.time())
+
+    ACCENT = SYS_ORANGE
+    HINT = "F9 GAUGE / CHART"
+
+    def colour(v):
+        """Red at 0 through orange and yellow to green at 100."""
+        v = max(0.0, min(100.0, float(v)))
+        for (a, ca), (b, cb) in zip(STOPS, STOPS[1:]):
+            if v <= b:
+                k = (v - a) / float(b - a)
+                return tuple(int(ca[i] + (cb[i] - ca[i]) * k) for i in range(3))
+        return STOPS[-1][1]
+
+    def draw_gauge(cv, cx, cy, r, t, value):
+        """The upper half of a ring, coloured red to green from left to right: bright up to the value, dim after it,
+    with round ends and a white marker at the value."""
+        h = t / 2.0
+        for yy in range(int(cy - r - h - 1), int(cy + h + 2)):
+            for xx in range(int(cx - r - h - 1), int(cx + r + h + 2)):
+                dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+                if dy <= 0:
+                    cov = h - abs((dx * dx + dy * dy) ** 0.5 - r) + 0.5
+                    pos = math.atan2(-dy, -dx) / math.pi * 100
+                else:                                              # below the diameter only the round ends remain
+                    ex = cx - r if dx < 0 else cx + r
+                    cov = h - ((xx + 0.5 - ex) ** 2 + dy * dy) ** 0.5 + 0.5
+                    pos = 0 if dx < 0 else 100
+                if cov > 0:
+                    c = colour(pos)
+                    cv.blend(xx, yy, c if pos <= value else tuple(v // 5 for v in c), min(1.0, cov))
+        a = math.pi * (1 - max(0, min(100, value)) / 100.0)
+        mx, my = cx + r * math.cos(a), cy - r * math.sin(a)
+        cv.dot(mx, my, h + 1.5, BLACK)
+        cv.dot(mx, my, h, LABEL)
+
+    def spark(cv, vals, x0, x1, y0, y1, col, t=1.5, lo=0, hi=100):
+        """Values as a line between rows y0 (hi) and y1 (lo), with a dot on the newest."""
+        if len(vals) < 2:
+            return
+        span = float(hi - lo) or 1.0
+        pts = [(x0 + (x1 - x0) * i / (len(vals) - 1.0), y1 - (y1 - y0) * (v - lo) / span) for i, v in enumerate(vals)]
+        cv.polyline(pts, t, col)
+        cv.dot(pts[-1][0], pts[-1][1], 2.2, col)
+
+    def waiting(cv, err):
+        if err:
+            words = "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                            for i, c in enumerate(err)).upper()
+            csmooth(cv, "NO DATA", 24, 12, SYS_ORANGE, 0.17)
+            ln = wrap_text(words, 19)[0] if words else ""
+            csmooth(cv, ln, 42, fit_size(ln, R - L + 1, (8, 7)), LABEL2)
+            csmooth(cv, "RETRYING", 56, 7, GRAY2)
+        else:
+            csmooth(cv, "LOADING", 30, 12, LABEL2, 0.17)
+            csmooth(cv, "ALTERNATIVE.ME", 50, 7, GRAY2)
+
+    def _past(cv, label, v, y):
+        draw_smooth(cv, label, 90, y + 2, 7, GRAY1)
+        rsmooth(cv, "--" if v is None else str(v), R, y, 9, GRAY2 if v is None else colour(v), 0.17)
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"]:
+            header(cv, "FEAR & GREED", ACCENT)
+            waiting(cv, s["err"])
+            footer(cv, HINT if s["hint"] else "")
+            return cv
+        col = colour(s["value"])
+        tag = "OLD" if s["old"] else ""
+        if s["chart"]:
+            header(cv, "LAST 30 DAYS", ACCENT, tag, SYS_ORANGE)
+            cv.rrect(X0 + 1, 13, X1 - X0 - 1, 40, 5, GRAY6)
+            for v in (25, 50, 75):                                 # faint guide lines at a quarter, half, three quarters
+                for x in range(L + 2, R - 1, 4):
+                    cv.rect(x, int(49 - 32 * v / 100.0), 2, 1, GRAY4)
+            spark(cv, s["hist"], L + 3, R - 5, 17, 49, col)
+            for i, (label, v) in enumerate((("LOW", s["lo"]), ("AVG", s["avg"]), ("HIGH", s["hi"]))):
+                cx = L + 19 + i * 38
+                csmooth(cv, label, 56, 7, GRAY1, 0.15, cx)
+                csmooth(cv, str(v), 65, 9, colour(v), 0.17, cx)
+        else:
+            header(cv, "FEAR & GREED", ACCENT, tag, SYS_ORANGE)
+            draw_gauge(cv, 54, 46, 27, 6, s["value"])
+            csmooth(cv, str(s["value"]), 29, 17, LABEL, 0.17, 54)
+            _past(cv, "1D", s["d1"], 15)
+            _past(cv, "7D", s["d7"], 27)
+            _past(cv, "30D", s["d30"], 39)
+            size = fit_size(s["word"], R - L + 1, (10, 9, 8, 7), 0.17)
+            draw_smooth(cv, s["word"], L, 72 - size, size, col, 0.17)
+            spark(cv, s["hist"], 92, R - 3, 51, 58, GRAY1, 1.3, s["lo"], s["hi"])
+        if s["hint"]:
+            footer(cv, HINT)
+        else:
+            footer(cv, "ALTERNATIVE.ME", GRAY2)
+        return cv
+
+    # the shape of a real answer (trimmed), used by the previews and the checks
+    def _sample(values, word="Extreme Fear"):
+        rows = [{"value": str(v), "value_classification": word if i == 0 else "Fear", "timestamp": str(1796169600 - 86400 * i)}
+                for i, v in enumerate(values)]
+        rows[0]["time_until_update"] = "63793"
+        return {"name": "Fear and Greed Index", "data": rows, "metadata": {"error": None}}
+
+    FEAR = [12, 12, 19, 11, 10, 12, 11, 13, 15, 14, 16, 20, 22, 21, 24, 23, 26, 29, 27, 25, 28, 31, 30, 33, 32, 29, 27, 26, 25, 25]
+    GREED = [72, 69, 71, 66, 64, 67, 61, 58, 60, 55, 57, 52, 54, 49, 51, 47, 44, 46, 48, 43, 41, 44, 40, 38, 41, 37, 39, 36, 34, 35]
+
+    def _app(**kw):
+        a = App(persist=False)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def previews():
+        return [("1_extreme_fear.png", _app().view(parse(_sample(FEAR)), 1000.0, "", 1000.0)),
+                ("2_greed.png", _app().view(parse(_sample(GREED, "Greed")), 1000.0, "", 1000.0)),
+                ("3_month.png", _app(chart=True).view(parse(_sample(GREED, "Greed")), 1000.0, "", 1000.0))]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        d = parse(_sample(FEAR))
+        check("values are strings in the answer", (d["vals"][:4], len(d["vals"]), d["word"]),
+              ([12, 12, 19, 11], 30, "EXTREME FEAR"))
+        odd = _sample([55, 40, 30])
+        odd["data"][1]["value"] = "n/a"; del odd["data"][2]["value"]; odd["data"][0]["value_classification"] = None
+        odd["data"].append("junk")
+        check("odd entries repeat their neighbour, word from the bands", parse(odd), dict(vals=[55, 55, 55, 55], word="GREED"))
+        check("numbers and odd words", parse({"data": [{"value": 46.4, "value_classification": "Fear!? 2"}]}),
+              dict(vals=[46], word="FEAR"))
+        for name, bad in (("empty", {}), ("no rows", {"data": []}), ("not a list", {"data": "x"}), ("a list", []),
+                          ("bad today", {"data": [{"value": "?"}]}), ("out of range", {"data": [{"value": "250"}]}),
+                          ("row not a dict", {"data": [7]})):
+            try:
+                parse(bad); check(name + " raises", False, True)
+            except ValueError:
+                pass
+        check("bands", [band(v) for v in (0, 24, 25, 46, 47, 54, 55, 75, 76, 100)],
+              ["EXTREME FEAR", "EXTREME FEAR", "FEAR", "FEAR", "NEUTRAL", "NEUTRAL", "GREED", "GREED", "EXTREME GREED",
+               "EXTREME GREED"])
+        check("colours run red to green", (colour(0), colour(100), colour(-5), colour(400), colour(30)),
+              (SYS_RED, SYS_GREEN, SYS_RED, SYS_GREEN, SYS_ORANGE))
+        a = _app()
+        v = a.view(d, 1000.0, "", 1000.0)
+        check("gauge view", (v["value"], v["word"], v["d1"], v["d7"], v["d30"], v["hist"][-1], v["hist"][0], v["old"], v["wait"]),
+              (12, "EXTREME FEAR", 12, 13, 25, 12, 25, False, False))
+        check("month numbers", (v["lo"], v["hi"], v["avg"]), (10, 33, 22))
+        short = a.view(parse(_sample([50, 60])), 1000.0, "", 1000.0)
+        check("short history", (short["d1"], short["d7"], short["d30"], short["hist"]), (60, None, None, [60, 50]))
+        one = a.view(parse(_sample([50])), 1000.0, "", 1000.0)
+        check("a single day", (one["d1"], one["hist"], one["avg"]), (None, [50], 50))
+        check("old after six hours", a.view(d, 1000.0, "URLError", 1000.0 + OLD_S + 1)["old"], True)
+        w = a.view(None, 0.0, "URLError", 1000.0)
+        check("nothing yet", (w["wait"], w["err"]), (True, "URLError"))
+        a.on_key("F9")
+        c = a.view(d, 1000.0, "", 1000.0)
+        check("F9 shows the chart", c["chart"], True)
+        a.on_key("F10")
+        check("other keys change nothing", a.s["chart"], True)
+        a.on_key("F9")
+        check("F9 again goes back", a.s["chart"], False)
+        edge = dict(v, value=100, word="EXTREME GREED", d1=None, d7=0, d30=100)
+        for _, sn in previews() + [("", v), ("", c), ("", short), ("", dict(short, chart=True)), ("", one),
+                                   ("", dict(one, chart=True)), ("", w), ("", dict(w, err="", hint=True)), ("", edge),
+                                   ("", dict(edge, value=0, old=True, hint=True)), ("", dict(c, old=True, hint=True))]:
+            render(sn)
+        print("feargreed sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_livescores():
+    APP = "livescores"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    URL = "https://site.api.espn.com/apis/site/v2/sports/%s/%s/scoreboard"
+    LEAGUES = [("NBA", "basketball", "nba"), ("NFL", "football", "nfl"), ("MLB", "baseball", "mlb"), ("NHL", "hockey", "nhl"),
+               ("EPL", "soccer", "eng.1"), ("LA LIGA", "soccer", "esp.1"), ("UCL", "soccer", "uefa.champions")]
+    LIVE_S, IDLE_S = 60, 600                       # seconds between two requests: a game in play / none
+    BROWSE_S = 120                                 # seconds until a page left on some game shows the first one again
+    DAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+
+    def clean(s):
+        """Text in the letters this screen can draw: accents folded away, upper case, other signs dropped."""
+        s = unicodedata.normalize("NFKD", s if isinstance(s, str) else "")
+        s = "".join(ch if ch.isascii() and (ch.isalnum() or ch in " :-+./%,'!?$=<>()#&_") else " " for ch in s
+                    if not unicodedata.combining(ch)).upper()
+        return " ".join(s.split())
+
+    def iso_time(s):
+        """'2026-12-02T00:00Z' or '2026-12-02T00:00:00Z' -> seconds since 1970, None when it is not such a text."""
+        try:
+            d = datetime.datetime.strptime(str(s)[:16], "%Y-%m-%dT%H:%M")
+        except ValueError:
+            return None
+        return d.replace(tzinfo=datetime.timezone.utc).timestamp()
+
+    def _dict(v):
+        return v if isinstance(v, dict) else {}
+
+    def live_text(sport, status):
+        """What to print after LIVE: Q3 5:42, P2 11:05, 67', TOP 5TH, HALFTIME ..."""
+        kind = _dict(status.get("type"))
+        short = clean(kind.get("shortDetail"))
+        period, clock = status.get("period"), clean(status.get("displayClock"))
+        if not isinstance(period, int) or isinstance(period, bool) or period < 1:
+            return short
+        running = kind.get("name") in ("STATUS_IN_PROGRESS", "STATUS_FIRST_HALF", "STATUS_SECOND_HALF", "STATUS_OVERTIME")
+        if sport == "soccer":
+            return clock if running and clock and clock != "0'" else short
+        if not running or not clock or sport not in ("basketball", "football", "hockey"):
+            return short                               # baseball (TOP 5TH), HALFTIME, END OF 3RD, DELAYED
+        if sport == "hockey":
+            part = "P%d" % period if period <= 3 else "OT" if period == 4 else "SO"
+        else:
+            part = "Q%d" % period if period <= 4 else "OT" if period == 5 else "%dOT" % (period - 4)
+        return part if part == "SO" else "%s %s" % (part, clock)
+
+    def _score(v):
+        s = "".join(ch for ch in str(v) if ch.isdigit()) if isinstance(v, (str, int)) and not isinstance(v, bool) else ""
+        return s[:3] or "-"
+
+    def parse(j, sport):
+        """ESPN scoreboard -> games in the order they are shown: in play, finished (latest first), still to start.
+    A game is dict(id, t, state in/post/pre, a, b, sa, sb, win, text). Team a is on the left: the visiting team
+    in the American leagues (A AT B), the home team in soccer (A V B). Events without two teams are left out."""
+        out = []
+        for n, ev in enumerate(j.get("events") or [] if isinstance(j, dict) else []):
+            comp = _dict(ev.get("competitions")[0]) if isinstance(_dict(ev).get("competitions"), list) and ev["competitions"] \
+                else {}
+            teams = [c for c in comp.get("competitors") or [] if isinstance(c, dict)] \
+                if isinstance(comp.get("competitors"), list) else []
+            if len(teams) != 2:
+                continue
+            first = "home" if sport == "soccer" else "away"
+            teams.sort(key=lambda c: c.get("homeAway") != first)       # stable: an odd answer keeps its own order
+            names = [(clean(_dict(c.get("team")).get("abbreviation")) or clean(_dict(c.get("team")).get("shortDisplayName"))
+                      or "?")[:5].strip() for c in teams]
+            status = _dict(comp.get("status")) or _dict(ev.get("status"))
+            kind = _dict(status.get("type"))
+            state = kind.get("state") if kind.get("state") in ("in", "post") else "pre"
+            g = dict(id=str(ev.get("id") or n), t=iso_time(ev.get("date") or comp.get("date")), state=state,
+                     a=names[0], b=names[1], sa="", sb="", win="", text="")
+            if state != "pre":
+                g["sa"], g["sb"] = _score(teams[0].get("score")), _score(teams[1].get("score"))
+                g["text"] = live_text(sport, status) if state == "in" else clean(kind.get("shortDetail")) or "FINAL"
+            elif kind.get("name") not in (None, "STATUS_SCHEDULED"):
+                g["text"] = clean(kind.get("shortDetail"))             # POSTPONED, CANCELED, TBD
+            if state == "post":
+                g["win"] = "a" if teams[0].get("winner") is True else "b" if teams[1].get("winner") is True else ""
+            out.append(g)
+        order = {"in": 0, "post": 1, "pre": 2}
+        out.sort(key=lambda g: (order[g["state"]], -(g["t"] or 0) if g["state"] == "post" else (g["t"] or 9e12)))
+        return out
+
+    def next_poll(games, now):
+        """Seconds until the next request: a minute while a game is in play or should have just begun, the time left
+    until the next start when that is sooner than the usual ten minutes."""
+        if any(g["state"] == "in" for g in games):
+            return LIVE_S
+        starts = [g["t"] - now for g in games if g["state"] == "pre" and g["t"] is not None and not g["text"]]
+        if any(-1800 < s <= 0 for s in starts):
+            return LIVE_S
+        return int(max(LIVE_S, min([IDLE_S] + [s for s in starts if s > 0])))
+
+    def when_text(t, now, local=time.localtime):
+        """(clock, day) of a start time in local time: ('19:30', 'TODAY'), ('03:00', 'TOMORROW'), ('20:10', 'FRI 19/2')."""
+        if t is None:
+            return "--:--", "TIME NOT SET"
+        try:
+            lt, today, tomorrow = local(t), local(now), local(now + 86400)
+        except (OverflowError, OSError, ValueError):
+            return "--:--", "TIME NOT SET"
+        day = "TODAY" if lt[:3] == today[:3] else "TOMORROW" if lt[:3] == tomorrow[:3] else \
+            "%s %d/%d" % (DAYS[lt.tm_wday], lt.tm_mday, lt.tm_mon)
+        return "%02d:%02d" % (lt.tm_hour, lt.tm_min), day
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, local=time.localtime, fetch=None):
+            self.persist, self.now, self.mono, self.local = persist, now, mono, local
+            d = {"league": 0}
+            self.s = load_settings(d) if persist else d
+            if not 0 <= self.s["league"] < len(LEAGUES): self.s["league"] = 0
+            self.get_json = fetch or http_json
+            self.cache = {}                            # league -> its last answer, so that F11 does not ask again at once
+            self.poller = Poller(self.fetch, IDLE_S)
+            self.sel, self.browse_until = None, 0.0    # id of the game being looked at; None = the first
+            self.hint_until = mono() + 8
+        def fetch(self):
+            """One request for the league on screen (none if it was read less than a minute ago)."""
+            i, now = self.s["league"], self.now()
+            d = self.cache.get(i)
+            if not d or now - d["at"] >= LIVE_S - 5:
+                name, sport, league = LEAGUES[i]
+                d = dict(league=i, games=parse(self.get_json(URL % (sport, league)), sport), at=now)
+                self.cache[i] = d
+            self.poller.every = next_poll(d["games"], now)
+            return d
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def on_key(self, key, data=None):
+            if data is None:
+                data = self.poller.get()[0]
+            games = data["games"] if data and data["league"] == self.s["league"] else []
+            if key in ("F9", "F10") and games:
+                self.sel = games[(self.pos(games) + (1 if key == "F9" else -1)) % len(games)]["id"]
+            elif key == "F11":
+                self.s["league"] = (self.s["league"] + 1) % len(LEAGUES)
+                self.sel = None
+                self.poller.poke()
+                if self.persist:
+                    save_settings(self.s)
+            self.browse_until, self.hint_until = self.mono() + BROWSE_S, self.mono() + 5
+        def pos(self, games):
+            return next((i for i, g in enumerate(games) if g["id"] == self.sel), 0)
+        def view(self, data, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            base = dict(league=LEAGUES[self.s["league"]][0], soccer=LEAGUES[self.s["league"]][1] == "soccer",
+                        hint=mono < self.hint_until)
+            if not data or data["league"] != self.s["league"]:
+                return dict(base, wait=True, err=err)
+            if self.sel is not None and mono >= self.browse_until:
+                self.sel = None
+            games = data["games"]
+            live = any(g["state"] == "in" for g in games)
+            base.update(wait=False, n=len(games), old=now - data["at"] > (5 * LIVE_S if live else 3 * IDLE_S))
+            if not games:
+                return base
+            i = self.pos(games)
+            g = games[i]
+            clock, day = when_text(g["t"], now, self.local) if g["state"] == "pre" else ("", "")
+            return dict(base, i=i, state=g["state"], a=g["a"], b=g["b"], sa=g["sa"], sb=g["sb"], win=g["win"], text=g["text"],
+                        clock=clock, day=day, lives=sum(1 for x in games if x["state"] == "in"))
+        def snapshot(self):
+            data, at, err, ver = self.poller.get()
+            return self.view(data, err, self.now(), self.mono())
+
+    ACCENT = SYS_ORANGE
+    HINT = "F9 NEXT  F11 LEAGUE"                   # F10 (previous) does not fit the line
+
+    def clip(s, width, size, weight=0.15):
+        """The text cut at the right until it fits the width."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def err_words(err):
+        """'URLError' -> 'URL ERROR'."""
+        return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                       for i, c in enumerate(err)).upper()
+
+    def message(cv, title, color, lines):
+        """A state without a game: a word in the middle and up to two small lines under it."""
+        size = fit_size(title, R - L + 1, (12, 11, 10, 9), 0.17)
+        csmooth(cv, title, 26, size, color, 0.17)
+        for i, (text, col) in enumerate(lines):
+            csmooth(cv, clip(text, R - L + 1, 7), 46 + i * 11, 7, col)
+
+    def middle(cv, s, cx, y, width, sizes, color, weight=0.15):
+        """Text centred on cx at the largest of the sizes that fits; y is its top at the largest size."""
+        size = fit_size(s, width, sizes, weight)
+        csmooth(cv, clip(s, width, size, weight), y + (sizes[0] - size) // 2, size, color, weight, cx)
+
+    def render(s):
+        cv = Canvas()
+        hint = HINT
+        if s["wait"]:
+            header(cv, s["league"], ACCENT)
+            if s["err"]:
+                message(cv, "NO DATA", SYS_ORANGE, [(err_words(s["err"]), LABEL2), ("RETRYING", GRAY2)])
+            else:
+                message(cv, "LOADING", LABEL2, [("ESPN SCOREBOARD", GRAY2)])
+            if s["hint"]:
+                footer(cv, hint)
+            return cv
+        right = "OLD" if s["old"] else "%d/%d" % (s["i"] + 1, s["n"]) if s["n"] else ""
+        header(cv, s["league"], ACCENT, right, SYS_ORANGE if s["old"] else LABEL2)
+        if not s["n"]:
+            message(cv, "NO GAMES TODAY", LABEL2, [("ESPN SCOREBOARD", GRAY2)])
+            if s["hint"]:
+                footer(cv, hint)
+            return cv
+        xa, xb, state = L + 27, R - 27, s["state"]
+        dim = lambda side: LABEL2 if s["win"] and s["win"] != side else LABEL
+        middle(cv, s["a"], xa, 15, 46, (11, 10, 9, 8), dim("a"), 0.17)
+        middle(cv, s["b"], xb, 15, 46, (11, 10, 9, 8), dim("b"), 0.17)
+        csmooth(cv, "V" if s["soccer"] else "AT", 18, 7, GRAY2)
+        if state == "pre":
+            csmooth(cv, s["clock"], 32, 19, LABEL, 0.17)
+            day = s["text"] or s["day"]
+            csmooth(cv, clip(day, R - L + 1, 9), 59, 9, SYS_ORANGE if s["text"] else LABEL2, 0.16)
+        else:
+            middle(cv, s["sa"], xa, 31, 52, (22, 20, 18), dim("a"), 0.17)
+            middle(cv, s["sb"], xb, 31, 52, (22, 20, 18), dim("b"), 0.17)
+            if state == "in":                          # red capsule: the game is in play
+                text = clip(("LIVE " + s["text"]).strip(), R - L - 13, 8, 0.17)
+                w = smooth_width(text, 8, 0.17) + 14
+                cv.rrect(CX - w // 2, 58, w, 14, 7, SYS_RED)
+                csmooth(cv, text, 61, 8, BLACK, 0.17)
+            else:
+                csmooth(cv, clip(s["text"], R - L + 1, 9, 0.16), 60, 9, LABEL2, 0.16)
+        if s["hint"]:
+            footer(cv, hint)
+        elif 1 < s["n"] <= 16:                         # one dot per game, red for those in play
+            for k in range(s["n"]):
+                col = LABEL if k == s["i"] else SYS_RED if k < s["lives"] else GRAY3
+                cv.dot(CX + 0.5 - 3 * (s["n"] - 1) + 6 * k, 80.5, 1.6, col)
+        return cv
+
+    # the shape of a real answer (trimmed to what the page reads, plus a little it must ignore)
+    def _team(abbr, score, home, winner=None):
+        d = {"id": "1", "homeAway": "home" if home else "away", "score": score,
+             "team": {"abbreviation": abbr, "displayName": abbr.title(), "shortDisplayName": abbr.title()}}
+        if winner is not None:
+            d["winner"] = winner
+        return d
+
+    def _event(eid, date, away, home, state="pre", name=None, short="", period=0, clock="0:00"):
+        """away / home: (abbreviation, score) or (abbreviation, score, winner)."""
+        name = name or {"pre": "STATUS_SCHEDULED", "in": "STATUS_IN_PROGRESS", "post": "STATUS_FINAL"}[state]
+        status = {"clock": 0.0, "displayClock": clock, "period": period,
+                  "type": {"id": "1", "name": name, "state": state, "completed": state == "post", "shortDetail": short}}
+        return {"id": eid, "date": date, "name": "x at y", "shortName": "%s @ %s" % (away[0], home[0]), "status": status,
+                "competitions": [{"id": eid, "date": date, "status": status,
+                                  "competitors": [_team(*home[:2], True, *home[2:]), _team(*away[:2], False, *away[2:])]}]}
+
+    T0 = 1796198400.0                              # 2026-12-02 08:00 UTC
+    NBA = {"leagues": [{"abbreviation": "NBA"}], "day": {"date": "2026-12-01"}, "events": [
+        _event("401910068", "2026-12-02T00:00Z", ("IND", "124", True), ("CLE", "107", False), "post", short="Final", period=4),
+        _event("401910072", "2026-12-02T01:30Z", ("TOR", "114", False), ("HOU", "119", True), "post", short="Final/OT",
+               period=5),
+        _event("401910074", "2026-12-02T03:00Z", ("UTAH", "114", True), ("GS", "110", False), "post", short="Final", period=4),
+        _event("401910075", "2026-12-02T04:00Z", ("MIN", "103"), ("POR", "92"), "in", short="5:33 - 4th", period=4,
+               clock="5:33"),
+        _event("401910080", "2026-12-03T00:30Z", ("BOS", "0"), ("NY", "0"), short="12/2 - 7:30 PM EST")]}
+    EPL = {"events": [
+        _event("740901", "2026-12-02T19:30Z", ("CRY", "0"), ("CHE", "0"), short="Scheduled", clock="0'"),
+        _event("740902", "2026-12-02T20:15Z", ("BHA", "0"), ("BOU", "0"), short="Scheduled", clock="0'"),
+        _event("740899", "2026-12-01T20:00Z", ("TOT", "1", False), ("ARS", "3", True), "post", "STATUS_FULL_TIME", "FT", 2,
+               "90'+6'")]}
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(answer=None, **kw):
+        f = FakeTime()
+        asked = []
+        def fetch(url):
+            asked.append(url)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        a = App(persist=False, now=f.now, mono=f.mono, local=time.gmtime, fetch=fetch)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, f, asked
+
+    def previews():
+        a, f, _ = _app(NBA)
+        one = a.view(a.fetch(), "", f.now(), f.mono())
+        a.on_key("F9", a.fetch()); a.on_key("F9", a.fetch()); a.hint_until = 0
+        two = a.view(a.fetch(), "", f.now(), f.mono())
+        b, f, _ = _app(EPL, league=4)
+        b.on_key("F9", b.fetch()); b.hint_until = 0
+        three = b.view(b.fetch(), "", f.now(), f.mono())
+        return [("1_live.png", one), ("2_final.png", two), ("3_upcoming.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        g = parse(NBA, "basketball")
+        check("live first, then the finished ones from the latest, then those to come",
+              [(x["a"], x["b"], x["state"]) for x in g],
+              [("MIN", "POR", "in"), ("UTAH", "GS", "post"), ("TOR", "HOU", "post"), ("IND", "CLE", "post"), ("BOS", "NY", "pre")])
+        check("live game", (g[0]["sa"], g[0]["sb"], g[0]["text"], g[0]["win"], g[0]["t"]), ("103", "92", "Q4 5:33", "", T0 - 14400))
+        check("finished games", [(x["sa"], x["sb"], x["text"], x["win"]) for x in g[1:4]],
+              [("114", "110", "FINAL", "a"), ("114", "119", "FINAL/OT", "b"), ("124", "107", "FINAL", "a")])
+        check("game to come has no score", (g[4]["sa"], g[4]["sb"], g[4]["text"]), ("", "", ""))
+        e = parse(EPL, "soccer")
+        check("soccer: home team on the left", [(x["a"], x["b"], x["state"], x["sa"], x["sb"], x["text"], x["win"]) for x in e],
+              [("ARS", "TOT", "post", "3", "1", "FT", "a"), ("CHE", "CRY", "pre", "", "", "", ""),
+               ("BOU", "BHA", "pre", "", "", "", "")])
+        st = lambda name, period, clock, short="": {"period": period, "displayClock": clock,
+                                                    "type": {"name": name, "state": "in", "shortDetail": short}}
+        IP = "STATUS_IN_PROGRESS"
+        cases = [("basketball", IP, 3, "5:42", ""), ("basketball", IP, 5, "2:10", ""), ("basketball", IP, 6, "0:40", ""),
+                 ("football", "STATUS_HALFTIME", 2, "0:00", "Halftime"), ("football", "STATUS_END_PERIOD", 3, "0:00", "End of 3rd"),
+                 ("hockey", IP, 2, "11:05", ""), ("hockey", IP, 4, "3:20", ""), ("hockey", IP, 5, "0:00", ""),
+                 ("soccer", "STATUS_SECOND_HALF", 2, "67'", ""), ("soccer", "STATUS_FIRST_HALF", 1, "45'+2'", ""),
+                 ("soccer", "STATUS_HALFTIME", 1, "45'", "HT"), ("baseball", IP, 5, "0:00", "Top 5th"),
+                 ("basketball", IP, None, None, "2nd Qtr"), ("basketball", IP, True, "1:00", "")]
+        check("what follows LIVE", [live_text(c[0], st(*c[1:])) for c in cases] + [live_text("basketball", {})],
+              ["Q3 5:42", "OT 2:10", "2OT 0:40", "HALFTIME", "END OF 3RD", "P2 11:05", "OT 3:20", "SO", "67'", "45'+2'", "HT",
+               "TOP 5TH", "2ND QTR", "", ""])
+        odd = {"events": [None, 5, {}, {"id": "a", "competitions": []}, {"id": "b", "competitions": [{"competitors": [{}]}]},
+                          {"id": "c", "competitions": [{"competitors": [{"team": None, "score": None}, {"score": 7.5}]}]},
+                          {"id": "d", "date": "soon", "status": {"type": {"state": "in"}}, "competitions": [{"competitors": [
+                              {"homeAway": "home", "team": {"abbreviation": "S\u00e3o Paulo FC"}, "score": "12345"},
+                              {"homeAway": "away", "team": {"shortDisplayName": "\u00d6rebro"}, "score": {"value": 2}}]}]},
+                          _event("e", "2026-12-02T23:00Z", ("AAA", "0"), ("BBB", "0"), "pre", "STATUS_POSTPONED", "Postponed")]}
+        o = parse(odd, "hockey")
+        check("odd entries", [(x["id"], x["state"], x["a"], x["b"], x["sa"], x["sb"], x["text"], x["t"] is None) for x in o],
+              [("d", "in", "OREBR", "SAO P", "-", "123", "", True), ("e", "pre", "AAA", "BBB", "", "", "POSTPONED", False),
+               ("c", "pre", "?", "?", "", "", "", True)])
+        check("not a scoreboard", [parse(x, "soccer") for x in ({}, [], None, "x", {"events": None}, {"events": {}})], [[]] * 6)
+        check("poll: live", next_poll(g, T0), LIVE_S)
+        check("poll: nothing on", (next_poll(e, T0), next_poll([], T0), next_poll(g[1:4], T0)), (IDLE_S, IDLE_S, IDLE_S))
+        kick = e[1]["t"]
+        check("poll: at the next start, and every minute once it should have begun",
+              (next_poll(e, kick - 200), next_poll(e, kick - 20), next_poll(e, kick + 300), next_poll(e, kick + 9000)),
+              (200, LIVE_S, LIVE_S, IDLE_S))
+        check("poll: a postponed game is not waited for", next_poll(o[1:2], o[1]["t"] + 60), IDLE_S)
+        check("start time", (when_text(T0 + 3600, T0, time.gmtime), when_text(T0 + 19 * 3600, T0, time.gmtime),
+                             when_text(T0 + 80 * 86400, T0, time.gmtime), when_text(None, T0), when_text(1e30, T0)),
+              (("09:00", "TODAY"), ("03:00", "TOMORROW"), ("08:00", "SAT 20/2"), ("--:--", "TIME NOT SET"),
+               ("--:--", "TIME NOT SET")))
+        # the page
+        a, f, asked = _app(NBA)
+        w = a.view(None, "", f.now(), f.mono())
+        check("nothing yet", (w["wait"], w["err"], w["league"]), (True, "", "NBA"))
+        w2 = a.view(None, "URLError", f.now(), f.mono())
+        d = a.fetch()
+        check("one request, for the league on screen", asked, [URL % ("basketball", "nba")])
+        check("a minute until the next one", a.poller.every, LIVE_S)
+        v = a.view(d, "", f.now(), f.mono())
+        check("first game", (v["i"], v["n"], v["a"], v["b"], v["sa"], v["sb"], v["state"], v["text"], v["lives"], v["old"]),
+              (0, 5, "MIN", "POR", "103", "92", "in", "Q4 5:33", 1, False))
+        a.on_key("F10", d); p = a.view(d, "", f.now(), f.mono())
+        check("previous wraps to the game to come", (p["i"], p["state"], p["clock"], p["day"], p["hint"]),
+              (4, "pre", "00:30", "TOMORROW", True))
+        a.on_key("F9", d); a.on_key("F9", d)
+        check("next", a.view(d, "", f.now(), f.mono())["i"], 1)
+        f.go(BROWSE_S - 1); check("stays for two minutes", a.view(d, "", f.now(), f.mono())["i"], 1)
+        f.go(1); check("then back to the first", (a.view(d, "", f.now(), f.mono())["i"], a.view(d, "", f.now(), f.mono())["hint"]),
+                       (0, False))
+        f.go(5 * LIVE_S)
+        check("a live score that stopped arriving is old", a.view(d, "TimeoutError", f.now(), f.mono())["old"], True)
+        a.on_key("F11", d); w3 = a.view(d, "", f.now(), f.mono())
+        check("next league waits for its own answer", (a.s["league"], w3["league"], w3["wait"]), (1, "NFL", True))
+        a.fetch(); check("and asks for it", asked[-1], URL % ("football", "nfl"))
+        for _ in range(len(LEAGUES) - 1):
+            a.on_key("F11", d)
+        a.fetch(); n = len(asked); a.fetch()
+        check("league wraps, a fresh answer is not asked for again", (a.s["league"], len(asked)), (0, n))
+        f.go(LIVE_S); a.fetch(); check("but after a minute it is", len(asked), n + 1)
+        b, f, _ = _app({"events": []})
+        v0 = b.view(b.fetch(), "", f.now(), f.mono())
+        check("no games", (v0["wait"], v0["n"], b.poller.every), (False, 0, IDLE_S))
+        b.on_key("F9", b.fetch()); check("keys without games", b.view(b.fetch(), "", f.now(), f.mono())["n"], 0)
+        c, f, _ = _app(OSError("offline"))
+        try:
+            c.fetch(); check("a failed request raises for the poller", True, False)
+        except OSError:
+            pass
+        s, f, _ = _app(EPL, league=4)
+        sv = s.view(s.fetch(), "", f.now(), f.mono())
+        check("soccer card", (sv["soccer"], sv["a"], sv["b"], sv["sa"], sv["sb"], sv["text"], sv["win"]),
+              (True, "ARS", "TOT", "3", "1", "FT", "a"))
+        f.go(3 * IDLE_S + 1); check("old after half an hour", s.view(s.cache[4], "", f.now(), f.mono())["old"], True)
+        shots = [x[1] for x in previews()] + [w, w2, w3, v, p, v0, sv, dict(v, hint=True, old=True), dict(v0, hint=True),
+                                              dict(w2, hint=True), dict(v, n=40, i=30), dict(sv, text="FT (4-3 PENS)")]
+        for x in o:
+            k, f, _ = _app()
+            k.sel = x["id"]; k.browse_until = 1e9
+            shots.append(k.view(dict(league=0, games=o, at=f.now()), "", f.now(), f.mono()))
+        shots.append(dict(shots[-3], text="DELAYED - RAIN, RESUMES 21:30 LOCAL TIME"))
+        for sn in shots:
+            render(sn)
+        print("livescores sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_standings():
+    APP = "standings"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = (0x78, 0x79)
+    URL = "https://site.api.espn.com/apis/v2/sports/%s/%s/standings"
+    LEAGUES = [("NBA", "basketball", "nba"), ("NFL", "football", "nfl"), ("MLB", "baseball", "mlb"), ("NHL", "hockey", "nhl"),
+               ("EPL", "soccer", "eng.1"), ("LA LIGA", "soccer", "esp.1"), ("UCL", "soccer", "uefa.champions")]
+    POLL_S, ROWS = 3600, 5
+    CAPTIONS = {"soccer": "PLAYED / POINTS", "hockey": "W-L-OTL / POINTS"}     # what the two columns are; else:
+    CAPTION = "WON-LOST / WIN PCT"
+
+    def clean(s):
+        """Text in the letters this screen can draw: accents folded away, upper case, other signs dropped."""
+        s = unicodedata.normalize("NFKD", s if isinstance(s, str) else "")
+        s = "".join(ch if ch.isascii() and (ch.isalnum() or ch in " :-+./%,'!?$=<>()#&_") else " " for ch in s
+                    if not unicodedata.combining(ch)).upper()
+        return " ".join(s.split())
+
+    def _dict(v):
+        return v if isinstance(v, dict) else {}
+
+    def _list(v):
+        return v if isinstance(v, list) else []
+
+    def _whole(stats, *names):
+        """The first of the named statistics that is a whole number >= 0, else None."""
+        for name in names:
+            v = stats.get(name)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and 0 <= v < 1e6:
+                return int(round(v))
+        return None
+
+    def _n(v):
+        return "-" if v is None else str(v)
+
+    def row(entry, sport):
+        """One entry of a standings list -> dict(rank, team, rec, val) with the two columns as text, or None when it
+    names no team. Statistics that are missing show as -."""
+        entry = _dict(entry)
+        team = _dict(entry.get("team"))
+        name = (clean(team.get("abbreviation")) or clean(team.get("shortDisplayName")) or clean(team.get("displayName")))[:5]
+        if not name.strip():
+            return None
+        stats = {}
+        for st in _list(entry.get("stats")):
+            if isinstance(st, dict) and isinstance(st.get("name"), str):
+                stats[st["name"]] = st.get("value")
+        w, lo, t, pts = _whole(stats, "wins"), _whole(stats, "losses"), _whole(stats, "ties"), _whole(stats, "points")
+        if sport == "soccer":
+            gp = _whole(stats, "gamesPlayed")
+            if gp is None and None not in (w, lo, t):
+                gp = w + lo + t
+            rec, val = "P" + _n(gp), _n(pts)
+        elif sport == "hockey":
+            rec, val = "%s-%s-%s" % (_n(w), _n(lo), _n(_whole(stats, "otLosses", "overtimeLosses"))), _n(pts)
+        else:
+            rec = "%s-%s" % (_n(w), _n(lo)) + ("-%d" % t if t else "")
+            pct = stats.get("winPercent")
+            if not (isinstance(pct, (int, float)) and not isinstance(pct, bool) and 0 <= pct <= 1):
+                pct = (w + 0.5 * (t or 0)) / (w + lo + (t or 0)) if None not in (w, lo) and w + lo + (t or 0) else None
+            val = "-" if pct is None else "1.000" if pct >= 0.9995 else ("%.3f" % pct)[1:]
+        return dict(rank=_whole(stats, "rank", "playoffSeed"), team=name.strip(), rec=rec, val=val)
+
+    def parse(j, sport):
+        """ESPN standings -> [(group name, rows)], one group per conference (or one nameless group for a single table).
+    Rows are in table order with ranks 1..n: ESPN's own rank when every team has one, else the order it sent."""
+        groups = []
+        def walk(node, depth):
+            node = _dict(node)
+            entries = _list(_dict(node.get("standings")).get("entries"))
+            rows = [r for r in (row(e, sport) for e in entries) if r]
+            if rows:
+                if all(r["rank"] for r in rows):
+                    rows.sort(key=lambda r: r["rank"])             # stable: equal ranks keep ESPN's order
+                for i, r in enumerate(rows):
+                    r["rank"] = i + 1
+                groups.append((clean(node.get("abbreviation")) or clean(node.get("name")), rows))
+            if depth < 4:
+                for child in _list(node.get("children")):
+                    walk(child, depth + 1)
+        walk(j, 0)
+        return [("", groups[0][1])] if len(groups) == 1 else groups
+
+    def pages_of(groups):
+        """The table cut into screens: [(group name, five rows at most)]."""
+        return [(name, rows[i:i + ROWS]) for name, rows in groups for i in range(0, len(rows), ROWS)]
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, fetch=None):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"league": 0}
+            self.s = load_settings(d) if persist else d
+            if not 0 <= self.s["league"] < len(LEAGUES): self.s["league"] = 0
+            self.get_json = fetch or http_json
+            self.cache = {}                            # league -> its last answer, so that F11 does not ask again at once
+            self.poller = Poller(self.fetch, POLL_S)
+            self.page = 0
+            self.hint_until = mono() + 8
+        def fetch(self):
+            """One request for the league on screen (none if it was read less than an hour ago)."""
+            i, now = self.s["league"], self.now()
+            d = self.cache.get(i)
+            if not d or now - d["at"] >= POLL_S - 60:
+                name, sport, league = LEAGUES[i]
+                d = dict(league=i, groups=parse(self.get_json(URL % (sport, league), limit=3_000_000), sport), at=now)
+                self.cache[i] = d
+            return d
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def on_key(self, key, data=None):
+            if data is None:
+                data = self.poller.get()[0]
+            n = len(pages_of(data["groups"])) if data and data["league"] == self.s["league"] else 0
+            if key in ("F9", "F10") and n:
+                self.page = (min(self.page, n - 1) + (1 if key == "F9" else -1)) % n
+            elif key == "F11":
+                self.s["league"] = (self.s["league"] + 1) % len(LEAGUES)
+                self.page = 0
+                self.poller.poke()
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = self.mono() + 5
+        def view(self, data, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            name, sport, _ = LEAGUES[self.s["league"]]
+            base = dict(league=name, caption=CAPTIONS.get(sport, CAPTION), hint=mono < self.hint_until)
+            if not data or data["league"] != self.s["league"]:
+                return dict(base, wait=True, err=err)
+            pages = pages_of(data["groups"])
+            base.update(wait=False, pages=len(pages), old=now - data["at"] > 3 * POLL_S)
+            if not pages:
+                return base
+            self.page = min(self.page, len(pages) - 1)
+            group, rows = pages[self.page]
+            return dict(base, page=self.page + 1, group=group, rows=[(str(r["rank"]), r["team"], r["rec"], r["val"]) for r in rows])
+        def snapshot(self):
+            data, at, err, ver = self.poller.get()
+            return self.view(data, err, self.now(), self.mono())
+
+    ACCENT = SYS_MINT
+    HINT = "F9 PAGE  F11 LEAGUE"                   # F10 (page back) does not fit the line
+
+    def clip(s, width, size, weight=0.15):
+        """The text cut at the right until it fits the width."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def err_words(err):
+        """'URLError' -> 'URL ERROR'."""
+        return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                       for i, c in enumerate(err)).upper()
+
+    def message(cv, title, color, lines):
+        """A state without a table: a word in the middle and up to two small lines under it."""
+        size = fit_size(title, R - L + 1, (12, 11, 10, 9), 0.17)
+        csmooth(cv, title, 26, size, color, 0.17)
+        for i, (text, col) in enumerate(lines):
+            csmooth(cv, clip(text, R - L + 1, 7), 46 + i * 11, 7, col)
+
+    def render(s):
+        cv = Canvas()
+        if s["wait"] or not s["pages"]:
+            header(cv, s["league"], ACCENT)
+            if not s["wait"]:
+                message(cv, "NO TABLE", LABEL2, [("NOTHING PUBLISHED YET", GRAY2)])
+            elif s["err"]:
+                message(cv, "NO DATA", SYS_ORANGE, [(err_words(s["err"]), LABEL2), ("RETRYING", GRAY2)])
+            else:
+                message(cv, "LOADING", LABEL2, [("ESPN STANDINGS", GRAY2)])
+            if s["hint"]:
+                footer(cv, HINT)
+            return cv
+        count = "%d/%d" % (s["page"], s["pages"])
+        room = R - L - 8 - smooth_width(s["league"], 8, 0.17) - smooth_width(count, 8, 0.14)
+        right = "OLD" if s["old"] else (clip(s["group"], room, 8, 0.14) + " " + count).strip()
+        header(cv, s["league"], ACCENT, right, SYS_ORANGE if s["old"] else LABEL2)
+        wide = max([smooth_width(r[3], 8, 0.16) for r in s["rows"]] + [smooth_width("00", 8, 0.16)])
+        for i, (rank, team, rec, val) in enumerate(s["rows"]):
+            y, lead = 13 + i * 12, rank == "1"
+            cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY5 if lead else GRAY6)
+            rsmooth(cv, rank, L + 13, y + 2, 8, ACCENT if lead else GRAY1, 0.16)
+            draw_smooth(cv, clip(team, 34, 8, 0.17), L + 18, y + 2, 8, LABEL, 0.17 if lead else 0.15)
+            rsmooth(cv, val, R - 3, y + 2, 8, LABEL, 0.16)
+            size = fit_size(rec, R - L - 62 - wide, (8, 7))
+            rsmooth(cv, clip(rec, R - L - 62 - wide, size), R - 9 - wide, y + 10 - size, size, LABEL2)
+        footer(cv, HINT if s["hint"] else s["caption"], GRAY1 if s["hint"] else GRAY2)
+        return cv
+
+    # the shape of a real answer (trimmed to what the page reads, plus a little it must ignore)
+    def _entry(abbr, **stats):
+        return {"team": {"id": "1", "abbreviation": abbr, "displayName": abbr.title(), "shortDisplayName": abbr.title(),
+                         "logos": [{"href": "https://example.invalid/x.png"}]},
+                "stats": [{"name": k, "type": k.lower(), "value": v, "displayValue": str(v)} for k, v in stats.items()] +
+                         [{"name": "overall", "displayValue": "1-1"}]}
+
+    def _soccer(*rows):
+        """rows: (abbreviation, played, wins, draws, losses, points), in table order."""
+        return {"name": "English Premier League", "abbreviation": "Premier League", "children": [{
+            "name": "2026-27 English Premier League", "abbreviation": "2026-2027", "standings": {"name": "overall", "entries": [
+                _entry(a, gamesPlayed=float(p), wins=float(w), ties=float(d), losses=float(lo), points=float(pts),
+                       rank=float(i + 1))
+                for i, (a, p, w, d, lo, pts) in enumerate(rows)]}}]}
+
+    def _conf(name, abbr, rows):
+        """rows: (abbreviation, wins, losses, seed), in the scrambled order ESPN sends them."""
+        return {"name": name, "abbreviation": abbr, "standings": {"entries": [
+            _entry(a, wins=float(w), losses=float(lo), winPercent=w / float(w + lo), playoffSeed=float(seed), gamesBehind=0.0)
+            for a, w, lo, seed in rows]}}
+
+    EPL = _soccer(("ARS", 12, 9, 2, 1, 29), ("MNC", 12, 8, 2, 2, 26), ("BHA", 12, 7, 3, 2, 24), ("LIV", 12, 7, 2, 3, 23),
+                  ("BOU", 12, 6, 4, 2, 22), ("CHE", 12, 6, 3, 3, 21), ("AVL", 12, 6, 2, 4, 20), ("NEW", 12, 5, 4, 3, 19),
+                  ("TOT", 12, 5, 3, 4, 18), ("MAN", 12, 5, 2, 5, 17), ("WOL", 12, 0, 3, 9, 3))
+    NBA = {"name": "National Basketball Association", "abbreviation": "NBA", "children": [
+        _conf("Eastern Conference", "East", [("MIL", 4, 18, 15), ("BKN", 5, 16, 14), ("DET", 18, 4, 1), ("NY", 15, 6, 3),
+                                             ("CLE", 16, 6, 2), ("BOS", 14, 8, 4), ("ORL", 13, 9, 5), ("MIA", 12, 9, 6)]),
+        _conf("Western Conference", "West", [("OKC", 21, 1, 1), ("LAL", 15, 5, 3), ("DEN", 16, 5, 2), ("HOU", 14, 6, 4),
+                                             ("SA", 14, 7, 5), ("UTAH", 6, 15, 6)])]}
+    NHL = {"children": [{"name": "Eastern Conference", "abbreviation": "East", "standings": {"entries": [
+        _entry("CAR", wins=21.0, losses=3.0, otLosses=3.0, points=45.0, playoffSeed=1.0, gamesPlayed=27.0),
+        _entry("NJ", wins=18.0, losses=5.0, otLosses=4.0, points=40.0, playoffSeed=2.0, gamesPlayed=27.0),
+        _entry("OTT", wins=18.0, losses=6.0, otLosses=3.0, points=39.0, playoffSeed=3.0, gamesPlayed=27.0),
+        _entry("FLA", wins=16.0, losses=8.0, otLosses=3.0, points=35.0, playoffSeed=4.0, gamesPlayed=27.0),
+        _entry("TB", wins=15.0, losses=8.0, otLosses=4.0, points=34.0, playoffSeed=5.0, gamesPlayed=27.0)]}}]}
+    T0 = 1796198400.0                              # 2026-12-02 08:00 UTC
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(answer=None, **kw):
+        f = FakeTime()
+        asked = []
+        def fetch(url, limit=0):
+            asked.append(url)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        a = App(persist=False, now=f.now, mono=f.mono, fetch=fetch)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, f, asked
+
+    def previews():
+        a, f, _ = _app(EPL, league=4)
+        one = a.view(a.fetch(), "", f.now(), f.mono())
+        b, f, _ = _app(NBA)
+        two = b.view(b.fetch(), "", f.now(), f.mono())
+        c, f, _ = _app(NHL, league=3)
+        three = c.view(c.fetch(), "", f.now(), f.mono())
+        return [("1_soccer.png", one), ("2_conference.png", two), ("3_hockey.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        e = parse(EPL, "soccer")
+        check("one table has no group name", (len(e), e[0][0], len(e[0][1])), (1, "", 11))
+        check("soccer rows: played and points", (e[0][1][0], e[0][1][10]),
+              (dict(rank=1, team="ARS", rec="P12", val="29"), dict(rank=11, team="WOL", rec="P12", val="3")))
+        n = parse(NBA, "basketball")
+        check("conferences", [(g, len(rows)) for g, rows in n], [("EAST", 8), ("WEST", 6)])
+        check("sorted by seed although ESPN sends them mixed", [r["team"] for r in n[0][1]],
+              ["DET", "CLE", "NY", "BOS", "ORL", "MIA", "BKN", "MIL"])
+        check("ranks count from 1 within the list sent", [r["rank"] for r in n[0][1]], list(range(1, 9)))
+        check("won-lost and share", (n[0][1][0], n[1][1][0]["val"], n[0][1][7]["val"]),
+              (dict(rank=1, team="DET", rec="18-4", val=".818"), ".955", ".182"))
+        h = parse(NHL, "hockey")
+        check("hockey rows", h[0][1][0], dict(rank=1, team="CAR", rec="21-3-3", val="45"))
+        check("football with a tie", (row(_entry("BUF", wins=10.0, losses=1.0, ties=1.0), "football"),
+                                      row(_entry("NYJ", wins=0.0, losses=0.0, ties=0.0), "football"),
+                                      row(_entry("KC", wins=12.0, losses=0.0, winPercent=1.0), "football")["val"]),
+              (dict(rank=None, team="BUF", rec="10-1-1", val=".875"), dict(rank=None, team="NYJ", rec="0-0", val="-"), "1.000"))
+        check("missing statistics", (row({"team": {"abbreviation": "abc"}}, "soccer"), row({"team": {"abbreviation": "abc"},
+              "stats": [None, {"name": "wins", "value": "9"}, {"name": 5}, {"name": "losses", "value": 2.0}]}, "basketball"),
+              row(_entry("X", wins=1.0, losses=1.0, ties=1.0), "soccer")["rec"], row({"team": {"abbreviation": "x"}}, "hockey")),
+              (dict(rank=None, team="ABC", rec="P-", val="-"), dict(rank=None, team="ABC", rec="--2", val="-"), "P3",
+               dict(rank=None, team="X", rec="-----", val="-")))
+        check("no team, no row", [row(x, "soccer") for x in (None, {}, {"team": None}, {"team": {"abbreviation": "\u4e2d"}}, 7)],
+              [None] * 5)
+        check("names", (row({"team": {"shortDisplayName": "\u00c5lesund FK"}}, "soccer")["team"],
+                        row({"team": {"abbreviation": "", "displayName": "Real Madrid"}}, "soccer")["team"]), ("ALESU", "REAL"))
+        mixed = {"children": [{"abbreviation": "A", "standings": {"entries": [
+            _entry("TWO", wins=1.0, losses=1.0, rank=2.0), _entry("NIL", wins=1.0, losses=1.0), _entry("ONE", wins=1.0, losses=1.0,
+                                                                                                   rank=1.0)]}},
+            {"name": "Empty", "standings": {"entries": []}}, None,
+            {"name": "Group B", "children": [{"name": "Deep", "standings": {"entries": [_entry("DD", wins=3.0, losses=0.0)]}}]}]}
+        m = parse(mixed, "basketball")
+        check("a rank missing: the order sent; empty groups dropped; nested groups found",
+              [(g, [(r["rank"], r["team"]) for r in rows]) for g, rows in m],
+              [("A", [(1, "TWO"), (2, "NIL"), (3, "ONE")]), ("DEEP", [(1, "DD")])])
+        check("not a table", [parse(x, "soccer") for x in ({}, [], None, "x", {"children": None}, {"standings": {"entries": 5}})],
+              [[]] * 6)
+        check("pages", [(g, len(rows)) for g, rows in pages_of(n)], [("EAST", 5), ("EAST", 3), ("WEST", 5), ("WEST", 1)])
+        # the page
+        a, f, asked = _app(NBA)
+        w = a.view(None, "", f.now(), f.mono())
+        w2 = a.view(None, "URLError", f.now(), f.mono())
+        check("nothing yet", (w["wait"], w["err"], w["league"], w2["err"]), (True, "", "NBA", "URLError"))
+        d = a.fetch()
+        check("one request, for the league on screen", asked, [URL % ("basketball", "nba")])
+        snap = lambda: a.view(d, "", f.now(), f.mono())
+        v = snap()
+        check("first page", (v["page"], v["pages"], v["group"], v["rows"][0], len(v["rows"]), v["caption"], v["old"]),
+              (1, 4, "EAST", ("1", "DET", "18-4", ".818"), 5, CAPTION, False))
+        a.on_key("F9", d); p2 = snap()
+        check("F9: the rest of the conference", (p2["page"], p2["group"], [r[0] for r in p2["rows"]], p2["hint"]),
+              (2, "EAST", ["6", "7", "8"], True))
+        a.on_key("F9", d); p3 = snap()
+        check("then the next conference from rank 1", (p3["page"], p3["group"], p3["rows"][0][:2]), (3, "WEST", ("1", "OKC")))
+        a.on_key("F9", d); a.on_key("F9", d); check("wraps", snap()["page"], 1)
+        a.on_key("F10", d); check("F10 goes back and wraps", (snap()["page"], snap()["group"]), (4, "WEST"))
+        f.go(6); check("the hint goes away", snap()["hint"], False)
+        a.fetch(); f.go(POLL_S - 120); a.fetch(); check("no second request within the hour", len(asked), 1)
+        f.go(120); d = a.fetch(); check("then one", len(asked), 2)
+        f.go(3 * POLL_S + 1); check("old after three hours without an answer", snap()["old"], True)
+        a.on_key("F11", d); w3 = snap()
+        check("F11: next league, first page, waits for its answer", (a.s["league"], a.page, w3["league"], w3["wait"]),
+              (1, 0, "NFL", True))
+        a.fetch(); check("and asks for it", asked[-1], URL % ("football", "nfl"))
+        for _ in range(len(LEAGUES) - 1):
+            a.on_key("F11", d)
+        check("league wraps", a.s["league"], 0)
+        a.on_key("F9", None); check("keys without data", a.page, 0)
+        b, f, _ = _app({"children": []}, league=2)
+        v0 = b.view(b.fetch(), "", f.now(), f.mono())
+        check("no table", (v0["wait"], v0["pages"]), (False, 0))
+        b.on_key("F9", b.fetch()); b.on_key("F10", b.fetch())
+        c, f, _ = _app(OSError("offline"))
+        try:
+            c.fetch(); check("a failed request raises for the poller", True, False)
+        except OSError:
+            pass
+        s, f, _ = _app(EPL, league=4)
+        s.page = 99
+        sv = s.view(s.fetch(), "", f.now(), f.mono())
+        check("soccer page, a page number past the end is pulled back",
+              (sv["page"], sv["pages"], sv["group"], sv["rows"], sv["caption"]),
+              (3, 3, "", [("11", "WOL", "P12", "3")], "PLAYED / POINTS"))
+        k, f, _ = _app(NHL, league=3)
+        hv = k.view(k.fetch(), "", f.now(), f.mono())
+        check("hockey page", (hv["rows"][1], hv["caption"]), (("2", "NJ", "18-5-4", "40"), "W-L-OTL / POINTS"))
+        wide = dict(v, group="AMERICAN FOOTBALL CONFERENCE", page=12, pages=12,
+                    rows=[("36", "WWWWW", "123-123-12", "1.000")] * 5, league="LA LIGA")
+        for sn in [x[1] for x in previews()] + [w, w2, w3, v, p2, p3, v0, sv, hv, wide, dict(wide, hint=True, old=True),
+                                               dict(v0, hint=True), dict(w2, hint=True), dict(v, rows=[])]:
+            render(sn)
+        print("standings sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_f1():
+    APP = "f1"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10"}
+    REPEAT = ()
+    HOST = "https://api.jolpi.ca/ergast/f1/current/"
+    PATHS = ("next.json", "driverstandings.json", "constructorstandings.json")
+    POLL_S, ROWS = 3600, 5
+    RACE_S = 3 * 3600                              # how long after its start a race counts as going on
+    SESSIONS = (("FirstPractice", "PRACTICE 1"), ("SecondPractice", "PRACTICE 2"), ("ThirdPractice", "PRACTICE 3"),
+                ("SprintQualifying", "SPRINT QUALI"), ("SprintShootout", "SPRINT QUALI"), ("Sprint", "SPRINT"),
+                ("Qualifying", "QUALIFYING"))
+    DAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+    MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+    def clean(s):
+        """Text in the letters this screen can draw: accents folded away, upper case, other signs dropped."""
+        s = unicodedata.normalize("NFKD", s if isinstance(s, str) else "")
+        s = "".join(ch if ch.isascii() and (ch.isalnum() or ch in " :-+./%,'!?$=<>()#&_") else " " for ch in s
+                    if not unicodedata.combining(ch)).upper()
+        return " ".join(s.split())
+
+    def _dict(v):
+        return v if isinstance(v, dict) else {}
+
+    def _list(v):
+        return v if isinstance(v, list) else []
+
+    def start_time(d):
+        """{'date': '2026-12-06', 'time': '13:00:00Z'} -> (seconds since 1970, True); a date alone -> (its midnight
+    UTC, False); anything else -> (None, False)."""
+        d = _dict(d)
+        try:
+            day = datetime.datetime.strptime(str(d.get("date"))[:10], "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+        except ValueError:
+            return None, False
+        try:
+            h = datetime.datetime.strptime(str(d.get("time"))[:5], "%H:%M")
+        except ValueError:
+            return day.timestamp(), False
+        return day.timestamp() + h.hour * 3600 + h.minute * 60, True
+
+    def parse_next(j):
+        """The answer of current/next.json -> dict(name, place, round, sessions) or None between seasons.
+    sessions: [(label, time, has a clock time)] in the order they happen, the race among them."""
+        table = _dict(_dict(_dict(j).get("MRData")).get("RaceTable"))
+        races = [r for r in _list(table.get("Races")) if isinstance(r, dict)]
+        if not races:
+            return None
+        r = races[0]
+        t, clock = start_time(r)
+        if t is None:
+            return None
+        loc = _dict(_dict(r.get("Circuit")).get("Location"))
+        place = ", ".join(x for x in (clean(loc.get("locality")), clean(loc.get("country"))) if x)
+        sessions = [("RACE", t, clock)]
+        for key, label in SESSIONS:
+            st, sc = start_time(r.get(key))
+            if st is not None:
+                sessions.append((label, st, sc))
+        sessions.sort(key=lambda x: x[1])
+        return dict(name=clean(r.get("raceName")) or "GRAND PRIX", place=place, round=clean(str(r.get("round") or "")),
+                    sessions=sessions)
+
+    def parse_table(j, drivers):
+        """The answer of current/driverstandings.json or constructorstandings.json -> dict(season, round, rows);
+    a row is (position, name, points). Rows without a name are left out."""
+        table = _dict(_dict(_dict(j).get("MRData")).get("StandingsTable"))
+        first = _dict((_list(table.get("StandingsLists")) or [None])[0])
+        rows = []
+        for e in _list(first.get("DriverStandings" if drivers else "ConstructorStandings")):
+            e = _dict(e)
+            if drivers:
+                who = _dict(e.get("Driver"))
+                name = clean(who.get("familyName")) or clean(who.get("code")) or clean(who.get("driverId"))
+            else:
+                name = clean(_dict(e.get("Constructor")).get("name"))
+            if not name:
+                continue
+            pos = clean(str(e.get("position") or e.get("positionText") or "-"))[:2]
+            pts = clean(str(e.get("points") if e.get("points") is not None else "-"))[:6]
+            rows.append((pos, name, pts[:-2] if pts.endswith(".0") else pts))
+        return dict(season=clean(str(first.get("season") or table.get("season") or "")),
+                    round=clean(str(first.get("round") or table.get("round") or "")), rows=rows)
+
+    def parse(answers):
+        """The three answers (next race, drivers, constructors) -> what the page keeps."""
+        return dict(next=parse_next(answers[0]), drivers=parse_table(answers[1], True), teams=parse_table(answers[2], False))
+
+    def countdown(secs):
+        """4D 5H, 5H 12M, 12M: two units at most, rounded down."""
+        secs = max(0, int(secs))
+        if secs >= 86400: return "%dD %dH" % (secs // 86400, secs % 86400 // 3600)
+        if secs >= 3600: return "%dH %dM" % (secs // 3600, secs % 3600 // 60)
+        return "%dM" % (secs // 60)
+
+    def local_text(t, clock, local=time.localtime):
+        """SUN 6 DEC 13:00 in local time; without a clock time only the date (of the UTC day, which is all we know)."""
+        try:
+            lt = local(t) if clock else time.gmtime(t)
+        except (OverflowError, OSError, ValueError):
+            return ""
+        day = "%s %d %s" % (DAYS[lt.tm_wday], lt.tm_mday, MONTHS[lt.tm_mon - 1])
+        return "%s %02d:%02d" % (day, lt.tm_hour, lt.tm_min) if clock else day
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, local=time.localtime, fetch=None):
+            self.persist, self.now, self.mono, self.local = persist, now, mono, local
+            d = {"view": 0}
+            self.s = load_settings(d) if persist else d
+            if not 0 <= self.s["view"] <= 2: self.s["view"] = 0
+            self.get_json = fetch or http_json
+            self.poller = Poller(lambda: parse([self.get_json(HOST + p) for p in PATHS]), POLL_S)
+            self.page, self.session = 0, None          # page of a table; session of the weekend (None = the race)
+            self.hint_until = mono() + 8
+        def start(self):
+            self.poller.start()
+        def stop(self): pass
+        def on_key(self, key, data=None):
+            if data is None:
+                data = self.poller.get()[0]
+            if key == "F9":
+                self.s["view"] = (self.s["view"] + 1) % 3
+                self.page, self.session = 0, None
+                if self.persist:
+                    save_settings(self.s)
+            elif key == "F10" and data:
+                if self.s["view"] == 0:
+                    labels = [x[0] for x in (data["next"] or {}).get("sessions", [])]
+                    if labels:
+                        i = labels.index(self.session) if self.session in labels else labels.index("RACE")
+                        self.session = labels[(i + 1) % len(labels)]
+                else:
+                    rows = data["drivers" if self.s["view"] == 1 else "teams"]["rows"]
+                    self.page = (self.page + 1) % max(1, -(-len(rows) // ROWS))
+            self.hint_until = self.mono() + 5
+        def view(self, data, at, err, now, mono=0.0):
+            """The snapshot for the given poller state (kept separate so previews and checks can call it)."""
+            base = dict(view=self.s["view"], hint=mono < self.hint_until)
+            if data is None:
+                return dict(base, wait=True, err=err)
+            base.update(wait=False, old=now - at > 3 * POLL_S)
+            if self.s["view"]:
+                t = data["drivers" if self.s["view"] == 1 else "teams"]
+                pages = max(1, -(-len(t["rows"]) // ROWS))
+                page = self.page = min(self.page, pages - 1)
+                return dict(base, rows=t["rows"][page * ROWS:(page + 1) * ROWS], page=page + 1, pages=pages,
+                            season=t["season"], round=t["round"])
+            n = data["next"]
+            if not n:
+                return dict(base, off=True, season=data["drivers"]["season"])
+            label, t, clock = next((x for x in n["sessions"] if x[0] == self.session), None) or \
+                next(x for x in n["sessions"] if x[0] == "RACE")
+            left = t - now
+            if not clock:                              # only the day is known: count whole days
+                state, count = ("soon", "%dD" % (left // 86400 + 1)) if left > 0 else ("now", "TODAY") if left > -86400 \
+                    else ("over", "")
+            else:
+                state = "soon" if left > 0 else "now" if left > -(RACE_S if label == "RACE" else 3600) else "over"
+                count = countdown(left) if left > 0 else ""
+            return dict(base, off=False, name=n["name"], place=n["place"], round=n["round"], label=label, state=state,
+                        count=count, when=local_text(t, clock, self.local))
+        def snapshot(self):
+            data, at, err, ver = self.poller.get()
+            return self.view(data, at, err, self.now(), self.mono())
+
+    ACCENT = SYS_RED
+    TITLES = ("F1", "F1 DRIVERS", "F1 TEAMS")
+
+    def clip(s, width, size, weight=0.15):
+        """The text cut at the right until it fits the width."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def fitted(cv, s, x, y, width, sizes, color, weight=0.15):
+        """Left-aligned text at the largest of the sizes that fits (cut when even the smallest is too wide); y is its top
+    at the largest size, smaller sizes sit on the same base line."""
+        size = fit_size(s, width, sizes, weight)
+        draw_smooth(cv, clip(s, width, size, weight), x, y + sizes[0] - size, size, color, weight)
+
+    def err_words(err):
+        """'URLError' -> 'URL ERROR'."""
+        return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                       for i, c in enumerate(err)).upper()
+
+    def message(cv, title, color, lines):
+        """A state without data: a word in the middle and up to two small lines under it."""
+        size = fit_size(title, R - L + 1, (12, 11, 10, 9), 0.17)
+        csmooth(cv, title, 26, size, color, 0.17)
+        for i, (text, col) in enumerate(lines):
+            csmooth(cv, clip(text, R - L + 1, 7), 46 + i * 11, 7, col)
+
+    def render(s):
+        cv = Canvas()
+        hint = "F9 VIEW  F10 PAGE" if s["view"] else "F9 VIEW  F10 SESSION"
+        if s["wait"]:
+            header(cv, TITLES[s["view"]], ACCENT)
+            if s["err"]:
+                message(cv, "NO DATA", SYS_ORANGE, [(err_words(s["err"]), LABEL2), ("RETRYING", GRAY2)])
+            else:
+                message(cv, "LOADING", LABEL2, [("API.JOLPI.CA", GRAY2)])
+            if s["hint"]:
+                footer(cv, "F9 VIEW")
+            return cv
+        if s["view"]:                                  # a championship table: five rows on rounded cards
+            right = "OLD" if s["old"] else "%d/%d" % (s["page"], s["pages"])
+            header(cv, TITLES[s["view"]], ACCENT, right, SYS_ORANGE if s["old"] else LABEL2)
+            for i, (pos, name, pts) in enumerate(s["rows"]):
+                y, lead = 13 + i * 12, pos == "1"
+                cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY5 if lead else GRAY6)
+                rsmooth(cv, pos, L + 12, y + 2, 8, ACCENT if lead else GRAY1, 0.16)
+                rsmooth(cv, pts, R - 3, y + 2, 8, LABEL, 0.16)
+                fitted(cv, name, L + 17, y + 2, R - L - 25 - smooth_width(pts, 8, 0.16), (8, 7), LABEL if lead else LABEL2,
+                       0.17 if lead else 0.15)
+            if not s["rows"]:
+                message(cv, "NO STANDINGS", LABEL2, [("NOTHING PUBLISHED YET", GRAY2)])
+            if s["hint"]:
+                footer(cv, hint)
+            elif s["season"]:
+                footer(cv, "%s AFTER ROUND %s" % (s["season"], s["round"]) if s["round"] else "SEASON %s" % s["season"], GRAY2)
+            return cv
+        if s["off"]:
+            header(cv, "F1", ACCENT, "OLD" if s["old"] else "", SYS_ORANGE)
+            message(cv, "OFF SEASON", LABEL, [("NO RACE ON THE CALENDAR", LABEL2)] +
+                    ([("F9: FINAL %s STANDINGS" % s["season"], GRAY2)] if s["season"] else []))
+            if s["hint"]:
+                footer(cv, "F9 VIEW")
+            return cv
+        right = "OLD" if s["old"] else "ROUND %s" % s["round"] if s["round"] else ""
+        header(cv, "F1", ACCENT, right, SYS_ORANGE if s["old"] else LABEL2)
+        fitted(cv, s["name"], L, 14, R - L + 1, (10, 9, 8, 7), LABEL, 0.16)
+        draw_smooth(cv, clip(s["place"], R - L + 1, 7), L, 27, 7, LABEL2)
+        if s["state"] == "soon":
+            draw_smooth(cv, s["label"] + " IN", L, 39, 7, ACCENT)
+            fitted(cv, s["count"], L, 48, R - L + 1, (16, 14, 12), LABEL, 0.17)
+        else:
+            draw_smooth(cv, s["label"], L, 39, 7, ACCENT)
+            word = "UNDER WAY" if s["state"] == "now" and s["count"] != "TODAY" else "TODAY" if s["state"] == "now" else "FINISHED"
+            fitted(cv, word, L, 48, R - L + 1, (16, 14, 12), SYS_GREEN if s["state"] == "now" else LABEL2, 0.17)
+        if s["hint"]:
+            footer(cv, hint)
+        else:
+            draw_smooth(cv, clip(s["when"], R - L + 1, 8), L, 68, 8, LABEL2)
+        return cv
+
+    # real answers, trimmed to what the page reads plus a little it must ignore
+    NEXT = {"MRData": {"series": "f1", "total": "1", "RaceTable": {"season": "2026", "round": "23", "Races": [{
+        "season": "2026", "round": "23", "raceName": "Abu Dhabi Grand Prix",
+        "Circuit": {"circuitId": "yas_marina", "circuitName": "Yas Marina Circuit",
+                    "Location": {"lat": "24.4672", "long": "54.6031", "locality": "Abu Dhabi", "country": "UAE"}},
+        "date": "2026-12-06", "time": "13:00:00Z", "FirstPractice": {"date": "2026-12-04", "time": "09:30:00Z"},
+        "SecondPractice": {"date": "2026-12-04", "time": "13:00:00Z"}, "ThirdPractice": {"date": "2026-12-05", "time": "10:30:00Z"},
+        "Qualifying": {"date": "2026-12-05", "time": "14:00:00Z"}}]}}}
+
+    def _drivers(*rows):
+        return {"MRData": {"total": str(len(rows)), "StandingsTable": {"season": "2026", "round": "22", "StandingsLists": [{
+            "season": "2026", "round": "22", "DriverStandings": [
+                {"position": str(i + 1), "positionText": str(i + 1), "points": pts, "wins": "0",
+                 "Driver": {"driverId": name.lower(), "code": name[:3].upper(), "givenName": "X", "familyName": name},
+                 "Constructors": [{"constructorId": "t", "name": "Team"}]} for i, (name, pts) in enumerate(rows)]}]}}}
+
+    def _teams(*rows):
+        return {"MRData": {"total": str(len(rows)), "StandingsTable": {"season": "2026", "round": "22", "StandingsLists": [{
+            "season": "2026", "round": "22", "ConstructorStandings": [
+                {"position": str(i + 1), "positionText": str(i + 1), "points": pts, "wins": "0",
+                 "Constructor": {"constructorId": name.lower(), "name": name}} for i, (name, pts) in enumerate(rows)]}]}}}
+
+    DRIVERS = _drivers(("Antonelli", "427"), ("Verstappen", "316"), ("Russell", "282"), ("Hamilton", "275"), ("Leclerc", "256"),
+                       ("Norris", "201"), ("Piastri", "187.5"), ("H\u00fclkenberg", "44"), ("P\u00e9rez", "12"),
+                       ("Bortoleto", "6"), ("Lindblad", "0"))
+    TEAMS = _teams(("Mercedes", "709"), ("Ferrari", "531"), ("Red Bull", "456"), ("McLaren", "388"), ("Aston Martin", "143"),
+                   ("Williams", "97"), ("Racing Bulls", "71"), ("Haas F1 Team", "66"), ("Alpine F1 Team", "40"), ("Audi", "38"),
+                   ("Cadillac F1 Team", "9"))
+    T0 = 1796198400.0                              # 2026-12-02 08:00 UTC, a Wednesday
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(**kw):
+        f = FakeTime()
+        a = App(persist=False, now=f.now, mono=f.mono, local=time.gmtime)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, f
+
+    def previews():
+        data = parse([NEXT, DRIVERS, TEAMS])
+        a, f = _app()
+        one = a.view(data, T0, "", f.now(), f.mono())
+        b, f = _app(view=1)
+        two = b.view(data, T0, "", f.now(), f.mono())
+        c, f = _app(view=2)
+        three = c.view(data, T0, "", f.now(), f.mono())
+        return [("1_next_race.png", one), ("2_drivers.png", two), ("3_teams.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        race = 1796562000.0                                    # 2026-12-06 13:00 UTC
+        n = parse_next(NEXT)
+        check("next race", (n["name"], n["place"], n["round"]), ("ABU DHABI GRAND PRIX", "ABU DHABI, UAE", "23"))
+        check("its sessions in order", n["sessions"], [
+            ("PRACTICE 1", race - 185400, True), ("PRACTICE 2", race - 172800, True), ("PRACTICE 3", race - 95400, True),
+            ("QUALIFYING", race - 82800, True), ("RACE", race, True)])
+        off = {"MRData": {"RaceTable": {"season": "2026", "Races": []}}}
+        check("between seasons", [parse_next(x) for x in (off, {}, None, [], {"MRData": None}, {"MRData": {"RaceTable": {
+            "Races": [{"raceName": "No date"}]}}})], [None] * 6)
+        bare = parse_next({"MRData": {"RaceTable": {"Races": [{"date": "2027-03-07", "Circuit": None, "Sprint": {"date": "x"},
+                                                               "Qualifying": {"date": "2027-03-06"}}]}}})
+        check("a race with a date only", (bare["name"], bare["place"], bare["round"], [x[0] for x in bare["sessions"]],
+                                          bare["sessions"][1][2]), ("GRAND PRIX", "", "", ["QUALIFYING", "RACE"], False))
+        check("start time", (start_time({"date": "1970-01-02", "time": "01:30:00Z"}), start_time({"date": "1970-01-02"}),
+                             start_time({"date": "soon"}), start_time(None), start_time({"date": "1970-01-02", "time": 7})),
+              ((91800.0, True), (86400.0, False), (None, False), (None, False), (86400.0, False)))
+        d = parse_table(DRIVERS, True)
+        check("drivers", (d["season"], d["round"], len(d["rows"]), d["rows"][0], d["rows"][6], d["rows"][7], d["rows"][8]),
+              ("2026", "22", 11, ("1", "ANTONELLI", "427"), ("7", "PIASTRI", "187.5"), ("8", "HULKENBERG", "44"),
+               ("9", "PEREZ", "12")))
+        t = parse_table(TEAMS, False)
+        check("constructors", (len(t["rows"]), t["rows"][2], t["rows"][10]),
+              (11, ("3", "RED BULL", "456"), ("11", "CADILLAC F1 TEAM", "9")))
+        odd = {"MRData": {"StandingsTable": {"season": 2026, "StandingsLists": [{"DriverStandings": [
+            None, {}, {"Driver": {}}, {"positionText": "-", "points": 12.0, "Driver": {"code": "abc"}},
+            {"position": "2", "Driver": {"driverId": "max_verstappen", "familyName": None}},
+            {"position": "3", "points": "1234567.5", "Driver": {"familyName": "\u5468"}}]}]}}}
+        check("odd rows", parse_table(odd, True),
+              dict(season="2026", round="", rows=[("-", "ABC", "12"), ("2", "MAX_VERSTAPPEN", "-")]))
+        check("no table", [parse_table(x, False)["rows"] for x in ({}, None, {"MRData": {"StandingsTable": {"StandingsLists": []}}},
+                                                                    DRIVERS)], [[]] * 4)
+        check("countdown", [countdown(x) for x in (-5, 59, 60, 3599, 3600, 86399, 86400, 4 * 86400 + 5 * 3600 + 59)],
+              ["0M", "0M", "1M", "59M", "1H 0M", "23H 59M", "1D 0H", "4D 5H"])
+        check("local time", (local_text(race, True, time.gmtime), local_text(race, False, time.gmtime),
+                             local_text(race, True, lambda x: time.gmtime(x + 8 * 3600)), local_text(1e30, True)),
+              ("SUN 6 DEC 13:00", "SUN 6 DEC", "SUN 6 DEC 21:00", ""))
+        data = parse([NEXT, DRIVERS, TEAMS])
+        a, f = _app()
+        w = a.view(None, 0.0, "", f.now(), f.mono())
+        w2 = a.view(None, 0.0, "URLError", f.now(), f.mono())
+        check("nothing yet", (w["wait"], w["err"], w2["err"]), (True, "", "URLError"))
+        snap = lambda: a.view(data, T0, "", f.now(), f.mono())
+        v = snap()
+        check("race view", (v["name"], v["place"], v["round"], v["label"], v["state"], v["count"], v["when"], v["old"]),
+              ("ABU DHABI GRAND PRIX", "ABU DHABI, UAE", "23", "RACE", "soon", "4D 5H", "SUN 6 DEC 13:00", False))
+        a.on_key("F10", data); q = snap()
+        check("F10: the next session wraps to the first practice", (q["label"], q["count"], q["when"], q["hint"]),
+              ("PRACTICE 1", "2D 1H", "FRI 4 DEC 09:30", True))
+        for _ in range(3):
+            a.on_key("F10", data)
+        check("on to qualifying", (snap()["label"], snap()["when"]), ("QUALIFYING", "SAT 5 DEC 14:00"))
+        a.on_key("F10", data); check("and the race again", snap()["label"], "RACE")
+        f.go(race - T0 - 61); check("a minute before the start", (snap()["state"], snap()["count"]), ("soon", "1M"))
+        f.go(61); check("the race is on", (snap()["state"], snap()["count"]), ("now", ""))
+        f.go(RACE_S); r3 = snap(); check("three hours later it is over", r3["state"], "over")
+        f.go(3 * POLL_S); check("and the data is old", snap()["old"], True)
+        a.on_key("F9", data); dv = snap()
+        check("F9: drivers", (dv["view"], dv["rows"][0], len(dv["rows"]), dv["page"], dv["pages"], dv["season"], dv["round"]),
+              (1, ("1", "ANTONELLI", "427"), 5, 1, 3, "2026", "22"))
+        a.on_key("F10", data); a.on_key("F10", data); d3 = snap()
+        check("F10: third page", (d3["page"], d3["rows"]), (3, [("11", "LINDBLAD", "0")]))
+        a.on_key("F10", data); check("pages wrap", snap()["page"], 1)
+        a.on_key("F10", data); a.on_key("F9", data); tv = snap()
+        check("F9: constructors from the top", (tv["view"], tv["page"], tv["rows"][0]), (2, 1, ("1", "MERCEDES", "709")))
+        a.on_key("F9", data); check("F9 wraps to the race", snap()["view"], 0)
+        a.on_key("F11", data); a.on_key("F10", None); check("other keys and keys without data change nothing", snap()["view"], 0)
+        b, f = _app()
+        idle = parse([off, DRIVERS, TEAMS])
+        ov = b.view(idle, T0, "", f.now(), f.mono())
+        check("off season", (ov["off"], ov["season"]), (True, "2026"))
+        b.on_key("F10", idle); b.on_key("F9", idle)
+        check("off season still has the tables", b.view(idle, T0, "", f.now(), f.mono())["rows"][0], ("1", "ANTONELLI", "427"))
+        c, f = _app(view=1)
+        c.page = 2
+        ev = c.view(parse([{}, {}, {}]), T0, "", f.now(), f.mono())
+        check("empty answers", (ev["rows"], ev["page"], ev["pages"], ev["season"]), ([], 1, 1, ""))
+        e, f = _app()
+        day = e.view(dict(data, next=bare), T0, "", f.now(), f.mono())
+        check("a date without a clock time counts days", (day["state"], day["count"], day["when"]), ("soon", "95D", "SUN 7 MAR"))
+        long = dict(v, name="SOME EXTREMELY LONG GRAND PRIX NAME OF THE YEAR", place="A VERY LONG TOWN NAME, A LONG COUNTRY NAME",
+                    label="SPRINT QUALI", count="123D 23H", round="123", when="WED 30 SEP 23:59 AND MORE TEXT")
+        lt = dict(tv, rows=[("11", "A VERY LONG CONSTRUCTOR NAME INDEED", "1234.5")] * 5)
+        for sn in [x[1] for x in previews()] + [w, w2, v, q, r3, dv, d3, tv, ov, ev, day, long, lt, dict(long, hint=True, old=True),
+                                               dict(lt, hint=True, old=True), dict(ov, hint=True, old=True, season=""),
+                                               dict(w2, hint=True), dict(v, state="now", count=""),
+                                               dict(day, state="now", count="TODAY"),
+                                               dict(dv, season="", round=""), dict(dv, round="")]:
+            render(sn)
+        print("f1 sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_steam():
+    APP = "steam"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    URL = "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=%d"
+    DEFAULT_GAMES = [[730, "CS2"], [570, "Dota 2"], [578080, "PUBG"], [1172470, "Apex Legends"],
+                     [252490, "Rust"], [271590, "GTA V"]]
+    MAX_GAMES, ROWS, KEEP = 18, 6, 40                             # games kept; rows per list page; polls kept per game
+    POLL_S, RETRY_S, TICK_S, OLD_S = 300, 300, 5, 1800            # per game; after a failure; between requests; marked OLD
+    SP_H = 28
+    DRAWABLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :-+./%,'!?$=()#&_"
+
+    def clean_games(raw):
+        """The `games` setting -> [(appid, NAME), ...]: bad entries are dropped, the defaults stand in for an empty list."""
+        out, seen = [], set()
+        for e in raw if isinstance(raw, list) else []:
+            if not (isinstance(e, (list, tuple)) and e and isinstance(e[0], int) and not isinstance(e[0], bool)):
+                continue
+            appid = e[0]
+            if not 0 < appid < 2 ** 31 or appid in seen:
+                continue
+            name = e[1] if len(e) > 1 and isinstance(e[1], str) else ""
+            name = " ".join("".join(c for c in name.upper() if c in DRAWABLE).split())[:24]
+            seen.add(appid)
+            out.append((appid, name or "APP %d" % appid))
+            if len(out) == MAX_GAMES:
+                break
+        return out or clean_games(DEFAULT_GAMES)
+
+    def parse_players(j):
+        """API answer -> player count. Raises when the answer is not a success with a sensible number."""
+        r = j["response"]
+        if r.get("result") != 1:
+            raise ValueError("result %r" % (r.get("result"),))
+        n = r["player_count"]
+        if isinstance(n, bool) or not isinstance(n, (int, float, str)):
+            raise ValueError("bad count")
+        n = int(float(n))
+        if n < 0:
+            raise ValueError("negative count")
+        return n
+
+    def fetch(appid):
+        return parse_players(http_json(URL % appid))
+
+    def add_poll(entry, n, now):
+        """A game's record after one more poll: the count, when, the first count, lowest, highest and the last polls."""
+        if not entry:
+            return dict(count=n, at=now, first=n, lo=n, hi=n, hist=[n])
+        return dict(count=n, at=now, first=entry["first"], lo=min(entry["lo"], n), hi=max(entry["hi"], n),
+                    hist=(entry["hist"] + [n])[-KEEP:])
+
+    def pick(now, ats, tried, sel):
+        """Which game to ask now: one that is due (never loaded or older than POLL_S) and did not just fail;
+    the stalest first, the one on screen before others of the same age. None when nothing is due."""
+        due = [i for i in range(len(ats)) if now - ats[i] >= POLL_S and now - tried[i] >= RETRY_S]
+        return min(due, key=lambda i: (ats[i], i != sel, i)) if due else None
+
+    class Feed:
+        """Background thread: one record per game, one request per tick, slower after errors."""
+        def __init__(self, games):
+            self.games = games
+            self.lock, self.wake = threading.Lock(), threading.Event()
+            self.data, self.err, self.sel = {}, "", 0
+            self.tried = [0.0] * len(games)
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def select(self, i):
+            with self.lock:
+                self.sel = i
+        def _run(self):
+            fails = 0
+            while True:
+                self.wake.clear()
+                now = time.time()
+                with self.lock:
+                    ats = [self.data[i]["at"] if i in self.data else 0.0 for i in range(len(self.games))]
+                    t = pick(now, ats, self.tried, self.sel)
+                if t is not None:
+                    try:
+                        n = fetch(self.games[t][0])
+                        with self.lock:
+                            self.data[t] = add_poll(self.data.get(t), n, time.time()); self.err = ""
+                        fails = 0
+                    except Exception as e:
+                        fails += 1
+                        with self.lock:
+                            self.err = type(e).__name__
+                            self.tried[t] = time.time()
+                self.wake.wait(min(600, TICK_S * (1 + fails * fails)))
+        def get(self):
+            with self.lock:
+                return {i: dict(d) for i, d in self.data.items()}, self.err
+
+    def full(n):
+        """465427 -> 465,427"""
+        return "{:,}".format(int(n))
+
+    def compact(n):
+        """465427 -> 465K, 1234567 -> 1.23M: three digits and a unit."""
+        n = float(n)
+        if n < 1000:
+            return str(int(n))
+        for div, unit in ((1e3, "K"), (1e6, "M"), (1e9, "B"), (1e12, "T")):
+            v = n / div
+            if v < 999.5 or unit == "T":
+                return ("%.2f" if v < 9.995 else "%.1f" if v < 99.95 else "%.0f") % v + unit
+
+    def chart_ys(vals, level):
+        """Pixel rows (0 = top) for the counts, and for `level` (the first count) when there is one."""
+        if len(vals) < 2:
+            return [], None
+        lo, hi = (min(vals + [level]), max(vals + [level])) if level is not None else (min(vals), max(vals))
+        span = (hi - lo) or 1.0
+        f = lambda v: int(round((SP_H - 1) * (1 - (v - lo) / float(span))))
+        return [f(v) for v in vals], (f(level) if level is not None else None)
+
+    class App:
+        def __init__(self, persist=True):
+            self.persist = persist
+            d = {"sel": 0, "list": False, "games": DEFAULT_GAMES}
+            self.s = load_settings(d) if persist else dict(d)
+            self.games = clean_games(self.s["games"])
+            self.s["sel"] %= len(self.games)
+            self.feed = Feed(self.games)
+            self.feed.sel = self.s["sel"]
+            self.hint_until = time.monotonic() + 8
+        def start(self):
+            self.feed.start()
+        def stop(self): pass
+        def on_key(self, key):
+            if key in ("F9", "F10"):
+                self.s["sel"] = (self.s["sel"] + (1 if key == "F9" else -1)) % len(self.games)
+                self.feed.select(self.s["sel"])
+            elif key == "F11":
+                self.s["list"] = not self.s["list"]
+            self.hint_until = time.monotonic() + 5
+            if self.persist:
+                save_settings(self.s)
+        def view(self, data, err, now):
+            sel, n = self.s["sel"], len(self.games)
+            hint = time.monotonic() < self.hint_until
+            if self.s["list"]:
+                first = sel // ROWS * ROWS
+                rows = [(self.games[i][1], compact(data[i]["count"]) if i in data else "--", i == sel)
+                        for i in range(first, min(first + ROWS, n))]
+                return dict(list=True, rows=rows, page=sel // ROWS + 1, pages=-(-n // ROWS), hint=hint)
+            d = data.get(sel)
+            base = dict(list=False, name=self.games[sel][1], pos="%d/%d" % (sel + 1, n), err=err, hint=hint)
+            if not d:
+                return dict(base, wait=True)
+            ys, level = chart_ys(d["hist"], d["first"])
+            chg = round((d["count"] - d["first"]) * 100.0 / d["first"], 2) if len(d["hist"]) > 1 and d["first"] > 0 else None
+            return dict(base, wait=False, count=full(d["count"]), chg=chg, ys=ys, level=level, lo=compact(d["lo"]),
+                        hi=compact(d["hi"]), old=now - d["at"] > OLD_S)
+        def snapshot(self):
+            data, err = self.feed.get()
+            return self.view(data, err, time.time())
+
+    ACCENT = SYS_CYAN
+    HINT = "F9/F10 GAME  F11 LIST"
+
+    def trend(chg, unknown):
+        """Green for up, red for down, the given gray when the change is not known."""
+        return unknown if chg is None else SYS_GREEN if chg >= 0 else SYS_RED
+
+    def pct(chg, unit="%"):
+        """The change with its sign, -- when it is not known."""
+        return "--" if chg is None else "%+.2f" % (chg + 0.0) + unit           # + 0.0 turns a rounded -0.0 into 0.0
+
+    def short(s, width, size, weight=0.15):
+        """The text cut to at most `width` pixels."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def waiting(cv, err, source, hint):
+        """Until the first count arrives: LOADING, or NO DATA with the name of the error ("URLError" -> URL ERROR)."""
+        if err:
+            words = "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                            for i, c in enumerate(err)).upper()
+            lines = wrap_text(words, 19)[:2]
+            y = 24 if len(lines) < 2 else 18
+            csmooth(cv, "NO DATA", y, 12, SYS_ORANGE, 0.17)
+            for i, ln in enumerate(lines):
+                csmooth(cv, short(ln, R - L + 1, 7), y + 18 + i * 11, fit_size(ln, R - L + 1, (8, 7)), LABEL2)
+            csmooth(cv, "RETRYING", y + 21 + len(lines) * 11, 7, GRAY2)
+        else:
+            csmooth(cv, "LOADING", 30, 12, LABEL2, 0.17)
+            csmooth(cv, source, 50, 7, GRAY2)
+        footer(cv, hint)
+
+    def big_number(cv, t):
+        """The one big number of the page, at the largest size that fits the width."""
+        size = fit_size(t, R - L + 1, range(20, 9, -1), 0.17)
+        draw_smooth(cv, t, L, 33 - size, size, LABEL, 0.17)
+
+    def change_pill(cv, chg, tag, tag_color=LABEL2):
+        """Under the number: the change as a rounded tag (black on green or red), and a word about it on the right."""
+        t = pct(chg)
+        w = smooth_width(t, 8, 0.17) + 10
+        cv.rrect(L, 37, w, 12, 6, trend(chg, GRAY5))
+        draw_smooth(cv, t, L + 5, 39, 8, LABEL2 if chg is None else BLACK, 0.17)
+        size = fit_size(tag, R - L - w - 4, (8, 7), 0.14)
+        rsmooth(cv, tag, R, 47 - size, size, tag_color, 0.14)
+
+    def draw_chart(cv, ys, level, col):
+        """The polls so far as a smooth line with a dot at its end; a dotted line marks the row `level` (the first poll)."""
+        y0, k = 52, 20.0 / (SP_H - 1)                              # ys are rows 0..SP_H-1: here they share 21 rows
+        if level is not None:
+            for x in range(L, R, 4):
+                cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
+        pts = [(L + 1 + (R - L - 3) * i / (len(ys) - 1.0), y0 + 0.5 + y * k) for i, y in enumerate(ys)]
+        cv.polyline(pts, 1.5, col)
+        cv.dot(pts[-1][0], pts[-1][1], 2.2, col)
+
+    def page_dots(cv, page, pages, x, y):
+        """One dot per page from x to the right, the current page bright."""
+        for i in range(pages):
+            cv.dot(x + 6 * i, y, 1.6, LABEL if i == page - 1 else GRAY3)
+
+    def render(s):
+        cv = Canvas()
+        if s["list"]:                                              # six games, each on its own rounded card
+            for i, (name, count, sel) in enumerate(s["rows"]):
+                y, weight = 2 + i * 12, 0.17 if sel else 0.15
+                cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY4 if sel else GRAY6)
+                wc = smooth_width(count, 8, 0.16)
+                size = fit_size(name, R - L - 12 - wc, (8, 7), weight)
+                draw_smooth(cv, short(name, R - L - 12 - wc, size, weight), L + 3, y + 10 - size, size,
+                            LABEL if sel else LABEL2, weight)
+                rsmooth(cv, count, R - 3, y + 2, 8, ACCENT if count != "--" else GRAY2, 0.16)
+            if s["hint"]:
+                footer(cv, "F9/F10 MOVE  F11 ONE")
+            elif s["pages"] > 1:
+                page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
+            else:
+                footer(cv, "STEAM PLAYERS IN GAME", GRAY2)
+            return cv
+        room = R - L - smooth_width(s["pos"], 8, 0.14) - 5
+        size = fit_size(s["name"], room, (8, 7), 0.17)
+        draw_smooth(cv, short(s["name"], room, size, 0.17), L, 10 - size, size, ACCENT, 0.17)
+        rsmooth(cv, s["pos"], R, 2, 8, LABEL2, 0.14)
+        if s["wait"]:
+            waiting(cv, s["err"], "STEAM PLAYERS IN GAME", HINT)
+            return cv
+        big_number(cv, s["count"])
+        change_pill(cv, s["chg"], "OLD" if s["old"] else "SINCE START" if s["chg"] is not None else "PLAYERS NOW",
+                    SYS_ORANGE if s["old"] else LABEL2)
+        if len(s["ys"]) >= 2:                                      # the dotted line is the count when the page started
+            draw_chart(cv, s["ys"], s["level"], trend(s["chg"], GRAY1))
+        else:
+            csmooth(cv, "TREND AFTER THE NEXT POLL", 59, 7, GRAY2)
+        if s["hint"]:
+            footer(cv, HINT)
+        else:
+            draw_smooth(cv, "LOW " + s["lo"], L, 77, 7, GRAY1)
+            rsmooth(cv, "HIGH " + s["hi"], R, 77, 7, GRAY1)
+        return cv
+
+    # the shape of a real answer, used by the previews and the checks
+    def _sample(n):
+        return {"response": {"player_count": n, "result": 1}}
+
+    def _app(**kw):
+        a = App(persist=False)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def _canned():
+        data = {}
+        cs = [1213400 + 2300 * i + 5200 * ((i * 5) % 7 - 3) for i in range(30)] + [1287654]
+        dota = [489257 - 900 * i + 1800 * ((i * 3) % 5 - 2) for i in range(24)] + [465427]
+        for i, counts in enumerate((cs, dota, [612345], [98765, 101234], [87410, 86950, 88120], [9432, 9500])):
+            e = None
+            for k, n in enumerate(counts):
+                e = add_poll(e, parse_players(_sample(n)), 1000.0 - POLL_S * (len(counts) - 1 - k))
+            data[i] = e
+        return data
+
+    def previews():
+        data = _canned()
+        return [("1_game.png", _app().view(data, "", 1000.0)),
+                ("2_falling.png", _app(sel=1).view(data, "", 1000.0)),
+                ("3_list.png", _app(sel=2, list=True).view(data, "", 1000.0))]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("answer", parse_players({"response": {"player_count": 465427, "result": 1}}), 465427)
+        check("count as text", parse_players({"response": {"player_count": "1200", "result": 1}}), 1200)
+        for name, bad in (("unknown app", {"response": {"result": 42}}), ("empty", {}), ("no count", {"response": {"result": 1}}),
+                          ("negative", _sample(-5)), ("not a number", _sample("many")), ("null", _sample(None)),
+                          ("a list", [1]), ("true", _sample(True))):
+            try:
+                parse_players(bad); check(name + " raises", False, True)
+            except (KeyError, ValueError, TypeError, AttributeError):
+                pass
+        check("thousands", [full(0), full(999), full(465427), full(1287654)], ["0", "999", "465,427", "1,287,654"])
+        check("compact", [compact(v) for v in (0, 999, 1000, 9432, 98765, 465427, 999499, 999600, 1234567, 252477519,
+                                               1489038863)],
+              ["0", "999", "1.00K", "9.43K", "98.8K", "465K", "999K", "1.00M", "1.23M", "252M", "1.49B"])
+        check("games setting", clean_games([[730, "Counter-Strike 2"], [730, "again"], ["570", "Dota"], [0, "zero"], 5, None,
+                                            [10], [20, 7], [30, "\u65e5\u672c"], [40, "  a  b\u00e9 "], [True, "x"], [-3, "neg"]]),
+              [(730, "COUNTER-STRIKE 2"), (10, "APP 10"), (20, "APP 20"), (30, "APP 30"), (40, "A B")])
+        check("bad setting falls back to the defaults", (clean_games("x")[0], len(clean_games([])), len(clean_games(None))),
+              ((730, "CS2"), 6, 6))
+        check("at most 18 games", len(clean_games([[i, "G"] for i in range(1, 60)])), MAX_GAMES)
+        e = add_poll(None, 100, 1.0)
+        check("first poll", e, dict(count=100, at=1.0, first=100, lo=100, hi=100, hist=[100]))
+        e = add_poll(add_poll(e, 140, 2.0), 90, 3.0)
+        check("session high and low", (e["count"], e["first"], e["lo"], e["hi"], e["hist"], e["at"]),
+              (90, 100, 90, 140, [100, 140, 90], 3.0))
+        for i in range(60):
+            e = add_poll(e, 95, 4.0 + i)
+        check("only the last polls are kept", (len(e["hist"]), e["hi"], e["first"]), (KEEP, 140, 100))
+        check("on-screen game first", pick(1e6, [0.0] * 6, [0.0] * 6, 4), 4)
+        ats = [1e6 - 10] * 6; ats[1] = 1e6 - 400; ats[5] = 1e6 - 700
+        check("then the stalest due one", pick(1e6, ats, [0.0] * 6, 0), 5)
+        tried = [0.0] * 6; tried[5] = 1e6 - 60
+        check("one that just failed waits", pick(1e6, ats, tried, 0), 1)
+        check("nothing due within five minutes", pick(1e6, [1e6 - 299] * 6, [0.0] * 6, 0), None)
+        check("chart rows", chart_ys([100, 200], 100), ([27, 0], 27))
+        check("flat chart", chart_ys([5, 5, 5], 5), ([27, 27, 27], 27))
+        data = _canned()
+        a = _app()
+        v = a.view(data, "", 1000.0)
+        check("card", (v["name"], v["pos"], v["count"], v["chg"], v["lo"], v["hi"], v["old"], v["wait"], len(v["ys"])),
+              ("CS2", "1/6", "1,287,654", 7.5, "1.20M", "1.29M", False, False, 31))
+        one = _app(sel=2).view(data, "", 1000.0)
+        check("one poll: no change, no chart yet", (one["chg"], one["ys"], one["lo"], one["hi"]), (None, [], "612K", "612K"))
+        a.on_key("F10")
+        check("F10 goes back and wraps", (a.s["sel"], a.feed.sel), (5, 5))
+        a.on_key("F9"); a.on_key("F9")
+        check("F9 next", a.s["sel"], 1)
+        check("falling game", a.view(data, "", 1000.0)["chg"], -4.17)
+        a.on_key("F11")
+        b = a.view(data, "", 1000.0)
+        check("F11 list", (b["list"], len(b["rows"]), b["rows"][0], b["rows"][1], b["page"], b["pages"]),
+              (True, 6, ("CS2", "1.29M", False), ("DOTA 2", "465K", True), 1, 1))
+        a.on_key("F7")
+        check("other keys change nothing", (a.s["sel"], a.s["list"]), (1, True))
+        part = _app(list=True).view({1: data[1]}, "URLError", 1000.0)
+        check("rows without data", [r[1] for r in part["rows"]], ["--", "465K", "--", "--", "--", "--"])
+        w = _app(sel=3).view({1: data[1]}, "HTTPError", 1000.0)
+        check("card waits for its own count", (w["wait"], w["err"]), (True, "HTTPError"))
+        check("old count is flagged", _app().view(data, "", 1000.0 + OLD_S + 1)["old"], True)
+        many = _app()
+        many.games = clean_games([[i, "GAME NUMBER %d WITH A LONG NAME" % i] for i in range(1, 15)])
+        many.s["sel"] = 13; many.s["list"] = True
+        m = many.view({}, "", 0.0)
+        check("second and third list pages", (m["page"], m["pages"], len(m["rows"]), m["rows"][1][2]), (3, 3, 2, True))
+        many.s["list"] = False
+        for _, sn in previews() + [("", v), ("", one), ("", b), ("", part), ("", w), ("", dict(w, err="")), ("", m),
+                                   ("", many.view({13: data[0]}, "", 9e9)), ("", dict(v, hint=True, old=True)),
+                                   ("", dict(b, hint=True)), ("", dict(m, hint=True))]:
+            render(sn)
+        print("steam sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_github():
+    APP = "github"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10"}
+    REPEAT = ()
+    API = "https://api.github.com/repos/%s"
+    DEFAULT = ["python/cpython", "microsoft/vscode", "torvalds/linux"]
+    MAX_REPOS = 8                                  # 8 repositories every 30 minutes = 16 of the 60 requests an hour
+    POLL_S, RETRY_S, TICK_S = 1800, 300, 20        # age at which a repository is read again; after an error; thread tick
+    LIMIT_S, GONE_S = 900, 6 * 3600                # pause after "rate limited" without a reset time; after "not found"
+
+    def valid_repos(v):
+        """The usable "owner/name" entries of a setting, without repeats; the default list when none is usable."""
+        out = []
+        for r in v if isinstance(v, list) else []:
+            p = r.strip().strip("/").split("/") if isinstance(r, str) else []
+            if len(p) == 2 and all(x and all(c.isascii() and (c.isalnum() or c in "-_.") for c in x) for x in p):
+                if "/".join(p) not in out:
+                    out.append("/".join(p))
+        return out[:MAX_REPOS] or list(DEFAULT)
+
+    def iso_time(s):
+        """'2026-12-01T10:00:00Z' -> seconds since 1970, None when it is not such a text."""
+        try:
+            d = datetime.datetime.strptime(str(s)[:19], "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            return None
+        return d.replace(tzinfo=datetime.timezone.utc).timestamp()
+
+    def _count(v):
+        return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and 0 <= v < 1e12 else None
+
+    def parse(j):
+        """The repository answer -> dict(stars, forks, issues, watch, pushed); numbers that are missing are None.
+    An answer without a star count is not a repository: ValueError."""
+        if not isinstance(j, dict) or _count(j.get("stargazers_count")) is None:
+            raise ValueError("not a repository")
+        return dict(stars=_count(j.get("stargazers_count")), forks=_count(j.get("forks_count")),
+                    issues=_count(j.get("open_issues_count")), watch=_count(j.get("subscribers_count")),
+                    pushed=iso_time(j.get("pushed_at")))
+
+    def compact(n):
+        """12345 -> 12.3K, 1234567 -> 1.2M; small numbers as they are, -- for unknown."""
+        if n is None: return "--"
+        if n < 1000: return str(n)
+        if n < 999950: return "%.1fK" % (n / 1e3)
+        if n < 99950000: return "%.1fM" % (n / 1e6)
+        return "%dM" % round(n / 1e6)
+
+    def ago(secs):
+        secs = max(0, int(secs))
+        if secs < 3600: return "%dM" % (secs // 60)
+        if secs < 2 * 86400: return "%dH" % (secs // 3600)
+        if secs < 730 * 86400: return "%dD" % (secs // 86400)
+        return "%dY" % (secs // (365 * 86400))
+
+    def limit_wait(e, now):
+        """Seconds to stay quiet after a 403/429: what GitHub asks for, between one minute and one hour."""
+        try:
+            h = e.headers or {}
+            wait = float(h.get("Retry-After") or 0) or float(h.get("X-RateLimit-Reset") or 0) - now
+        except (TypeError, ValueError, AttributeError):
+            wait = 0
+        return min(3600.0, max(60.0, wait)) if wait > 0 else float(LIMIT_S)
+
+    class Feed:
+        """One entry per repository, read one at a time and never more often than POLL_S each."""
+        def __init__(self, repos, fetch=None):
+            self.repos, self.fetch = repos, fetch or (lambda name: http_json(API % name))
+            self.lock, self.wake = threading.Lock(), threading.Event()
+            self.data, self.tried, self.gone = {}, {}, {}
+            self.err, self.limited_until, self.sel = "", 0.0, 0
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def select(self, i):
+            with self.lock:
+                self.sel = i
+            self.wake.set()
+        def target(self, now):
+            """The repository to read now: the one on screen if it has nothing yet, else the stalest one that is due."""
+            def due(name):
+                if now - self.tried.get(name, -1e9) < RETRY_S or now - self.gone.get(name, -1e9) < GONE_S:
+                    return False
+                return name not in self.data or now - self.data[name]["at"] >= POLL_S
+            if now < self.limited_until:
+                return None
+            names = [n for n in self.repos if due(n)]
+            if not names:
+                return None
+            shown = self.repos[self.sel % len(self.repos)]
+            if shown in names and shown not in self.data:
+                return shown
+            return min(names, key=lambda n: self.data[n]["at"] if n in self.data else 0.0)
+        def step(self, now):
+            """At most one request. Returns the repository asked for, or None."""
+            with self.lock:
+                name = self.target(now)
+            if name is None:
+                return None
+            try:
+                d = dict(parse(self.fetch(name)), at=now)
+                with self.lock:
+                    self.data[name] = d; self.err = ""
+                    self.gone.pop(name, None)
+            except urllib.error.HTTPError as e:
+                with self.lock:
+                    if e.code in (403, 429):
+                        self.limited_until, self.err = now + limit_wait(e, now), "RATE"
+                    elif e.code == 404:
+                        self.gone[name] = now
+                    else:
+                        self.tried[name], self.err = now, "HTTP %d" % e.code
+            except Exception as e:
+                with self.lock:
+                    self.tried[name], self.err = now, type(e).__name__
+            return name
+        def _run(self):
+            while True:
+                self.wake.clear()
+                self.step(time.time())
+                self.wake.wait(TICK_S)
+        def get(self):
+            with self.lock:
+                return dict(data=dict(self.data), err=self.err, limited_until=self.limited_until, gone=set(self.gone))
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, fetch=None):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"repos": list(DEFAULT), "sel": 0, "base": {}}
+            self.s = load_settings(d) if persist else d
+            self.set_repos(self.s["repos"])
+            self.feed = Feed(self.repos, fetch)
+            self.feed.sel = self.s["sel"]
+            self.hint_until = mono() + 8
+        def set_repos(self, v):
+            self.repos = valid_repos(v)
+            self.s["sel"] = self.s["sel"] % len(self.repos) if 0 <= self.s["sel"] < 10 ** 6 else 0
+            self.s["base"] = {k: n for k, n in self.s["base"].items() if k in self.repos and _count(n) is not None}
+        def start(self):
+            self.feed.start()
+        def stop(self): pass
+        def on_key(self, key):
+            if key in ("F9", "F10"):
+                self.s["sel"] = (self.s["sel"] + (1 if key == "F9" else -1)) % len(self.repos)
+                self.feed.select(self.s["sel"])
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = self.mono() + 5
+        def view(self, st, now, mono=0.0):
+            """The snapshot for the given feed state (kept separate so previews and checks can call it)."""
+            name = self.repos[self.s["sel"]]
+            d = st["data"].get(name)
+            left = st["limited_until"] - now
+            base = dict(name=name.upper(), pos=self.s["sel"] + 1, n=len(self.repos), hint=mono < self.hint_until,
+                        limited=int(-(-left // 60)) if left > 0 else 0)
+            if not d:
+                return dict(base, wait=True, err=st["err"], gone=name in st["gone"])
+            if name not in self.s["base"]:             # the first sight of this repository: gains count from here
+                self.s["base"][name] = d["stars"]
+                if self.persist:
+                    save_settings(self.s)
+            return dict(base, wait=False, stars=compact(d["stars"]), gain=d["stars"] - self.s["base"][name],
+                        forks=compact(d["forks"]), issues=compact(d["issues"]), watch=compact(d["watch"]),
+                        pushed="" if d["pushed"] is None else "PUSHED %s AGO" % ago(now - d["pushed"]),
+                        old=now - d["at"] > 3 * POLL_S)
+        def snapshot(self):
+            return self.view(self.feed.get(), self.now(), self.mono())
+
+    ACCENT = SYS_PURPLE
+    HINT = "F9 NEXT  F10 BACK"
+
+    def clip(s, width, size, weight=0.15):
+        """The text cut at the right until it fits the width."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def fitted(cv, s, x, y, width, sizes, color, weight=0.15):
+        """Left-aligned text at the largest of the sizes that fits (cut when even the smallest is too wide); y is its top
+    at the largest size, smaller sizes sit on the same base line."""
+        size = fit_size(s, width, sizes, weight)
+        draw_smooth(cv, clip(s, width, size, weight), x, y + sizes[0] - size, size, color, weight)
+
+    def err_words(err):
+        """'URLError' -> 'URL ERROR'."""
+        return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                       for i, c in enumerate(err)).upper()
+
+    def message(cv, title, color, lines):
+        """A state without data: a word in the middle and up to two small lines under it."""
+        size = fit_size(title, R - L + 1, (12, 11, 10, 9), 0.17)
+        csmooth(cv, title, 29, size, color, 0.17)
+        for i, (text, col) in enumerate(lines):
+            csmooth(cv, clip(text, R - L + 1, 7), 48 + i * 11, 7, col)
+
+    def render(s):
+        cv = Canvas()
+        header(cv, "GITHUB", ACCENT, "%d/%d" % (s["pos"], s["n"]))
+        if s["wait"]:
+            fitted(cv, s["name"], L, 14, R - L + 1, (9, 8, 7), LABEL2)
+            if s["limited"]:
+                message(cv, "RATE LIMITED", SYS_ORANGE, [("60 REQUESTS AN HOUR", LABEL2),
+                                                         ("NEXT TRY IN %dM" % s["limited"], GRAY2)])
+            elif s["gone"]:
+                message(cv, "NOT FOUND", SYS_ORANGE, [("CHECK THE REPOS SETTING", LABEL2)])
+            elif s["err"]:
+                message(cv, "NO DATA", SYS_ORANGE, [(err_words(s["err"]), LABEL2), ("RETRYING", GRAY2)])
+            else:
+                message(cv, "LOADING", LABEL2, [("API.GITHUB.COM", GRAY2)])
+            if s["hint"]:
+                footer(cv, HINT)
+            return cv
+        if s["old"]:
+            cv.rect(R - 40, 0, 41, 12, BLACK)
+            rsmooth(cv, "LIMITED" if s["limited"] else "OLD", R, 2, 8, SYS_ORANGE, 0.14)
+        fitted(cv, s["name"], L, 14, R - L + 1, (10, 9, 8, 7), LABEL, 0.16)
+        gain = ("%+d" % s["gain"]) if abs(s["gain"]) < 10000 else ("+" if s["gain"] > 0 else "-") + compact(abs(s["gain"]))
+        side = max(smooth_width("STARS", 7), smooth_width(gain, 9, 0.16)) + 8
+        size = fit_size(s["stars"], R - L + 1 - side, range(19, 11, -1), 0.17)
+        draw_smooth(cv, s["stars"], L, 29 + 19 - size, size, LABEL, 0.17)
+        rsmooth(cv, "STARS", R, 29, 7, ACCENT)
+        if s["gain"]:
+            rsmooth(cv, gain, R, 39, 9, SYS_GREEN if s["gain"] > 0 else SYS_RED, 0.16)
+        else:
+            rsmooth(cv, "+0", R, 39, 9, GRAY2, 0.16)
+        for i, (cap, val) in enumerate((("FORKS", s["forks"]), ("ISSUES", s["issues"]), ("WATCH", s["watch"]))):
+            x = L + i * 40
+            draw_smooth(cv, cap, x, 53, 7, GRAY1)
+            fitted(cv, val, x, 63, 37, (9, 8, 7), LABEL, 0.16)
+        footer(cv, HINT if s["hint"] else s["pushed"] or "API.GITHUB.COM", GRAY1 if s["hint"] else LABEL2)
+        return cv
+
+    # the documented shape of an answer (trimmed); api.github.com fields that the page does not read are left out
+    def _repo(stars, forks=0, issues=0, watch=0, pushed="2026-12-02T05:00:00Z", **more):
+        return dict({"id": 1, "full_name": "x/y", "stargazers_count": stars, "forks_count": forks,
+                     "open_issues_count": issues, "subscribers_count": watch, "pushed_at": pushed}, **more)
+
+    T0 = 1796198400.0                              # 2026-12-02 08:00 UTC
+    SAMPLE = {"python/cpython": _repo(72345, 34122, 9012, 1571, "2026-12-02T07:48:10Z"),
+              "microsoft/vscode": _repo(189402, 40117, 12893, 3402, "2026-12-02T04:40:00Z"),
+              "torvalds/linux": _repo(231870, 63204, 3, 8410, "2026-12-01T22:10:00Z")}
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(answers=None, **kw):
+        """An app whose requests are answered from `answers` (name -> JSON, or an exception to raise)."""
+        f = FakeTime()
+        asked = []
+        def fetch(name):
+            asked.append(name)
+            v = (SAMPLE if answers is None else answers).get(name)
+            if isinstance(v, Exception):
+                raise v
+            return v
+        a = App(persist=False, now=f.now, mono=f.mono, fetch=fetch)
+        a.s.update(kw)
+        a.set_repos(a.s["repos"])
+        a.feed.repos, a.feed.sel = a.repos, a.s["sel"]
+        a.hint_until = 0
+        return a, f, asked
+
+    def _http(code, headers=None):
+        return urllib.error.HTTPError("https://api.github.com/", code, "x", headers or {}, None)
+
+    def previews():
+        a, f, _ = _app(base={"python/cpython": 72307})
+        for _ in range(3):
+            a.feed.step(f.now())
+        one = a.snapshot()
+        b, f, _ = _app(sel=2, base={"torvalds/linux": 219450})
+        b.feed.step(f.now())
+        f.go(4 * POLL_S)
+        two = b.snapshot()
+        c, f, _ = _app({"microsoft/vscode": _http(403)}, sel=1)
+        c.feed.step(f.now())
+        three = c.snapshot()
+        return [("1_repo.png", one), ("2_old.png", two), ("3_rate_limited.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("repos setting", valid_repos(["a/b", " a/b ", "bad", "x/y/z", 5, "A-1/b_c.d", "sp ace/x", "/x", ""]),
+              ["a/b", "A-1/b_c.d"])
+        check("no usable entry: the default list", (valid_repos([]), valid_repos("a/b"), len(valid_repos(["a/b%d" % i for i in
+              range(20)]))), (DEFAULT, DEFAULT, MAX_REPOS))
+        d = parse(SAMPLE["python/cpython"])
+        check("parse", (d["stars"], d["forks"], d["issues"], d["watch"], d["pushed"]), (72345, 34122, 9012, 1571, T0 - 710))
+        d = parse({"stargazers_count": 5, "forks_count": "many", "open_issues_count": None, "pushed_at": "yesterday"})
+        check("missing and odd fields", (d["stars"], d["forks"], d["issues"], d["watch"], d["pushed"]), (5, None, None, None, None))
+        for bad in ({}, [], None, {"message": "Not Found"}, {"stargazers_count": "9"}, {"stargazers_count": -1},
+                    {"stargazers_count": True}):
+            try:
+                parse(bad); check("not a repository raises", bad, "ValueError")
+            except ValueError:
+                pass
+        check("compact", [compact(n) for n in (None, 0, 999, 1000, 12345, 999949, 999950, 1234567, 123456789)],
+              ["--", "0", "999", "1.0K", "12.3K", "999.9K", "1.0M", "1.2M", "123M"])
+        check("ago", [ago(x) for x in (-5, 59, 3599, 3600, 3 * 3600, 47 * 3600, 48 * 3600, 400 * 86400, 800 * 86400)],
+              ["0M", "0M", "59M", "1H", "3H", "47H", "2D", "400D", "2Y"])
+        check("iso time", (iso_time("1970-01-01T00:01:00Z"), iso_time(None), iso_time("2026-13-40T00:00:00Z")), (60.0, None, None))
+        # the feed: one request per step, the repository on screen first, then nothing for 30 minutes
+        a, f, asked = _app(sel=1)
+        w = a.snapshot()
+        check("nothing yet", (w["wait"], w["err"], w["limited"], w["name"], w["pos"], w["n"]),
+              (True, "", 0, "MICROSOFT/VSCODE", 2, 3))
+        for _ in range(5):
+            a.feed.step(f.now()); f.go(TICK_S)
+        check("on-screen first, each one once", asked, ["microsoft/vscode", "python/cpython", "torvalds/linux"])
+        f.go(POLL_S - 6 * TICK_S); a.feed.step(f.now())
+        check("not before 30 minutes", len(asked), 3)
+        f.go(2 * TICK_S); a.feed.step(f.now())
+        check("then the stalest", asked[3:], ["microsoft/vscode"])
+        for _ in range(170):                                   # nearly an hour of ticks
+            a.feed.step(f.now()); f.go(TICK_S)
+        check("far below 60 requests an hour", len(asked) <= 4 + 2 * 3, True)
+        v = a.snapshot()
+        check("card", (v["wait"], v["stars"], v["gain"], v["forks"], v["issues"], v["watch"], v["old"]),
+              (False, "189.4K", 0, "40.1K", "12.9K", "3.4K", False))
+        check("pushed", v["pushed"][:7], "PUSHED ")
+        # star gain since the first sight
+        b, f, asked = _app(repos=["python/cpython"])
+        b.feed.step(f.now()); v0 = b.snapshot()
+        b.feed.fetch = lambda name: _repo(72345 + 61, 1, 1, 1, "2026-12-02T08:20:00Z")
+        f.go(POLL_S); b.feed.step(f.now()); v1 = b.snapshot()
+        check("gain", (v0["gain"], v1["gain"], v1["stars"], v1["pushed"], b.s["base"]),
+              (0, 61, "72.4K", "PUSHED 10M AGO", {"python/cpython": 72345}))
+        b, f, asked = _app()
+        b.on_key("F9"); check("next", (b.s["sel"], b.feed.sel, b.snapshot()["wait"], b.snapshot()["hint"]), (1, 1, True, True))
+        b.on_key("F10"); b.on_key("F10"); check("previous wraps", (b.s["sel"], b.snapshot()["name"]), (2, "TORVALDS/LINUX"))
+        b.on_key("F11"); check("other keys change nothing", b.s["sel"], 2)
+        f.go(6); check("the hint goes away", b.snapshot()["hint"], False)
+        # rate limit: 403/429 stops every request until the time GitHub names
+        c, f, asked = _app(dict(SAMPLE, **{"python/cpython": _http(403, {"X-RateLimit-Reset": str(int(T0 + 1200))})}))
+        c.feed.step(f.now()); w = c.snapshot()
+        check("rate limited", (w["wait"], w["err"], w["limited"], asked), (True, "RATE", 20, ["python/cpython"]))
+        f.go(600); c.feed.step(f.now()); c.on_key("F9"); c.feed.step(f.now())
+        check("no request while limited", (len(asked), c.snapshot()["limited"]), (1, 10))
+        f.go(601); c.feed.step(f.now())
+        check("asks again afterwards", (asked[1:], c.snapshot()["limited"], c.snapshot()["wait"]), (["microsoft/vscode"], 0, False))
+        check("waits", (limit_wait(_http(429, {"Retry-After": "30"}), T0), limit_wait(_http(429, {"Retry-After": "120"}), T0),
+                        limit_wait(_http(403, {"X-RateLimit-Reset": "junk"}), T0), limit_wait(_http(403), T0),
+                        limit_wait(_http(403, {"X-RateLimit-Reset": str(T0 + 99999)}), T0)), (60.0, 120.0, 900.0, 900.0, 3600.0))
+        # limited later on: the numbers stay, marked when they get old
+        c, f, asked = _app()
+        c.feed.step(f.now()); c.feed.fetch = lambda name: (_ for _ in ()).throw(_http(429))
+        f.go(POLL_S); c.feed.step(f.now()); v = c.snapshot()
+        check("old numbers stay while limited", (v["wait"], v["stars"], v["old"], v["limited"]), (False, "72.3K", False, 15))
+        f.go(3 * POLL_S); check("and are marked old", c.snapshot()["old"], True)
+        # other failures
+        e, f, asked = _app({"python/cpython": _http(404), "microsoft/vscode": OSError("down"), "torvalds/linux": {"x": 1}})
+        e.feed.step(f.now()); w = e.snapshot()
+        check("not found", (w["wait"], w["gone"], w["err"]), (True, True, ""))
+        e.on_key("F9"); e.feed.step(f.now()); w2 = e.snapshot()
+        check("offline", (w2["wait"], w2["gone"], w2["err"]), (True, False, "OSError"))
+        e.on_key("F9"); e.feed.step(f.now()); w3 = e.snapshot()
+        check("bad answer", (w3["wait"], w3["err"]), (True, "ValueError"))
+        f.go(RETRY_S - 1); n = len(asked); e.feed.step(f.now())
+        check("a failed one rests five minutes", len(asked), n)
+        g, f, asked = _app({"python/cpython": _http(500)})
+        g.feed.step(f.now()); check("server error", g.snapshot()["err"], "HTTP 500")
+        long, f, _ = _app({"some-very-long-owner/a-very-long-repository-name": _repo(1234567890, 123456, 0, None, None)},
+                          repos=["some-very-long-owner/a-very-long-repository-name"], sel=7)
+        long.feed.step(f.now()); lv = long.snapshot()
+        check("one long repository", (lv["pos"], lv["n"], lv["stars"], lv["watch"], lv["pushed"]), (1, 1, "1235M", "--", ""))
+        for sn in [x[1] for x in previews()] + [v, v0, v1, w, w2, w3, lv, dict(lv, hint=True), dict(v1, hint=True, old=True),
+                                               dict(v1, gain=-123456), dict(v1, gain=7654321), dict(w, hint=True),
+                                               dict(v, old=True), g.snapshot(), dict(lv, wait=True, err="", gone=False)]:
+            render(sn)
+        print("github sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_cistatus():
+    APP = "cistatus"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    API = "https://api.github.com/repos/%s/actions/runs?per_page=1"
+    DEFAULT = ["python/cpython", "microsoft/vscode", "rust-lang/rust"]
+    MAX_REPOS = 5                                  # 5 repositories every 10 minutes = 30 of the 60 requests an hour
+    POLL_S, RETRY_S, TICK_S = 600, 300, 20         # age at which a repository is read again; after an error; thread tick
+    LIMIT_S, GONE_S, ALERT_S = 900, 6 * 3600, 60
+    FAILED = ("failure", "timed_out", "startup_failure")
+    WORDS = {"pass": "PASSING", "fail": "FAILING", "run": "RUNNING", "none": "NO RUNS"}
+    SHORT = {"pass": "PASS", "fail": "FAIL", "run": "RUN", "none": "NONE"}
+
+    def valid_repos(v):
+        """The usable "owner/name" entries of a setting, without repeats; the default list when none is usable."""
+        out = []
+        for r in v if isinstance(v, list) else []:
+            p = r.strip().strip("/").split("/") if isinstance(r, str) else []
+            if len(p) == 2 and all(x and all(c.isascii() and (c.isalnum() or c in "-_.") for c in x) for x in p):
+                if "/".join(p) not in out:
+                    out.append("/".join(p))
+        return out[:MAX_REPOS] or list(DEFAULT)
+
+    def clean(s):
+        """Text in the letters this screen can draw: accents folded away, upper case, other signs dropped."""
+        s = unicodedata.normalize("NFKD", s if isinstance(s, str) else "")
+        s = "".join(ch if ch.isascii() and (ch.isalnum() or ch in " :-+./%,'!?$=<>()#&_") else " " for ch in s
+                    if not unicodedata.combining(ch)).upper()
+        return " ".join(s.split())
+
+    def iso_time(s):
+        """'2026-12-01T10:00:00Z' -> seconds since 1970, None when it is not such a text."""
+        try:
+            d = datetime.datetime.strptime(str(s)[:19], "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            return None
+        return d.replace(tzinfo=datetime.timezone.utc).timestamp()
+
+    def parse(j):
+        """The answer of /actions/runs?per_page=1 -> dict(state, word, wf, branch, num, at, event).
+    state: pass, fail, run (queued or in progress), other (cancelled, skipped, ...: `word` says which) or none."""
+        runs = j.get("workflow_runs") if isinstance(j, dict) else None
+        if not isinstance(runs, list):
+            raise ValueError("not a list of runs")
+        r = runs[0] if runs and isinstance(runs[0], dict) else None
+        if r is None:
+            return dict(state="none", word=WORDS["none"], wf="", branch="", num=None, at=None, event="")
+        status, concl = r.get("status"), r.get("conclusion")
+        if status == "completed" or (status is None and concl):
+            state = "pass" if concl == "success" else "fail" if concl in FAILED else "other"
+        else:
+            state = "run"
+        num = r.get("run_number")
+        return dict(state=state, word=WORDS.get(state) or clean(str(concl or "unknown").replace("_", " ")) or "UNKNOWN",
+                    wf=clean(r.get("name")), branch=clean(r.get("head_branch")), at=iso_time(r.get("updated_at")),
+                    num=num if isinstance(num, int) and not isinstance(num, bool) and num >= 0 else None,
+                    event=clean(str(r.get("event") or "").replace("_", " ")))
+
+    def ago(secs):
+        secs = max(0, int(secs))
+        if secs < 3600: return "%dM" % (secs // 60)
+        if secs < 2 * 86400: return "%dH" % (secs // 3600)
+        return "%dD" % (secs // 86400)
+
+    def limit_wait(e, now):
+        """Seconds to stay quiet after a 403/429: what GitHub asks for, between one minute and one hour."""
+        try:
+            h = e.headers or {}
+            wait = float(h.get("Retry-After") or 0) or float(h.get("X-RateLimit-Reset") or 0) - now
+        except (TypeError, ValueError, AttributeError):
+            wait = 0
+        return min(3600.0, max(60.0, wait)) if wait > 0 else float(LIMIT_S)
+
+    class Feed:
+        """One entry per repository, read one at a time and never more often than POLL_S each. It also remembers
+    how each repository's last finished run ended, to notice the step from passing to failing."""
+        def __init__(self, repos, fetch=None):
+            self.repos, self.fetch = repos, fetch or (lambda name: http_json(API % name))
+            self.lock, self.wake = threading.Lock(), threading.Event()
+            self.data, self.tried, self.gone, self.done = {}, {}, {}, {}
+            self.err, self.limited_until, self.sel = "", 0.0, 0
+            self.broke, self.serial = "", 0            # the repository that went from passing to failing, and a count
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def select(self, i):
+            with self.lock:
+                self.sel = i
+            self.wake.set()
+        def target(self, now):
+            """The repository to read now: the one on screen if it has nothing yet, else the stalest one that is due."""
+            def due(name):
+                if now - self.tried.get(name, -1e9) < RETRY_S or now - self.gone.get(name, -1e9) < GONE_S:
+                    return False
+                return name not in self.data or now - self.data[name]["got"] >= POLL_S
+            if now < self.limited_until:
+                return None
+            names = [n for n in self.repos if due(n)]
+            if not names:
+                return None
+            shown = self.repos[self.sel % len(self.repos)]
+            if shown in names and shown not in self.data:
+                return shown
+            return min(names, key=lambda n: self.data[n]["got"] if n in self.data else 0.0)
+        def step(self, now):
+            """At most one request. Returns the repository asked for, or None."""
+            with self.lock:
+                name = self.target(now)
+            if name is None:
+                return None
+            try:
+                d = dict(parse(self.fetch(name)), got=now)
+                with self.lock:
+                    self.data[name] = d; self.err = ""
+                    self.gone.pop(name, None)
+                    if d["state"] in ("pass", "fail"):     # a run in progress or a cancelled one says nothing new
+                        if self.done.get(name) == "pass" and d["state"] == "fail":
+                            self.broke = name; self.serial += 1
+                        self.done[name] = d["state"]
+            except urllib.error.HTTPError as e:
+                with self.lock:
+                    if e.code in (403, 429):
+                        self.limited_until, self.err = now + limit_wait(e, now), "RATE"
+                    elif e.code == 404:
+                        self.gone[name] = now
+                    else:
+                        self.tried[name], self.err = now, "HTTP %d" % e.code
+            except Exception as e:
+                with self.lock:
+                    self.tried[name], self.err = now, type(e).__name__
+            return name
+        def _run(self):
+            while True:
+                self.wake.clear()
+                self.step(time.time())
+                self.wake.wait(TICK_S)
+        def get(self):
+            with self.lock:
+                return dict(data=dict(self.data), err=self.err, limited_until=self.limited_until, gone=set(self.gone),
+                            broke=self.broke, serial=self.serial)
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, fetch=None):
+            self.persist, self.now, self.mono = persist, now, mono
+            d = {"repos": list(DEFAULT), "sel": 0, "board": False}
+            self.s = load_settings(d) if persist else d
+            self.set_repos(self.s["repos"])
+            self.feed = Feed(self.repos, fetch)
+            self.feed.sel = self.s["sel"]
+            self.serial, self.alert_until, self.alert_repo = 0, 0.0, ""
+            self.hint_until = mono() + 8
+        def set_repos(self, v):
+            self.repos = valid_repos(v)
+            self.s["sel"] = self.s["sel"] % len(self.repos) if 0 <= self.s["sel"] < 10 ** 6 else 0
+        def start(self):
+            self.feed.start()
+        def stop(self): pass
+        def on_key(self, key):
+            if key in ("F9", "F10"):
+                self.s["sel"] = (self.s["sel"] + (1 if key == "F9" else -1)) % len(self.repos)
+                self.feed.select(self.s["sel"])
+            elif key == "F11":
+                self.s["board"] = not self.s["board"]
+            self.alert_until = 0.0                     # any key answers the alert
+            self.hint_until = self.mono() + 5
+            if self.persist and key in KEYS.values():
+                save_settings(self.s)
+        def view(self, st, now, mono=0.0):
+            """The snapshot for the given feed state (kept separate so previews and checks can call it)."""
+            if st["serial"] != self.serial:            # a repository broke: show it, in red, for a minute
+                self.serial = st["serial"]
+                if st["broke"] in self.repos:
+                    self.alert_until, self.alert_repo = mono + ALERT_S, st["broke"]
+                    self.s["sel"] = self.repos.index(st["broke"])
+                    self.feed.select(self.s["sel"])
+            name = self.repos[self.s["sel"]]
+            d = st["data"].get(name)
+            left = st["limited_until"] - now
+            hint = mono < self.hint_until
+            alert = (mono < self.alert_until and name == self.alert_repo and bool(d) and d["state"] == "fail")
+            if self.s["board"] and not alert:
+                rows = [(r.split("/")[1].upper(), st["data"][r]["state"] if r in st["data"] else "",
+                         SHORT.get(st["data"][r]["state"], st["data"][r]["word"][:6]) if r in st["data"] else "--",
+                         r == name) for r in self.repos]
+                return dict(board=True, rows=rows, hint=hint, alert=False)
+            base = dict(board=False, name=name.upper(), pos=self.s["sel"] + 1, n=len(self.repos), hint=hint, alert=alert,
+                        limited=int(-(-left // 60)) if left > 0 else 0)
+            if not d:
+                return dict(base, wait=True, err=st["err"], gone=name in st["gone"])
+            return dict(base, wait=False, state=d["state"], word=d["word"], wf=d["wf"], branch=d["branch"],
+                        num="" if d["num"] is None else "#%d" % d["num"], event=d["event"],
+                        when="" if d["at"] is None else "%s AGO" % ago(now - d["at"]), old=now - d["got"] > 3 * POLL_S)
+        def snapshot(self):
+            return self.view(self.feed.get(), self.now(), self.mono())
+
+    def attention(s):
+        """Inside the carousel: come to the front for a minute when a repository that passed now fails."""
+        return bool(s.get("alert"))
+
+    ACCENT = SYS_TEAL
+    COLOURS = {"pass": SYS_GREEN, "fail": SYS_RED, "run": SYS_YELLOW, "none": GRAY1, "other": GRAY1, "": GRAY3}
+
+    def clip(s, width, size, weight=0.15):
+        """The text cut at the right until it fits the width."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def fitted(cv, s, x, y, width, sizes, color, weight=0.15):
+        """Left-aligned text at the largest of the sizes that fits (cut when even the smallest is too wide); y is its top
+    at the largest size, smaller sizes sit on the same base line."""
+        size = fit_size(s, width, sizes, weight)
+        draw_smooth(cv, clip(s, width, size, weight), x, y + sizes[0] - size, size, color, weight)
+
+    def err_words(err):
+        """'URLError' -> 'URL ERROR'."""
+        return "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                       for i, c in enumerate(err)).upper()
+
+    def message(cv, title, color, lines):
+        """A state without data: a word in the middle and up to two small lines under it."""
+        size = fit_size(title, R - L + 1, (12, 11, 10, 9), 0.17)
+        csmooth(cv, title, 29, size, color, 0.17)
+        for i, (text, col) in enumerate(lines):
+            csmooth(cv, clip(text, R - L + 1, 7), 48 + i * 11, 7, col)
+
+    def render(s):
+        cv = Canvas()
+        if s["board"]:                                 # every repository on its own rounded card, with its dot
+            header(cv, "CI STATUS", ACCENT)
+            for i, (name, state, word, sel) in enumerate(s["rows"]):
+                y, col = 13 + i * 12, COLOURS.get(state, GRAY1)
+                cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY4 if sel else GRAY6)
+                cv.dot(L + 6.5, y + 5.5, 2.6, col)
+                word = clip(word, 50, 7, 0.16)
+                rsmooth(cv, word, R - 3, y + 2, 7, col if state else GRAY2, 0.16)
+                fitted(cv, name, L + 13, y + 2, R - L - 21 - smooth_width(word, 7, 0.16), (8, 7), LABEL if sel else LABEL2,
+                       0.17 if sel else 0.15)
+            if s["hint"]:
+                footer(cv, "F9/F10 MOVE  F11 ONE")
+            return cv
+        hint = "F9/F10 NEXT  F11 LIST"
+        if s["alert"]:                                 # the minute of attention: red fills the page
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, SYS_RED)
+            csmooth(cv, "CI FAILED", 8, 15, BLACK, 0.18)
+            size = fit_size(s["name"], R - L - 7, (10, 9, 8, 7), 0.17)
+            csmooth(cv, clip(s["name"], R - L - 7, size, 0.17), 32, size, BLACK, 0.17)
+            csmooth(cv, clip(s["wf"] or "WORKFLOW", R - L - 7, 8, 0.16), 48, 8, BLACK, 0.16)
+            csmooth(cv, clip(" ".join(x for x in (s["branch"], s["num"]) if x), R - L - 7, 8, 0.16), 61, 8, BLACK, 0.16)
+            return cv
+        header(cv, "CI STATUS", ACCENT, "%d/%d" % (s["pos"], s["n"]))
+        fitted(cv, s["name"], L, 14, R - L + 1, (9, 8, 7), LABEL2)
+        if s["wait"]:
+            if s["limited"]:
+                message(cv, "RATE LIMITED", SYS_ORANGE, [("60 REQUESTS AN HOUR", LABEL2),
+                                                         ("NEXT TRY IN %dM" % s["limited"], GRAY2)])
+            elif s["gone"]:
+                message(cv, "NOT FOUND", SYS_ORANGE, [("CHECK THE REPOS SETTING", LABEL2)])
+            elif s["err"]:
+                message(cv, "NO DATA", SYS_ORANGE, [(err_words(s["err"]), LABEL2), ("RETRYING", GRAY2)])
+            else:
+                message(cv, "LOADING", LABEL2, [("API.GITHUB.COM", GRAY2)])
+            if s["hint"]:
+                footer(cv, hint)
+            return cv
+        if s["old"]:
+            cv.rect(R - 44, 0, 45, 12, BLACK)
+            rsmooth(cv, "LIMITED" if s["limited"] else "OLD", R, 2, 8, SYS_ORANGE, 0.14)
+        col = COLOURS.get(s["state"], GRAY1)
+        size = fit_size(s["word"], R - L - 14, range(16, 8, -1), 0.17)
+        word = clip(s["word"], R - L - 14, size, 0.17)
+        cv.dot(L + 5.5, 37, 4.5, col)
+        draw_smooth(cv, word, L + 15, 37 - size // 2, size, col, 0.17)
+        if s["state"] == "none":
+            draw_smooth(cv, "NO WORKFLOW HAS RUN", L, 52, 7, GRAY1)
+        else:
+            fitted(cv, s["wf"] or "WORKFLOW", L, 50, R - L + 1, (8, 7), LABEL, 0.16)
+            w = smooth_width(s["num"], 8)
+            rsmooth(cv, s["num"], R, 63, 8, LABEL2)
+            fitted(cv, s["branch"], L, 63, R - L - 4 - w, (8, 7), LABEL2)
+        footer(cv, hint if s["hint"] else clip(" ".join(x for x in (s["when"], s["event"]) if x), R - L + 1, 7),
+               GRAY1 if s["hint"] else LABEL2)
+        return cv
+
+    # the documented shape of an answer (trimmed to the fields the page reads, plus a few it must ignore)
+    def _run(concl="success", status="completed", name="Tests", branch="main", num=48211, at="2026-12-02T07:46:00Z",
+             event="push", **more):
+        return dict({"id": 99, "name": name, "head_branch": branch, "run_number": num, "event": event, "status": status,
+                     "conclusion": concl, "updated_at": at, "html_url": "https://github.com/x/y/actions/runs/99"}, **more)
+
+    def _runs(*runs):
+        return {"total_count": len(runs), "workflow_runs": list(runs)}
+
+    T0 = 1796198400.0                              # 2026-12-02 08:00 UTC
+    SAMPLE = {"python/cpython": _runs(_run()),
+              "microsoft/vscode": _runs(_run(None, "in_progress", "Code OSS CI", "release/1.108", 91530,
+                                             "2026-12-02T07:58:30Z", "pull_request")),
+              "rust-lang/rust": _runs(_run("failure", name="CI", branch="auto", num=160233, at="2026-12-02T05:10:00Z"))}
+
+    class FakeTime:
+        def __init__(self, t=T0):
+            self.t, self.m = float(t), 1000.0
+        def now(self): return self.t
+        def mono(self): return self.m
+        def go(self, secs):
+            self.t += secs; self.m += secs
+
+    def _app(answers=None, **kw):
+        """An app whose requests are answered from `answers` (name -> JSON, or an exception to raise)."""
+        f = FakeTime()
+        asked = []
+        answers = dict(SAMPLE) if answers is None else answers
+        def fetch(name):
+            asked.append(name)
+            v = answers.get(name)
+            if isinstance(v, Exception):
+                raise v
+            return v
+        a = App(persist=False, now=f.now, mono=f.mono, fetch=fetch)
+        a.s.update(kw)
+        a.set_repos(a.s["repos"])
+        a.feed.repos, a.feed.sel = a.repos, a.s["sel"]
+        a.hint_until = 0
+        return a, f, answers
+
+    def _http(code, headers=None):
+        return urllib.error.HTTPError("https://api.github.com/", code, "x", headers or {}, None)
+
+    def _load(a, f, n=3):
+        for _ in range(n):
+            a.feed.step(f.now())
+
+    def previews():
+        a, f, _ = _app()
+        _load(a, f)
+        one = a.snapshot()
+        b, f, _ = _app(board=True, sel=1, repos=DEFAULT + ["torvalds/linux", "golang/go"])
+        b.feed.fetch = lambda name: SAMPLE.get(name) or (_runs() if name == "torvalds/linux" else _runs(_run("cancelled")))
+        _load(b, f, 5)
+        two = b.snapshot()
+        c, f, answers = _app()
+        _load(c, f)
+        c.snapshot()
+        answers["python/cpython"] = _runs(_run("failure", num=48212, at="2026-12-02T08:09:00Z"))
+        f.go(POLL_S); _load(c, f)
+        three = c.snapshot()
+        return [("1_passing.png", one), ("2_list.png", two), ("3_alert.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("repos setting", valid_repos(["a/b", " a/b ", "bad", "x/y/z", 5, "A-1/b_c.d", "sp ace/x", "/x", ""]),
+              ["a/b", "A-1/b_c.d"])
+        check("no usable entry: the default list", (valid_repos(None), len(valid_repos(["a/b%d" % i for i in range(20)]))),
+              (DEFAULT, MAX_REPOS))
+        d = parse(SAMPLE["python/cpython"])
+        check("parse", (d["state"], d["word"], d["wf"], d["branch"], d["num"], d["at"], d["event"]),
+              ("pass", "PASSING", "TESTS", "MAIN", 48211, T0 - 840, "PUSH"))
+        states = [parse(_runs(_run(c, st)))["state"] for c, st in (
+            ("success", "completed"), ("failure", "completed"), ("timed_out", "completed"), ("startup_failure", "completed"),
+            ("cancelled", "completed"), ("skipped", "completed"), (None, "queued"), (None, "in_progress"), (None, "waiting"),
+            (None, "completed"), ("success", None), (None, None))]
+        check("states", states, ["pass", "fail", "fail", "fail", "other", "other", "run", "run", "run", "other", "pass", "run"])
+        check("words", [parse(_runs(_run(c)))["word"] for c in ("cancelled", "action_required", None, 7)],
+              ["CANCELLED", "ACTION REQUIRED", "UNKNOWN", "7"])
+        check("no runs", (parse(_runs())["state"], parse({"workflow_runs": [None]})["state"], parse(_runs())["word"]),
+              ("none", "none", "NO RUNS"))
+        d = parse(_runs({"name": "D\u00e9ploiement \u2714 [prod]", "head_branch": None, "run_number": "12", "updated_at": 5}))
+        check("odd and missing fields", (d["state"], d["wf"], d["branch"], d["num"], d["at"], d["event"]),
+              ("run", "DEPLOIEMENT PROD", "", None, None, ""))
+        for bad in ({}, [], None, {"message": "Not Found"}, {"workflow_runs": {}}, "x"):
+            try:
+                parse(bad); check("not a run list raises", bad, "ValueError")
+            except ValueError:
+                pass
+        check("ago", [ago(x) for x in (-5, 59, 3599, 3600, 47 * 3600, 48 * 3600)], ["0M", "0M", "59M", "1H", "47H", "2D"])
+        # the feed: one request per step, the repository on screen first, then nothing for ten minutes
+        a, f, answers = _app(sel=2)
+        asked = []
+        inner = a.feed.fetch
+        a.feed.fetch = lambda name: (asked.append(name), inner(name))[1]
+        w = a.snapshot()
+        check("nothing yet", (w["wait"], w["err"], w["name"], w["pos"], w["n"], attention(w)),
+              (True, "", "RUST-LANG/RUST", 3, 3, False))
+        for _ in range(5):
+            a.feed.step(f.now()); f.go(TICK_S)
+        check("on-screen first, each one once", asked, ["rust-lang/rust", "python/cpython", "microsoft/vscode"])
+        v = a.snapshot()
+        check("card", (v["state"], v["word"], v["wf"], v["branch"], v["num"], v["when"], v["event"], v["old"], v["alert"]),
+              ("fail", "FAILING", "CI", "AUTO", "#160233", "2H AGO", "PUSH", False, False))
+        check("failing at the first load is no alert", attention(v), False)
+        for _ in range(175):                                   # nearly an hour of ticks
+            a.feed.step(f.now()); f.go(TICK_S)
+        check("at most six requests an hour per repository", len(asked) <= 3 + 6 * 3, True)
+        # attention: only the step from passing to failing, for a minute, and a key answers it
+        a, f, answers = _app()
+        _load(a, f); a.snapshot()
+        answers["python/cpython"] = _runs(_run(None, "in_progress", num=48212))
+        f.go(POLL_S); _load(a, f)
+        v = a.snapshot()
+        check("a run in progress", (v["state"], v["word"], attention(v)), ("run", "RUNNING", False))
+        answers["python/cpython"] = _runs(_run("failure", num=48212))
+        answers["microsoft/vscode"] = _runs(_run("failure", num=91530))
+        a.on_key("F9"); a.on_key("F11"); a.hint_until = 0
+        f.go(POLL_S); _load(a, f)
+        v = a.snapshot()
+        check("passing, running, failing: attention, and it is the one shown, even from the list",
+              (v["board"], v["name"], v["state"], attention(v)), (False, "PYTHON/CPYTHON", "fail", True))
+        check("the one that only ran before does not count", a.feed.serial, 1)
+        f.go(ALERT_S - 1); check("for a minute", attention(a.snapshot()), True)
+        f.go(1); v = a.snapshot(); check("then no longer, back in the list", (attention(v), v["board"]), (False, True))
+        f.go(POLL_S); _load(a, f); check("not again while it keeps failing", attention(a.snapshot()), False)
+        answers["python/cpython"] = _runs(_run("cancelled", num=48213))
+        f.go(POLL_S); _load(a, f)
+        answers["python/cpython"] = _runs(_run("success", num=48214))
+        f.go(POLL_S); _load(a, f); check("fixed: no alert", attention(a.snapshot()), False)
+        answers["python/cpython"] = _runs(_run("timed_out", num=48215))
+        f.go(POLL_S); _load(a, f); check("broken again: alert", attention(a.snapshot()), True)
+        a.on_key("F10"); check("a key answers the alert", attention(a.snapshot()), False)
+        # keys
+        k, f, _ = _app()
+        _load(k, f)
+        k.on_key("F9"); check("next", (k.s["sel"], k.feed.sel, k.snapshot()["name"], k.snapshot()["hint"]),
+                              (1, 1, "MICROSOFT/VSCODE", True))
+        k.on_key("F10"); k.on_key("F10"); check("previous wraps", k.s["sel"], 2)
+        k.on_key("F11"); b = k.snapshot()
+        check("list", (b["board"], b["rows"]), (True, [("CPYTHON", "pass", "PASS", False), ("VSCODE", "run", "RUN", False),
+                                                      ("RUST", "fail", "FAIL", True)]))
+        f.go(6); check("the hint goes away", k.snapshot()["hint"], False)
+        k.on_key("F11"); check("and back", k.snapshot()["board"], False)
+        # rate limit and other failures
+        c, f, _ = _app({"python/cpython": _http(403, {"X-RateLimit-Reset": str(int(T0 + 1200))})})
+        c.feed.step(f.now()); w1 = c.snapshot()
+        check("rate limited", (w1["wait"], w1["err"], w1["limited"]), (True, "RATE", 20))
+        f.go(600); check("no request while limited", (c.feed.step(f.now()), c.snapshot()["limited"]), (None, 10))
+        check("waits", (limit_wait(_http(429, {"Retry-After": "30"}), T0), limit_wait(_http(403), T0),
+                        limit_wait(_http(403, {"X-RateLimit-Reset": str(T0 + 99999)}), T0)), (60.0, 900.0, 3600.0))
+        c, f, answers = _app()
+        _load(c, f)
+        for r in DEFAULT:
+            answers[r] = _http(429)
+        f.go(POLL_S); _load(c, f); v2 = c.snapshot()
+        check("old status stays while limited", (v2["wait"], v2["word"], v2["old"], v2["limited"]), (False, "PASSING", False, 15))
+        f.go(3 * POLL_S); v2 = c.snapshot(); check("and is marked old", (v2["old"], attention(v2)), (True, False))
+        e, f, _ = _app({"python/cpython": _http(404), "microsoft/vscode": OSError("down"), "rust-lang/rust": {"x": 1}})
+        e.feed.step(f.now()); w2 = e.snapshot()
+        check("not found", (w2["wait"], w2["gone"], w2["err"]), (True, True, ""))
+        e.on_key("F9"); e.feed.step(f.now()); w3 = e.snapshot()
+        check("offline", (w3["wait"], w3["gone"], w3["err"]), (True, False, "OSError"))
+        e.on_key("F9"); e.feed.step(f.now()); w4 = e.snapshot()
+        check("bad answer", (w4["wait"], w4["err"]), (True, "ValueError"))
+        e.on_key("F11"); eb = e.snapshot()
+        check("list without data", [r[1:3] for r in eb["rows"]], [("", "--")] * 3)
+        long, f, _ = _app({"some-very-long-owner/a-very-long-repository-name": _runs(_run(
+            "action_required", name="Build, test and publish the nightly packages", branch="dependabot/npm/very-long-branch",
+            num=1234567, event="workflow_dispatch"))}, repos=["some-very-long-owner/a-very-long-repository-name"])
+        long.feed.step(f.now()); lv = long.snapshot()
+        long.on_key("F11"); lb = long.snapshot()
+        n = parse(_runs())
+        nv = dict(v2, state="none", word=n["word"], wf="", branch="", num="", when="", event="")
+        for sn in [x[1] for x in previews()] + [v, v2, w, w1, w2, w3, w4, b, eb, lv, lb, nv, dict(lv, hint=True, old=True),
+                                               dict(lv, alert=True), dict(lv, alert=True, wf="", branch="", num=""),
+                                               dict(b, hint=True), dict(w1, hint=True), dict(v2, limited=3)]:
+            render(sn)
+            check("attention answers yes or no", attention(sn) in (True, False), True)
+        print("cistatus sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_packages():
+    APP = "packages"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10"}
+    REPEAT = ()
+    NPM_URL = "https://api.npmjs.org/downloads/point/last-%s/%s"
+    PYPI_URL = "https://pypistats.org/api/packages/%s/recent"
+    DEFAULT = ["npm:react", "npm:typescript", "npm:vue", "pypi:requests", "pypi:numpy", "pypi:django"]
+    MAX_PACKAGES = 12
+    POLL_S, RETRY_S, TICK_S, OLD_S = 6 * 3600, 900, 10, 36 * 3600   # per package; after a failure; between requests; OLD
+    LIMIT_S = 1800                                                  # a registry that answered 429 is left alone this long
+    NAME_RE = re.compile(r"^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
+    TAGS = {"npm": ("NPM", SYS_RED, "API.NPMJS.ORG"), "pypi": ("PYPI", SYS_BLUE, "PYPISTATS.ORG")}
+
+    def clean_packages(raw):
+        """The `packages` setting -> [(registry, name), ...]: bad entries are dropped, the defaults stand in for none."""
+        out = []
+        for e in raw if isinstance(raw, list) else []:
+            if not isinstance(e, str) or ":" not in e:
+                continue
+            reg, name = e.strip().split(":", 1)
+            reg, name = reg.strip().lower(), name.strip().lower()
+            if reg not in TAGS or len(name) > 80 or not NAME_RE.match(name) or (reg == "pypi" and "/" in name):
+                continue
+            if (reg, name) not in out:
+                out.append((reg, name))
+            if len(out) == MAX_PACKAGES:
+                break
+        return out or clean_packages(DEFAULT)
+
+    def _count(v):
+        """A download count as an int, None when it is missing or not a sensible number."""
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v < 1e15:
+            return None
+        return int(v)
+
+    def parse_npm(j):
+        """npm point answer -> downloads. Raises on an error answer."""
+        n = _count(j.get("downloads")) if isinstance(j, dict) else None
+        if n is None:
+            raise ValueError("no downloads")
+        return n
+
+    def parse_pypi(j):
+        """pypistats recent answer -> (week, day, month); day and month may be None. Raises without the week."""
+        d = j.get("data") if isinstance(j, dict) else None
+        if not isinstance(d, dict) or _count(d.get("last_week")) is None:
+            raise ValueError("no downloads")
+        return _count(d["last_week"]), _count(d.get("last_day")), _count(d.get("last_month"))
+
+    def fetch(reg, name):
+        """(week, day, month) for one package. Network."""
+        if reg == "pypi":
+            return parse_pypi(http_json(PYPI_URL % urllib.parse.quote(name, safe="")))
+        q = urllib.parse.quote(name, safe="@/")
+        week = parse_npm(http_json(NPM_URL % ("week", q)))
+        extra = []
+        for span in ("day", "month"):                              # nice to have: the week alone is enough
+            try:
+                extra.append(parse_npm(http_json(NPM_URL % (span, q))))
+            except Exception:
+                extra.append(None)
+        return week, extra[0], extra[1]
+
+    def pick(now, ats, tried, held, sel):
+        """Which package to ask now: one that is due (never loaded or older than POLL_S), did not just fail and whose
+    registry is not resting (`held[i]` is the time until which it rests). The stalest first, the one on screen
+    before others of the same age. None when nothing is due."""
+        due = [i for i in range(len(ats)) if now - ats[i] >= POLL_S and now - tried[i] >= RETRY_S and now >= held[i]]
+        return min(due, key=lambda i: (ats[i], i != sel, i)) if due else None
+
+    def rest_seconds(err):
+        """How long to leave a registry alone after this error: 0 unless it is HTTP 429 (then Retry-After, within limits)."""
+        if getattr(err, "code", None) != 429:
+            return 0
+        try:
+            wait = int((getattr(err, "headers", None) or {}).get("Retry-After") or 0)
+        except (TypeError, ValueError, AttributeError):
+            wait = 0
+        return max(LIMIT_S, min(wait, POLL_S))
+
+    def load_cache(raw, pkgs, now):
+        """The remembered answers from the save file -> {index: entry}; anything odd is ignored."""
+        out = {}
+        for i, (reg, name) in enumerate(pkgs):
+            e = raw.get("%s:%s" % (reg, name)) if isinstance(raw, dict) else None
+            if isinstance(e, list) and len(e) == 4 and _count(e[0]) is not None and isinstance(e[3], (int, float)) \
+                    and not isinstance(e[3], bool) and 0 < e[3] <= now:
+                out[i] = dict(week=_count(e[0]), day=_count(e[1]), month=_count(e[2]), at=float(e[3]))
+        return out
+
+    class Feed:
+        """Background thread: one entry per package, one request per tick, slower after errors, quiet after a 429."""
+        def __init__(self, pkgs, data):
+            self.pkgs = pkgs
+            self.lock, self.wake = threading.Lock(), threading.Event()
+            self.data, self.err, self.sel, self.ver = dict(data), "", 0, 0
+            self.tried = [0.0] * len(pkgs)
+            self.rest = {}                                         # registry -> time until which it is left alone
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def select(self, i):
+            with self.lock:
+                self.sel = i
+        def _run(self):
+            fails = 0
+            while True:
+                self.wake.clear()
+                now = time.time()
+                with self.lock:
+                    ats = [self.data[i]["at"] if i in self.data else 0.0 for i in range(len(self.pkgs))]
+                    t = pick(now, ats, self.tried, [self.rest.get(p[0], 0.0) for p in self.pkgs], self.sel)
+                if t is not None:
+                    try:
+                        week, day, month = fetch(*self.pkgs[t])
+                        with self.lock:
+                            self.data[t] = dict(week=week, day=day, month=month, at=time.time())
+                            self.err = ""; self.ver += 1
+                        fails = 0
+                    except Exception as e:
+                        fails += 1
+                        with self.lock:
+                            self.err = "RateLimited" if getattr(e, "code", None) == 429 else type(e).__name__
+                            self.tried[t] = time.time()
+                            if rest_seconds(e):
+                                self.rest[self.pkgs[t][0]] = time.time() + rest_seconds(e)
+                self.wake.wait(min(900, TICK_S * (1 + fails * fails)))
+        def get(self):
+            with self.lock:
+                return {i: dict(d) for i, d in self.data.items()}, self.err, self.ver
+
+    def compact(n):
+        """252477519 -> 252M, 1489038863 -> 1.49B: three digits and a unit. None -> --"""
+        if n is None:
+            return "--"
+        n = float(n)
+        if n < 1000:
+            return str(int(n))
+        for div, unit in ((1e3, "K"), (1e6, "M"), (1e9, "B"), (1e12, "T")):
+            v = n / div
+            if v < 999.5 or unit == "T":
+                return ("%.2f" if v < 9.995 else "%.1f" if v < 99.95 else "%.0f") % v + unit
+
+    class App:
+        def __init__(self, persist=True, now=time.time):
+            self.persist, self.now = persist, now
+            d = {"sel": 0, "packages": DEFAULT, "cache": {}}
+            self.s = load_settings(d) if persist else dict(d)
+            self.pkgs = clean_packages(self.s["packages"])
+            self.s["sel"] %= len(self.pkgs)
+            self.feed = Feed(self.pkgs, load_cache(self.s["cache"], self.pkgs, now()))
+            self.feed.sel = self.s["sel"]
+            self.saved_ver = 0
+            self.hint_until = time.monotonic() + 8
+        def start(self):
+            self.feed.start()
+        def stop(self): pass
+        def on_key(self, key):
+            if key in ("F9", "F10"):
+                self.s["sel"] = (self.s["sel"] + (1 if key == "F9" else -1)) % len(self.pkgs)
+                self.feed.select(self.s["sel"])
+                if self.persist:
+                    save_settings(self.s)
+            self.hint_until = time.monotonic() + 5
+        def remember(self, data):
+            """Put the answers into the settings so that the next start does not have to ask again at once."""
+            self.s["cache"] = {"%s:%s" % self.pkgs[i]: [d["week"], d["day"], d["month"], d["at"]] for i, d in data.items()}
+        def view(self, data, err, now):
+            sel = self.s["sel"]
+            reg, name = self.pkgs[sel]
+            base = dict(name=name.upper(), reg=reg, pos="%d/%d" % (sel + 1, len(self.pkgs)), err=err,
+                        hint=time.monotonic() < self.hint_until)
+            d = data.get(sel)
+            if not d:
+                return dict(base, wait=True)
+            return dict(base, wait=False, week=compact(d["week"]), day=compact(d["day"]), month=compact(d["month"]),
+                        old=now - d["at"] > OLD_S)
+        def snapshot(self):
+            data, err, ver = self.feed.get()
+            if ver != self.saved_ver:                              # new numbers arrived: keep them (main loop only)
+                self.saved_ver = ver
+                self.remember(data)
+                if self.persist:
+                    save_settings(self.s)
+            return self.view(data, err, self.now())
+
+    ACCENT = SYS_PURPLE
+    HINT = "F9 NEXT  F10 PREVIOUS"
+
+    def short(s, width, size, weight=0.15):
+        """The text cut to at most `width` pixels."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def capsule(cv, reg):
+        """The registry tag at the right end of the top line; returns its width."""
+        text, col, _ = TAGS[reg]
+        w = smooth_width(text, 7, 0.19) + 9
+        cv.rrect(R - w + 1, 0, w, 11, 5.5, col)
+        draw_smooth(cv, text, R - w + 6, 2, 7, LABEL, 0.19)
+        return w
+
+    def waiting(cv, err):
+        if err:
+            words = "".join((" " if i and c.isupper() and (err[i - 1].islower() or err[i + 1:i + 2].islower()) else "") + c
+                            for i, c in enumerate(err)).upper()
+            csmooth(cv, "NO DATA", 24, 12, SYS_ORANGE, 0.17)
+            ln = wrap_text(words, 19)[0] if words else ""
+            csmooth(cv, short(ln, R - L + 1, 7), 42, fit_size(ln, R - L + 1, (8, 7)), LABEL2)
+            csmooth(cv, "RETRYING LATER", 56, 7, GRAY2)
+        else:
+            csmooth(cv, "LOADING", 30, 12, LABEL2, 0.17)
+            csmooth(cv, "DOWNLOAD COUNTS", 50, 7, GRAY2)
+
+    def _cell(cv, x, w, label, value):
+        cv.rrect(x, 40, w, 30, 5, GRAY6)
+        draw_smooth(cv, label, x + 5, 44, 7, GRAY1)
+        size = fit_size(value, w - 10, (11, 10, 9, 8), 0.17)
+        draw_smooth(cv, value, x + 5, 66 - size, size, LABEL if value != "--" else GRAY2, 0.17)
+
+    def render(s):
+        cv = Canvas()
+        room = R - L - capsule(cv, s["reg"]) - 4
+        size = fit_size(s["name"], room, (8, 7), 0.17)
+        draw_smooth(cv, short(s["name"], room, size, 0.17), L, 10 - size, size, ACCENT, 0.17)
+        if s["wait"]:
+            waiting(cv, s["err"])
+            footer(cv, HINT if s["hint"] else s["pos"])
+            return cv
+        size = fit_size(s["week"], R - L - smooth_width("DOWNLOADS", 7) - 5, range(20, 11, -1), 0.17)
+        draw_smooth(cv, s["week"], L, 35 - size, size, LABEL, 0.17)
+        rsmooth(cv, "OLD" if s["old"] else "DOWNLOADS", R, 18, 7, SYS_ORANGE if s["old"] else LABEL2)
+        rsmooth(cv, "A WEEK", R, 28, 7, LABEL2)
+        half = (X1 - X0 - 3) // 2
+        _cell(cv, X0 + 1, half, "DAY", s["day"])
+        _cell(cv, X1 - half, half, "MONTH", s["month"])
+        if s["hint"]:
+            footer(cv, HINT)
+        else:
+            draw_smooth(cv, TAGS[s["reg"]][2], L, 77, 7, GRAY2)
+            rsmooth(cv, s["pos"], R, 77, 7, GRAY2)
+        return cv
+
+    # real answers (the npm one for each of last-day / last-week / last-month), used by the previews and the checks
+    NPM_SAMPLE = {"downloads": 252477519, "start": "2026-11-24", "end": "2026-11-30", "package": "react"}
+    PYPI_SAMPLE = {"data": {"last_day": 56777693, "last_month": 1489038863, "last_week": 328568139}, "package": "requests",
+                   "type": "recent_downloads"}
+
+    def _app(**kw):
+        a = App(persist=False, now=lambda: 1000.0)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a
+
+    def _canned():
+        week, day, month = parse_pypi(PYPI_SAMPLE)
+        return {0: dict(week=parse_npm(NPM_SAMPLE), day=41236480, month=1061383920, at=1000.0),
+                1: dict(week=131240977, day=None, month=None, at=1000.0),
+                3: dict(week=week, day=day, month=month, at=1000.0)}
+
+    def previews():
+        data = _canned()
+        return [("1_npm.png", _app().view(data, "", 1000.0)),
+                ("2_pypi.png", _app(sel=3).view(data, "", 1000.0)),
+                ("3_rate_limited.png", _app(sel=4).view(data, "RateLimited", 1000.0))]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("npm answer", parse_npm(NPM_SAMPLE), 252477519)
+        check("pypi answer", parse_pypi(PYPI_SAMPLE), (328568139, 56777693, 1489038863))
+        check("pypi without day and month", parse_pypi({"data": {"last_week": 5.0, "last_day": "7", "last_month": None}}),
+              (5, None, None))
+        for name, fn, bad in (("npm error", parse_npm, {"error": "package x not found"}),
+                              ("npm text", parse_npm, {"downloads": "9"}),
+                              ("npm negative", parse_npm, {"downloads": -1}), ("npm list", parse_npm, [1]),
+                              ("npm true", parse_npm, {"downloads": True}), ("pypi empty", parse_pypi, {}),
+                              ("pypi no week", parse_pypi, {"data": {"last_day": 3}}), ("pypi list", parse_pypi, {"data": [1]}),
+                              ("pypi none", parse_pypi, None)):
+            try:
+                fn(bad); check(name + " raises", False, True)
+            except ValueError:
+                pass
+        check("compact", [compact(v) for v in (None, 0, 7, 999, 1000, 45210, 252477519, 328568139, 999500, 999500000,
+                                               1489038863, 2.5e13)],
+              ["--", "0", "7", "999", "1.00K", "45.2K", "252M", "329M", "1.00M", "1.00B", "1.49B", "25.0T"])
+        check("packages setting", clean_packages(["npm:React", " pypi: requests ", "npm:@types/node", "npm:react", "gem:rails",
+                                                  "pypi:a/b", "npm:../../etc", "npm:", "npm:a b", "nocolon", 5, None,
+                                                  "npm:x?y=1", "pypi:scikit-learn", "npm:@/x"]),
+              [("npm", "react"), ("pypi", "requests"), ("npm", "@types/node"), ("pypi", "scikit-learn")])
+        check("bad setting falls back to the defaults", (clean_packages("npm:react") == clean_packages(DEFAULT),
+                                                         len(clean_packages([])), clean_packages(None)[3]),
+              (True, 6, ("pypi", "requests")))
+        check("at most 12 packages", len(clean_packages(["npm:p%d" % i for i in range(40)])), MAX_PACKAGES)
+        n, far = 6, 1e9
+        check("on-screen package first", pick(far, [0.0] * n, [0.0] * n, [0.0] * n, 4), 4)
+        ats = [far - 10] * n; ats[1] = far - POLL_S - 5; ats[5] = far - POLL_S - 900
+        check("then the stalest due one", pick(far, ats, [0.0] * n, [0.0] * n, 0), 5)
+        tried = [0.0] * n; tried[5] = far - 60
+        check("one that just failed waits", pick(far, ats, tried, [0.0] * n, 0), 1)
+        held = [0.0] * n; held[1] = held[5] = far + 100
+        check("a rate-limited registry rests", pick(far, ats, [0.0] * n, held, 0), None)
+        check("nothing due within six hours", pick(far, [far - POLL_S + 1] * n, [0.0] * n, [0.0] * n, 0), None)
+        class Err(Exception):
+            def __init__(self, code, headers=None):
+                self.code, self.headers = code, headers
+        check("429 rests the registry", [rest_seconds(Err(429)), rest_seconds(Err(429, {"Retry-After": "7200"})),
+                                         rest_seconds(Err(429, {"Retry-After": "soon"})),
+                                         rest_seconds(Err(429, {"Retry-After": "9"})),
+                                         rest_seconds(Err(429, {"Retry-After": "999999"})), rest_seconds(Err(500)),
+                                         rest_seconds(ValueError("x"))], [1800, 7200, 1800, 1800, POLL_S, 0, 0])
+        a = _app()
+        data = _canned()
+        v = a.view(data, "", 1000.0)
+        check("npm card", (v["name"], v["reg"], v["pos"], v["week"], v["day"], v["month"], v["old"], v["wait"]),
+              ("REACT", "npm", "1/6", "252M", "41.2M", "1.06B", False, False))
+        a.on_key("F9")
+        v2 = a.view(data, "", 1000.0)
+        check("F9 next, week only", (v2["name"], v2["week"], v2["day"], v2["month"], a.feed.sel),
+              ("TYPESCRIPT", "131M", "--", "--", 1))
+        a.on_key("F10"); a.on_key("F10")
+        w = a.view(data, "RateLimited", 1000.0)
+        check("F10 wraps to the last, which waits", (a.s["sel"], w["name"], w["reg"], w["wait"], w["err"]),
+              (5, "DJANGO", "pypi", True, "RateLimited"))
+        a.on_key("F11")
+        check("other keys change nothing", a.s["sel"], 5)
+        check("old after a day and a half", _app().view(data, "", 1000.0 + OLD_S + 1)["old"], True)
+        a.remember(data)
+        check("answers are remembered by name", (sorted(a.s["cache"]), a.s["cache"]["pypi:requests"]),
+              (["npm:react", "npm:typescript", "pypi:requests"], [328568139, 56777693, 1489038863, 1000.0]))
+        back = load_cache(a.s["cache"], a.pkgs, 2000.0)
+        check("and read back", (sorted(back), back[1]), ([0, 1, 3], dict(week=131240977, day=None, month=None, at=1000.0)))
+        odd = {"npm:react": [1, 2, 3], "npm:typescript": ["9", 1, 1, 5.0], "npm:vue": [5, "x", None, 5.0],
+               "pypi:requests": [5, 1, 1, 9e12], "pypi:numpy": "junk", "pypi:django": [5, 1, 1, True]}
+        check("odd remembered answers are ignored", load_cache(odd, a.pkgs, 2000.0),
+              {2: dict(week=5, day=None, month=None, at=5.0)})
+        check("no remembered answers", (load_cache(None, a.pkgs, 1.0), load_cache([], a.pkgs, 1.0)), ({}, {}))
+        a.snapshot()
+        long = _app()
+        long.pkgs = clean_packages(["npm:@babel/plugin-transform-runtime-and-more", "pypi:a"])
+        for _, sn in previews() + [("", v), ("", v2), ("", w), ("", dict(w, err="", hint=True)), ("", dict(v, hint=True, old=True)),
+                                   ("", dict(w, err="HTTPError")), ("", long.view({0: data[0]}, "", 1000.0)),
+                                   ("", long.view({}, "", 1000.0)), ("", dict(v, week="999M", day="1.00T", month="1.00T"))]:
+            render(sn)
+        print("packages sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
+def _page_sitemonitor():
+    APP = "sitemonitor"
+    load_settings, save_settings = page_store(APP)       # each page keeps its own settings file
+    KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+    REPEAT = ()
+    DEFAULT_SITES = ["https://example.com", "https://www.wikipedia.org"]
+    MAX_SITES, ROWS, KEEP = 10, 5, 30                 # sites kept; rows per list page; results kept per site
+    TIMEOUT, MIN_EVERY, MAX_EVERY = 8, 30, 3600
+    FAILS_DOWN, ALERT_S = 2, 60                       # failures in a row that mean DOWN; seconds of attention
+    DRAWABLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-./_"
+
+    def clean_sites(raw):
+        """The `sites` setting -> [(url, HOST), ...]. Only http and https, no addresses with a password in them;
+    an address without a scheme gets https. Bad entries are dropped, the defaults stand in for none."""
+        out, seen = [], set()
+        for e in raw if isinstance(raw, list) else []:
+            if not isinstance(e, str):
+                continue
+            e = e.strip()
+            if not e or len(e) > 300 or any(c.isspace() or ord(c) < 33 or ord(c) > 126 for c in e):
+                continue
+            if "://" not in e:
+                e = "https://" + e
+            try:
+                p = urllib.parse.urlsplit(e)
+                host, port = p.hostname, p.port
+            except ValueError:
+                continue
+            if p.scheme.lower() not in ("http", "https") or not host or p.username is not None or p.password is not None:
+                continue
+            name = "".join(c for c in host.upper() if c in DRAWABLE)
+            if name.startswith("WWW.") and len(name) > 4:
+                name = name[4:]
+            if port:
+                name += ":%d" % port
+            if not name or e in seen:
+                continue
+            seen.add(e)
+            out.append((e, name))
+            if len(out) == MAX_SITES:
+                break
+        return out or clean_sites(DEFAULT_SITES)
+
+    def is_up(code):
+        """A status that means the site is alive: success, a redirect, or a request for a login."""
+        return isinstance(code, int) and (200 <= code < 400 or code in (401, 403))
+
+    def error_word(e):
+        """A failed request in one short word for the screen."""
+        r = getattr(e, "reason", None)
+        low = (type(e).__name__ + " " + (r if isinstance(r, str) else type(r).__name__ + " " + str(r))).lower()
+        for key, word in (("timeout", "TIMEOUT"), ("timed out", "TIMEOUT"), ("gaierror", "NO DNS"), ("getaddrinfo", "NO DNS"),
+                          ("cert", "BAD TLS"), ("ssl", "BAD TLS"), ("refused", "REFUSED"), ("reset", "RESET")):
+            if key in low:
+                return word
+        return "ERROR"
+
+    class _Redirects(urllib.request.HTTPRedirectHandler):
+        """Follow redirects to http and https only (never to a file or another scheme)."""
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if not str(newurl).lower().startswith(("http://", "https://")):
+                return None
+            return urllib.request.HTTPRedirectHandler.redirect_request(self, req, fp, code, msg, headers, newurl)
+
+    def probe(url, timeout=TIMEOUT):
+        """One check -> (ok, status code or 0, milliseconds, error word). Runs on the checking thread only; never raises."""
+        code, err, ms = 0, "ERROR", 0
+        try:
+            opener = urllib.request.build_opener(_Redirects)
+            for method in ("HEAD", "GET"):
+                t0 = time.monotonic()
+                try:
+                    req = urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0 (azoth-sitemonitor)",
+                                                                               "Accept": "*/*"})
+                    with opener.open(req, timeout=timeout) as r:
+                        code, err = int(r.status), ""
+                        if method == "GET":
+                            r.read(1)
+                except urllib.error.HTTPError as e:
+                    code, err = int(e.code), ""
+                ms = int((time.monotonic() - t0) * 1000)
+                if is_up(code) or method == "GET":                 # a site that refuses HEAD gets one GET
+                    break
+        except Exception as e:
+            code, err = 0, error_word(e)
+        return is_up(code), code, max(0, min(ms, 99999)), err
+
+    def new_track():
+        """What is known about one site. state: None until the first verdict, then True (up) or False (down)."""
+        return dict(res=[], total=0, good=0, state=None, fails=0, code=0, err="", ms=0, changed=0.0)
+
+    def record(t, ok, code, ms, err, now):
+        """Add one check to a site's record. Returns True when a site that was up has just been found down:
+    that takes FAILS_DOWN failures in a row, so a single blip changes nothing."""
+        t["res"] = (t["res"] + [ms if ok else -1])[-KEEP:]
+        t["total"] += 1
+        t["code"], t["err"], t["ms"] = code, err, ms
+        if ok:
+            t["good"] += 1
+            t["fails"] = 0
+            if t["state"] is not True:
+                t["state"], t["changed"] = True, now
+            return False
+        t["fails"] += 1
+        if t["state"] is not False and t["fails"] >= FAILS_DOWN:
+            was_up = t["state"] is True
+            t["state"], t["changed"] = False, now
+            return was_up
+        return False
+
+    class Monitor:
+        """The records of all sites, and the thread that checks them in turn every `every` seconds."""
+        def __init__(self, sites, every):
+            self.sites, self.every = sites, every
+            self.lock, self.halt = threading.Lock(), threading.Event()
+            self.tracks = [new_track() for _ in sites]
+            self.alert_until, self.alert_site = 0.0, 0
+        def start(self):
+            threading.Thread(target=self._run, daemon=True).start()
+        def note(self, i, result, now, mono):
+            ok, code, ms, err = result
+            with self.lock:
+                if record(self.tracks[i], ok, code, ms, err, now):
+                    self.alert_until, self.alert_site = mono + ALERT_S, i
+                elif ok and self.alert_site == i:
+                    self.alert_until = 0.0                         # it came back: nothing to look at any more
+        def cancel(self):
+            with self.lock:
+                was = self.alert_until
+                self.alert_until = 0.0
+            return was
+        def _run(self):
+            while not self.halt.is_set():
+                for i, (url, _) in enumerate(self.sites):
+                    if self.halt.is_set():
+                        return
+                    try:
+                        self.note(i, probe(url), time.time(), time.monotonic())
+                    except Exception:
+                        pass
+                self.halt.wait(self.every)
+        def get(self):
+            with self.lock:
+                return [dict(t) for t in self.tracks], self.alert_until, self.alert_site
+
+    def uptime(good, total):
+        if not total:
+            return "--"
+        if good == total:
+            return "100%"
+        return "%.1f%%" % min(99.9, 100.0 * good / total)
+
+    def clamp_every(sec):
+        """The `interval` setting within its limits (at least 30 seconds, at most an hour)."""
+        return max(MIN_EVERY, min(MAX_EVERY, int(sec)))
+
+    def every_text(sec):
+        return "EVERY %d MIN" % (sec // 60) if sec % 60 == 0 else "EVERY %d S" % sec
+
+    def status_of(t):
+        """(kind, text) for a list row: up with its time, down, warn after a single failure, wait before the first check."""
+        if not t["total"]:
+            return "wait", "--"
+        if t["res"][-1] >= 0:
+            return "up", "%d" % t["ms"]
+        return ("down", "DOWN") if t["state"] is False else ("warn", "CHECK")
+
+    def why(t):
+        return "HTTP %d" % t["code"] if t["code"] else (t["err"] or "ERROR") if t["total"] else "--"
+
+    def bars(res):
+        """The last results as bar heights 3..12 by response time, -1 for a failure."""
+        top = max([r for r in res if r >= 0] + [1])
+        return [-1 if r < 0 else 3 + int(round(9.0 * r / top)) for r in res]
+
+    class App:
+        def __init__(self, persist=True, now=time.time, mono=time.monotonic, local=time.localtime):
+            self.persist, self.now, self.mono, self.local = persist, now, mono, local
+            d = {"sel": 0, "detail": False, "sites": DEFAULT_SITES, "interval": 120}
+            self.s = load_settings(d) if persist else dict(d)
+            self.sites = clean_sites(self.s["sites"])
+            self.every = clamp_every(self.s["interval"])
+            self.s["sel"] %= len(self.sites)
+            self.mon = Monitor(self.sites, self.every)
+            self.hint_until = mono() + 8
+        def start(self):
+            self.mon.start()
+        def stop(self):
+            self.mon.halt.set()
+        def on_key(self, key):
+            self.hint_until = self.mono() + 5
+            if self.mon.cancel() > self.mono():                    # the key that ends an alert does nothing else
+                return
+            if key in ("F9", "F10"):
+                self.s["sel"] = (self.s["sel"] + (1 if key == "F9" else -1)) % len(self.sites)
+            elif key == "F11":
+                self.s["detail"] = not self.s["detail"]
+            else:
+                return
+            if self.persist:
+                save_settings(self.s)
+        def clock(self, t):
+            try:
+                return time.strftime("%H:%M", self.local(t))
+            except (ValueError, OSError, OverflowError):
+                return "--:--"
+        def view(self, tracks, alert_until, alert_site):
+            sel, n, mono = self.s["sel"], len(self.sites), self.mono()
+            hint = mono < self.hint_until
+            if mono < alert_until and alert_site < n:
+                t = tracks[alert_site]
+                return dict(alert=True, host=self.sites[alert_site][1], why=why(t), since=self.clock(t["changed"]))
+            if self.s["detail"]:
+                t = tracks[sel]
+                kind, text = status_of(t)
+                since = "" if t["state"] is None else ("UP" if t["state"] else "DOWN") + " SINCE " + self.clock(t["changed"])
+                return dict(alert=False, detail=True, host=self.sites[sel][1], kind=kind, uptime=uptime(t["good"], t["total"]),
+                            total=t["total"], bars=bars(t["res"]), why=why(t), ms=text + " MS" if kind == "up" else "", since=since,
+                            pos="%d/%d" % (sel + 1, n), hint=hint)
+            first = sel // ROWS * ROWS
+            rows = [(self.sites[i][1],) + status_of(tracks[i]) + (i == sel,) for i in range(first, min(first + ROWS, n))]
+            checked = [t for t in tracks if t["total"]]
+            return dict(alert=False, detail=False, rows=rows, page=sel // ROWS + 1, pages=-(-n // ROWS), n=n,
+                        up=sum(1 for t in checked if t["state"] is not False and t["res"][-1] >= 0),
+                        down=sum(1 for t in checked if t["state"] is False), every=every_text(self.every), hint=hint)
+        def snapshot(self):
+            tracks, alert_until, alert_site = self.mon.get()
+            return self.view(tracks, alert_until, alert_site)
+
+    def attention(s):
+        """Inside the carousel: come to the front for a minute when a site that was up has gone down."""
+        return bool(s.get("alert"))
+
+    ACCENT = SYS_MINT
+    COLOURS = {"up": SYS_GREEN, "down": SYS_RED, "warn": SYS_ORANGE, "wait": GRAY2}
+
+    def short(s, width, size, weight=0.15):
+        """The text cut to at most `width` pixels."""
+        while s and smooth_width(s, size, weight) > width:
+            s = s[:-1].rstrip()
+        return s
+
+    def fitted(cv, s, x, y, width, sizes, color, weight=0.15):
+        """Text at the largest of `sizes` that fits `width` (cut when even the smallest does not), bottom at y."""
+        size = fit_size(s, width, sizes, weight)
+        draw_smooth(cv, short(s, width, size, weight), x, y - size, size, color, weight)
+
+    def page_dots(cv, page, pages, x, y):
+        for i in range(pages):
+            cv.dot(x + 6 * i, y, 1.6, LABEL if i == page - 1 else GRAY3)
+
+    def render(s):
+        cv = Canvas()
+        if s["alert"]:                                             # the minute of attention: red fills the page
+            cv.rrect(X0, 0, X1 - X0 + 1, H, 8, SYS_RED)
+            csmooth(cv, "SITE DOWN", 8, 12, BLACK, 0.19)
+            size = fit_size(s["host"], R - L - 6, (14, 12, 10, 9, 8, 7), 0.18)
+            csmooth(cv, short(s["host"], R - L - 6, size, 0.18), 40 - size // 2 - 4, size, BLACK, 0.18)
+            csmooth(cv, s["why"], 51, 9, BLACK, 0.18)
+            csmooth(cv, "SINCE " + s["since"] + "  ANY KEY", 69, 7, BLACK, 0.17)
+            return cv
+        if s["detail"]:
+            label = {"up": "UP", "down": "DOWN", "warn": "CHECK", "wait": "WAIT"}[s["kind"]]
+            wl = smooth_width(label, 8, 0.17)
+            fitted(cv, s["host"], L, 10, R - L - wl - 5, (8, 7), ACCENT, 0.17)
+            rsmooth(cv, label, R, 2, 8, COLOURS[s["kind"]], 0.17)
+            draw_smooth(cv, s["uptime"], L, 14, 16, LABEL if s["total"] else GRAY2, 0.17)
+            rsmooth(cv, "UPTIME", R, 15, 7, GRAY1)
+            rsmooth(cv, "%d CHECK%s" % (s["total"], "" if s["total"] == 1 else "S"), R, 24, 7, LABEL2)
+            blank = KEEP - len(s["bars"])                          # the newest check is the bar at the right end
+            for i in range(KEEP):
+                h = 2 if i < blank else s["bars"][i - blank]
+                col = GRAY5 if i < blank else SYS_RED if h < 0 else SYS_GREEN
+                h = 12 if h < 0 else h
+                cv.rect(X0 + 4 * i, 48 - h, 3, h, col)
+            draw_smooth(cv, s["why"], L, 53, 8, LABEL2 if s["kind"] in ("up", "wait") else COLOURS[s["kind"]], 0.16)
+            rsmooth(cv, s["ms"], R, 53, 8, LABEL, 0.16)
+            draw_smooth(cv, s["since"] or "FIRST CHECK COMING", L, 65, 7, GRAY1)
+            if s["hint"]:
+                footer(cv, "F9/F10 SITE  F11 LIST")
+            else:
+                footer(cv, "LAST %d CHECKS   %s" % (KEEP, s["pos"]), GRAY2)
+            return cv
+        right = "%d DOWN" % s["down"] if s["down"] else "%d/%d UP" % (s["up"], s["n"])
+        header(cv, "SITES", ACCENT, right, SYS_RED if s["down"] else SYS_GREEN if s["up"] == s["n"] else LABEL2)
+        for i, (host, kind, text, sel) in enumerate(s["rows"]):
+            y, weight = 13 + i * 12, 0.17 if sel else 0.15
+            cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY4 if sel else GRAY6)
+            cv.dot(L + 6, y + 5.5, 2.6, COLOURS[kind])
+            wt = smooth_width(text, 7, 0.16)
+            fitted(cv, host, L + 12, y + 10, R - L - 19 - wt, (8, 7), LABEL if sel else LABEL2, weight)
+            rsmooth(cv, text, R - 3, y + 3, 7, COLOURS[kind] if kind != "up" else LABEL if sel else LABEL2, 0.16)
+        if s["hint"]:
+            footer(cv, "F9/F10 SITE  F11 DETAIL")
+        elif s["pages"] > 1:
+            page_dots(cv, s["page"], s["pages"], CX + 0.5 - 3 * (s["pages"] - 1), 80.5)
+        else:
+            footer(cv, "MS  -  " + s["every"], GRAY2)
+        return cv
+
+    T0 = 1796169600.0                                              # a fixed moment for the previews and the checks
+
+    class _Fake:
+        """A clock the checks can move."""
+        def __init__(self):
+            self.t = 0.0
+        def now(self): return T0 + self.t
+        def mono(self): return 1000.0 + self.t
+
+    def _app(sites=None, **kw):
+        f = _Fake()
+        a = App(persist=False, now=f.now, mono=f.mono, local=time.gmtime)
+        if sites is not None:
+            a.sites = clean_sites(sites)
+            a.mon = Monitor(a.sites, a.every)
+        a.s.update(kw)
+        a.hint_until = 0
+        return a, f
+
+    def _feed(a, f, i, results, step=120):
+        """Feed check results to site i, one per interval. A number is a response time, a tuple (code, error) a failure."""
+        for r in results:
+            f.t += step
+            a.mon.note(i, (True, 200, r, "") if isinstance(r, int) else (False, r[0], 0, r[1]), f.now(), f.mono())
+
+    def _canned(**kw):
+        a, f = _app(["https://example.com", "https://www.wikipedia.org", "https://shop.test", "blog.test",
+                     "http://nas.local"], **kw)
+        for i, base in enumerate((88, 142, 310, 61)):
+            f.t = 0.0
+            _feed(a, f, i, [base + (k * 37 + i * 11) % 60 for k in range(34)])
+        f.t = 0.0
+        _feed(a, f, 2, [(503, "")] * 2 + [301, 296, 344])
+        f.t = 34 * 120
+        _feed(a, f, 4, [(0, "NO DNS")] * 2, 0)
+        return a, f
+
+    def previews():
+        a, f = _canned()
+        one = a.snapshot()
+        b, g = _canned(detail=True, sel=2)
+        two = b.snapshot()
+        c, h = _canned()
+        h.t = 34 * 120
+        _feed(c, h, 1, [(503, ""), (503, "")])
+        three = c.snapshot()
+        return [("1_list.png", one), ("2_detail.png", two), ("3_alert.png", three)]
+
+    def sim():
+        ok = True
+        def check(name, got, want):
+            nonlocal ok
+            if got != want:
+                ok = False; print("FAIL", name, "got", got, "want", want)
+        check("sites setting", clean_sites(["https://example.com", " http://www.Example.org/path?q=1 ", "example.net:8080",
+                                            "ftp://example.com", "file:///etc/passwd", "javascript:alert(1)", "https://",
+                                            "https://user:pw@example.com", "http://[::1", "https://a b.com", 7, None, "",
+                                            "https://example.com", "http://exa\tmple.com", "https://ex.com:99999",
+                                            "https://b\u00fccher.example", "HTTPS://UPPER.EXAMPLE", "www.", "x" * 400]),
+              [("https://example.com", "EXAMPLE.COM"), ("http://www.Example.org/path?q=1", "EXAMPLE.ORG"),
+               ("https://example.net:8080", "EXAMPLE.NET:8080"), ("HTTPS://UPPER.EXAMPLE", "UPPER.EXAMPLE"),
+               ("https://www.", "WWW.")])
+        check("bad setting falls back to the defaults", (clean_sites("https://x.com"), clean_sites([]) == clean_sites(None),
+                                                         len(clean_sites(["https://s%d.example" % i for i in range(40)]))),
+              ([("https://example.com", "EXAMPLE.COM"), ("https://www.wikipedia.org", "WIKIPEDIA.ORG")], True, MAX_SITES))
+        check("what counts as up", [is_up(c) for c in (200, 204, 301, 399, 400, 401, 403, 404, 500, 503, 0, None, "200")],
+              [True, True, True, True, False, True, True, False, False, False, False, False, False])
+        class Fail(Exception):
+            def __init__(self, reason=None):
+                self.reason = reason
+        check("error words", [error_word(TimeoutError()), error_word(Fail(TimeoutError("timed out"))),
+                              error_word(Fail("[Errno 11001] getaddrinfo failed")), error_word(ConnectionRefusedError()),
+                              error_word(Fail("CERTIFICATE_VERIFY_FAILED")), error_word(ConnectionResetError()),
+                              error_word(ValueError("odd")), error_word(Fail())],
+              ["TIMEOUT", "TIMEOUT", "NO DNS", "REFUSED", "BAD TLS", "RESET", "ERROR", "ERROR"])
+        for bad in ("", "nonsense", "http://", "file:///etc/hosts", "http://[::1", "https://exa mple.com", "mailto:a@b.c"):
+            r = probe(bad, 0.01)
+            check("probe never raises: %r" % bad, (r[0], r[1], isinstance(r[3], str) and r[3] != ""), (False, 0, True))
+        check("uptime text", [uptime(0, 0), uptime(5, 5), uptime(199, 200), uptime(9999, 10000), uptime(1, 3), uptime(0, 4)],
+              ["--", "100%", "99.5%", "99.9%", "33.3%", "0.0%"])
+        check("interval text", [every_text(120), every_text(30), every_text(90), every_text(3600)],
+              ["EVERY 2 MIN", "EVERY 30 S", "EVERY 90 S", "EVERY 60 MIN"])
+        check("bar heights", bars([100, 50, -1, 0]), [12, 7, -1, 3])
+        check("no bars yet", (bars([]), bars([-1, -1])), ([], [-1, -1]))
+        # the rule for going down
+        t = new_track()
+        check("first failure: no verdict", (record(t, False, 0, 0, "TIMEOUT", 1.0), t["state"], status_of(t)),
+              (False, None, ("warn", "CHECK")))
+        check("second failure: down, but it was never up, so no alert", (record(t, False, 0, 0, "TIMEOUT", 2.0), t["state"],
+                                                                          t["changed"], status_of(t)),
+              (False, False, 2.0, ("down", "DOWN")))
+        check("it comes up", (record(t, True, 200, 87, "", 3.0), t["state"], t["changed"], status_of(t)),
+              (False, True, 3.0, ("up", "87")))
+        check("a single blip does not alert", (record(t, False, 502, 0, "", 4.0), t["state"], t["changed"], status_of(t), why(t)),
+              (False, True, 3.0, ("warn", "CHECK"), "HTTP 502"))
+        check("and is forgotten", (record(t, True, 200, 90, "", 5.0), t["fails"], t["changed"]), (False, 0, 3.0))
+        record(t, False, 0, 0, "NO DNS", 6.0)
+        check("two failures in a row alert", (record(t, False, 0, 0, "NO DNS", 7.0), t["state"], t["changed"], why(t)),
+              (True, False, 7.0, "NO DNS"))
+        check("staying down does not alert again", (record(t, False, 0, 0, "NO DNS", 8.0), t["changed"]), (False, 7.0))
+        check("counts", (t["total"], t["good"], t["res"], uptime(t["good"], t["total"])),
+              (8, 2, [-1, -1, 87, -1, 90, -1, -1, -1], "25.0%"))
+        for i in range(50):
+            record(t, True, 200, i, "", 9.0 + i)
+        check("only the last 30 results are kept", (len(t["res"]), t["res"][-1], t["total"]), (KEEP, 49, 58))
+        check("nothing checked yet", (status_of(new_track()), why(new_track())), (("wait", "--"), "--"))
+        # the app: list, selection, detail
+        a, f = _canned()
+        v = a.snapshot()
+        check("list", (v["detail"], v["alert"], len(v["rows"]), v["rows"][0], v["rows"][4], v["up"], v["down"], v["n"], v["every"],
+                       v["pages"]),
+              (False, False, 5, ("EXAMPLE.COM", "up", "109", True), ("NAS.LOCAL", "down", "DOWN", False), 4, 1, 5,
+               "EVERY 2 MIN", 1))
+        check("never up, so no attention", attention(v), False)
+        a.on_key("F10")
+        check("F10 wraps to the last site", a.s["sel"], 4)
+        a.on_key("F9"); a.on_key("F9"); a.on_key("F9"); a.on_key("F11")
+        d = a.snapshot()
+        check("F11 detail", (d["detail"], d["host"], d["kind"], d["uptime"], d["total"], len(d["bars"]), d["bars"][-5:-3],
+                             d["why"], d["ms"], d["since"], d["pos"]),
+              (True, "SHOP.TEST", "up", "94.9%", 39, 30, [-1, -1], "HTTP 200", "344 MS", "UP SINCE 00:06", "3/5"))
+        a.on_key("F8")
+        check("other keys change nothing", (a.s["sel"], a.s["detail"]), (2, True))
+        # attention
+        f.t = 5000
+        _feed(a, f, 1, [(503, "")])
+        check("one failure: no attention", (attention(a.snapshot()), a.snapshot()["detail"]), (False, True))
+        _feed(a, f, 1, [(503, "")])
+        al = a.snapshot()
+        check("second failure: attention", (attention(al), al["host"], al["why"], al["since"]),
+              (True, "WIKIPEDIA.ORG", "HTTP 503", "01:27"))
+        f.t += ALERT_S - 1
+        check("still there just under a minute later", attention(a.snapshot()), True)
+        f.t += 2
+        check("gone after a minute", attention(a.snapshot()), False)
+        _feed(a, f, 1, [(503, "")])
+        check("no second alert while it stays down", attention(a.snapshot()), False)
+        _feed(a, f, 1, [150, (0, "TIMEOUT"), (0, "TIMEOUT")])
+        check("up and down again alerts again", (attention(a.snapshot()), a.snapshot()["why"]), (True, "TIMEOUT"))
+        a.on_key("F9")
+        check("any key cancels and does nothing else", (attention(a.snapshot()), a.s["sel"], a.s["detail"]), (False, 2, True))
+        a.on_key("F9")
+        check("the next key works again", a.s["sel"], 3)
+        _feed(a, f, 0, [(500, ""), (500, "")])
+        check("another site alerts", (attention(a.snapshot()), a.snapshot()["host"]), (True, "EXAMPLE.COM"))
+        _feed(a, f, 0, [95])
+        check("recovery ends the alert", attention(a.snapshot()), False)
+        b, g = _app(["https://s%d.example" % i for i in range(7)], sel=6)
+        m = b.snapshot()
+        check("second list page, nothing checked", (m["page"], m["pages"], m["rows"], m["up"], m["down"]),
+              (2, 2, [("S5.EXAMPLE", "wait", "--", False), ("S6.EXAMPLE", "wait", "--", True)], 0, 0))
+        check("interval limits", (App(persist=False).every, clamp_every(5), clamp_every(10 ** 6), clamp_every(300)),
+              (120, 30, 3600, 300))
+        b.s["detail"] = True
+        w = b.snapshot()
+        check("detail before the first check", (w["kind"], w["uptime"], w["bars"], w["since"], w["why"]),
+              ("wait", "--", [], "", "--"))
+        check("odd times do not crash the clock", a.clock(1e30), "--:--")
+        long, _ = _app(["https://a-very-long-subdomain.of-a-very-long-domain-name.example.com:8443"])
+        for _, sn in previews() + [("", v), ("", d), ("", al), ("", m), ("", w), ("", dict(v, hint=True)), ("", dict(d, hint=True)),
+                                   ("", dict(m, hint=True)), ("", dict(d, kind="down", why="BAD TLS", ms="")),
+                                   ("", dict(d, kind="warn")), ("", long.snapshot()), ("", dict(al, host=long.sites[0][1])),
+                                   ("", dict(long.snapshot(), up=1))]:
+            render(sn)
+        long.s["detail"] = True
+        render(long.snapshot())
+        print("sitemonitor sim:", "ok" if ok else "FAILED")
+        return ok
+    return locals()
+
 PAGE_META = [
     {'id': 'clock', 'name': {'zh': '世界時鐘', 'en': 'World Clock'}, 'group': 'time', 'default': True},
     {'id': 'calendar', 'name': {'zh': '月曆', 'en': 'Calendar'}, 'group': 'time', 'default': True},
@@ -11980,6 +15766,26 @@ PAGE_META = [
      'default': False,
      'alert': {'zh': '已確認的火箭發射前最後 60 秒', 'en': 'The last 60 seconds before a confirmed rocket launch', 'on': False}},
     {'id': 'flights', 'name': {'zh': '頭頂航班', 'en': 'Flights Overhead'}, 'group': 'info', 'default': False},
+    {'id': 'commodities', 'name': {'zh': '原物料行情', 'en': 'Commodities'}, 'group': 'finance', 'default': False},
+    {'id': 'feargreed', 'name': {'zh': '加密貨幣恐懼貪婪指數', 'en': 'Crypto Fear & Greed'}, 'group': 'finance', 'default': False},
+    {'id': 'livescores', 'name': {'zh': '即時比分', 'en': 'Live Scores'}, 'group': 'info', 'default': False},
+    {'id': 'standings', 'name': {'zh': '聯賽排名', 'en': 'League Standings'}, 'group': 'info', 'default': False},
+    {'id': 'f1', 'name': {'zh': 'F1 賽程與積分', 'en': 'Formula 1'}, 'group': 'info', 'default': False},
+    {'id': 'steam', 'name': {'zh': 'Steam 線上人數', 'en': 'Steam Players'}, 'group': 'info', 'default': False},
+    {'id': 'github', 'name': {'zh': 'GitHub 星數', 'en': 'GitHub Stars'}, 'group': 'dev', 'default': False},
+    {'id': 'cistatus',
+     'name': {'zh': 'CI 狀態', 'en': 'CI Status'},
+     'group': 'dev',
+     'default': False,
+     'alert': {'zh': '專案最新的 GitHub Actions 執行由成功變為失敗',
+               'en': "A repository's latest GitHub Actions run goes from passing to failing",
+               'on': True}},
+    {'id': 'packages', 'name': {'zh': '套件下載量', 'en': 'Package Downloads'}, 'group': 'dev', 'default': False},
+    {'id': 'sitemonitor',
+     'name': {'zh': '網站監測', 'en': 'Site Monitor'},
+     'group': 'dev',
+     'default': False,
+     'alert': {'zh': '原本正常的網站連續兩次檢查失敗', 'en': 'A site that was up fails two checks in a row', 'on': True}},
 ]
 PAGE_FUNCS = {
     "clock": _page_clock,
@@ -12019,6 +15825,16 @@ PAGE_FUNCS = {
     "iss": _page_iss,
     "launches": _page_launches,
     "flights": _page_flights,
+    "commodities": _page_commodities,
+    "feargreed": _page_feargreed,
+    "livescores": _page_livescores,
+    "standings": _page_standings,
+    "f1": _page_f1,
+    "steam": _page_steam,
+    "github": _page_github,
+    "cistatus": _page_cistatus,
+    "packages": _page_packages,
+    "sitemonitor": _page_sitemonitor,
 }
 
 # ---------------------------------------------------------------- the app
