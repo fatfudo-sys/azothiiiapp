@@ -21,6 +21,8 @@ ROG AZOTH II 鍵盤螢幕（160×86）的小程式商店：看截圖、讀介紹
 
 啟動器開啟時和之後每 6 小時會讀一次 `catalog.json`，把已安裝程式的新版本下載好（保留上一版當備份）。正在執行的程式不會被打斷，新版在下一次啟動時生效。
 
+啟動器自己也會更新（1.1.0 起）：目錄裡有較新的啟動器時，它會下載、驗證 sha256、確認新檔能啟動，然後換掉自己，並在沒有程式執行時自動重新啟動。被換掉的那一版會留在旁邊的 `azoth_launcher.py.bak`。不想讓它自己更新，啟動時加上 `--no-self-update`。更早的啟動器沒有這個功能，需要手動重新下載一次，商店網頁會提示。
+
 ## 啟動次數評分
 
 啟動器會記錄每個程式在這台電腦上被啟動的次數，商店網頁把它換算成星等：啟動 1、3、10、30、100 次以上分別是 1–5 顆星。
@@ -33,6 +35,7 @@ ROG AZOTH II 鍵盤螢幕（160×86）的小程式商店：看截圖、讀介紹
 
 - 啟動器只綁定 `127.0.0.1`，只接受商店網頁（以及本機 `localhost` 測試）的請求，並檢查 `Origin` 與 `Host`。
 - 程式只從目錄所在的主機以 https 下載，並且 sha256 與大小必須和 `catalog.json` 相符才會安裝。
+- 啟動器的自動更新走同一套檢查（同一主機、https、sha256 與大小相符），另外會先確認新檔能啟動才替換。
 - 程式以 `python -I` 執行；存檔放在 `%LOCALAPPDATA%\AzothStore\data\<程式>\`。
 - 因為這是公開倉庫，任何能推送到這個倉庫的人都能讓安裝者執行新程式碼：請替帳號開啟雙重驗證，並對 `main` 設定分支保護。
 
@@ -41,6 +44,8 @@ ROG AZOTH II 鍵盤螢幕（160×86）的小程式商店：看截圖、讀介紹
 1. 修改或新增 `apps_src/<id>/app.py` 與 `apps_src/<id>/app.json`，更新 `version`。
 2. `python -I tools/build_catalog.py`：產生截圖、sha256、`docs/catalog.json`，並檢查有沒有個人資訊（Email、`C:\Users\<名稱>`、`tools/privacy_terms.local.txt` 內的字詞）。
 3. 提交並推送。GitHub Pages 設定為「Deploy from a branch → `main` → `/docs`」。
+
+修改啟動器時：更新 `launcher/azoth_launcher.py` 裡的 `VERSION`，再執行 `python -I tools/build_catalog.py --no-apps`（只重新發布啟動器，不重跑截圖），提交並推送後，使用者的啟動器會自己更新。放在 git checkout 的 `launcher/` 資料夾裡執行的啟動器不會自動更新，請用 `git pull`。
 
 每個程式需支援 `--preview`（見 `app.json` 的 `preview` 欄位），建置時用它來產生截圖。
 

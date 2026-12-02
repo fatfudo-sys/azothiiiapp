@@ -128,8 +128,12 @@ function renderPill() {
   const warn = $("warn");
   const problems = [];
   if (st && !st.rog_exe) problems.push("找不到 ROG MCP Service.exe：請先安裝 ROG MCP Service，程式才能把畫面送到鍵盤。");
-  if (st && !st.launches) problems.push(["這個啟動器是舊版，不會記錄啟動次數。重新下載 ",
-    el("a", { href: $("dl-launcher").href, download: true }, "azoth_launcher.py"), " 並重新執行，就能看到啟動次數評分。"]);
+  const su = (st && st.self_update) || {};
+  pill.title = st && st.version ? "啟動器 v" + st.version : "";
+  if (st && !st.version) problems.push(["這個啟動器是舊版，不會自己更新。重新下載 ",
+    el("a", { href: $("dl-launcher").href, download: true }, "azoth_launcher.py"), " 並重新執行一次，之後它會自動更新。"]);
+  if (su.pending) problems.push("啟動器已下載新版 v" + su.pending + "，" + (st.running ? "停止目前的程式後" : "幾秒內") + "會自動重新啟動。");
+  if (su.error) problems.push("啟動器自動更新失敗（" + su.error + "），下次檢查時會再試。");
   if (st && st.catalog_error) problems.push("啟動器暫時抓不到最新目錄（" + st.catalog_error + "），先使用已安裝的版本。");
   if (st && st.last_exit != null && st.last_exit !== 0 && !st.running) problems.push("上一個程式結束了（代碼 " + st.last_exit + "）。打開該程式的介紹頁，展開「執行紀錄」看原因。");
   warn.hidden = problems.length === 0;

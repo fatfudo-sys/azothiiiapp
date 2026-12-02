@@ -3,28 +3,37 @@
   python azoth_launcher.py                     start (listens on 127.0.0.1:47321 only)
   python azoth_launcher.py --autostart on|off  start it automatically when you log in to Windows
   python azoth_launcher.py --catalog URL       use another catalog (https, or http on 127.0.0.1 for testing)
+  python azoth_launcher.py --no-self-update    never let the launcher replace itself with a newer version
 
 Safety: it only talks to this PC (127.0.0.1) and only accepts requests from the store page origin (CORS +
 Origin/Host checks). Apps are downloaded only from the catalog's own host over https and must match the
 sha256 in the catalog. Apps run as `python -I app.py` (isolated mode) and only one runs at a time.
+The launcher updates itself the same way (same host, same sha256 check) and restarts when no app is running;
+the version it replaced is kept next to it as azoth_launcher.py.bak.
 Needs Windows + Python 3.8+ (stdlib only) and ROG MCP Service installed.
 """
 import argparse, glob, hashlib, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+VERSION = "1.1.0"                             # bump on every change: running launchers update themselves to it
 PORT = 47321
 DEFAULT_CATALOG = "https://fatfudo-sys.github.io/azothiiiapp/catalog.json"
 ALLOWED_ORIGINS = {"https://fatfudo-sys.github.io"}           # plus http://localhost / http://127.0.0.1 (any port)
 UPDATE_EVERY_S = 6 * 3600
+IDLE_POLL_S = 15                              # how often a downloaded launcher update checks whether it may restart
 ID_RE, VER_RE = re.compile(r"^[a-z0-9_-]{1,32}$"), re.compile(r"^[0-9A-Za-z.\-]{1,24}$")
 HOME = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "AzothStore")
 APPS_DIR, DATA_DIR, LOG_DIR = (os.path.join(HOME, n) for n in ("apps", "data", "logs"))
 STATE_FILE = os.path.join(HOME, "state.json")
+SELF = os.path.abspath(__file__)
 
 lock = threading.RLock()
 state = {"installed": {}, "launches": {}}     # id -> version; id -> times it was started on this PC
-catalog = {"apps": {}, "fetched": 0.0, "error": ""}
+catalog = {"apps": {}, "launcher": None, "fetched": 0.0, "error": ""}
 running = {"id": None, "proc": None, "since": 0.0, "exit": None}
+selfup = {"enabled": True, "pending": None, "error": "", "restarting": False}   # pending: version already written to SELF
+selfup_lock = threading.Lock()
+SERVER = None
 CATALOG_URL = DEFAULT_CATALOG
 
 # ---------------------------------------------------------------- helpers
@@ -82,8 +91,12 @@ def refresh_catalog():
         for a in d["apps"]:
             if ID_RE.match(a["id"]) and VER_RE.match(a["version"]) and re.match(r"^[0-9a-f]{64}$", a["sha256"]):
                 apps[a["id"]] = a
+        l = d.get("launcher")
+        if not (isinstance(l, dict) and VER_RE.match(str(l.get("version"))) and isinstance(l.get("file"), str)
+                and re.match(r"^[0-9a-f]{64}$", str(l.get("sha256"))) and type(l.get("size")) is int):
+            l = None
         with lock:
-            catalog.update(apps=apps, fetched=time.time(), error="")
+            catalog.update(apps=apps, launcher=l, fetched=time.time(), error="")
     except Exception as e:                                           # keep the old catalog, report the error
         with lock:
             catalog["error"] = "%s: %s" % (type(e).__name__, e)
@@ -93,19 +106,23 @@ def refresh_catalog():
 def app_dir(app_id, ver):
     return os.path.join(APPS_DIR, app_id, ver)
 
+def fetch_verified(a):
+    """Download a catalog entry's file: only from the catalog's own host, and only if it matches the catalog's sha256/size."""
+    url = urllib.parse.urljoin(CATALOG_URL, a["file"])
+    if urllib.parse.urlparse(url).netloc != urllib.parse.urlparse(CATALOG_URL).netloc:
+        raise ValueError("file is not on the catalog host")
+    data = http_get(url)
+    if hashlib.sha256(data).hexdigest() != a["sha256"] or len(data) != a["size"]:
+        raise ValueError("sha256/size mismatch: refusing to install")
+    return data
+
 def install(app_id):
     """Download the catalog's current version of app_id, verify it, make it the installed version."""
     with lock:
         a = catalog["apps"].get(app_id)
     if not a:
         raise KeyError("unknown app (catalog not loaded?)")
-    # the file must live under the catalog's own host
-    url = urllib.parse.urljoin(CATALOG_URL, a["file"])
-    if urllib.parse.urlparse(url).netloc != urllib.parse.urlparse(CATALOG_URL).netloc:
-        raise ValueError("app file is not on the catalog host")
-    data = http_get(url)
-    if hashlib.sha256(data).hexdigest() != a["sha256"] or len(data) != a["size"]:
-        raise ValueError("sha256/size mismatch: refusing to install")
+    data = fetch_verified(a)
     dst = app_dir(app_id, a["version"])
     os.makedirs(dst, exist_ok=True)
     tmp = os.path.join(dst, "app.py.part")
@@ -132,12 +149,56 @@ def update_installed():
             print("update failed for", i, e)
     return updated
 
+def update_self():
+    """Put a newer launcher from the catalog in place of this file. It takes effect at the next start, which
+    restart_if_idle() arranges. Returns the new version, or None if there is nothing to do or it failed (selfup["error"])."""
+    with selfup_lock:
+        with lock:
+            l = catalog["launcher"]
+        if not selfup["enabled"] or not l or vkey(l["version"]) <= vkey(selfup["pending"] or VERSION):
+            return None
+        tmp = SELF + ".part"
+        try:
+            data = fetch_verified(l)
+            with open(tmp, "wb") as f:
+                f.write(data)
+            # it must start and be the version the catalog promised: a wrong VERSION inside it would update forever
+            r = subprocess.run([sys.executable, "-I", tmp, "--version"], capture_output=True, text=True, timeout=60,
+                               stdin=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if r.returncode != 0 or r.stdout.strip() != l["version"]:
+                raise ValueError("the new launcher failed its self-test")
+            shutil.copyfile(SELF, SELF + ".bak")                         # the version being replaced, for a manual rollback
+            os.replace(tmp, SELF)
+        except Exception as e:
+            selfup["error"] = "%s: %s" % (type(e).__name__, e)
+            try: os.remove(tmp)
+            except OSError: pass
+            return None
+        selfup.update(pending=l["version"], error="")
+        print("launcher %s downloaded: restarting as soon as no app is running" % l["version"])
+        return l["version"]
+
+def restart_if_idle():
+    """Hand over to the updated file once no app is running (a restart would stop it). True if the launcher is going down."""
+    with lock:
+        if not selfup["pending"] or selfup["restarting"] or poll_running():
+            return False
+        selfup["restarting"] = True                                  # run_app() refuses from here on
+    SERVER.shutdown()                                                # main() starts the new file once serve_forever() returns
+    return True
+
 def updater_loop():
+    next_check = 0.0
     while True:
-        if refresh_catalog():
-            for i, v in update_installed():
-                print("updated %s -> %s (takes effect the next time it starts)" % (i, v))
-        time.sleep(UPDATE_EVERY_S)
+        if time.time() >= next_check:
+            next_check = time.time() + UPDATE_EVERY_S
+            if refresh_catalog():
+                for i, v in update_installed():
+                    print("updated %s -> %s (takes effect the next time it starts)" % (i, v))
+                update_self()
+        if restart_if_idle():
+            return
+        time.sleep(IDLE_POLL_S)
 
 # ---------------------------------------------------------------- run / stop
 def kill_tree(proc):
@@ -164,6 +225,8 @@ def stop_app():
 
 def run_app(app_id):
     with lock:
+        if selfup["restarting"]:
+            raise RuntimeError("the launcher is restarting to update itself: try again in a few seconds")
         if app_id not in state["installed"]:
             install(app_id)
         ver = state["installed"][app_id]
@@ -201,11 +264,12 @@ def status():
     poll_running()
     with lock:
         cat = catalog["apps"]
-        return {"launcher": 1, "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
+        return {"launcher": 1, "version": VERSION, "rog_exe": bool(find_rog_exe()), "catalog_url": CATALOG_URL,
                 "catalog_age_s": int(time.time() - catalog["fetched"]) if catalog["fetched"] else None,
                 "catalog_error": catalog["error"], "running": running["id"] if running["proc"] else None,
                 "last_exit": running["exit"], "installed": dict(state["installed"]),
                 "launches": dict(state["launches"]),
+                "self_update": {k: selfup[k] for k in ("enabled", "pending", "error")},
                 "available": {i: a["version"] for i, a in cat.items()},
                 "updates": [i for i, v in state["installed"].items() if i in cat and vkey(cat[i]["version"]) > vkey(v)]}
 
@@ -282,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
                 shutil.rmtree(os.path.join(APPS_DIR, app_id), ignore_errors=True)
                 self._send(200, {"ok": True})
             elif self.path == "/refresh":
-                self._send(200, {"ok": refresh_catalog(), "updated": update_installed()})
+                self._send(200, {"ok": refresh_catalog(), "updated": update_installed(), "launcher": update_self()})
             else:
                 self._send(404, {"error": "not found"})
         except Exception as e:
@@ -302,31 +366,42 @@ def set_autostart(on):
         except OSError: print("autostart was not on")
 
 def main():
-    global CATALOG_URL
+    global CATALOG_URL, SERVER
     ap = argparse.ArgumentParser()
     ap.add_argument("--catalog", default=DEFAULT_CATALOG)
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--autostart", choices=("on", "off"))
+    ap.add_argument("--no-self-update", action="store_true")
+    ap.add_argument("--version", action="version", version=VERSION)
     a = ap.parse_args()
     if a.autostart:
         set_autostart(a.autostart == "on"); return
     if not url_ok(a.catalog):
         raise SystemExit("--catalog must be https (or http on 127.0.0.1)")
     CATALOG_URL = a.catalog
+    # a launcher inside a git checkout (<repo>/launcher/) is a developer's copy: git updates it, not the store
+    checkout = os.path.basename(os.path.dirname(SELF)) == "launcher" and \
+        os.path.exists(os.path.join(os.path.dirname(os.path.dirname(SELF)), ".git"))
+    selfup["enabled"] = not (a.no_self_update or checkout)
     load_state()
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+        srv = SERVER = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
     except OSError:
         raise SystemExit("Port %d is busy: is the launcher already running?" % a.port)
     threading.Thread(target=updater_loop, daemon=True).start()
-    print("AZOTH Store launcher on http://127.0.0.1:%d  (catalog: %s)" % (a.port, CATALOG_URL))
+    print("AZOTH Store launcher %s on http://127.0.0.1:%d  (catalog: %s)" % (VERSION, a.port, CATALOG_URL))
     print("ROG MCP Service:", find_rog_exe() or "NOT FOUND (apps cannot show images until it is installed)")
+    print("Self-update:", "on" if selfup["enabled"] else "off (--no-self-update, or running from a git checkout)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
         stop_app()
+        srv.server_close()
+    if selfup["restarting"]:                                         # this file is now the new version: start it and leave
+        print("restarting as launcher", selfup["pending"])
+        subprocess.Popen([sys.executable, SELF] + sys.argv[1:])
 
 if __name__ == "__main__":
     main()

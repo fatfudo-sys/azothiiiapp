@@ -1,6 +1,12 @@
 {
  "schema": 1,
- "updated": "2026-12-01T05:31:15Z",
+ "updated": "2026-12-02T04:13:07Z",
+ "launcher": {
+  "version": "1.1.0",
+  "file": "launcher/1.1.0/azoth_launcher.py",
+  "sha256": "4123d9240b9badaf658ec2fb4c25ea523e56e25cc77e3343c089dbd6fcda46ba",
+  "size": 20067
+ },
  "apps": [
   {
    "id": "cat",

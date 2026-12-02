@@ -9,6 +9,7 @@ import argparse, datetime, hashlib, json, os, re, shutil, struct, subprocess, sy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, SITE = os.path.join(ROOT, "apps_src"), os.path.join(ROOT, "docs")
+LAUNCHER = os.path.join(ROOT, "launcher", "azoth_launcher.py")
 W, H, SCALE = 160, 86, 4
 
 def bmp_to_png(src, dst):
@@ -86,9 +87,26 @@ def make_shots(app_id, meta, app_py, outdir):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+def publish_launcher(terms):
+    """Copy the launcher to docs/launcher/<VERSION>/ and return its catalog entry: running launchers update themselves to it."""
+    code = open(LAUNCHER, "rb").read().replace(b"\r\n", b"\n")      # published bytes must not depend on git's autocrlf
+    text = code.decode("utf-8")
+    scan_text("launcher/azoth_launcher.py", text, terms)
+    m = re.search(r'^VERSION = "([0-9A-Za-z.\-]{1,24})"', text, re.M)
+    if not m:
+        raise SystemExit('launcher: no VERSION = "x.y.z" line found')
+    ver, sha = m.group(1), hashlib.sha256(code).hexdigest()
+    out = os.path.join(SITE, "launcher", ver)
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "azoth_launcher.py"), "wb") as f:
+        f.write(code)
+    print("launcher  v%s  sha256 %s" % (ver, sha[:12]))
+    return {"version": ver, "file": "launcher/%s/azoth_launcher.py" % ver, "sha256": sha, "size": len(code)}
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="build only these app ids (catalog keeps the others from the old catalog)")
+    ap.add_argument("--no-apps", action="store_true", help="build no app at all: only republish the launcher")
     a = ap.parse_args()
     terms = privacy_terms()
     cat_path = os.path.join(SITE, "catalog.json")
@@ -96,13 +114,13 @@ def main():
     apps = {}
     ids = sorted(d for d in os.listdir(SRC) if os.path.isfile(os.path.join(SRC, d, "app.json")))
     for app_id in ids:
-        if a.only and app_id not in a.only:
+        if a.no_apps or (a.only and app_id not in a.only):
             if app_id in old: apps[app_id] = old[app_id]
             continue
         d = os.path.join(SRC, app_id)
         meta = json.load(open(os.path.join(d, "app.json"), encoding="utf-8"))
         assert meta["id"] == app_id, "id mismatch in " + d
-        code = open(os.path.join(d, "app.py"), "rb").read()
+        code = open(os.path.join(d, "app.py"), "rb").read().replace(b"\r\n", b"\n")   # same bytes whatever git's autocrlf
         scan_text(app_id + "/app.py", code.decode("utf-8"), terms)
         scan_text(app_id + "/app.json", json.dumps(meta, ensure_ascii=False), terms)
         out = os.path.join(SITE, "apps", app_id, meta["version"])
@@ -120,7 +138,7 @@ def main():
         }
         print("built %-9s v%s  %d shots  sha256 %s" % (app_id, meta["version"], len(shots), apps[app_id]["sha256"][:12]))
     catalog = {"schema": 1, "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-               "apps": [apps[k] for k in sorted(apps)]}
+               "launcher": publish_launcher(terms), "apps": [apps[k] for k in sorted(apps)]}
     text = json.dumps(catalog, ensure_ascii=False, indent=1)
     scan_text("catalog.json", text, terms)
     with open(cat_path, "w", encoding="utf-8", newline="\n") as f:
