@@ -6,7 +6,7 @@ saved (azoth_chicken_save.json), so the chicken is still there next time. The sc
 second, so the chicken moves in small hops.
 Keys: every key press is counted but never swallowed, so typing everywhere goes on as usual. Only these are taken:
   INS (or INS+1, INS+SPACE) throw a handful of feed   INS+ESC quit
-  spare keys: F9 a handful of feed   F12 quit   (Ctrl+Alt+Q also quits)
+  F12 quit   (Ctrl+Alt+Q also quits)
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
@@ -440,9 +440,9 @@ def beep(*tones):
     threading.Thread(target=run, daemon=True).start()
 
 # ---------------------------------------------------------------- the app
-KEYS = {0x78: "F9"}
+KEYS = {0x7C: "F13"}                           # a key the keyboard does not have: INS chords only, F9 stays free
 REPEAT = ()
-INS_KEYS = {"INS": "F9", "INS+1": "F9", "INS+SPACE": "F9"}
+INS_KEYS = {"INS": "F13", "INS+1": "F13", "INS+SPACE": "F13"}
 GROUND = 71                      # y of the ground line
 GRAINS_PER_EGG = 6
 SLEEP_AFTER = 60.0               # seconds without typing
@@ -555,7 +555,7 @@ class App:
             self._save(self.pet.state(t))
         self.saved_at = t
     def on_key(self, key):
-        if key == "F9":                                        # INS: a handful at once
+        if key == "F13":                                       # INS: a handful at once
             self.pet.feed(HANDFUL, self.now())
             self.hint_until = self.now() + HINT_S
     def _take_presses(self):
@@ -723,11 +723,11 @@ def sim():
     steps(a, c, 1)
     check("a key press wakes it (it goes for the grain)", a.pet.pose in ("walk", "peck"), True)
     n = len(a.pet.grains)
-    a.on_key("F9")
+    a.on_key("F13")
     check("INS throws a handful", len(a.pet.grains), min(MAX_GRAINS, n + HANDFUL))
     t = ins_table(KEYS, INS_KEYS)
     check("INS chords", [t.get(k) for k in ("INS", "INS+1", "INS+SPACE", "INS+ESC", "INS+ENTER")],
-          ["F9", "F9", "F9", "QUIT", None])
+          ["F13", "F13", "F13", "QUIT", None])
     hits = []
     for _ in range(300):                                      # wandering: always inside, never stuck
         a.pet.grains = []
@@ -894,16 +894,16 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
             vk = k.vkCode
             if not (k.flags & 0x10):                                   # ignore injected keys
                 if wparam in (0x100, 0x104):                           # key down
-                    if watch is not None and vk not in seen:
-                        seen.add(vk)
-                        watch(vk)
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
                     take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
-                    if take:
+                    if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
+                    if watch is not None and vk not in seen:
+                        seen.add(vk)
+                        watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
                     elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \

@@ -170,7 +170,7 @@ def render(s):
         return cv
     draw_smooth(cv, "SCORE", L, 2, 7, LABEL2)
     rsmooth(cv, "KPS", R, 2, 7, LABEL2)
-    draw_smooth(cv, "%d" % s["score"], L, 11, fit_size("%d" % s["score"], 60, (11, 9, 8), 0.17), SYS_YELLOW, 0.17)
+    draw_smooth(cv, "%d" % s["score"], L, 11, fit_size("%d" % s["score"], 40, (11, 9, 8, 7), 0.17), SYS_YELLOW, 0.17)
     rsmooth(cv, s["kps"], R, 11, 11, ACCENT, 0.17)
     if s["flash"]:
         csmooth(cv, s["flash"], 12, 8, SYS_GREEN if s["flash"] == "OK" else SYS_RED, 0.17)
@@ -183,8 +183,9 @@ def render(s):
             col = GRAY2
         draw_smooth(cv, ch, x, 30, size, col, 0.17)
         adv = _glyph(ch, size, 0.17)[0]
-        if i == t and st == "play":
-            cv.rrect(int(x), 32 + size, max(3, adv - 2), 2, 1, SYS_YELLOW)
+        if i == t and st == "play":                            # the cursor: a short bar under the next letter
+            mid = x + smooth_width(ch, size, 0.17) / 2.0
+            cv.rrect(int(mid - 4), 32 + size, 8, 2, 1, SYS_YELLOW)
         x += adv
     f = s["frac"]
     bar(cv, L, 55, R - L + 1, 5, f, time_color(f) if st == "play" else GRAY3)
@@ -197,9 +198,9 @@ def render(s):
         cv.rrect(X0 + 12, 24, X1 - X0 - 23, 28, 6, GRAY5, 0.94)
         csmooth(cv, "PAUSED", 28, 10, LABEL, 0.17)
         csmooth(cv, "KEYS ARE FREE", 42, 7, LABEL2)
-        footer(cv, "INS GO ON   INS+2 NEW ROUND")
+        footer(cv, "INS GO ON  INS+2 RESET")
     elif s["hint"]:
-        footer(cv, "INS PAUSE   INS+2 NEW ROUND")
+        footer(cv, "INS PAUSE  INS+2 RESET")
     else:
         footer(cv, "WORDS %d  MISSED %d" % (s["words"], s["missed"]), LABEL2)
     return cv

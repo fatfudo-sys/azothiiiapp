@@ -1,12 +1,53 @@
 {
   "id": "chicken",
-  "name": {"zh": "寵物小雞", "en": "Pet Chicken"},
+  "name": {
+    "zh": "寵物小雞",
+    "en": "Pet Chicken"
+  },
   "category": "pets",
-  "tagline": {"zh": "你每按一個鍵，就餵小雞一顆飼料", "en": "Every key you press feeds the chicken"},
-  "intro": {"zh": "小雞住在鍵盤螢幕上。你每按一個鍵就會掉一顆飼料，小雞會走過去吃，吃 6 顆就生一顆蛋（左上蛋數，下方顯示還差幾顆）。按 INS 可以一次撒一把飼料。右上是食物量，會慢慢減少；超過一分鐘沒打字，小雞就會睡著。蛋數和食物量會存檔，下次開啟小雞還在。", "en": "A chicken lives on the keyboard screen. Every key you press drops a grain of feed; the chicken walks over and eats it, and every sixth grain it lays an egg (the count at the top left, and how many grains are still needed at the bottom). INS throws a whole handful. The food level at the top right slowly drops; with no typing for a minute the chicken falls asleep. Eggs and food are saved, so the chicken is still there next time."},
-  "keys": [["任何鍵", "掉一顆飼料（不攔截，照常打字）"], ["INS", "撒一把飼料"], ["INS＋1 / INS＋Space", "撒一把飼料"], ["INS＋Esc", "離開"], ["F9", "備用：撒一把飼料"], ["F12", "備用：離開"]],
-  "notes": {"zh": "一般按鍵只會被計數，不會被攔截。只有 INS 組合鍵、F9 和 F12 會被攔截；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。螢幕更新較慢，所以小雞是一小段一小段移動。更新後沿用原本的存檔，蛋數不會歸零。", "en": "Ordinary key presses are only counted, never swallowed. Only INS chords, F9 and F12 are taken; Ctrl, Shift or Alt+INS (copy, paste) are left alone. The screen refreshes slowly, so the chicken moves in small hops. The save file of the earlier version is read as it is, so your eggs are kept."},
+  "tagline": {
+    "zh": "你每按一個鍵，就餵小雞一顆飼料",
+    "en": "Every key you press feeds the chicken"
+  },
+  "intro": {
+    "zh": "小雞住在鍵盤螢幕上。你每按一個鍵就會掉一顆飼料，小雞會走過去吃，吃 6 顆就生一顆蛋（左上蛋數，下方顯示還差幾顆）。按 INS 可以一次撒一把飼料。右上是食物量，會慢慢減少；超過一分鐘沒打字，小雞就會睡著。蛋數和食物量會存檔，下次開啟小雞還在。",
+    "en": "A chicken lives on the keyboard screen. Every key you press drops a grain of feed; the chicken walks over and eats it, and every sixth grain it lays an egg (the count at the top left, and how many grains are still needed at the bottom). INS throws a whole handful. The food level at the top right slowly drops; with no typing for a minute the chicken falls asleep. Eggs and food are saved, so the chicken is still there next time."
+  },
+  "keys": [
+    [
+      "任何鍵",
+      "掉一顆飼料（不攔截，照常打字）"
+    ],
+    [
+      "INS",
+      "撒一把飼料"
+    ],
+    [
+      "INS＋1 / INS＋Space",
+      "撒一把飼料"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "一般按鍵只會被計數，不會被攔截。只有 INS 組合鍵和 F12 會被攔截；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。螢幕更新較慢，所以小雞是一小段一小段移動。更新後沿用原本的存檔，蛋數不會歸零。",
+    "en": "Ordinary key presses are only counted, never swallowed. Only INS chords and F12 are taken; Ctrl, Shift or Alt+INS (copy, paste) are left alone. The screen refreshes slowly, so the chicken moves in small hops. The save file of the earlier version is read as it is, so your eggs are kept."
+  },
   "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_walk.png", "2_peck_egg.png", "3_sleep.png"]}
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_walk.png",
+      "2_peck_egg.png",
+      "3_sleep.png"
+    ]
+  }
 }
