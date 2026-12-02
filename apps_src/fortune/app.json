@@ -1,0 +1,16 @@
+{
+  "id": "fortune",
+  "name": {"zh": "吉凶抽籤", "en": "Fortune Sticks"},
+  "category": "games",
+  "tagline": {"zh": "搖一搖籤筒，抽出今天的籤詩與運勢", "en": "Shake the stick cylinder and draw today's lot"},
+  "intro": {"zh": "仿廟宇求籤的小遊戲：按一下 INS，籤筒搖晃約兩秒，掉出一支 1 到 60 號的籤。結果頁顯示籤等（大吉、中吉、小吉、吉、末吉、凶、大凶，大多數是好籤）與籤號，籤詩頁是一首七言四句的籤詩，解籤頁列出願望、工作、感情、健康、財運各一句。每天第一次抽到的是「今日籤」，之後再抽會標示「再抽」。", "en": "A temple-style fortune stick game: tap INS, the cylinder shakes for about two seconds and a stick from 1 to 60 falls out. The result view shows its grade (great blessing down to very bad luck, most of them good) and number, the poem view a four-line poem, and the readings view one line each for wishes, work, love, health and money. The first draw of the day is today's stick; later draws are marked as redraws."},
+  "keys": [["INS／INS＋1", "抽籤"], ["INS＋→／INS＋2", "下一頁（結果、籤詩、解籤）"], ["INS＋←／INS＋3", "上一頁"], ["INS＋Esc", "離開"], ["F9", "備用：抽籤"], ["F10", "備用：下一頁"], ["F11", "備用：上一頁"], ["F12", "備用：離開"]],
+  "notes": {"zh": "僅供娛樂。60 首籤詩與解籤文字都是為這個程式原創撰寫，並非任何廟宇的籤詩，也不代表任何宗教或預測。中文用 Windows 內建的「微軟正黑體」繪製；選英文時（或找不到中文字型時）顯示英文的籤等、籤意與解籤。結果由 Python 的亂數產生。只存今天第一支籤的日期與號碼，不連網。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。", "en": "For entertainment only. All 60 poems and readings are original text written for this app, not any temple's verses, and they are not religious advice or a prediction. Chinese is drawn with the Windows font Microsoft JhengHei; with English chosen (or without that font) the grade, an English gist of the poem and the readings are shown in English. Results come from Python's random numbers. Only the date and number of today's first stick are saved; no network. Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."},
+  "options": [
+    {"key": "lang", "type": "choice", "choices": [["zh", "中文"], ["en", "English"]], "default": "zh",
+     "label": {"zh": "籤詩語言", "en": "Language"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_result.png", "2_poem.png", "3_readings.png"]}
+}

@@ -700,7 +700,8 @@ def sim():
     check("byte capacities L", [capacity(v, "L") for v in range(1, 7)], [17, 32, 53, 78, 106, 134])
     check("byte capacities M", [capacity(v, "M") for v in range(1, 7)], [14, 26, 42, 62, 84, 106])
     check("codewords per version", [sum(ECC_TABLE[v][lv][1]) + ECC_TABLE[v][lv][0] * len(ECC_TABLE[v][lv][1])
-                                    for v in range(1, 7) for lv in "LM"], [26, 26, 44, 44, 70, 70, 100, 100, 134, 134, 172, 172])
+                                    for v in range(1, 7) for lv in "LM"],
+          [26, 26, 44, 44, 70, 70, 100, 100, 134, 134, 172, 172])
     check("version choice", [choose_version(n) for n in (14, 15, 17, 18, 106, 107, 134, 135)],
           [(1, "M"), (1, "L"), (1, "L"), (2, "M"), (5, "L"), (6, "L"), (6, "L"), None])
     # -- the standard's example, fully: data codewords of "01234567" in byte mode differ, so build them from bits
@@ -786,7 +787,8 @@ def sim():
     check("unchanged clipboard is not read again", clip.reads, reads)
     clip.set("some secret notes"); c.t += POLL_S
     s = a.snapshot()
-    check("other text keeps the last link, unseen", (s["mode"], s["host"], "secret" in repr(vars(a))), ("qr", "YOUTUBE.COM", False))
+    check("other text keeps the last link, unseen", (s["mode"], s["host"], "secret" in repr(vars(a))),
+          ("qr", "YOUTUBE.COM", False))
     clip.busy = True; clip.set("https://busy.example.com"); c.t += POLL_S
     check("busy clipboard: tried again later", a.snapshot()["host"], "YOUTUBE.COM")
     clip.busy = False; c.t += POLL_S
