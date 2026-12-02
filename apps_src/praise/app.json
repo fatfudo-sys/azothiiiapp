@@ -1,0 +1,34 @@
+{
+  "id": "praise",
+  "name": {"zh": "誇誇機", "en": "Cheer Machine"},
+  "category": "pets",
+  "tagline": {"zh": "一整天不停為你加油、誇你、提醒你休息", "en": "Kind words all day: cheering, praise and a nudge to rest"},
+  "intro": {"zh": "鍵盤螢幕上一句接一句出現溫暖的話：鼓勵、讚美、打氣、放鬆、工作與寫程式、早安晚安，三百多句都是為這個 App 原創撰寫的，最近 100 句不會重複。它也會看你的打字狀況：今天第一次打字說早安，連續打字 50 分鐘提醒你起來動一動，一直按 Backspace 時給你打氣，晚上六點後說聲今天辛苦了，離開很久回來說歡迎回來。喜歡的句子按 INS＋Enter 收進收藏，按 INS＋← 隨時翻出來看。",
+         "en": "Warm words appear on the keyboard screen one after another: encouragement, praise, pep talk, relaxing, work and coding, good morning and good night. More than 300 lines, all written for this app, and none repeats within the last 100. It also notices how you type: the first keys of the day bring a good morning, 50 minutes of non-stop typing a nudge to stand up, a burst of Backspaces a word of comfort, the evening a \"well done today\", and coming back after a long pause a welcome back. Save the lines you like with INS+Enter and read them again with INS+Left."},
+  "keys": [
+    ["INS", "下一句"],
+    ["INS＋→", "換類別：鼓勵、讚美、打氣、放鬆、工作、問候、全部"],
+    ["INS＋Enter", "收藏這一句（再按一次取消），愛心數＋1"],
+    ["INS＋←", "收藏模式開／關"],
+    ["INS＋1 / 2 / 3", "同 INS／INS＋→／INS＋Enter"],
+    ["INS＋Esc", "離開"],
+    ["F9 / F10 / F11", "備用：下一句／換類別／收藏"],
+    ["F12", "備用：離開"]
+  ],
+  "notes": {"zh": "打字只會被「計數」（按了幾下、其中幾下是 Backspace），從來不記錄按了哪些鍵、打了什麼字，也不會存檔或傳出去；不連網。只有按住 INS 時才會攔截後面的按鍵，F9–F11 執行時會被攔截。中文用 Windows 的「微軟正黑體」繪製。暱稱會放進部分句子裡（例如「小美，你真的很厲害」），沒填就自然略過。收藏與最近看過的句子存在這台電腦上這個程式的資料夾裡。",
+            "en": "Typing is only counted (how many presses, how many of them Backspace); which keys you press and what you type is never recorded, saved or sent. No network. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs. Chinese is drawn with the Windows font Microsoft JhengHei. Your nickname goes into some lines (\"Amy, you are amazing\"); left empty, it is simply left out. Favourites and the recently shown lines are kept in this app's folder on this PC."},
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "name", "type": "text", "default": "", "label": {"zh": "暱稱（可不填）", "en": "Nickname (optional)"},
+     "help": {"zh": "會放進部分句子裡，例如「小美，你真的很厲害」。最多 8 個字。", "en": "Used in some lines. Up to 8 characters."}},
+    {"key": "every", "type": "choice", "choices": [[5, "5 秒"], [10, "10 秒"], [30, "30 秒"]], "default": 10,
+     "label": {"zh": "換句間隔", "en": "Next line every"}},
+    {"key": "categories", "type": "lines", "default": ["鼓勵", "讚美", "打氣", "放鬆", "工作", "問候"], "max": 6,
+     "label": {"zh": "要看的類別", "en": "Kinds of lines"},
+     "help": {"zh": "一行一個：鼓勵、讚美、打氣、放鬆、工作（寫程式）、問候（早安晚安）。刪掉不想看的；全部刪掉等於全選。", "en": "One per line; delete the ones you do not want. Empty means all."}},
+    {"key": "style", "type": "choice", "choices": [["pastel", "粉彩"], ["mono", "單色"]], "default": "pastel",
+     "label": {"zh": "配色", "en": "Colours"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_praise.png", "2_rest.png", "3_favourites.png"]}
+}
