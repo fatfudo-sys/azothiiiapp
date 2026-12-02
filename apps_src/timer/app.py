@@ -1,0 +1,473 @@
+"""ROG AZOTH II stopwatch and countdown timer.
+
+STOPWATCH counts up and keeps your last laps. TIMER counts down from a preset, then beeps and flashes and
+keeps counting so you can see how long ago it ended. Timing is exact; the screen only refreshes ~1.8x/s.
+Keys (only these are swallowed, normal typing is untouched):
+  F9 start / pause   F10 lap (stopwatch) or +1 minute (timer, hold to add faster)
+  F11 reset; when already reset: switch between STOPWATCH and TIMER   F12 quit
+Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
+Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
+"""
+import argparse, json, os, queue, struct, subprocess, sys, tempfile, threading, time, zlib
+import ctypes, ctypes.wintypes as wt
+
+import glob as _glob, os as _os
+# ROG MCP Service: ROG_MCP_EXE env var wins, otherwise look for the install pack in any user's Downloads folder.
+EXE = _os.environ.get("ROG_MCP_EXE") or next(iter(sorted(
+    _glob.glob(r"C:\Users\*\Downloads\ROG_MCP*\**\ROG MCP Service.exe", recursive=True), reverse=True)), "")
+MODEL = "M708"
+W, H = 160, 86
+X0, X1 = 21, 139              # safe area: the strips left and right of it stay black
+CX = (X0 + X1) // 2
+L, R = X0 + 2, X1 - 2         # text margins
+APP = "timer"
+
+# ---------------------------------------------------------------- drawing
+class Canvas:
+    def __init__(self):
+        self.px = bytearray(W * H * 3)
+    def pset(self, x, y, c):
+        if 0 <= x < W and 0 <= y < H:
+            i = (y * W + x) * 3
+            self.px[i], self.px[i + 1], self.px[i + 2] = c[2], c[1], c[0]
+    def rect(self, x, y, w, h, c):
+        x0, x1 = max(0, x), min(W, x + w)
+        if x1 > x0:
+            row = bytes((c[2], c[1], c[0])) * (x1 - x0)
+            for yy in range(max(0, y), min(H, y + h)):
+                i = (yy * W + x0) * 3
+                self.px[i:i + len(row)] = row
+    def frame(self, x, y, w, h, c):
+        self.rect(x, y, w, 1, c); self.rect(x, y + h - 1, w, 1, c)
+        self.rect(x, y, 1, h, c); self.rect(x + w - 1, y, 1, h, c)
+    def line(self, x0, y0, x1, y1, c):
+        dx, dy = abs(x1 - x0), -abs(y1 - y0)
+        sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
+        err = dx + dy
+        while True:
+            self.pset(x0, y0, c)
+            if x0 == x1 and y0 == y1:
+                return
+            e2 = 2 * err
+            if e2 >= dy: err += dy; x0 += sx
+            if e2 <= dx: err += dx; y0 += sy
+    def disc(self, cx, cy, r, c):
+        for yy in range(cy - r, cy + r + 1):
+            for xx in range(cx - r, cx + r + 1):
+                if (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r + r:
+                    self.pset(xx, yy, c)
+    def save_bmp(self, path):
+        rows = b"".join(bytes(self.px[(H - 1 - y) * W * 3:(H - y) * W * 3]) for y in range(H))
+        hdr = b"BM" + struct.pack("<IHHI", 54 + len(rows), 0, 0, 54)
+        dib = struct.pack("<IiiHHIIiiII", 40, W, H, 1, 24, 0, len(rows), 2835, 2835, 0, 0)
+        with open(path + ".tmp", "wb") as f:
+            f.write(hdr + dib + rows)
+        os.replace(path + ".tmp", path)
+    def save_png(self, path, scale=4):
+        raw = bytearray()
+        for y in range(H):
+            row = bytearray()
+            for x in range(W):
+                i = (y * W + x) * 3
+                row += bytes((self.px[i + 2], self.px[i + 1], self.px[i])) * scale
+            raw += (b"\x00" + bytes(row)) * scale
+        def chunk(t, d):
+            c = struct.pack(">I", len(d)) + t + d
+            return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+        png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W * scale, H * scale, 8, 2, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b""))
+        with open(path, "wb") as f:
+            f.write(png)
+
+# 5x7 font (upper case only), one 35-bit string per glyph, row by row
+_F = ("01110100011000110001111111000110001 11110100011000111110100011000111110 01110100011000010000100001000101110 "
+      "11110100011000110001100011000111110 11111100001000011110100001000011111 11111100001000011110100001000010000 "
+      "01110100011000010111100011000101111 10001100011000111111100011000110001 01110001000010000100001000010001110 "
+      "00111000100001000010100101001001100 10001100101010011000101001001010001 10000100001000010000100001000011111 "
+      "10001110111010110101100011000110001 10001110011010110011100011000110001 01110100011000110001100011000101110 "
+      "11110100011000111110100001000010000 01110100011000110001101011001001101 11110100011000111110101001001010001 "
+      "01111100001000001110000010000111110 11111001000010000100001000010000100 10001100011000110001100011000101110 "
+      "10001100011000110001100010101000100 10001100011000110101101011101110001 10001100010101000100010101000110001 "
+      "10001100010101000100001000010000100 11111000010001000100010001000011111").split()
+FONT = {chr(65 + i): s for i, s in enumerate(_F)}
+_D = ("01110100011001110101110011000101110 00100011000010000100001000010001110 01110100010000100010001000100011111 "
+      "11110000010000101110000010000111110 00010001100101010010111110001000010 11111100001111000001000011000101110 "
+      "00110010001000011110100011000101110 11111000010001000100010000100001000 01110100011000101110100011000101110 "
+      "01110100011000101111000010001001100").split()
+FONT.update({str(i): s for i, s in enumerate(_D)})
+FONT.update({
+    ":": "00000001000010000000001000010000000", "-": "00000000000000011111000000000000000",
+    "+": "00000001000010011111001000010000000", ".": "00000000000000000000000000110001100",
+    "/": "00001000010001000100010001000010000", "%": "11001110100001000100010000101110011",
+    ",": "00000000000000000000001100010001000", "'": "00100001000100000000000000000000000",
+    "!": "00100001000010000100001000000000100", "?": "01110100010000100010001000000000100",
+    "$": "00100011111010001110001011111000100", "=": "00000000001111100000111110000000000",
+    "<": "00010001000100010000010000010000010", ">": "01000001000001000001000100010001000",
+    "(": "00010001000100001000010000010000010", ")": "01000001000001000010000100010001000",
+    "#": "01010010101111101010111110101001010", "&": "01100100101010001000101011001001101",
+    "_": "00000000000000000000000000000011111", "*": "00000101010111011111011101010100000",
+    "\u00b0": "01100100101001001100000000000000000",        # degree sign
+    "\u25b2": "00000000000010001110111110000000000",        # up triangle
+    "\u25bc": "00000000001111101110001000000000000",        # down triangle
+})
+# 3x5 digits for big numbers
+DIG = {"0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111",
+       "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001",
+       "8": "111101111101111", "9": "111101111001111"}
+
+def text_width(s, sc=1):
+    return len(s) * 6 * sc - sc if s else 0
+def draw_text(cv, s, x, y, sc, color):
+    for ch in s:
+        bits = FONT.get(ch)
+        if bits:
+            for j, b in enumerate(bits):
+                if b == "1":
+                    cv.rect(x + (j % 5) * sc, y + (j // 5) * sc, sc, sc, color)
+        x += 6 * sc
+def ctext(cv, s, y, sc, color, cx=CX):
+    draw_text(cv, s, cx - text_width(s, sc) // 2, y, sc, color)
+def rtext(cv, s, xr, y, sc, color):
+    draw_text(cv, s, xr - text_width(s, sc) + 1, y, sc, color)
+def big_width(s, sc):
+    """Width of a string drawn with draw_big: 3x5 digits, narrow ':' and '.', '-' and space."""
+    return sum((2 if ch in ":." else 4) * sc for ch in s) - sc if s else 0
+def draw_big(cv, s, x, y, sc, color):
+    for ch in s:
+        if ch in DIG:
+            for i, b in enumerate(DIG[ch]):
+                if b == "1":
+                    cv.rect(x + (i % 3) * sc, y + (i // 3) * sc, sc, sc, color)
+        elif ch == ":":
+            cv.rect(x, y + sc, sc, sc, color); cv.rect(x, y + 3 * sc, sc, sc, color)
+        elif ch == ".":
+            cv.rect(x, y + 4 * sc, sc, sc, color)
+        elif ch == "-":
+            cv.rect(x, y + 2 * sc, 3 * sc, sc, color)
+        x += (2 if ch in ":." else 4) * sc
+
+WHITE, GRAY, DIM, BLACK = (255, 255, 255), (120, 120, 120), (48, 48, 56), (0, 0, 0)
+RED, GREEN, CYAN, AMBER = (255, 90, 80), (80, 225, 130), (80, 210, 255), (255, 200, 60)
+
+# ---------------------------------------------------------------- settings (kept in the folder the store gives this app)
+SAVE = os.path.join(os.environ.get("AZOTH_DATA") or os.path.dirname(os.path.abspath(__file__)), "azoth_%s_save.json" % APP)
+
+def load_settings(defaults):
+    """The saved settings merged over the defaults; a missing or wrong-typed value keeps its default."""
+    out = dict(defaults)
+    try:
+        with open(SAVE, encoding="utf-8") as f:
+            d = json.load(f)
+        for k, v in defaults.items():
+            if type(d.get(k)) is type(v):
+                out[k] = d[k]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+def save_settings(d):
+    try:
+        with open(SAVE + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(SAVE + ".tmp", SAVE)
+    except OSError:
+        pass
+
+def beep(*tones):
+    """Play (frequency, ms) tones on the PC speaker output without blocking; silent where winsound is missing."""
+    def run():
+        try:
+            import winsound
+            for f, ms in tones:
+                winsound.Beep(f, ms)
+        except Exception:
+            pass
+    threading.Thread(target=run, daemon=True).start()
+
+# ---------------------------------------------------------------- the app
+KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
+REPEAT = (0x79,)
+
+class App:
+    def __init__(self, clock=time.monotonic, persist=True):
+        self.clock, self.persist = clock, persist
+        d = {"mode": 0, "preset": 5}                 # mode 0 = stopwatch, 1 = timer; preset in minutes
+        self.s = load_settings(d) if persist else d
+        self.s["mode"] = 1 if self.s["mode"] else 0
+        self.s["preset"] = max(1, min(180, self.s["preset"]))
+        self._reset()
+    def start(self): pass
+    def stop(self): pass
+    def _reset(self):
+        self.running, self.acc, self.t0 = False, 0.0, 0.0     # acc = seconds counted before the current run
+        self.laps, self.total = [], self.s["preset"] * 60.0
+        self.rang = False
+    def _elapsed(self):
+        return self.acc + (self.clock() - self.t0 if self.running else 0.0)
+    def on_key(self, key):
+        timer = self.s["mode"] == 1
+        if key == "F9":
+            if self.running:
+                self.acc, self.running = self._elapsed(), False
+            else:
+                self.t0, self.running = self.clock(), True
+        elif key == "F10":
+            if not timer:
+                if self.running:
+                    self.laps.append(self._elapsed())
+            elif self._elapsed() < self.total:                # still counting down (or not started): one more minute
+                self.total = min(self.total + 60, 180 * 60.0)
+                if not self.running and self.acc == 0:
+                    self.s["preset"] = int(self.total // 60)
+        elif key == "F11":
+            if not self.running and self.acc == 0 and not self.laps:
+                self.s["mode"] = 0 if timer else 1
+            self._reset()
+        if self.persist and key in ("F10", "F11"):
+            save_settings(self.s)
+    def snapshot(self):
+        e = self._elapsed()
+        if self.s["mode"] == 0:
+            return dict(mode=0, secs=int(e), running=self.running, laps=[int(x) for x in self.laps[-2:]],
+                        nlaps=len(self.laps), ready=not self.running and e == 0, flash=False, frac=0.0)
+        left = self.total - e
+        if left <= 0 and not self.rang:
+            self.rang = True
+            beep((880, 180), (1175, 180), (1568, 260), (880, 180), (1175, 180), (1568, 260))
+        over = max(0.0, -left)
+        return dict(mode=1, secs=int(left + 0.999) if left > 0 else int(over), running=self.running, laps=[], nlaps=0,
+                    ready=not self.running and e == 0, done=left <= 0, total=int(self.total),
+                    flash=left <= 0 and over < 10 and int(over * 2) % 2 == 0,
+                    frac=max(0.0, min(1.0, e / self.total)))
+
+def fmt(secs):
+    h, r = divmod(secs, 3600)
+    return "%d:%02d:%02d" % (h, r // 60, r % 60) if h else "%02d:%02d" % (r // 60, r % 60)
+
+STOPW, TIMER = (80, 210, 255), (255, 170, 60)
+
+def render(s):
+    cv = Canvas()
+    col = STOPW if s["mode"] == 0 else TIMER
+    fg, sub = WHITE, GRAY
+    if s["flash"]:
+        cv.rect(X0, 0, X1 - X0 + 1, H, col)
+        fg = sub = col = BLACK
+    draw_text(cv, "STOPWATCH" if s["mode"] == 0 else "TIMER", L, 2, 1, col)
+    state = "DONE" if s.get("done") else "RUN" if s["running"] else "READY" if s["ready"] else "PAUSED"
+    rtext(cv, state, R, 2, 1, sub if state != "PAUSED" or s["flash"] else AMBER)
+    t = fmt(s["secs"])
+    if s.get("done"):
+        t = "+" + t
+    sc = 6 if len(t) <= 5 else 4
+    plus = t.startswith("+")
+    digits = t.lstrip("+")
+    w = big_width(digits, sc) + (8 if plus else 0)
+    x = CX - w // 2
+    y = 13 if sc == 6 else 18
+    if plus:
+        draw_text(cv, "+", x, y + 10, 1, sub); x += 8
+    draw_big(cv, digits, x, y, sc, fg)
+    if s["mode"] == 0:
+        n = s["nlaps"] - len(s["laps"])
+        for i, lap in enumerate(s["laps"]):
+            draw_text(cv, "LAP %d" % (n + i + 1), L, 50 + i * 10, 1, sub)
+            rtext(cv, fmt(lap), R, 50 + i * 10, 1, fg)
+        hint = "F9 GO  F11 MODE" if s["ready"] else "F9 STOP F10 LAP" if s["running"] else "F9 GO  F11 RESET"
+    else:
+        cv.rect(L, 50, R - L + 1, 5, BLACK if s["flash"] else DIM)
+        cv.rect(L, 50, int((R - L + 1) * s["frac"]), 5, fg if s["flash"] else col)
+        draw_text(cv, "OF " + fmt(s["total"]), L, 60, 1, sub)
+        hint = "F9 GO F10 +1 MIN" if s["ready"] else "F11 RESET" if s.get("done") else \
+            "F9 STOP F10 +1M" if s["running"] else "F9 GO  F11 RESET"
+    ctext(cv, hint, 76, 1, sub if s["flash"] else DIM if s["running"] else GRAY)
+    return cv
+
+class FakeClock:
+    def __init__(self): self.t = 1000.0
+    def __call__(self): return self.t
+
+def previews():
+    c = FakeClock(); a = App(c, persist=False)
+    a.on_key("F9"); c.t += 83; a.on_key("F10"); c.t += 126; a.on_key("F10"); c.t += 45.5
+    one = a.snapshot()
+    a = App(c, persist=False); a.on_key("F11"); a.on_key("F9"); c.t += 107
+    two = a.snapshot()
+    c.t += 5 * 60 - 107 + 4.2
+    a.rang = True                                   # a preview must not try to beep
+    three = a.snapshot()
+    return [("1_stopwatch.png", one), ("2_timer.png", two), ("3_done.png", three)]
+
+def sim():
+    ok = True
+    def check(name, got, want):
+        nonlocal ok
+        if got != want:
+            ok = False; print("FAIL", name, "got", got, "want", want)
+    c = FakeClock(); a = App(c, persist=False)
+    check("ready", (a.snapshot()["ready"], a.snapshot()["secs"]), (True, 0))
+    a.on_key("F9"); c.t += 61.4
+    check("counts up", a.snapshot()["secs"], 61)
+    a.on_key("F10"); c.t += 10; a.on_key("F9"); c.t += 500
+    s = a.snapshot()
+    check("pause holds the time", (s["secs"], s["running"], s["laps"]), (71, False, [61]))
+    a.on_key("F9"); c.t += 3600
+    check("hours", fmt(a.snapshot()["secs"]), "1:01:11")
+    a.on_key("F11")
+    check("reset keeps the mode", (a.s["mode"], a.snapshot()["secs"], a.snapshot()["ready"]), (0, 0, True))
+    a.on_key("F11")
+    check("second reset switches to the timer", a.s["mode"], 1)
+    a.on_key("F10"); a.on_key("F10")
+    check("preset grows by minutes", (a.s["preset"], a.snapshot()["secs"]), (7, 420))
+    a.on_key("F9"); c.t += 0.2
+    check("rounds up while counting down", a.snapshot()["secs"], 420)
+    c.t += 418.9
+    check("last second", (a.snapshot()["secs"], a.snapshot().get("done")), (1, False))
+    a.rang = True; c.t += 1.0
+    s = a.snapshot()
+    check("done", (s["done"], s["secs"]), (True, 0))
+    c.t += 75
+    check("keeps counting after the end", fmt(a.snapshot()["secs"]), "01:15")
+    a.on_key("F10")
+    check("no extra minute once it has ended", a.snapshot()["done"], True)
+    a.on_key("F11")
+    check("reset restores the preset", (a.snapshot()["secs"], a.s["preset"]), (420, 7))
+    for _, sn in previews():
+        render(sn)
+    print("timer sim:", "ok" if ok else "FAILED")
+    return ok
+
+# ---------------------------------------------------------------- keyboard (low-level hook)
+keys_q = queue.SimpleQueue()
+quit_flag = threading.Event()
+typing_paused = threading.Event()              # while set, only function keys are swallowed (letters reach other programs)
+
+def start_hook(swallow, repeat=()):
+    """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
+    F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere."""
+    user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+    class KBD(ctypes.Structure):
+        _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
+                    ("time", wt.DWORD), ("dwExtraInfo", ctypes.c_void_p)]
+    HOOKPROC = ctypes.WINFUNCTYPE(ctypes.c_ssize_t, ctypes.c_int, wt.WPARAM, wt.LPARAM)
+    user32.SetWindowsHookExW.argtypes = [ctypes.c_int, HOOKPROC, wt.HINSTANCE, wt.DWORD]
+    user32.SetWindowsHookExW.restype = ctypes.c_void_p
+    user32.CallNextHookEx.argtypes = [ctypes.c_void_p, ctypes.c_int, wt.WPARAM, wt.LPARAM]
+    user32.CallNextHookEx.restype = ctypes.c_ssize_t
+    kernel32.GetModuleHandleW.restype = wt.HINSTANCE
+    held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
+
+    def proc(n, wparam, lparam):
+        if n >= 0:
+            k = ctypes.cast(lparam, ctypes.POINTER(KBD)).contents
+            vk = k.vkCode
+            if not (k.flags & 0x10):                                   # ignore injected keys
+                if wparam in (0x100, 0x104):                           # key down
+                    ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
+                    alt = user32.GetAsyncKeyState(0x12) & 0x8000
+                    if vk == 0x51 and ctrl and alt:
+                        quit_flag.set()                                # Ctrl+Alt+Q, passed on
+                    elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
+                            (0x70 <= vk <= 0x87 or not typing_paused.is_set()):
+                        if vk not in held or vk in repeat:
+                            if vk == 0x7B:
+                                quit_flag.set()                        # F12
+                            else:
+                                keys_q.put(swallow[vk])                # the main loop handles it: keep the hook fast
+                        held.add(vk)
+                        return 1
+                elif wparam in (0x101, 0x105) and vk in held:          # key up of a swallowed key
+                    held.discard(vk)
+                    return 1
+        return user32.CallNextHookEx(None, n, wparam, lparam)
+    cb = HOOKPROC(proc)
+
+    def run():
+        if not user32.SetWindowsHookExW(13, cb, kernel32.GetModuleHandleW(None), 0):
+            print("SetWindowsHookEx failed"); quit_flag.set(); return
+        msg = wt.MSG()
+        while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            user32.TranslateMessage(ctypes.byref(msg)); user32.DispatchMessageW(ctypes.byref(msg))
+    threading.Thread(target=run, daemon=True).start()
+
+# ---------------------------------------------------------------- MCP link
+class Link:
+    def __init__(self):
+        self.p = subprocess.Popen([EXE, "--stdio"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL)
+        self.id = 0
+        self._send({"jsonrpc": "2.0", "id": self._nid(), "method": "initialize", "params": {
+            "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "azoth-" + APP, "version": "1"}}})
+        self._recv()
+        self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+    def _nid(self):
+        self.id += 1; return self.id
+    def _send(self, o):
+        self.p.stdin.write((json.dumps(o) + "\n").encode()); self.p.stdin.flush()
+    def _recv(self):
+        line = self.p.stdout.readline()
+        if not line:
+            raise RuntimeError("MCP service closed the connection")
+        return json.loads(line)
+    tool = "display_show_image"            # service 1.0.0.4+; older versions call it show_image
+    def show(self, path):
+        for _ in range(2):
+            self._send({"jsonrpc": "2.0", "id": self._nid(), "method": "tools/call",
+                        "params": {"name": self.tool, "arguments": {"model": MODEL, "imagePath": path}}})
+            r = self._recv()
+            if r.get("error", {}).get("message", "").startswith("Unknown tool") and self.tool != "show_image":
+                self.tool = "show_image"; continue
+            break
+        text = r.get("result", {}).get("content", [{}])[0].get("text", "") or str(r.get("error", ""))
+        return text.startswith("Success"), text
+    def close(self):
+        try: self.p.terminate()
+        except Exception: pass
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--preview", metavar="DIR", help="write PNGs of sample screens to DIR and exit (no keyboard needed)")
+    ap.add_argument("--sim", action="store_true", help="run the built-in logic checks and exit")
+    ap.add_argument("--selftest", type=int, default=0, metavar="N", help="send N frames to the keyboard without hooking keys")
+    a = ap.parse_args()
+    if a.sim:
+        sys.exit(0 if sim() else 1)
+    if a.preview:
+        os.makedirs(a.preview, exist_ok=True)
+        for name, s in previews():
+            render(s).save_png(os.path.join(a.preview, name))
+        return
+    app = App()
+    frame = os.path.join(tempfile.mkdtemp(prefix="azoth_%s_" % APP), "frame.bmp")
+    link = Link()
+    app.start()
+    if not a.selftest:
+        start_hook(KEYS, REPEAT)
+        print("Running. F12 or Ctrl+Alt+Q quits.")
+    last, frames = None, 0
+    try:
+        while not quit_flag.is_set():
+            while True:
+                try: app.on_key(keys_q.get_nowait())
+                except queue.Empty: break
+            s = app.snapshot()
+            if s != last:
+                render(s).save_bmp(frame)
+                ok, text = link.show(frame)
+                if not ok:
+                    print(text, "- is the screen in Custom Widget mode?"); time.sleep(2)
+                else:
+                    last = s
+                frames += 1
+                if a.selftest and frames >= a.selftest:
+                    print("selftest ok, frames:", frames); break
+            else:
+                time.sleep(0.05)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        app.stop()
+        link.close()
+
+if __name__ == "__main__":
+    main()

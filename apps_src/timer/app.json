@@ -1,0 +1,12 @@
+{
+  "id": "timer",
+  "name": {"zh": "碼錶計時器", "en": "Timer"},
+  "category": "tools",
+  "tagline": {"zh": "碼錶與倒數計時，時間到會嗶聲並閃爍", "en": "Stopwatch and countdown timer with a beep"},
+  "intro": {"zh": "兩種模式：碼錶往上數並記下最近的分段時間；計時器從設定的分鐘數往下數，時間到會嗶聲、整個螢幕閃爍，之後繼續顯示已經超過多久。計時本身是精確的，只是螢幕一秒更新約兩次。計時器的分鐘數會存檔。", "en": "Two modes: the stopwatch counts up and keeps your last laps; the timer counts down from a preset number of minutes, then beeps, flashes the whole screen and keeps counting so you can see how long ago it ended. Timing is exact; only the screen refreshes about twice a second. The timer preset is saved."},
+  "keys": [["F9", "開始／暫停"], ["F10", "碼錶：記錄分段；計時器：加 1 分鐘（可按住）"], ["F11", "重設；已重設時切換碼錶／計時器"], ["F12", "離開"]],
+  "notes": {"zh": "只攔截 F9–F12，其他按鍵照常運作。畫面文字為英文。嗶聲從電腦喇叭發出。", "en": "Only F9-F12 are swallowed; every other key works as usual. The beep comes from the PC's speakers."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_stopwatch.png", "2_timer.png", "3_done.png"]}
+}
