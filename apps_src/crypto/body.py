@@ -105,6 +105,13 @@ class App:
 ACCENT = SYS_ORANGE
 HINT = "F9/F10 COIN  F11 CUR"
 
+def trend(chg, unknown):
+    """Green for up, red for down, the given gray when the change is not known."""
+    return unknown if chg is None else SYS_GREEN if chg >= 0 else SYS_RED
+
+def pct(chg, unit="%"):
+    return "--" if chg is None else "%+.2f" % (chg + 0.0) + unit           # + 0.0 turns a rounded -0.0 into 0.0
+
 def waiting(cv, err, source, hint):
     """Until the first prices arrive: LOADING, or NO DATA with the name of the error ("URLError" -> URL ERROR)."""
     if err:
@@ -124,24 +131,25 @@ def waiting(cv, err, source, hint):
         csmooth(cv, source, 50, 7, GRAY2)
     footer(cv, hint)
 
-def change_pill(cv, x, y, chg):
-    """The change as a rounded tag: black on green (up) or red (down), gray when it is not known."""
-    if chg is None:
-        t, fill, ink = "--", GRAY5, LABEL2
-    else:
-        t = "%+.2f%%" % (chg + 0.0)                            # + 0.0 turns a rounded -0.0 into 0.0
-        fill, ink = (SYS_GREEN if chg >= 0 else SYS_RED), BLACK
-    cv.rrect(x, y, smooth_width(t, 8, 0.17) + 10, 12, 6, fill)
-    draw_smooth(cv, t, x + 5, y + 2, 8, ink, 0.17)
+def big_number(cv, t):
+    """The one big number of the page, at the largest size that fits the width."""
+    size = fit_size(t, R - L + 1, (20, 18, 16, 14, 12, 10), 0.17)
+    draw_smooth(cv, t, L, 33 - size, size, LABEL, 0.17)
 
-def draw_chart(cv, ys, level, col, y0, h):
-    """The price line across the page, h rows high from y0, with a dotted line at the row `level` and a dot at the end."""
-    k = (h - 1) / (SP_H - 1.0)                                 # ys are rows 0..SP_H-1: fit them to this height
+def change_pill(cv, chg, tag, tag_color=LABEL2):
+    """Under the number: the change as a rounded tag (black on green or red), and a word about it on the right."""
+    t = pct(chg)
+    cv.rrect(L, 37, smooth_width(t, 8, 0.17) + 10, 12, 6, trend(chg, GRAY5))
+    draw_smooth(cv, t, L + 5, 39, 8, LABEL2 if chg is None else BLACK, 0.17)
+    rsmooth(cv, tag, R, 39, 8, tag_color, 0.14)
+
+def draw_chart(cv, ys, level, col):
+    """The last 24 hours as a smooth line with a dot at its end; a dotted line marks the row `level` (None: no such line)."""
+    y0, k = 52, 21.0 / (SP_H - 1)                              # ys are rows 0..SP_H-1: here they share 22 rows
     if level is not None:
         for x in range(L, R, 4):
             cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
-    n = len(ys)
-    pts = [(L + 1 + (R - L - 3) * i / (n - 1.0), y0 + 0.5 + ys[i] * k) for i in range(n)]
+    pts = [(L + 1 + (R - L - 3) * i / (len(ys) - 1.0), y0 + 0.5 + y * k) for i, y in enumerate(ys)]
     cv.polyline(pts, 1.5, col)
     cv.dot(pts[-1][0], pts[-1][1], 2.2, col)
 
@@ -151,13 +159,10 @@ def render(s):
     if s["wait"]:
         waiting(cv, s["err"], "COINGECKO", HINT)
         return cv
-    size = fit_size(s["price"], R - L + 1, (20, 18, 16, 14, 12, 10), 0.17)
-    draw_smooth(cv, s["price"], L, 33 - size, size, LABEL, 0.17)
-    change_pill(cv, L, 37, s["chg"])
-    rsmooth(cv, "OLD" if s["old"] else "24H", R, 39, 8, SYS_ORANGE if s["old"] else LABEL2, 0.14)
-    if len(s["ys"]) >= 2:                                      # 24 h chart with a dotted line at the opening level
-        col = GRAY1 if s["chg"] is None else SYS_GREEN if s["chg"] >= 0 else SYS_RED
-        draw_chart(cv, s["ys"], s["ys"][0], col, 52, 22)
+    big_number(cv, s["price"])
+    change_pill(cv, s["chg"], "OLD" if s["old"] else "24H", SYS_ORANGE if s["old"] else LABEL2)
+    if len(s["ys"]) >= 2:                                      # the dotted line is the level 24 hours ago
+        draw_chart(cv, s["ys"], s["ys"][0], trend(s["chg"], GRAY1))
     else:
         csmooth(cv, "NO CHART", 59, 7, GRAY2)
     if s["hint"]:

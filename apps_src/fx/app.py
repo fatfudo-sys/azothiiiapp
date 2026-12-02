@@ -578,7 +578,14 @@ class App:
         data, at, err, _ = self.poller.get()
         return self.view(data, at, err, time.time())
 
-ACCENT = SYS_YELLOW
+ACCENT = SYS_PURPLE
+
+def trend(chg, unknown):
+    """Green for up, red for down, the given gray when the change is not known."""
+    return unknown if chg is None else SYS_GREEN if chg >= 0 else SYS_RED
+
+def pct(chg, unit="%"):
+    return "--" if chg is None else "%+.2f" % (chg + 0.0) + unit           # + 0.0 turns a rounded -0.0 into 0.0
 
 def waiting(cv, err, source, hint):
     """Until the first rates arrive: LOADING, or NO DATA with the name of the error ("URLError" -> URL ERROR)."""
@@ -599,25 +606,32 @@ def waiting(cv, err, source, hint):
         csmooth(cv, source, 50, 7, GRAY2)
     footer(cv, hint)
 
-def change_pill(cv, x, y, chg):
-    """The change as a rounded tag: black on green (up) or red (down), gray when it is not known."""
-    if chg is None:
-        t, fill, ink = "--", GRAY5, LABEL2
-    else:
-        t = "%+.2f%%" % (chg + 0.0)                            # + 0.0 turns a rounded -0.0 into 0.0
-        fill, ink = (SYS_GREEN if chg >= 0 else SYS_RED), BLACK
-    cv.rrect(x, y, smooth_width(t, 8, 0.17) + 10, 12, 6, fill)
-    draw_smooth(cv, t, x + 5, y + 2, 8, ink, 0.17)
+def big_number(cv, t):
+    """The one big number of the page, at the largest size that fits the width."""
+    size = fit_size(t, R - L + 1, (20, 18, 16, 14, 12, 10), 0.17)
+    draw_smooth(cv, t, L, 33 - size, size, LABEL, 0.17)
 
-def draw_chart(cv, ys, level, col, y0, h):
-    """The rate as a line across the page, h rows high from y0, with a dotted line at the row `level` and a dot at the end."""
-    k = (h - 1) / (SP_H - 1.0)                                 # ys are rows 0..SP_H-1: fit them to this height
-    for x in range(L, R, 4):
-        cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
-    n = len(ys)
-    pts = [(L + 1 + (R - L - 3) * i / (n - 1.0), y0 + 0.5 + ys[i] * k) for i in range(n)]
+def change_pill(cv, chg, tag, tag_color=LABEL2):
+    """Under the number: the change as a rounded tag (black on green or red), and a word about it on the right."""
+    t = pct(chg)
+    cv.rrect(L, 37, smooth_width(t, 8, 0.17) + 10, 12, 6, trend(chg, GRAY5))
+    draw_smooth(cv, t, L + 5, 39, 8, LABEL2 if chg is None else BLACK, 0.17)
+    rsmooth(cv, tag, R, 39, 8, tag_color, 0.14)
+
+def draw_chart(cv, ys, level, col):
+    """The last weeks as a smooth line with a dot at its end; a dotted line marks the row `level` (None: no such line)."""
+    y0, k = 52, 21.0 / (SP_H - 1)                              # ys are rows 0..SP_H-1: here they share 22 rows
+    if level is not None:
+        for x in range(L, R, 4):
+            cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
+    pts = [(L + 1 + (R - L - 3) * i / (len(ys) - 1.0), y0 + 0.5 + y * k) for i, y in enumerate(ys)]
     cv.polyline(pts, 1.5, col)
     cv.dot(pts[-1][0], pts[-1][1], 2.2, col)
+
+def page_dots(cv, page, pages, x, y):
+    """One dot per page from x to the right, the current page bright."""
+    for i in range(pages):
+        cv.dot(x + 6 * i, y, 1.6, LABEL if i == page - 1 else GRAY3)
 
 def render(s):
     cv = Canvas()
@@ -627,16 +641,12 @@ def render(s):
         return cv
     # while the key hint shows, its first part takes the place of the date
     right, right_col = ("F9 BASE", LABEL2) if s["hint"] else ("OLD", SYS_ORANGE) if s["old"] else (s["date"], LABEL2)
-    if s["chart"]:                                             # one pair: rate, change since the day before, the last weeks
+    if s["chart"]:                                             # one pair: rate, change since the day before, chart
         header(cv, s["pair"], ACCENT, right, right_col)
-        size = fit_size(s["rate"], R - L + 1, (20, 18, 16, 14, 12, 10), 0.17)
-        draw_smooth(cv, s["rate"], L, 33 - size, size, LABEL, 0.17)
-        change_pill(cv, L, 37, s["chg"])
-        if s["chg"] is not None:
-            rsmooth(cv, "1 DAY", R, 39, 8, LABEL2, 0.14)
-        if s["days"] >= 2:                                     # green when the rate ends above where the chart starts
-            ys = s["ys"]
-            draw_chart(cv, ys, ys[0], SYS_GREEN if ys[-1] <= ys[0] else SYS_RED, 52, 22)
+        big_number(cv, s["rate"])
+        change_pill(cv, s["chg"], "" if s["chg"] is None else "1 DAY")
+        if s["days"] >= 2:                                     # dotted: where the chart starts; green when it ends higher
+            draw_chart(cv, s["ys"], s["ys"][0], SYS_GREEN if s["ys"][-1] <= s["ys"][0] else SYS_RED)
         else:
             csmooth(cv, "NO HISTORY", 59, 7, GRAY2)
         if s["hint"]:
@@ -648,21 +658,19 @@ def render(s):
         return cv
     header(cv, "1 %s =" % s["base"], ACCENT, right, right_col)
     for i, (q, rate, chg) in enumerate(s["rows"]):             # each currency on its own rounded card
-        y = 14 + i * 12
+        y, t = 14 + i * 12, pct(chg, "")
         cv.rrect(X0 + 1, y, X1 - X0 - 1, 11, 4, GRAY6)
         draw_smooth(cv, q, L + 3, y + 2, 8, LABEL2, 0.16)
-        ct = "--" if chg is None else "%+.2f" % (chg + 0.0)
-        csize = fit_size(ct, 30, (8, 7), 0.16)
-        rsmooth(cv, ct, R - 3, y + 2 + 8 - csize, csize, GRAY2 if chg is None else SYS_GREEN if chg >= 0 else SYS_RED, 0.16)
-        xr = min(100, R - 7 - smooth_width(ct, csize, 0.16))   # right edge of the rate column
-        size = fit_size(rate, xr - (L + 6 + smooth_width(q, 8, 0.16)), (8, 7), 0.16)
-        rsmooth(cv, rate, xr, y + 2 + 8 - size, size, LABEL, 0.16)
+        size = fit_size(t, 30, (8, 7), 0.16)
+        rsmooth(cv, t, R - 3, y + 10 - size, size, trend(chg, GRAY2), 0.16)
+        xr = min(100, R - 7 - smooth_width(t, size, 0.16))     # the rates end here, clear of the change
+        size = fit_size(rate, xr - L - 6 - smooth_width(q, 8, 0.16), (8, 7), 0.16)
+        rsmooth(cv, rate, xr, y + 10 - size, size, LABEL, 0.16)
     if s["hint"]:
         footer(cv, "F10 PAGE  F11 CHART")
     else:
         draw_smooth(cv, s["src"] + " %CHG" if s["src"] == "ECB" else s["src"], L, 77, 7, GRAY2)
-        for i in range(s["pages"]):                            # one dot per page, the current one bright
-            cv.dot(R - 1.5 - 6 * (s["pages"] - 1 - i), 80.5, 1.6, LABEL if i == s["page"] - 1 else GRAY3)
+        page_dots(cv, s["page"], s["pages"], R - 1.5 - 6 * (s["pages"] - 1), 80.5)
     return cv
 
 # the shape of real answers (trimmed), used by the previews and the checks
