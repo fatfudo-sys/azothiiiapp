@@ -141,14 +141,13 @@ class App:
                     theme=self.s["theme"], paused=self.paused, hint=now < self.hint_until)
 
 # colour themes: name, settled cells, cells born in the last generation (None: a gradient down the screen)
-THEMES = (("GREEN", (36, 176, 84), (190, 255, 200)), ("AMBER", (214, 132, 18), (255, 232, 150)),
-          ("ICE", (40, 140, 226), (196, 238, 255)), ("PINK", (220, 56, 138), (255, 190, 226)),
-          ("MONO", (132, 132, 144), (255, 255, 255)), ("SUNSET", None, None))
-COUNT = (96, 96, 108)
+THEMES = (("GREEN", (30, 150, 62), SYS_GREEN), ("AMBER", (190, 112, 8), SYS_YELLOW),
+          ("ICE", (8, 100, 200), SYS_CYAN), ("PINK", (190, 40, 96), (255, 130, 160)),
+          ("MONO", GRAY2, LABEL), ("SUNSET", None, None))
 
 def sunset(y):
-    """The colour of row y in the SUNSET theme: gold at the top through red to violet at the bottom."""
-    stops = ((255, 206, 70), (250, 84, 84), (150, 70, 226))
+    """The colour of row y in the SUNSET theme: yellow at the top through red to purple at the bottom."""
+    stops = (SYS_YELLOW, SYS_RED, SYS_PURPLE)
     f = y / (GH - 1) * 2
     a, b, f = (stops[0], stops[1], f) if f < 1 else (stops[1], stops[2], f - 1)
     return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
@@ -158,8 +157,8 @@ def render(s):
     name, base, fresh = THEMES[s["theme"]]
     for y, row in enumerate(s["rows"]):
         if base is None:
-            c0 = sunset(y)
-            c1 = tuple(min(255, v + 90) for v in c0)
+            c1 = sunset(y)
+            c0 = tuple(v * 2 // 3 for v in c1)
         else:
             c0, c1 = base, fresh
         old = s["old"][y]
@@ -168,19 +167,17 @@ def render(s):
             cv.rect(X0 + (low.bit_length() - 1) * CELL, y * CELL, CELL, CELL, c0 if old & low else c1)
             row ^= low
     accent = fresh or sunset(0)
+    tag, ink = ("PAUSED", SYS_ORANGE) if s["paused"] else (str(s["gen"]), LABEL2)
     if s["hint"]:                                              # for a few seconds: what is running, and the keys
-        cv.rect(X0, 0, X1 - X0 + 1, 10, BLACK)
-        draw_text(cv, s["name"], L, 1, 1, accent)
-        rtext(cv, "PAUSED" if s["paused"] else str(s["gen"]), R, 1, 1, AMBER if s["paused"] else GRAY)
-        cv.rect(X0, 65, X1 - X0 + 1, H - 65, BLACK)
-        draw_text(cv, "F9 NEXT", L, 68, 1, GRAY)
-        rtext(cv, "F10 RUN" if s["paused"] else "F10 PAUSE", R, 68, 1, GRAY)
-        ctext(cv, "F11 COLOUR: " + name, 78, 1, GRAY)
+        cv.rrect(X0, 0, X1 - X0 + 1, 12, 5, BLACK, 0.82)
+        header(cv, s["name"], accent, tag, ink)
+        cv.rrect(X0, 64, X1 - X0 + 1, H - 64, 5, BLACK, 0.82)
+        csmooth(cv, "F9 NEXT   F10 %s" % ("RUN" if s["paused"] else "PAUSE"), 67, 7, GRAY1, 0.15)
+        footer(cv, "F11 COLOUR: " + name)
     else:                                                      # otherwise only a small counter in the corner
-        tag = "PAUSED" if s["paused"] else str(s["gen"])
-        w = text_width(tag, 1)
-        cv.rect(X1 - w - 3, H - 10, w + 4, 10, BLACK)
-        rtext(cv, tag, X1 - 1, H - 8, 1, AMBER if s["paused"] else COUNT)
+        w = int(smooth_width(tag, 7, 0.15)) + 9
+        cv.rrect(X1 - w, H - 12, w, 11, 5.5, BLACK, 0.82)
+        rsmooth(cv, tag, X1 - 5, H - 10, 7, ink if s["paused"] else GRAY1, 0.15)
     return cv
 
 class FakeClock:

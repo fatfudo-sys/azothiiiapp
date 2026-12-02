@@ -162,33 +162,76 @@ class App:
                     auto=secs, empty=self.empty, where=self.where if self.empty == "nofile" else "",
                     hint=0 if left <= 0 else 2 if left <= 2.5 or self.hint_key == "F11" else 1)
 
-INK, NOTE = (235, 235, 235), (70, 150, 170)
+ACCENT = SYS_YELLOW
+TYPE = ((10, 9, 8, 7), (18, 16, 14, 12, 11, 10, 9, 8, 7))     # sizes to try for small and for large text, largest first
+
+def block(lines, size):
+    """(height, line pitch) of the lines at a size; an empty line, a paragraph break, takes half a line."""
+    pitch = size + max(2, int(size * 0.3 + 0.5))
+    return sum(pitch if ln else pitch // 2 for ln in lines) - (pitch - size), pitch
+
+def cut_px(s, width, size, rows):
+    """A text without spaces (a folder) cut into at most `rows` lines of `width` pixels; the start is dropped if need be."""
+    while True:
+        lines, cur = [], ""
+        for ch in s:
+            if cur and smooth_width(cur + ch, size) > width:
+                lines.append(cur); cur = ""
+            cur += ch
+        lines.append(cur)
+        if len(lines) <= rows or len(s) < 8:
+            return lines[:rows]
+        s = "..." + s[7:] if s.startswith("...") else "..." + s[4:]
+
+def wrap_px(s, width, size):
+    """Words wrapped into lines of at most `width` pixels."""
+    lines, cur = [], ""
+    for word in s.split():
+        if cur and smooth_width(cur + " " + word, size) > width:
+            lines.append(cur); cur = word
+        else:
+            cur = cur + " " + word if cur else word
+    return lines + [cur] if cur else lines
 
 def render(s):
     cv = Canvas()
-    cols, rows, sc, pitch = SIZES[s["big"]]
+    rows = SIZES[s["big"]][1]
     more = s["pages"] > 1
-    if s["lines"]:
-        top = 2 if more else 2 + (rows - len(s["lines"][:rows])) * pitch // 2      # a short note sits in the middle
-        for i, ln in enumerate(s["lines"][:rows]):
-            draw_text(cv, ln[:cols], L, top + i * pitch, sc, INK)
-    else:
-        draw_text(cv, "MESSAGE BOARD", L, 2, 1, AMBER)
-        for i, ln in enumerate(wrap_text(HELP.get(s["empty"], HELP["nofile"]), 19)[:5]):
-            draw_text(cv, ln, L, 14 + i * 9, 1, INK)
-        for i, ln in enumerate((s["where"][:19], s["where"][19:38])):
-            draw_text(cv, ln, L, 54 + i * 9, 1, NOTE)
     auto = "AUTO %dS" % s["auto"] if s["auto"] else "AUTO OFF"
     pos = "%d/%d" % (s["page"], s["pages"]) if more else ""
-    room = 19 - len(pos) - 1 if more else 19                   # characters left of the screen number
-    if s["hint"] == 1: left = ("F9> F10 SIZE", "F9 F10 SIZE")
+    room = R - L + 1 - (smooth_width(pos, 7) + 6 if more else 0)   # pixels left of the screen number
+    if s["hint"] == 1: left = ("F9 NEXT  F10 SIZE", "F9  F10 SIZE", "F10 SIZE")
     elif s["hint"]: left = ("F11 " + auto, auto)
     else: left = (auto if s["auto"] and more else "",)
-    left = next((t for t in left if len(t) <= room), "")
-    if left or more:                                           # the last line: keys or page turning, and where we are
-        cv.rect(X0, 74, X1 - X0 + 1, 1, DIM)
-        draw_text(cv, left, L, 77, 1, GRAY)
-        rtext(cv, pos, R, 77, 1, WHITE)
+    left = next((t for t in left if smooth_width(t, 7) <= room), "")
+    foot = bool(left or more)
+    if s["lines"]:
+        lines = s["lines"][:rows]
+        high = (73 if foot else 84) - 2                        # without a bottom line the text may use its room too
+        for size in TYPE[s["big"]]:                            # as large as the widest line and the line count allow
+            h, pitch = block(lines, size)
+            if h <= high and max(smooth_width(ln, size) for ln in lines) <= R - L + 1:
+                break
+        y = 2 if more else 2 + (high - h) // 2                 # a short note sits in the middle
+        for ln in lines:
+            if smooth_width(ln, size) <= R - L + 1:
+                draw_smooth(cv, ln, L, y, size, LABEL, 0.15)
+            else:                                              # a line of very wide letters: the narrow pixel font
+                draw_text(cv, ln[:19], L, y, 1, LABEL)
+            y += pitch if ln else pitch // 2
+    else:
+        header(cv, "MESSAGE BOARD", ACCENT)
+        y = 14
+        for ln in wrap_px(HELP.get(s["empty"], HELP["nofile"]), R - L + 1, 7)[:6]:
+            draw_smooth(cv, ln, L, y, 7, LABEL, 0.15)
+            y += 10
+        if s["where"]:                                         # the folder, on a card of its own
+            cv.rrect(X0, y, X1 - X0 + 1, 73 - y, 5, GRAY6)
+            for i, ln in enumerate(cut_px(s["where"], R - L - 5, 7, 2)):
+                draw_smooth(cv, ln, L + 3, y + (73 - y - 17) // 2 + i * 10, 7, SYS_TEAL, 0.15)
+    if foot:                                                   # the last line: keys or page turning, and where we are
+        draw_smooth(cv, left, L, 77, 7, GRAY1, 0.15)
+        rsmooth(cv, pos, R, 77, 7, LABEL2, 0.15)
     return cv
 
 class FakeClock:

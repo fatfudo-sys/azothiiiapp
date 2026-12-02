@@ -104,50 +104,50 @@ def attention(s):
     """Inside the carousel: come to the front for 20 seconds when it is time for a glass."""
     return bool(s.get("alert"))
 
-BLUE, EMPTY = (50, 150, 255), (72, 72, 84)
+ACCENT = SYS_CYAN
 
-def glass(cv, x, y, w, full):
-    """A glass 11 pixels high and w wide, with water in it or without."""
-    wall = CYAN if full else EMPTY
-    cv.rect(x, y, 1, 11, wall); cv.rect(x + w - 1, y, 1, 11, wall); cv.rect(x, y + 10, w, 1, wall)
-    if full:
-        cv.rect(x + 2, y + 3, w - 4, 6, BLUE)
+def glasses(cv, n, goal, y, full, empty):
+    """One small rounded glass per glass of the goal, the ones drunk filled."""
+    pitch = min(13, (R - L + 1) // goal)
+    x = CX - (goal * pitch - 3) // 2
+    for i in range(goal):
+        cv.rrect(x + i * pitch, y, pitch - 3, 12, 2.5, full if i < n else empty)
+
+def last_text(ago):
+    if ago < 0:
+        return "NO GLASS YET TODAY"
+    if ago < 60:
+        return "LAST %d MIN AGO" % ago if ago else "LAST GLASS JUST NOW"
+    return "LAST %dH %02dM AGO" % divmod(ago, 60)
 
 def render(s):
     cv = Canvas()
     n, goal, done = s["count"], s["goal"], s["count"] >= s["goal"]
-    draw_text(cv, "WATER", L, 2, 1, CYAN)
-    rtext(cv, "REMIND %dM" % s["mins"] if s["mins"] else "REMIND OFF", R, 2, 1, GRAY)
-    a, b = str(n), str(goal)                                   # "5/8": the count big, the goal smaller beside it
-    w = big_width(a, 6) + 4 + 11 + 3 + big_width(b, 4)
-    x = CX - w // 2
-    draw_big(cv, a, x, 13, 6, GREEN if done else WHITE)
-    x += big_width(a, 6) + 4
-    for i in range(20):
-        cv.rect(x + (19 - i) * 8 // 19, 23 + i, 3, 1, GRAY)
-    draw_big(cv, b, x + 14, 23, 4, GRAY)
-    pitch = min(14, 118 // goal)
-    x = CX - (goal * pitch - 3) // 2
-    for i in range(goal):
-        glass(cv, x + i * pitch, 47, pitch - 3, i < n)
-    if s["ago"] < 0:
-        ctext(cv, "NO GLASS YET TODAY", 63, 1, GRAY)
-    elif s["ago"] < 60:
-        ctext(cv, "LAST %d MIN AGO" % s["ago"] if s["ago"] else "LAST GLASS JUST NOW", 63, 1, GRAY)
-    else:
-        ctext(cv, "LAST %dH %02dM AGO" % divmod(s["ago"], 60), 63, 1, GRAY)
-    if s["alert"]:
-        cv.rect(X0, 73, X1 - X0 + 1, 13, AMBER)
-        ctext(cv, "TIME FOR A GLASS!", 76, 1, BLACK)
-    elif s["hint"] == 1:
-        ctext(cv, "F9 GLASS  F10 UNDO" if n else "F9 GLASS  F10 GOAL", 76, 1, GRAY)
+    a, b = str(n), "/%d" % goal                                # "5/8": the count big, the goal smaller beside it
+    w = smooth_width(a, 28, 0.16) + 3 + smooth_width(b, 14, 0.16)
+    x = CX - w / 2.0
+    if s["alert"]:                                             # time for a glass: the whole page in the accent
+        cv.rrect(X0, 0, X1 - X0 + 1, H, 8, ACCENT)
+        csmooth(cv, "TIME FOR A GLASS", 5, 8, BLACK, 0.17)
+        draw_smooth(cv, a, x, 18, 28, BLACK, 0.16)
+        draw_smooth(cv, b, x + smooth_width(a, 28, 0.16) + 3, 32, 14, BLACK, 0.16)
+        glasses(cv, n, goal, 52, BLACK, (60, 150, 190))
+        footer(cv, last_text(s["ago"]), BLACK)
+        return cv
+    header(cv, "WATER", ACCENT, "EVERY %dM" % s["mins"] if s["mins"] else "REMIND OFF")
+    draw_smooth(cv, a, x, 13, 28, SYS_GREEN if done else LABEL, 0.16)
+    draw_smooth(cv, b, x + smooth_width(a, 28, 0.16) + 3, 27, 14, LABEL2, 0.16)
+    glasses(cv, n, goal, 46, SYS_GREEN if done else ACCENT, GRAY5)
+    csmooth(cv, last_text(s["ago"]), 63, 7, LABEL2, 0.15)
+    if s["hint"] == 1:
+        footer(cv, "F9 GLASS  F10 UNDO" if n else "F9 GLASS  F10 GOAL")
     elif s["hint"]:
-        ctext(cv, "F11 REMINDER TIME", 76, 1, GRAY)
+        footer(cv, "F11 REMINDER TIME")
     elif s["status"] == "wait":
-        ctext(cv, "REMINDER IN %d MIN" % s["wait"], 76, 1, GRAY)
+        footer(cv, "REMINDER IN %d MIN" % s["wait"], GRAY2)
     else:
         text = {"goal": "GOAL REACHED", "off": "REMINDER OFF", "quiet": "QUIET UNTIL 07:00"}[s["status"]]
-        ctext(cv, text, 76, 1, GREEN if done else GRAY)
+        footer(cv, text, SYS_GREEN if done else GRAY2)
     return cv
 
 class FakeNow:

@@ -150,6 +150,7 @@ def trend(chg, unknown):
     return unknown if chg is None else SYS_GREEN if chg >= 0 else SYS_RED
 
 def pct(chg, unit="%"):
+    """The change with its sign, -- when it is not known."""
     return "--" if chg is None else "%+.2f" % (chg + 0.0) + unit           # + 0.0 turns a rounded -0.0 into 0.0
 
 def waiting(cv, err, source, hint):
@@ -173,7 +174,7 @@ def waiting(cv, err, source, hint):
 
 def big_number(cv, t):
     """The one big number of the page, at the largest size that fits the width."""
-    size = fit_size(t, R - L + 1, (20, 18, 16, 14, 12, 10), 0.17)
+    size = fit_size(t, R - L + 1, range(20, 9, -1), 0.17)
     draw_smooth(cv, t, L, 33 - size, size, LABEL, 0.17)
 
 def change_pill(cv, chg, tag, tag_color=LABEL2):
@@ -185,7 +186,7 @@ def change_pill(cv, chg, tag, tag_color=LABEL2):
 
 def draw_chart(cv, ys, level, col):
     """Today's prices as a smooth line with a dot at its end; a dotted line marks the row `level` (None: no such line)."""
-    y0, k = 52, 21.0 / (SP_H - 1)                              # ys are rows 0..SP_H-1: here they share 22 rows
+    y0, k = 52, 20.0 / (SP_H - 1)                              # ys are rows 0..SP_H-1: here they share 21 rows
     if level is not None:
         for x in range(L, R, 4):
             cv.rect(x, int(y0 + level * k + 0.5), 2, 1, GRAY3)
@@ -295,7 +296,8 @@ def sim():
     check("list", (b["board"], len(b["rows"]), b["rows"][0], b["rows"][1][1], b["pages"]),
           (True, 6, ("S&P 500", -0.79, True), None, 3))
     check("old quote is flagged", _app().view(data, "", 1000.0 + 11 * SHOWN_S)["old"], True)
-    for _, sn in previews() + [("", v), ("", b), ("", _app(sel=6).view({}, "HTTPError", 0.0))]:
+    for _, sn in previews() + [("", v), ("", b), ("", dict(v, hint=True, old=True)), ("", dict(b, hint=True)),
+                               ("", _app(sel=6).view({}, "HTTPError", 0.0))]:
         render(sn)
     print("market sim:", "ok" if ok else "FAILED")
     return ok

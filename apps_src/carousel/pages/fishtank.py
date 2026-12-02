@@ -11,7 +11,7 @@ Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}
 REPEAT = ()
 MAX_FISH, FEED_S = 6, 12
-# where fish may be: inside the glass, below the lid (y 0..8, where the key hints go) and above the gravel
+# where fish may be: inside the glass, below the title line (y 0..10) and above the gravel
 XMIN, XMAX, YMIN, YMAX = X0 + 2, X1 - 1, 12, 76
 
 # fish facing right: B body, b belly, T tail and fins, S stripe, e eye
@@ -23,12 +23,12 @@ SHAPES = (
     ("...BBB..", "T.BBBBB.", "TTBBBeBB", "TTBBBBBB", "TTbbbbbB", "T.bbbbb.", "...bbb.."),
 )
 # colours: body, belly, tail, stripe
-COATS = (((255, 170, 40), (255, 214, 120), (255, 110, 30), (255, 240, 200)),
-         ((70, 160, 255), (160, 214, 255), (36, 96, 224), (255, 236, 110)),
-         ((240, 220, 90), (255, 244, 170), (70, 70, 80), (60, 60, 70)),
-         ((240, 84, 96), (255, 160, 150), (190, 44, 70), (255, 220, 220)),
-         ((120, 220, 140), (200, 248, 190), (50, 160, 100), (255, 255, 255)),
-         ((190, 130, 250), (228, 196, 255), (128, 76, 210), (255, 200, 120)))
+COATS = ((SYS_ORANGE, (255, 206, 120), SYS_RED, LABEL),
+         (SYS_BLUE, SYS_CYAN, (8, 84, 200), SYS_YELLOW),
+         (SYS_YELLOW, (255, 238, 160), GRAY2, GRAY3),
+         (SYS_PINK, (255, 150, 170), (196, 36, 80), LABEL),
+         (SYS_GREEN, (170, 240, 186), (24, 140, 70), LABEL),
+         (SYS_PURPLE, (226, 184, 250), SYS_INDIGO, SYS_ORANGE))
 
 def mix(*values):
     """A small hash of whole numbers, the same on every PC: it stands in for a random source."""
@@ -120,64 +120,69 @@ class App:
                     pellets=pellets_at(t, self.seed, self.feed_at), feeding=self.feed_at is not None,
                     light=self.s["light"], hint=t < self.hint_until)
 
-# ---- the picture
-SAND = ((150, 122, 84), (118, 94, 62), (182, 152, 104), (92, 74, 52))
-GRAVEL = [(x, y, mix(x, y) % 4) for x in range(X0 + 1, X1) for y in range(77, H) if y > 77 or mix(x // 2, 5) % 3]
+# ---- the picture: a round-cornered tank under the title line; the fish stay pixel sprites, the rest is soft shapes
+TANK_Y, TANK_R = 11, 6
+SAND = ((150, 124, 88), (120, 98, 68), (176, 150, 108), (96, 80, 58))
+GRAVEL = [(x, y, mix(x, y) % 4) for x in range(X0, X1 + 1) for y in range(77, H) if y > 77 or mix(x // 2, 5) % 3]
 WEED = ((28, 5, 44), (33, 0, 56), (38, 3, 34), (125, 2, 40), (130, 5, 26))        # x, phase, height of each strand
 FERN = ("....g....", "g...g...g", ".g..G..g.", ".g.gGg.g.", "..ggGgg..", "g..gGg..g", ".g.gGg.g.", ".ggGGGgg.", "..gGGGg..",
         "...gGg...")
 CORAL = ("r...r..r.", "r.r.r.r..", ".rRr.rR.r", ".rRRrRRr.", "..rRRRr..", "...rRr...")
-ROCK = ("....kkkk......", "..kkKKKKkk....", ".kKKKKKKKKkk..", "kKKKkkKKKKKKk.", "kKKkkkkKKKKKKk", "kKKKkkKKKKKKKk")
-PLANT_INK = {"g": (30, 140, 70), "G": (70, 196, 100), "r": (200, 60, 96), "R": (250, 120, 130), "k": (70, 76, 92),
-             "K": (104, 112, 130)}
+PLANT_INK = {"g": (26, 132, 62), "G": SYS_GREEN, "r": (190, 40, 78), "R": SYS_PINK}
+BUBBLE = (190, 228, 255)
 
 def night(c):
     return (c[0] * 3 // 10, c[1] * 7 // 20, c[2] // 2)
+
+def round_off(cv, x, y, w, h, r):
+    """Blacken what lies outside the round corners of a box, so that whatever was drawn in it gets them."""
+    for cy, ys in ((y + r, range(y, y + r)), (y + h - r, range(y + h - r, y + h))):
+        for cx, xs in ((x + r, range(x, x + r)), (x + w - r, range(x + w - r, x + w))):
+            for yy in ys:
+                for xx in xs:
+                    cv.blend(xx, yy, BLACK, min(1.0, ((xx + 0.5 - cx) ** 2 + (yy + 0.5 - cy) ** 2) ** 0.5 - r + 0.5))
 
 def render(s):
     cv = Canvas()
     t, lit = s["t"], s["light"]
     tone = (lambda c: c) if lit else night
-    top, deep = ((8, 46, 92), (2, 14, 40)) if lit else ((2, 12, 30), (0, 3, 10))
-    for y in range(9, 77):                                     # water, darker towards the bottom
-        f = (y - 9) / 67.0
-        cv.rect(X0 + 1, y, X1 - X0 - 1, 1, tuple(int(top[i] + (deep[i] - top[i]) * f) for i in range(3)))
-    for x in range(X0 + 1, X1):                                # ripples on the surface
-        if (x + t) % 7 < 3:
-            cv.pset(x, 9, tone((90, 160, 220)))
+    if s["hint"]: right, ink = "F9 FEED", LABEL2
+    elif s["feeding"]: right, ink = "FEEDING", SYS_ORANGE
+    else: right, ink = "%d FISH" % len(s["fish"]), LABEL2
+    header(cv, "FISH TANK", SYS_CYAN if lit else SYS_INDIGO, right, ink)
+    top, deep = ((10, 64, 118), (2, 16, 46)) if lit else ((3, 14, 34), (0, 3, 10))
+    for y in range(TANK_Y, 77):                                # water, darker towards the bottom
+        f = (y - TANK_Y) / (76.0 - TANK_Y)
+        cv.rect(X0, y, X1 - X0 + 1, 1, tuple(int(top[i] + (deep[i] - top[i]) * f) for i in range(3)))
     ink = {k: tone(v) for k, v in PLANT_INK.items()}
-    cv.sprite(ROCK, 84, 66, ink, 2)
-    for x, phase, height in WEED:                              # seaweed swaying slowly
-        for k in range(height):
-            dx = (0, 1, 1, 0, -1, -1)[(k // 4 + phase + t // 2) % 6] if k > 3 else 0
-            cv.rect(x + dx, 77 - k, 2, 1, ink["G" if k % 8 < 2 else "g"])
+    cv.dot(93.0, 73.0, 7.5, tone(GRAY3)); cv.dot(104.0, 71.0, 9.5, tone(GRAY2)); cv.dot(99.0, 68.0, 3.0, tone(GRAY1), 0.5)
+    for n, (x, phase, height) in enumerate(WEED):              # seaweed swaying slowly
+        pts = [(x + 1 + (0, 1.2, 1.2, 0, -1.2, -1.2)[(k // 4 + phase + t // 2) % 6] * (k > 3), 78.0 - k)
+               for k in range(0, height + 1, 4)]
+        cv.polyline(pts, 2.2, ink["G" if n % 2 else "g"])
     cv.sprite(FERN, 58, 58, ink, 2)
     cv.sprite(CORAL, 104, 66, ink, 2)
-    for k in range(5):                                         # bubbles rise from behind the rock
+    for k in range(5):                                         # bubbles rise from behind the rock, growing on the way
         rise = (t * 5 + k * 14) % 70
-        bx, by = 80 + (0, 1, 0, -1)[(t + k) % 4], 74 - rise
-        if by > 10:
-            cv.pset(bx, by, tone((150, 210, 255)))
+        bx, by = 80.5 + (0, 1, 0, -1)[(t + k) % 4], 74.5 - rise
+        if by > TANK_Y + 3:
             if rise > 24:
-                cv.pset(bx + 1, by, tone((150, 210, 255))); cv.pset(bx, by - 1, tone((220, 240, 255)))
+                cv.ring(bx, by, 1.6, 1.0, tone(BUBBLE), 1.0, -90.0, 0.9)
+            else:
+                cv.dot(bx, by, 1.0, tone(BUBBLE), 0.9)
     for x, y, d, kind, coat in s["fish"]:
         body, belly, tail, stripe = COATS[coat]
         fink = {"B": tone(body), "b": tone(belly), "T": tone(tail), "S": tone(stripe), "e": (10, 10, 20)}
         rows = SHAPES[kind]
         cv.sprite(rows if d > 0 else [r[::-1] for r in rows], x, y, fink)
     for x, y in s["pellets"]:
-        cv.rect(x, y, 2, 2, tone((230, 170, 90)))
+        cv.dot(x + 1.0, y + 1.0, 1.3, tone(SYS_ORANGE))
     for x, y, c in GRAVEL:
         cv.pset(x, y, tone(SAND[c]))
-    cv.rect(X0, 9, 1, H - 9, tone((70, 100, 130))); cv.rect(X1, 9, 1, H - 9, tone((70, 100, 130)))       # the glass
-    if s["hint"]:
-        cv.rect(X0, 77, X1 - X0 + 1, H - 77, BLACK)
-        draw_text(cv, "F9 FEED F10 +1 FISH", L, 1, 1, GRAY)
-        draw_text(cv, "F11 NIGHT" if lit else "F11 LIGHT", L, 78, 1, GRAY)
-        rtext(cv, "%d FISH" % len(s["fish"]), R, 78, 1, AMBER if s["feeding"] else CYAN)
-    else:                                                      # the lid with its lamp
-        cv.rect(X0, 0, X1 - X0 + 1, 6, (34, 38, 48))
-        cv.rect(X0 + 8, 6, X1 - X0 - 15, 2, (255, 240, 190) if lit else (30, 34, 52))
+    round_off(cv, X0, TANK_Y, X1 - X0 + 1, H - TANK_Y, TANK_R)
+    if s["hint"]:                                              # the other keys on a dark capsule over the gravel
+        cv.rrect(X0 + 5, 74, X1 - X0 - 9, 11, 5.5, BLACK, 0.72)
+        footer(cv, "F10 +1 FISH  F11 %s" % ("NIGHT" if lit else "LIGHT"), LABEL2)
     return cv
 
 class FakeClock:
