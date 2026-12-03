@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T03:57:19Z",
+ "updated": "2026-12-03T04:12:47Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -2755,6 +2755,660 @@
    "in_boards": [
     "board_dev",
     "carousel"
+   ]
+  },
+  {
+   "id": "claudekeys",
+   "name": {
+    "zh": "Claude Code 遙控器",
+    "en": "Claude Code Remote"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "一鍵切換 Claude 模式、送出快捷鍵與斜線指令",
+    "en": "Switch Claude Code's mode and fire its shortcuts"
+   },
+   "intro": {
+    "zh": "把鍵盤螢幕當成 Claude Code 的遙控器：按一下 INS 就送出 Shift+Tab 切換權限模式，也可以用 INS 組合鍵送出 Esc、Enter、1／2／3、Ctrl+O 等快捷鍵，或 /compact、/cost 等斜線指令。畫面上的模式是「推測值」（後面有 ? 號），因為程式讀不到 Claude Code 真正的模式。按鍵只會送到標題含有指定文字（預設 claude）的終端機視窗，而且該視窗必須在最前面。",
+    "en": "Use the keyboard screen as a remote control for Claude Code: tap INS to send Shift+Tab and cycle the permission mode, or use INS chords for Esc, Enter, 1/2/3, Ctrl+O and more, or for slash commands such as /compact and /cost. The mode on screen is an ASSUMPTION (shown with a ?), because the app cannot read Claude Code's real mode. Keys go only to the terminal window whose title contains your text (default claude), and only while that window is in front."
+   },
+   "keys": [
+    [
+     "INS",
+     "送出選取的動作（一開始是 MODE：切換模式）"
+    ],
+    [
+     "INS＋← / →",
+     "上一個／下一個動作"
+    ],
+    [
+     "INS＋↑ / ↓",
+     "切換群組：MODES、KEYS、SLASH、CUSTOM"
+    ],
+    [
+     "INS＋1 / 2 / 3 / 4",
+     "快速欄位 1–4（預設 MODE、ESC、ENTER、ONE）"
+    ],
+    [
+     "INS＋Backspace",
+     "把推測的模式重設為 DEFAULT"
+    ],
+    [
+     "INS＋空白鍵",
+     "確認畫面上的模式是正確的（去掉 ?）"
+    ],
+    [
+     "INS＋Enter",
+     "設定畫面（找到的視窗、程式、前景狀態、上次結果）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：送出／下一個動作／上一個動作"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只在 Windows 上運作。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字。送出的按鍵（SendInput）只會送到標題含有「視窗文字」選項的可見視窗，且該視窗必須是目前最前面的視窗；不在最前面時預設什麼都不送，只顯示「NOT IN CLAUDE WINDOW」。若開啟「自動切到前景」，會先把該視窗切到最前面再送出。瀏覽器（含 claude.ai 分頁）與檔案總管永遠不會被當成目標。若終端機以系統管理員身分執行，Windows 會擋下一般程式送出的按鍵。模式只是推測：程式不知道 Claude Code 真正的模式，每按一次 MODE 就往下一個推測；若你在鍵盤上自己按了 Shift+Tab，或模式被其他方式改變，推測就會錯，請用 INS＋Backspace 重設。Claude Code 不同版本與平台的快捷鍵可能不同，請在 Claude Code 內輸入 /help 確認（例如 Alt+P、Alt+T、Ctrl+B、模式循環的數量）。危險動作需要 4 秒內再按一次確認：EXIT（Ctrl+D）、/clear、TWO（通常是「是，且不再詢問」）。CANCEL（Ctrl+C）連按兩次可能會結束 Claude Code。斜線指令會接在輸入框目前的文字後面。本程式與 Anthropic 無關，不使用任何商標圖樣；資料不會離開這台電腦。",
+    "en": "Windows only. Only INS chords are swallowed; let go of INS and everything types as usual. Keys (sent with SendInput) go only to a visible window whose title contains the 'window text' option, and only while that window is the current foreground window; when it is not, nothing is sent by default and the screen says NOT IN CLAUDE WINDOW. With 'bring to front' on, the window is brought to the front first and then the keys are sent. Browsers (including claude.ai tabs) and File Explorer are never targets. If your terminal runs as administrator, Windows blocks keys sent by normal programs. The mode is an ASSUMPTION: the app cannot read Claude Code's real mode, every MODE press just advances the guess, and it goes wrong if you press Shift+Tab yourself or the mode changes some other way; INS+Backspace resets it. Shortcuts differ between Claude Code versions and platforms (for example Alt+P, Alt+T, Ctrl+B and how many modes the cycle has): check /help in your version. Dangerous actions need a second press within 4 seconds: EXIT (Ctrl+D), /clear, TWO (usually 'yes, and do not ask again'). Pressing CANCEL (Ctrl+C) twice can exit Claude Code. Slash commands are typed after whatever is already in the prompt box. This app is not affiliated with Anthropic and uses no logos; nothing leaves this PC."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/claudekeys/1.0.0/app.py",
+   "sha256": "5523dc36a886020fa7af4f3bbc70359e6cc6bbdfbce5dc4bf9d443041fc371fd",
+   "size": 86691,
+   "shots": [
+    "apps/claudekeys/1.0.0/shot1.png",
+    "apps/claudekeys/1.0.0/shot2.png",
+    "apps/claudekeys/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "window",
+     "type": "text",
+     "default": "claude",
+     "label": {
+      "zh": "視窗文字",
+      "en": "Window text"
+     },
+     "help": {
+      "zh": "標題含有這段文字（不分大小寫）的終端機視窗才會收到按鍵，預設 claude。Windows Terminal、PowerShell、VS Code 都會在標題顯示 Claude Code 的工作階段名稱。",
+      "en": "Only a terminal window whose title contains this text (any case) gets keys. Default: claude."
+     }
+    },
+    {
+     "key": "focus",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "自動切到前景",
+      "en": "Bring window to front"
+     },
+     "help": {
+      "zh": "開啟後，視窗不在最前面時會先切過去再送出按鍵；關閉時不在最前面就不送。",
+      "en": "When on, a window that is not in front is brought forward before sending; when off nothing is sent."
+     }
+    },
+    {
+     "key": "modes",
+     "type": "choice",
+     "choices": [
+      [
+       3,
+       "3 種模式"
+      ],
+      [
+       4,
+       "4 種模式"
+      ]
+     ],
+     "default": 3,
+     "label": {
+      "zh": "模式循環數量",
+      "en": "Modes in the cycle"
+     },
+     "help": {
+      "zh": "Shift+Tab 循環：預設 → 接受編輯 → 規劃（4 種時再加 auto／bypass）。",
+      "en": "Shift+Tab cycle: default, accept edits, plan (plus auto/bypass with 4)."
+     }
+    },
+    {
+     "key": "slot1",
+     "type": "choice",
+     "choices": [
+      [
+       "mode",
+       "MODE 切換模式"
+      ],
+      [
+       "set_default",
+       "SET DEFAULT"
+      ],
+      [
+       "set_accept",
+       "SET ACCEPT"
+      ],
+      [
+       "set_plan",
+       "SET PLAN"
+      ],
+      [
+       "set_auto",
+       "SET AUTO（需 4 種模式）"
+      ],
+      [
+       "esc",
+       "ESC 中斷"
+      ],
+      [
+       "rewind",
+       "REWIND（Esc Esc）"
+      ],
+      [
+       "enter",
+       "ENTER"
+      ],
+      [
+       "one",
+       "ONE（1）"
+      ],
+      [
+       "two",
+       "TWO（2，需確認）"
+      ],
+      [
+       "three",
+       "THREE（3）"
+      ],
+      [
+       "cancel",
+       "CANCEL（Ctrl+C）"
+      ],
+      [
+       "transcript",
+       "TRANSCRIPT（Ctrl+O）"
+      ],
+      [
+       "clear_screen",
+       "CLR SCREEN（Ctrl+L）"
+      ],
+      [
+       "history",
+       "HIST SEARCH（Ctrl+R）"
+      ],
+      [
+       "background",
+       "BACKGROUND（Ctrl+B）"
+      ],
+      [
+       "model_key",
+       "MODEL KEY（Alt+P）"
+      ],
+      [
+       "thinking",
+       "THINKING（Alt+T）"
+      ],
+      [
+       "bash",
+       "BASH MODE（!）"
+      ],
+      [
+       "exit",
+       "EXIT（Ctrl+D，需確認）"
+      ],
+      [
+       "s_compact",
+       "/compact"
+      ],
+      [
+       "s_clear",
+       "/clear（需確認）"
+      ],
+      [
+       "s_cost",
+       "/cost"
+      ],
+      [
+       "s_usage",
+       "/usage"
+      ],
+      [
+       "s_model",
+       "/model"
+      ],
+      [
+       "s_resume",
+       "/resume"
+      ],
+      [
+       "s_status",
+       "/status"
+      ],
+      [
+       "s_help",
+       "/help"
+      ],
+      [
+       "s_rewind",
+       "/rewind"
+      ]
+     ],
+     "default": "mode",
+     "label": {
+      "zh": "快速欄位 1（INS＋1）",
+      "en": "Quick slot 1 (INS+1)"
+     }
+    },
+    {
+     "key": "slot2",
+     "type": "choice",
+     "choices": [
+      [
+       "mode",
+       "MODE 切換模式"
+      ],
+      [
+       "set_default",
+       "SET DEFAULT"
+      ],
+      [
+       "set_accept",
+       "SET ACCEPT"
+      ],
+      [
+       "set_plan",
+       "SET PLAN"
+      ],
+      [
+       "set_auto",
+       "SET AUTO（需 4 種模式）"
+      ],
+      [
+       "esc",
+       "ESC 中斷"
+      ],
+      [
+       "rewind",
+       "REWIND（Esc Esc）"
+      ],
+      [
+       "enter",
+       "ENTER"
+      ],
+      [
+       "one",
+       "ONE（1）"
+      ],
+      [
+       "two",
+       "TWO（2，需確認）"
+      ],
+      [
+       "three",
+       "THREE（3）"
+      ],
+      [
+       "cancel",
+       "CANCEL（Ctrl+C）"
+      ],
+      [
+       "transcript",
+       "TRANSCRIPT（Ctrl+O）"
+      ],
+      [
+       "clear_screen",
+       "CLR SCREEN（Ctrl+L）"
+      ],
+      [
+       "history",
+       "HIST SEARCH（Ctrl+R）"
+      ],
+      [
+       "background",
+       "BACKGROUND（Ctrl+B）"
+      ],
+      [
+       "model_key",
+       "MODEL KEY（Alt+P）"
+      ],
+      [
+       "thinking",
+       "THINKING（Alt+T）"
+      ],
+      [
+       "bash",
+       "BASH MODE（!）"
+      ],
+      [
+       "exit",
+       "EXIT（Ctrl+D，需確認）"
+      ],
+      [
+       "s_compact",
+       "/compact"
+      ],
+      [
+       "s_clear",
+       "/clear（需確認）"
+      ],
+      [
+       "s_cost",
+       "/cost"
+      ],
+      [
+       "s_usage",
+       "/usage"
+      ],
+      [
+       "s_model",
+       "/model"
+      ],
+      [
+       "s_resume",
+       "/resume"
+      ],
+      [
+       "s_status",
+       "/status"
+      ],
+      [
+       "s_help",
+       "/help"
+      ],
+      [
+       "s_rewind",
+       "/rewind"
+      ]
+     ],
+     "default": "esc",
+     "label": {
+      "zh": "快速欄位 2（INS＋2）",
+      "en": "Quick slot 2 (INS+2)"
+     }
+    },
+    {
+     "key": "slot3",
+     "type": "choice",
+     "choices": [
+      [
+       "mode",
+       "MODE 切換模式"
+      ],
+      [
+       "set_default",
+       "SET DEFAULT"
+      ],
+      [
+       "set_accept",
+       "SET ACCEPT"
+      ],
+      [
+       "set_plan",
+       "SET PLAN"
+      ],
+      [
+       "set_auto",
+       "SET AUTO（需 4 種模式）"
+      ],
+      [
+       "esc",
+       "ESC 中斷"
+      ],
+      [
+       "rewind",
+       "REWIND（Esc Esc）"
+      ],
+      [
+       "enter",
+       "ENTER"
+      ],
+      [
+       "one",
+       "ONE（1）"
+      ],
+      [
+       "two",
+       "TWO（2，需確認）"
+      ],
+      [
+       "three",
+       "THREE（3）"
+      ],
+      [
+       "cancel",
+       "CANCEL（Ctrl+C）"
+      ],
+      [
+       "transcript",
+       "TRANSCRIPT（Ctrl+O）"
+      ],
+      [
+       "clear_screen",
+       "CLR SCREEN（Ctrl+L）"
+      ],
+      [
+       "history",
+       "HIST SEARCH（Ctrl+R）"
+      ],
+      [
+       "background",
+       "BACKGROUND（Ctrl+B）"
+      ],
+      [
+       "model_key",
+       "MODEL KEY（Alt+P）"
+      ],
+      [
+       "thinking",
+       "THINKING（Alt+T）"
+      ],
+      [
+       "bash",
+       "BASH MODE（!）"
+      ],
+      [
+       "exit",
+       "EXIT（Ctrl+D，需確認）"
+      ],
+      [
+       "s_compact",
+       "/compact"
+      ],
+      [
+       "s_clear",
+       "/clear（需確認）"
+      ],
+      [
+       "s_cost",
+       "/cost"
+      ],
+      [
+       "s_usage",
+       "/usage"
+      ],
+      [
+       "s_model",
+       "/model"
+      ],
+      [
+       "s_resume",
+       "/resume"
+      ],
+      [
+       "s_status",
+       "/status"
+      ],
+      [
+       "s_help",
+       "/help"
+      ],
+      [
+       "s_rewind",
+       "/rewind"
+      ]
+     ],
+     "default": "enter",
+     "label": {
+      "zh": "快速欄位 3（INS＋3）",
+      "en": "Quick slot 3 (INS+3)"
+     }
+    },
+    {
+     "key": "slot4",
+     "type": "choice",
+     "choices": [
+      [
+       "mode",
+       "MODE 切換模式"
+      ],
+      [
+       "set_default",
+       "SET DEFAULT"
+      ],
+      [
+       "set_accept",
+       "SET ACCEPT"
+      ],
+      [
+       "set_plan",
+       "SET PLAN"
+      ],
+      [
+       "set_auto",
+       "SET AUTO（需 4 種模式）"
+      ],
+      [
+       "esc",
+       "ESC 中斷"
+      ],
+      [
+       "rewind",
+       "REWIND（Esc Esc）"
+      ],
+      [
+       "enter",
+       "ENTER"
+      ],
+      [
+       "one",
+       "ONE（1）"
+      ],
+      [
+       "two",
+       "TWO（2，需確認）"
+      ],
+      [
+       "three",
+       "THREE（3）"
+      ],
+      [
+       "cancel",
+       "CANCEL（Ctrl+C）"
+      ],
+      [
+       "transcript",
+       "TRANSCRIPT（Ctrl+O）"
+      ],
+      [
+       "clear_screen",
+       "CLR SCREEN（Ctrl+L）"
+      ],
+      [
+       "history",
+       "HIST SEARCH（Ctrl+R）"
+      ],
+      [
+       "background",
+       "BACKGROUND（Ctrl+B）"
+      ],
+      [
+       "model_key",
+       "MODEL KEY（Alt+P）"
+      ],
+      [
+       "thinking",
+       "THINKING（Alt+T）"
+      ],
+      [
+       "bash",
+       "BASH MODE（!）"
+      ],
+      [
+       "exit",
+       "EXIT（Ctrl+D，需確認）"
+      ],
+      [
+       "s_compact",
+       "/compact"
+      ],
+      [
+       "s_clear",
+       "/clear（需確認）"
+      ],
+      [
+       "s_cost",
+       "/cost"
+      ],
+      [
+       "s_usage",
+       "/usage"
+      ],
+      [
+       "s_model",
+       "/model"
+      ],
+      [
+       "s_resume",
+       "/resume"
+      ],
+      [
+       "s_status",
+       "/status"
+      ],
+      [
+       "s_help",
+       "/help"
+      ],
+      [
+       "s_rewind",
+       "/rewind"
+      ]
+     ],
+     "default": "one",
+     "label": {
+      "zh": "快速欄位 4（INS＋4）",
+      "en": "Quick slot 4 (INS+4)"
+     }
+    },
+    {
+     "key": "extra",
+     "type": "lines",
+     "default": [],
+     "max": 12,
+     "label": {
+      "zh": "自訂動作",
+      "en": "Extra actions"
+     },
+     "help": {
+      "zh": "一行一個：標籤|按鍵。標籤最多 12 個英數字；按鍵可寫 /指令（輸入後按 Enter），或 key:shift+tab、key:ctrl+o、key:esc,esc（按鍵組合，逗號分隔多組）。可用按鍵：esc enter tab space backspace delete home end pgup pgdn up down left right f1–f12 0–9 a–z，修飾鍵 ctrl shift alt。寫錯的行會在設定畫面（INS＋Enter）標示。",
+      "en": "One per line: LABEL|keys. Label up to 12 letters/digits. Keys: /command (typed, then Enter) or key:shift+tab, key:ctrl+o, key:esc,esc (chords, comma-separated). Bad lines are shown on the setup screen (INS+Enter)."
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "送出時發出喀聲",
+      "en": "Click on send"
+     }
+    }
    ]
   },
   {
