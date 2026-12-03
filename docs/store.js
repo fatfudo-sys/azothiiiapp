@@ -46,10 +46,18 @@ async function act(app, kind) {
   busy[app.id] = kind === "run" ? "啟動中…" : kind === "stop" ? "停止中…" : "安裝中…";
   msg = { id: app.id, text: "", err: false };
   render();
+  const call = async (path) => {                       // a launcher reads the catalog every few hours: if it has not heard of a new app yet, ask it to re-read and try again
+    try { return await api(path, { id: app.id }); }
+    catch (e) {
+      if (!/unknown app/.test(e.message)) throw e;
+      await api("/refresh", {});
+      return await api(path, { id: app.id });
+    }
+  };
   try {
-    if (kind === "run") { const r = await api("/run", { id: app.id }); msg = { id: app.id, text: "已啟動 v" + r.version + "。看一下鍵盤螢幕。", err: false }; }
+    if (kind === "run") { const r = await call("/run"); msg = { id: app.id, text: "已啟動 v" + r.version + "。看一下鍵盤螢幕。", err: false }; }
     else if (kind === "stop") { await api("/stop", {}); msg = { id: app.id, text: "已停止。", err: false }; }
-    else if (kind === "install") { const r = await api("/install", { id: app.id }); msg = { id: app.id, text: "已安裝 v" + r.version + "。", err: false }; }
+    else if (kind === "install") { const r = await call("/install"); msg = { id: app.id, text: "已安裝 v" + r.version + "。", err: false }; }
     else if (kind === "remove") { await api("/remove", { id: app.id }); msg = { id: app.id, text: "已移除。", err: false }; }
   } catch (e) {
     msg = { id: app.id, text: "失敗：" + e.message, err: true };

@@ -19,7 +19,7 @@ import argparse, glob, hashlib, http.client, json, os, re, shutil, subprocess, s
 import urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.2.0"                             # bump on every change: running launchers update themselves to it
+VERSION = "1.2.1"                             # bump on every change: running launchers update themselves to it
 PORT = 47321
 DEFAULT_CATALOG = "https://fatfudo-sys.github.io/azothiiiapp/catalog.json"
 ALLOWED_ORIGINS = {"https://fatfudo-sys.github.io"}           # plus http://localhost / http://127.0.0.1 (any port)
@@ -126,10 +126,19 @@ def fetch_verified(a):
         raise ValueError("sha256/size mismatch: refusing to install")
     return data
 
-def install(app_id):
-    """Download the catalog's current version of app_id, verify it, make it the installed version."""
+def known(app_id):
+    """The catalog entry of an app, re-reading the catalog once if it is not there (it may have been published after the
+    last read; the catalog is only read every few hours)."""
     with lock:
         a = catalog["apps"].get(app_id)
+    if not a and refresh_catalog():
+        with lock:
+            a = catalog["apps"].get(app_id)
+    return a
+
+def install(app_id):
+    """Download the catalog's current version of app_id, verify it, make it the installed version."""
+    a = known(app_id)
     if not a:
         raise KeyError("unknown app (catalog not loaded?)")
     data = fetch_verified(a)
