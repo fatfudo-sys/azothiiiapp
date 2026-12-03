@@ -191,6 +191,16 @@ With `# uses: image` (`parts/image.py`):
 - Decoding is slow-ish pure Python away from Windows: call it from a background thread and keep the scaled frame,
   not the file. Parts have no `sim()`: test pictures (PNG/BMP built in code, a small JPEG as base64) in the app's.
 
+### Omni's face (`# uses: omniface`)
+
+`parts/omniface.py` holds OMNI's pixel faces and his drawing, shared by `apps_src/omni` and `apps_src/omnimood`:
+`EXPR` (the game's 120+ faces, with `KW` words) and `EXPR_ALL` (the same plus the extra looks of Omni Moods; add new
+faces only to `MOOD_SRC`, so the game's faces, words and random pokes stay as they are), `draw_face(cv, x, y, name)`
+(24x16 pixels), `draw_omni(cv, x, y, face)` (the 44x57 sprite), `draw_face_big(cv, x, y, name, scale)` (every pixel
+scale x scale) and `draw_omni_big(cv, x, y, face, scale=3, flash=False)` (head and ear pods, 112x74 at scale 3,
+`omni_big_size(scale)`; `flash=True` lights the ear pods ROG red). Changing a face or the helmet changes both apps:
+re-check and re-version both.
+
 ### Network apps
 
 - Free endpoints without keys or logins only. Send nothing personal. One request per refresh where possible;

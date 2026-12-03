@@ -24,7 +24,7 @@
     "zh": "平常不攔截任何字母、數字或 F1–F4：Omni 只會「看」你在其他程式打的字來計數與辨認單字，打的內容不會顯示也不會存檔。只有按住 INS 時才攔截組合鍵，以及在對話模式中攔截字母、數字、空白、Backspace、Enter、Esc（一分鐘沒按鍵會自動結束）。對戰每回合 6 秒是真實時間。進度存在 azoth_omni_save.json，與 1.x 版相同，可直接接續舊存檔。F9–F12 仍可使用。",
     "en": "Letters, digits and F1-F4 are no longer taken: Omni only watches what you type in other programs to count keys and spot words; the text is never shown or saved. Keys are taken only while INS is held, and in talk mode (letters, digits, Space, Backspace, Enter, Esc; it ends by itself after a minute without a key). Match rounds last 6 real seconds. Progress is kept in azoth_omni_save.json, the same file as version 1.x, so old saves continue. F9-F12 still work."
   },
-  "version": "2.0.0",
+  "version": "2.0.1",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_play.png", "2_match.png", "3_ending.png"]}
 }

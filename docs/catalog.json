@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T04:31:41Z",
+ "updated": "2026-12-03T06:40:16Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -7727,15 +7727,330 @@
     "zh": "平常不攔截任何字母、數字或 F1–F4：Omni 只會「看」你在其他程式打的字來計數與辨認單字，打的內容不會顯示也不會存檔。只有按住 INS 時才攔截組合鍵，以及在對話模式中攔截字母、數字、空白、Backspace、Enter、Esc（一分鐘沒按鍵會自動結束）。對戰每回合 6 秒是真實時間。進度存在 azoth_omni_save.json，與 1.x 版相同，可直接接續舊存檔。F9–F12 仍可使用。",
     "en": "Letters, digits and F1-F4 are no longer taken: Omni only watches what you type in other programs to count keys and spot words; the text is never shown or saved. Keys are taken only while INS is held, and in talk mode (letters, digits, Space, Backspace, Enter, Esc; it ends by itself after a minute without a key). Match rounds last 6 real seconds. Progress is kept in azoth_omni_save.json, the same file as version 1.x, so old saves continue. F9-F12 still work."
    },
-   "version": "2.0.0",
+   "version": "2.0.1",
    "network": false,
-   "file": "apps/omni/2.0.0/app.py",
-   "sha256": "f955d742592acce99eba9b0c329bdb9449326434f9f1ba78e41440fd4fef9d0b",
-   "size": 100626,
+   "file": "apps/omni/2.0.1/app.py",
+   "sha256": "1b7f3983124547dbdadd0d1d21e93a42236ce0b11c001652bcbab811de68d6dc",
+   "size": 109979,
    "shots": [
-    "apps/omni/2.0.0/shot1.png",
-    "apps/omni/2.0.0/shot2.png",
-    "apps/omni/2.0.0/shot3.png"
+    "apps/omni/2.0.1/shot1.png",
+    "apps/omni/2.0.1/shot2.png",
+    "apps/omni/2.0.1/shot3.png"
+   ]
+  },
+  {
+   "id": "omnimood",
+   "name": {
+    "zh": "Omni 表情",
+    "en": "Omni Moods"
+   },
+   "category": "pets",
+   "tagline": {
+    "zh": "Omni 的大頭配上 32 種表情，會隨你打字的節奏變臉",
+    "en": "Omni's big head with 32 named faces that follow how you type"
+   },
+   "intro": {
+    "zh": "整個螢幕就是放大三倍的 Omni 頭盔，臉上的小螢幕顯示一個有名字的表情（READY TO ROCK、CHILLED OUT、IN LOVE…共 32 種，分成酷、愛、開心、專注、疲倦、驚訝、其他七組），名字用英文小字寫在底下，表情一換耳機就會閃一下 ROG 紅。自動模式下，打字很快他會擺出 Ready to Rock，安靜 45 秒變 Chilled Out、3 分鐘打瞌睡，狂按 Backspace 會壓力大或不爽，久沒打字後突然按鍵會嚇一跳，每天第一次打字會打招呼，整點會開派對，晚上安靜時會累，還可以每隔幾分鐘隨機冒出一個有趣的臉。手動模式用 INS 系列組合鍵自己挑，也能開圖鑑一次看六張臉並「釘選」其中一個。",
+    "en": "The whole screen is Omni's helmet at three times the size, and his face screen shows one named expression (READY TO ROCK, CHILLED OUT, IN LOVE ... 32 of them in seven groups: cool, love, happy, focus, tired, shock and other). The name is written small at the bottom and his ear pods flash ROG red whenever the face changes. In AUTO mode he goes Ready to Rock when you type fast, Chilled Out after 45 quiet seconds and Sleepy after 3 minutes, gets stressed or salty when you hammer Backspace, jumps when a key comes after a long quiet, says hello at your first typing of the day, throws a party at the top of the hour, looks tired when it is quiet in the evening, and every few minutes pulls a random fun face. In MANUAL mode you pick with INS chords, or open a gallery of six faces at a time and pin one."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一個表情（圖鑑中：釘選目前選的表情）"
+    ],
+    [
+     "INS＋→ / ←",
+     "下一個／上一個表情（圖鑑中：選擇）"
+    ],
+    [
+     "INS＋↑ / ↓",
+     "下一組／上一組表情（圖鑑中：上下一列）"
+    ],
+    [
+     "INS＋Space",
+     "隨機表情"
+    ],
+    [
+     "INS＋Enter",
+     "自動／手動模式切換（已釘選時：取消釘選；圖鑑中：取消釘選並離開）"
+    ],
+    [
+     "INS＋Backspace",
+     "開啟／離開圖鑑（一頁 6 張臉）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：同 INS"
+    ],
+    [
+     "F8",
+     "備用：同 INS＋→"
+    ],
+    [
+     "F10",
+     "備用：同 INS＋Enter"
+    ],
+    [
+     "F11",
+     "備用：同 INS＋Backspace"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只計數，不記錄：程式只數你按了幾下、按了幾次 Backspace，完全不看是哪些鍵、也不看你打了什麼，不會顯示也不會存檔，任何按鍵都不會被攔截。只有按住 INS 時才攔截組合鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F11 執行時會被攔截。自動模式下按 INS 系列鍵只會暫時看 8 秒，之後回到自動；釘選後自動模式暫停。畫面約每秒 1.8 張，所以表情最快每 2 秒才換一次（打字很快、嚇一跳、Backspace 狂按、整點派對、每日問候這類情況除外）。只會存下「今天已問候過」的日期。ROG 與 Omni 是華碩（ASUS）的商標與角色，本程式為粉絲自製小工具，與華碩無關。",
+    "en": "Counted, never recorded: the app only counts how many keys and how many Backspaces you press. It never looks at which keys, never at what you write, shows or saves nothing of it, and no key is swallowed. Chords are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F11 are swallowed while it runs. In AUTO mode the INS keys only let you look at a face for 8 seconds, then AUTO takes over again; pinning pauses AUTO. The screen updates about 1.8 times a second, so a face changes at most every 2 seconds (except urgent reasons: fast typing, a fright, a Backspace storm, the party at the top of the hour, the first hello of the day). The only thing saved is the date of today's hello. ROG and Omni belong to ASUS; this is a fan-made tool and not affiliated with ASUS."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/omnimood/1.0.0/app.py",
+   "sha256": "564b40c376a161c0be1a75445888c8244b8e3e8cf37deb2c102ae4469fabdbd9",
+   "size": 97274,
+   "shots": [
+    "apps/omnimood/1.0.0/shot1.png",
+    "apps/omnimood/1.0.0/shot2.png",
+    "apps/omnimood/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "mode",
+     "type": "choice",
+     "choices": [
+      [
+       "auto",
+       "自動（跟著打字變臉）"
+      ],
+      [
+       "manual",
+       "手動（自己挑）"
+      ]
+     ],
+     "default": "auto",
+     "label": {
+      "zh": "模式",
+      "en": "Mode"
+     },
+     "help": {
+      "zh": "執行中可按 INS＋Enter 隨時切換",
+      "en": "INS+Enter switches any time while running"
+     }
+    },
+    {
+     "key": "sensitivity",
+     "type": "choice",
+     "choices": [
+      [
+       "slow",
+       "慢（要打更快、停更久才有反應）"
+      ],
+      [
+       "normal",
+       "正常"
+      ],
+      [
+       "fast",
+       "快（容易反應）"
+      ]
+     ],
+     "default": "normal",
+     "label": {
+      "zh": "靈敏度",
+      "en": "Sensitivity"
+     },
+     "help": {
+      "zh": "調整打字速度、安靜時間與 Backspace 次數的門檻",
+      "en": "Scales the typing speed, quiet time and Backspace thresholds"
+     }
+    },
+    {
+     "key": "fun",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "隨機有趣表情",
+      "en": "Random fun faces"
+     },
+     "help": {
+      "zh": "自動模式下每隔幾分鐘冒出一個有趣的臉，約 10 秒",
+      "en": "In AUTO mode a fun face shows for about 10 seconds every few minutes"
+     }
+    },
+    {
+     "key": "fun_every",
+     "type": "choice",
+     "choices": [
+      [
+       3,
+       "3 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "有趣表情間隔",
+      "en": "Fun face every"
+     }
+    },
+    {
+     "key": "pinned",
+     "type": "choice",
+     "choices": [
+      [
+       "none",
+       "不固定"
+      ],
+      [
+       "ready_to_rock",
+       "READY TO ROCK 準備開搖"
+      ],
+      [
+       "chilled_out",
+       "CHILLED OUT 悠哉放鬆"
+      ],
+      [
+       "smug",
+       "SMUG 得意"
+      ],
+      [
+       "brave",
+       "BRAVE 勇敢"
+      ],
+      [
+       "in_love",
+       "IN LOVE 戀愛中"
+      ],
+      [
+       "thank_you",
+       "THANK YOU 謝謝你"
+      ],
+      [
+       "hug",
+       "HUG 抱抱"
+      ],
+      [
+       "crush",
+       "CRUSH 心動"
+      ],
+      [
+       "party_time",
+       "PARTY TIME 派對時間"
+      ],
+      [
+       "lucky",
+       "LUCKY 幸運"
+      ],
+      [
+       "genius",
+       "GENIUS 天才"
+      ],
+      [
+       "cheer",
+       "CHEER 歡呼"
+      ],
+      [
+       "giggles",
+       "GIGGLES 咯咯笑"
+      ],
+      [
+       "hello",
+       "HELLO 哈囉"
+      ],
+      [
+       "focused",
+       "FOCUSED 專注"
+      ],
+      [
+       "studying",
+       "STUDYING 讀書中"
+      ],
+      [
+       "hacking",
+       "HACKING 駭客中"
+      ],
+      [
+       "loading",
+       "LOADING 載入中"
+      ],
+      [
+       "sleepy",
+       "SLEEPY 想睡"
+      ],
+      [
+       "yawn",
+       "YAWN 哈欠"
+      ],
+      [
+       "bored",
+       "BORED 無聊"
+      ],
+      [
+       "stressed",
+       "STRESSED 壓力大"
+      ],
+      [
+       "tired",
+       "TIRED 好累"
+      ],
+      [
+       "shocked",
+       "SHOCKED 嚇一跳"
+      ],
+      [
+       "oops",
+       "OOPS 糟糕"
+      ],
+      [
+       "salty",
+       "SALTY 不爽"
+      ],
+      [
+       "rage",
+       "RAGE 暴怒"
+      ],
+      [
+       "scared",
+       "SCARED 害怕"
+      ],
+      [
+       "ghost",
+       "GHOST 幽靈"
+      ],
+      [
+       "alien",
+       "ALIEN 外星人"
+      ],
+      [
+       "robot",
+       "ROBOT 機器人"
+      ],
+      [
+       "cat",
+       "CAT 貓咪"
+      ]
+     ],
+     "default": "none",
+     "label": {
+      "zh": "固定表情",
+      "en": "Pinned face"
+     },
+     "help": {
+      "zh": "選一個表情就一直顯示它（自動模式暫停）",
+      "en": "Show one face all the time (AUTO pauses)"
+     }
+    }
    ]
   },
   {

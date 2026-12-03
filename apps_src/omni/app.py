@@ -411,6 +411,26 @@ def bar(cv, x, y, w, h, frac, color, track=GRAY5):
     if fill > 0:
         cv.rrect(x, y, max(fill, h), h, h / 2.0, color)
 
+# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
+INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
+               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
+
+def ins_label(key, own=None):
+    """How to press one of the app's keys (e.g. "F9") with INS, for on-screen hints: "INS", "INS+>", "INS+BKSP" ...
+    Inside the carousel a page's F9/F10/F11 are reached with INS+1/2/3; on its own, the app's INS_KEYS (pass it as
+    `own`) over the kit's defaults. Falls back to the key's own name."""
+    if "PAGE_FUNCS" in globals():
+        return {"F9": "INS+1", "F10": "INS+2", "F11": "INS+3"}.get(key, key)
+    table = dict(INS_DEFAULT)
+    table.update({k: v for k, v in (own or {}).items()})
+    short = {"LEFT": "<", "RIGHT": ">", "BACKSPACE": "BKSP", "DOWN": "DN"}
+    order = list(own or {}) + [c for c in table if c not in (own or {})]       # the app's own chords first
+    chords = [c for c in order if table.get(c) == key]
+    if not chords:
+        return key
+    best = "INS" if "INS" in chords else chords[0]
+    return best if best == "INS" else "INS+" + short.get(best[4:], best[4:])
+
 # ---------------------------------------------------------------- settings (kept in the folder the store gives this app)
 SAVE = os.path.join(os.environ.get("AZOTH_DATA") or os.path.dirname(os.path.abspath(__file__)), "azoth_%s_save.json" % APP)
 
@@ -422,6 +442,22 @@ def load_settings(defaults):
             d = json.load(f)
         for k, v in defaults.items():
             if type(d.get(k)) is type(v):
+                out[k] = d[k]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+CONFIG = os.path.join(os.path.dirname(SAVE), "config.json")     # written by the store page (app.json "options")
+
+def load_options(defaults):
+    """The settings made on the store page, merged over the defaults the same way as load_settings. Cheap enough to
+    call every few seconds, so a change on the store page applies while the app runs."""
+    out = dict(defaults)
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            d = json.load(f)
+        for k, v in defaults.items():
+            if type(d.get(k)) is type(v) or (type(v) in (int, float) and type(d.get(k)) in (int, float)):
                 out[k] = d[k]
     except (OSError, ValueError, AttributeError):
         pass
@@ -445,32 +481,6 @@ def beep(*tones):
         except Exception:
             pass
     threading.Thread(target=run, daemon=True).start()
-
-# ---------------------------------------------------------------- the app
-KEYS = {0x41 + i: chr(65 + i) for i in range(26)}                   # letters, digits ...: taken only in TALK mode
-KEYS.update({0x30 + i: str(i) for i in range(10)})
-KEYS.update({0x60 + i: str(i) for i in range(10)})                  # number pad
-KEYS.update({0x20: "SPACE", 0x08: "BACK", 0x0D: "ENTER", 0x1B: "ESC", 0x78: "F9", 0x79: "F10", 0x7A: "F11"})
-REPEAT = ()
-# hold INS: outside TALK mode only function keys are swallowed, so these chords are the way to play
-INS_KEYS = {"INS": "F9", "INS+LEFT": "F10", "INS+RIGHT": "F11", "INS+ENTER": "ENTER", "INS+SPACE": "SPACE",
-            "INS+BACKSPACE": "BACK", "INS+1": "1", "INS+2": "2", "INS+3": "3", "INS+4": "4", "INS+P": "P"}
-
-TYPED = queue.SimpleQueue()                    # every key press seen by the hook (vk), handled on the main loop
-
-def watch_key(vk):
-    TYPED.put(vk)
-
-def vk_char(vk):
-    """A typed key as a character: 'A'-'Z', '0'-'9' (number row or pad), or '' for anything else."""
-    if 0x41 <= vk <= 0x5A:
-        return chr(vk)
-    if 0x30 <= vk <= 0x39:
-        return chr(vk)
-    if 0x60 <= vk <= 0x69:
-        return chr(vk - 0x30)
-    return ""
-
 # ---------------------------------------------------------------- faces (24x16 screen on OMNI's helmet)
 PAL = {"r": (255, 70, 50), "y": (255, 225, 70), "k": (255, 120, 180), "p": (130, 90, 210), "g": (150, 150, 165),
        "w": (255, 255, 255), "+": (80, 220, 255), "G": (80, 255, 120), "o": (255, 150, 40)}
@@ -691,6 +701,89 @@ def parse_expr(src):
 EXPR, KW = parse_expr(EXPR_SRC)
 MAXKW = max(len(k) for k in KW)
 
+# ---- more looks for Omni Moods. They live only in EXPR_ALL: EXPR, KW and the rows above are what the game uses.
+PAL.update({"d": (34, 38, 56), "e": (130, 145, 190), "z": (200, 200, 255)})
+EYES.update({
+    # Ready to Rock: a stern brow over a small bar on each side; the right brow is raised one step higher.
+    "rock_l": [".......", "##.....", ".###...", "...###.", ".......", ".#####.", ".#####."],
+    "rock_r": ["##.....", ".###...", "...###.", ".......", ".......", ".#####.", ".#####."],
+    # sunglasses: a frame, a dark lens and a glint (the bridge and the arms are the "shades2" extra)
+    "lens": ["########", "#dddewd#", "#ddewdd#", "#dewddd#", "#dddddd#", ".######."],
+    "heart2": [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."],
+    "dot2": [".###.", "#w###", "#####", "#####", ".###."],
+    "gt": ["#....", ".##..", "..###", ".##..", "#...."],
+    "brow_dot": ["#####", ".....", ".###.", ".###.", "....."],
+    "sq": ["#####", "#w###", "#####", "#####", "....."],
+    "closed": [".....", ".....", ".....", ".....", "#####", "#####"],
+    "specs": [".#####.", "#.....#", "#.###.#", "#.###.#", "#.###.#", "#.....#", ".#####."],
+    "oval": [".##.", "####", "####", "####", ".##."],
+    "almond": [".......", "###....", ".#####.", "..#####", "...###."],
+})
+MOUTHS.update({
+    "rock": ["........#", "#......#.", ".######.."],
+    "mini": ["#.#", ".#."],
+    "grill": ["#.#.#.#.#"],
+    "bar": ["#########", "#.###...#", "#########"],
+})
+MOUTH_Y = {"rock": 10, "mini": 11, "bar": 10}
+
+def _rows(p, rows, x, y, col=None):
+    """A little picture for EXTRAS: letters from PAL (or `col` for '#'), '.' is empty."""
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                p(x + i, y + j, col if (ch == "#" and col) else PAL.get(ch, col))
+
+EXTRAS.update({
+    "shades2": lambda p: [p(x, y, (255, 255, 255)) for x, y in ((11, 3), (12, 3), (1, 3), (2, 3), (21, 3), (22, 3))],
+    "heart1": lambda p: _rows(p, ["k.k", "kkk", ".k."], 21, 0),
+    "confetti": lambda p: [p(x, y, PAL[c]) for x, y, c in (
+        (1, 1, "r"), (5, 0, "y"), (9, 1, "+"), (12, 0, "k"), (15, 1, "G"), (19, 0, "o"), (22, 1, "+"), (0, 6, "y"),
+        (23, 7, "k"), (1, 11, "G"), (22, 12, "r"), (3, 14, "+"), (8, 15, "y"), (14, 14, "k"), (20, 15, "G"))],
+    "leds": lambda p: [p(x, 0, PAL[c]) for x, c in ((9, "r"), (11, "y"), (13, "G"), (15, "+"))],
+    "matrix": lambda p: [p(x, y, (40 + 30 * ((x + y) % 3), 255 - 70 * ((x + y) % 3), 90)) for x in (0, 1, 22, 23)
+                         for y in range(0, 16) if (y + x * 2) % 3],
+    "spin": lambda p: [p(x, y, c) for x, y, c in ((9, 0, (90, 90, 90)), (12, 0, (160, 160, 160)), (15, 0, (255, 255, 255)))],
+    "zzz2": lambda p: (_rows(p, ["#####", "...#.", "..#..", ".#...", "#####"], 19, 0, PAL["z"]),
+                       _rows(p, ["###", "..#", "###"], 14, 0, PAL["z"])),
+    "drop": lambda p: _rows(p, [".+.", "+++", "+++", ".+."], 0, 0),
+    "specs2": lambda p: [p(x, 5, (255, 255, 255)) for x in (10, 11, 12, 13)],
+    "whisk": lambda p: [p(x, y, (200, 200, 210)) for x, y in ((0, 9), (1, 9), (0, 11), (1, 11), (22, 9), (23, 9),
+                                                              (22, 11), (23, 11))],
+    "ears": lambda p: (_rows(p, ["#..", "##.", "###"], 0, 0, (200, 200, 210)),
+                       _rows(p, ["..#", ".##", "###"], 21, 0, (200, 200, 210))),
+    "wisp": lambda p: [p(x, y, PAL["p"]) for x, y in ((1, 9), (2, 10), (1, 11), (2, 12), (22, 9), (21, 10), (22, 11),
+                                                      (21, 12), (11, 15), (12, 14), (13, 15))],
+})
+
+MOOD_SRC = """
+ready_to_rock|rock_l,rock_r|rock||W|cool|
+chilled_out|lens|tiny|shades2|W|cool|
+brave2|rock_l|smile|spark|O|cool|
+in_love|heart2|mini||W|love|
+thanks2|happy|smile|blush,spark|P|love|
+hug2|smile|smile|blush,hearts|P|love|
+crush|dot2|mini|blush,heart1|P|love|
+party_time|happy|grin|confetti|Y|joy|
+giggles|gt|grin|blush|W|joy|
+focused|brow_dot|flat||C|calm|
+study2|specs|mini|specs2,ques|W|brain|
+hacking|serious|smirk|matrix|G|dark|
+loading2|dot|bar|spin|W|calm|
+sleepy2|closed|flat|zzz2|W|sleep|
+yawn2|closed|yawn||W|sleep|
+stressed2|dizzy|teeth|drop,vein|R|stress|
+oops2|dot|wavy|drop|W|stress|
+salty2|angry|flat|drop|C|anger|
+scared2|shock|wavy|drop|C|stress|
+ghost2|oval|o|wisp|V|tired|
+alien2|almond|tiny||G|calm|
+robot2|sq|grill|leds|C|calm|
+cat2|dot2|cat|whisk,ears|W|joy|
+"""
+EXPR_ALL = dict(EXPR)
+EXPR_ALL.update(parse_expr(MOOD_SRC)[0])
+
 def bitmap(cv, rows, x, y, main, mirror=False):
     """Rows of characters as pixels: '#' in the main colour, other letters from PAL, '.' transparent."""
     for r, row in enumerate(rows):
@@ -710,14 +803,15 @@ def ellipse(cv, cx, cy, rx, ry, colorfn):
             cv.pset(x, y, colorfn(x, y))
 
 def draw_face(cv, fx, fy, name):
-    e = EXPR.get(name, EXPR["normal"])
+    e = EXPR_ALL.get(name, EXPR["normal"])
     main = MAINC[e["col"]]
     cv.rect(fx, fy, 24, 16, SCREEN_BG)
+    right = EYES[e["eyes"][1]]
     bitmap(cv, EYES[e["eyes"][0]], fx + 3, fy + 2, main)
-    bitmap(cv, EYES[e["eyes"][1]], fx + 16, fy + 2, main, mirror=True)
+    bitmap(cv, right, fx + 21 - len(right[0]), fy + 2, main, mirror=True)       # (16 for the 5 wide eyes of the game)
     m = MOUTHS.get(e["mouth"])
     if m:
-        bitmap(cv, m, fx + (24 - len(m[0])) // 2, fy + 10, main)
+        bitmap(cv, m, fx + (24 - len(m[0])) // 2, fy + MOUTH_Y.get(e["mouth"], 10), main)
     for x in e["extras"]:
         EXTRAS[x](lambda px, py, c: cv.pset(fx + px, fy + py, c))
 
@@ -772,6 +866,88 @@ def draw_omni(cv, ox, oy, face):
         cv.rect(cx + sx, oy + 53, 7, 1, ROGRED)
     for dx, dy in ((19, 50), (20, 49), (21, 48), (21, 47), (20, 46)):   # cable tail
         cv.pset(cx + dx, oy + dy, (100, 100, 112))
+
+# ---------------------------------------------------------------- OMNI's head, big (Omni Moods)
+class _Zoom:
+    """Looks like a Canvas to draw_face, but every pixel becomes sc x sc pixels at (ox, oy) on the real one."""
+    def __init__(self, cv, ox, oy, sc):
+        self.cv, self.ox, self.oy, self.sc = cv, ox, oy, sc
+    def pset(self, x, y, c):
+        self.cv.rect(self.ox + x * self.sc, self.oy + y * self.sc, self.sc, self.sc, c)
+    def rect(self, x, y, w, h, c):
+        self.cv.rect(self.ox + x * self.sc, self.oy + y * self.sc, w * self.sc, h * self.sc, c)
+
+def draw_face_big(cv, x, y, name, scale=3):
+    """The 24 x 16 face with its top-left corner at (x, y), every pixel scale x scale (so 72 x 48 at scale 3)."""
+    draw_face(_Zoom(cv, x, y, max(1, int(scale))), 0, 0, name)
+
+BIG_RED, BIG_RED_DK, BIG_RED_HI = (214, 38, 44), (110, 16, 26), (255, 150, 140)
+BIG_FLASH, BIG_FLASH_HI = (255, 40, 52), (255, 235, 225)
+BEZEL = (30, 30, 38)
+
+def omni_big_size(scale=3):
+    """(width, height) of draw_omni_big: 112 x 74 at scale 3."""
+    sc = max(1, int(scale))
+    sw, sh = 24 * sc + 2 * sc, 16 * sc + 2 * sc
+    top = int(round(sc * 2.0))
+    return sw + 2 * int(round(sc * 14 / 3.0)) + 2 * sc, top + sh + 2 * int(round(sc * 7 / 3.0))
+
+def draw_omni_big(cv, x, y, face_name, scale=3, flash=False):
+    """OMNI's head and ear pods with the face on his screen, about 3x the size of draw_omni's. (x, y) is the top-left
+    of the box omni_big_size(scale) gives. flash=True lights the ear pods up in ROG red with a halo."""
+    sc = max(1, int(scale))
+    u = lambda v: int(round(v * sc / 3.0))
+    bz = sc
+    sw, sh = 24 * sc + 2 * bz, 16 * sc + 2 * bz
+    hw, hh = sw + 2 * u(14), sh + 2 * u(7)
+    W, H = omni_big_size(sc)
+    ty = H - hh
+    pr, py_ = u(10), u(10)
+    for side in (0, 1):                                     # ear pods, behind the helmet
+        px = u(11) if side == 0 else W - u(11)
+        if flash:
+            cv.dot(x + px, y + py_, pr + u(3), BIG_FLASH, 0.35)
+        cv.dot(x + px, y + py_, pr + 1, HELM_SH)
+        cv.dot(x + px, y + py_, pr, HELM)
+        cv.dot(x + px, y + py_, pr - u(3), BIG_FLASH if flash else BIG_RED_DK)
+        cv.dot(x + px, y + py_, pr - u(4), BIG_FLASH if flash else BIG_RED)
+        cv.dot(x + px - u(2), y + py_ - u(2), max(1.0, u(2.2)), BIG_FLASH_HI if flash else BIG_RED_HI, 0.85)
+    hx, hr = x + (W - hw) // 2, u(30)
+    cv.rrect(hx, y + ty, hw, hh, hr, HELM_DK)               # the helmet in layers: shade, body, gloss
+    cv.rrect(hx, y + ty, hw - u(2), hh - u(2), hr, HELM_SH)
+    cv.rrect(hx + u(1), y + ty + u(1), hw - u(6), hh - u(6), max(1, hr - u(2)), HELM)
+    cv.rrect(hx + u(9), y + ty + u(4), u(22), max(2, u(4)), max(1.0, u(2)), HELM_HI, 0.9)
+    for dx in (-14, 6):                                     # the two ROG red dashes on top
+        cv.rect(x + W // 2 + u(dx), y + ty + u(3), u(8), max(1, u(2)), ROGRED)
+    sx, sy = x + (W - sw) // 2, y + ty + (hh - sh) // 2
+    cv.rrect(sx, sy, sw, sh, u(6), BEZEL)
+    cv.rrect(sx + 1, sy + 1, sw - 2, sh - 2, max(1, u(3)), SCREEN_BG)
+    draw_face_big(cv, sx + bz, sy + bz, face_name, sc)
+
+# ---------------------------------------------------------------- the app
+KEYS = {0x41 + i: chr(65 + i) for i in range(26)}                   # letters, digits ...: taken only in TALK mode
+KEYS.update({0x30 + i: str(i) for i in range(10)})
+KEYS.update({0x60 + i: str(i) for i in range(10)})                  # number pad
+KEYS.update({0x20: "SPACE", 0x08: "BACK", 0x0D: "ENTER", 0x1B: "ESC", 0x78: "F9", 0x79: "F10", 0x7A: "F11"})
+REPEAT = ()
+# hold INS: outside TALK mode only function keys are swallowed, so these chords are the way to play
+INS_KEYS = {"INS": "F9", "INS+LEFT": "F10", "INS+RIGHT": "F11", "INS+ENTER": "ENTER", "INS+SPACE": "SPACE",
+            "INS+BACKSPACE": "BACK", "INS+1": "1", "INS+2": "2", "INS+3": "3", "INS+4": "4", "INS+P": "P"}
+
+TYPED = queue.SimpleQueue()                    # every key press seen by the hook (vk), handled on the main loop
+
+def watch_key(vk):
+    TYPED.put(vk)
+
+def vk_char(vk):
+    """A typed key as a character: 'A'-'Z', '0'-'9' (number row or pad), or '' for anything else."""
+    if 0x41 <= vk <= 0x5A:
+        return chr(vk)
+    if 0x30 <= vk <= 0x39:
+        return chr(vk)
+    if 0x60 <= vk <= 0x69:
+        return chr(vk - 0x30)
+    return ""
 
 def draw_enemy(cv, x, y, color):
     """A rival robot in the brand's colour, 30 x 44 pixels from (x, y - 6)."""
@@ -1841,10 +2017,6 @@ INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER
 INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
 INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
-# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
-INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
-               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
-
 def ins_table(keys, own=None):
     """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
     names = set(dict.values(keys))
