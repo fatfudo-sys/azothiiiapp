@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T06:40:16Z",
+ "updated": "2026-12-03T06:51:49Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -7730,8 +7730,8 @@
    "version": "2.0.1",
    "network": false,
    "file": "apps/omni/2.0.1/app.py",
-   "sha256": "1b7f3983124547dbdadd0d1d21e93a42236ce0b11c001652bcbab811de68d6dc",
-   "size": 109979,
+   "sha256": "1aa195c9a4ba3d77e2cf6f387f2612dc9fc751f934d6a7484e79ea43bf82375b",
+   "size": 115368,
    "shots": [
     "apps/omni/2.0.1/shot1.png",
     "apps/omni/2.0.1/shot2.png",
@@ -7750,8 +7750,8 @@
     "en": "Omni's big head with 32 named faces that follow how you type"
    },
    "intro": {
-    "zh": "整個螢幕就是放大三倍的 Omni 頭盔，臉上的小螢幕顯示一個有名字的表情（READY TO ROCK、CHILLED OUT、IN LOVE…共 32 種，分成酷、愛、開心、專注、疲倦、驚訝、其他七組），名字用英文小字寫在底下，表情一換耳機就會閃一下 ROG 紅。自動模式下，打字很快他會擺出 Ready to Rock，安靜 45 秒變 Chilled Out、3 分鐘打瞌睡，狂按 Backspace 會壓力大或不爽，久沒打字後突然按鍵會嚇一跳，每天第一次打字會打招呼，整點會開派對，晚上安靜時會累，還可以每隔幾分鐘隨機冒出一個有趣的臉。手動模式用 INS 系列組合鍵自己挑，也能開圖鑑一次看六張臉並「釘選」其中一個。",
-    "en": "The whole screen is Omni's helmet at three times the size, and his face screen shows one named expression (READY TO ROCK, CHILLED OUT, IN LOVE ... 32 of them in seven groups: cool, love, happy, focus, tired, shock and other). The name is written small at the bottom and his ear pods flash ROG red whenever the face changes. In AUTO mode he goes Ready to Rock when you type fast, Chilled Out after 45 quiet seconds and Sleepy after 3 minutes, gets stressed or salty when you hammer Backspace, jumps when a key comes after a long quiet, says hello at your first typing of the day, throws a party at the top of the hour, looks tired when it is quiet in the evening, and every few minutes pulls a random fun face. In MANUAL mode you pick with INS chords, or open a gallery of six faces at a time and pin one."
+    "zh": "整個螢幕就是 Omni 的圓頭盔（金屬圓球、亮色圓框的黑色圓形螢幕、斜斜的紅色耳機、頭頂小凸片），螢幕上顯示一個有名字的表情（READY TO ROCK、CHILLED OUT、IN LOVE…共 32 種，分成酷、愛、開心、專注、疲倦、驚訝、其他七組），名字用英文小字寫在底下（圖鑑只看頭像，選中的名字在最下面一行），表情一換耳機就會閃一下 ROG 紅。自動模式下，打字很快他會擺出 Ready to Rock，安靜 45 秒變 Chilled Out、3 分鐘打瞌睡，狂按 Backspace 會壓力大或不爽，久沒打字後突然按鍵會嚇一跳，每天第一次打字會打招呼，整點會開派對，晚上安靜時會累，還可以每隔幾分鐘隨機冒出一個有趣的臉。手動模式用 INS 系列組合鍵自己挑，也能開圖鑑一次看六張臉並「釘選」其中一個。",
+    "en": "The whole screen is Omni's round head (a metal sphere, a black round screen in a light bezel ring, tilted red ear pods, a tab on top), and his face screen shows one named expression (READY TO ROCK, CHILLED OUT, IN LOVE ... 32 of them in seven groups: cool, love, happy, focus, tired, shock and other). The name is written small at the bottom and his ear pods flash ROG red whenever the face changes. In AUTO mode he goes Ready to Rock when you type fast, Chilled Out after 45 quiet seconds and Sleepy after 3 minutes, gets stressed or salty when you hammer Backspace, jumps when a key comes after a long quiet, says hello at your first typing of the day, throws a party at the top of the hour, looks tired when it is quiet in the evening, and every few minutes pulls a random fun face. In MANUAL mode you pick with INS chords, or open a gallery of six faces at a time and pin one."
    },
    "keys": [
     [
@@ -7807,15 +7807,15 @@
     "zh": "只計數，不記錄：程式只數你按了幾下、按了幾次 Backspace，完全不看是哪些鍵、也不看你打了什麼，不會顯示也不會存檔，任何按鍵都不會被攔截。只有按住 INS 時才攔截組合鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F11 執行時會被攔截。自動模式下按 INS 系列鍵只會暫時看 8 秒，之後回到自動；釘選後自動模式暫停。畫面約每秒 1.8 張，所以表情最快每 2 秒才換一次（打字很快、嚇一跳、Backspace 狂按、整點派對、每日問候這類情況除外）。只會存下「今天已問候過」的日期。ROG 與 Omni 是華碩（ASUS）的商標與角色，本程式為粉絲自製小工具，與華碩無關。",
     "en": "Counted, never recorded: the app only counts how many keys and how many Backspaces you press. It never looks at which keys, never at what you write, shows or saves nothing of it, and no key is swallowed. Chords are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F11 are swallowed while it runs. In AUTO mode the INS keys only let you look at a face for 8 seconds, then AUTO takes over again; pinning pauses AUTO. The screen updates about 1.8 times a second, so a face changes at most every 2 seconds (except urgent reasons: fast typing, a fright, a Backspace storm, the party at the top of the hour, the first hello of the day). The only thing saved is the date of today's hello. ROG and Omni belong to ASUS; this is a fan-made tool and not affiliated with ASUS."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/omnimood/1.0.0/app.py",
-   "sha256": "564b40c376a161c0be1a75445888c8244b8e3e8cf37deb2c102ae4469fabdbd9",
-   "size": 97274,
+   "file": "apps/omnimood/1.0.1/app.py",
+   "sha256": "767a4378eaa80c6d73364e65dd995dc69298be1936304d8fd90418b5584bd541",
+   "size": 102850,
    "shots": [
-    "apps/omnimood/1.0.0/shot1.png",
-    "apps/omnimood/1.0.0/shot2.png",
-    "apps/omnimood/1.0.0/shot3.png"
+    "apps/omnimood/1.0.1/shot1.png",
+    "apps/omnimood/1.0.1/shot2.png",
+    "apps/omnimood/1.0.1/shot3.png"
    ],
    "options": [
     {

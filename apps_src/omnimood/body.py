@@ -1,6 +1,7 @@
 """ROG AZOTH II Omni Moods -- OMNI's helmet, big, with a face that follows how you type.
 
-The whole screen is OMNI's head (about three times the size of the game's), his face screen shows one of 32 named
+The whole screen is OMNI's round head (like the real mascot: a metal sphere, a bezel ring round a black round screen,
+tilted red ear pods, a tab on top, dark cups at the sides), his face screen shows one of 32 named
 expressions (READY TO ROCK, CHILLED OUT, IN LOVE ...) and the name is written small at the bottom. His ear pods flash
 red for a moment whenever the face changes. In AUTO mode the face reacts to your typing speed, to pauses, to
 Backspace storms, to the time of day and to the top of the hour; in MANUAL mode you choose.
@@ -368,8 +369,8 @@ def name_line(cv, s, text, col):
         rsmooth(cv, "A" if s["mode"] == "auto" else "M", R, 77, 7, GRAY3, 0.17)
 
 def render_face(cv, s):
-    w, _ = omni_big_size(3)
-    draw_omni_big(cv, CX - w // 2, 1, MOODS[s["face"]][2], 3, s["flash"])
+    w, _ = omni_big_size(2)
+    draw_omni_big(cv, CX - w // 2, 0, MOODS[s["face"]][2], 2, s["flash"])
     name_line(cv, s, MOODS[s["face"]][1], GCOL[MOODS[s["face"]][3]])
 
 CELL_W, CELL_H = 38, 31
@@ -387,12 +388,10 @@ def render_gallery(cv, s):
         cv.rrect(x, y, CELL_W, CELL_H, 6, GRAY5 if i == sel else GRAY6)
         if i == sel:
             cv.rframe(x, y, CELL_W, CELL_H, 6, GCOL[g], 1.0)
-        cv.rrect(x + 3, y + 1, 32, 20, 8, HELM_SH if i == sel else HELM_DK)
-        cv.rrect(x + 5, y + 2, 28, 18, 3, BEZEL)
-        draw_face(cv, x + 7, y + 3, face)
-        csmooth(cv, short, y + 22, 7, GCOL[g] if i == sel else LABEL2, 0.16, x + CELL_W // 2)
+        hw, hh = omni_big_size(1)                             # the round head fills the cell; the name is on the bottom line
+        draw_omni_big(cv, x + (CELL_W - hw) // 2, y + (CELL_H - hh) // 2, face, 1)
         if i == pin:
-            pin_icon(cv, x + CELL_W - 8, y + 1, SYS_RED)
+            pin_icon(cv, x + CELL_W - 7, y + CELL_H - 9, SYS_RED)
     name = MOODS[sel][1]
     draw_smooth(cv, name, L, 77, 7, GCOL[MOODS[sel][3]], 0.17)
     if sel == pin:
@@ -457,6 +456,7 @@ def sim():
     check("faces exist", all(m[2] in EXPR_ALL for m in MOODS), True)
     check("names fit the line", max(smooth_width(m[1], 7, 0.17) for m in MOODS) <= R - L - 36, True)
     check("short names fit a cell", max(smooth_width(m[4], 7, 0.16) for m in MOODS) <= CELL_W - 2, True)
+    check("the gallery heads fit a cell", omni_big_size(1)[0] <= CELL_W and omni_big_size(1)[1] <= CELL_H, True)
     seen, outside = {}, []
     for i, (mid, name, fc, g, short) in enumerate(MOODS):
         for sc in (1, 2, 3):
@@ -481,8 +481,8 @@ def sim():
         check("small face is drawn: " + mid, any(small), True)
     check("every face looks different", sorted(len(v) for v in seen.values()), [1] * N)
     check("big faces stay in the safe area", outside, [])
-    w3, h3 = omni_big_size(3)
-    check("the big head size", (w3, h3, omni_big_size(1)[0] < omni_big_size(2)[0] < w3), (112, 74, True))
+    w2, h2 = omni_big_size(2)
+    check("the big head size", (w2, h2, omni_big_size(1)[0] < w2 < omni_big_size(3)[0], h2 <= 77), (78, 75, True, True))
     for sel in range(0, N, 5):
         for pin in (-1, sel, 3):
             cv = render(dict(view="gallery", face=0, flash=False, pinned=False, mode="auto", hint=False, msg="", sel=sel,

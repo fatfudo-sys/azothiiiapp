@@ -884,45 +884,141 @@ def draw_face_big(cv, x, y, name, scale=3):
 BIG_RED, BIG_RED_DK, BIG_RED_HI = (214, 38, 44), (110, 16, 26), (255, 150, 140)
 BIG_FLASH, BIG_FLASH_HI = (255, 40, 52), (255, 235, 225)
 BEZEL = (30, 30, 38)
+CUP, CUP_HI, TAB = (52, 54, 64), (104, 106, 120), (40, 40, 50)
+METAL_LO, METAL_HI = (96, 96, 110), (228, 228, 238)
 
-def omni_big_size(scale=3):
-    """(width, height) of draw_omni_big: 112 x 74 at scale 3."""
+def _geo(scale):
+    """Sizes of the round head for a scale: R head radius, Rs screen radius, b/a ear half width / half length,
+    W, H of the box and (cx, cy) the head centre inside it. Scale 1 is the gallery thumbnail, 2 the big head."""
     sc = max(1, int(scale))
-    sw, sh = 24 * sc + 2 * sc, 16 * sc + 2 * sc
-    top = int(round(sc * 2.0))
-    return sw + 2 * int(round(sc * 14 / 3.0)) + 2 * sc, top + sh + 2 * int(round(sc * 7 / 3.0))
+    R = 14.0 if sc == 1 else 17.0 * sc
+    g = dict(sc=sc, R=R, Rs=10.5 if sc == 1 else 0.74 * R, b=0.24 * R, a=0.07 * R, d=1.18 * R)
+    ext = g["d"] * 0.7071 + g["b"] + g["a"] * 0.7071                  # how far the ear pods reach up and out
+    cx = int(math.ceil(max(ext, R + 2.5)))
+    cy = int(math.ceil(ext))
+    g.update(cx=cx, cy=cy, W=2 * cx, H=cy + int(math.ceil(R)) + (0 if sc == 1 else 2))
+    return g
 
-def draw_omni_big(cv, x, y, face_name, scale=3, flash=False):
-    """OMNI's head and ear pods with the face on his screen, about 3x the size of draw_omni's. (x, y) is the top-left
-    of the box omni_big_size(scale) gives. flash=True lights the ear pods up in ROG red with a halo."""
-    sc = max(1, int(scale))
-    u = lambda v: int(round(v * sc / 3.0))
-    bz = sc
-    sw, sh = 24 * sc + 2 * bz, 16 * sc + 2 * bz
-    hw, hh = sw + 2 * u(14), sh + 2 * u(7)
-    W, H = omni_big_size(sc)
-    ty = H - hh
-    pr, py_ = u(10), u(10)
-    for side in (0, 1):                                     # ear pods, behind the helmet
-        px = u(11) if side == 0 else W - u(11)
-        if flash:
-            cv.dot(x + px, y + py_, pr + u(3), BIG_FLASH, 0.35)
-        cv.dot(x + px, y + py_, pr + 1, HELM_SH)
-        cv.dot(x + px, y + py_, pr, HELM)
-        cv.dot(x + px, y + py_, pr - u(3), BIG_FLASH if flash else BIG_RED_DK)
-        cv.dot(x + px, y + py_, pr - u(4), BIG_FLASH if flash else BIG_RED)
-        cv.dot(x + px - u(2), y + py_ - u(2), max(1.0, u(2.2)), BIG_FLASH_HI if flash else BIG_RED_HI, 0.85)
-    hx, hr = x + (W - hw) // 2, u(30)
-    cv.rrect(hx, y + ty, hw, hh, hr, HELM_DK)               # the helmet in layers: shade, body, gloss
-    cv.rrect(hx, y + ty, hw - u(2), hh - u(2), hr, HELM_SH)
-    cv.rrect(hx + u(1), y + ty + u(1), hw - u(6), hh - u(6), max(1, hr - u(2)), HELM)
-    cv.rrect(hx + u(9), y + ty + u(4), u(22), max(2, u(4)), max(1.0, u(2)), HELM_HI, 0.9)
-    for dx in (-14, 6):                                     # the two ROG red dashes on top
-        cv.rect(x + W // 2 + u(dx), y + ty + u(3), u(8), max(1, u(2)), ROGRED)
-    sx, sy = x + (W - sw) // 2, y + ty + (hh - sh) // 2
-    cv.rrect(sx, sy, sw, sh, u(6), BEZEL)
-    cv.rrect(sx + 1, sy + 1, sw - 2, sh - 2, max(1, u(3)), SCREEN_BG)
-    draw_face_big(cv, sx + bz, sy + bz, face_name, sc)
+def omni_big_size(scale=2):
+    """(width, height) of draw_omni_big: 82 x 76 for the big head (scale 2), 34 x 31 for a gallery thumbnail (scale 1)."""
+    g = _geo(scale)
+    return g["W"], g["H"]
+
+def _mix(c1, c2, t):
+    t = max(0.0, min(1.0, t))
+    return (c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t)
+
+def _helmet(cv, cx, cy, g):
+    """The round metal head: light upper left, dark lower right, edge line, grey band, light bezel ring, black screen."""
+    R, Rs, th = g["R"], g["Rs"], g["sc"] > 1
+    rt, bt = (1.4, 2.0) if th else (1.0, 1.0)                    # bezel ring and grey band thickness
+    for yy in range(int(cy - R - 2), int(cy + R + 3)):
+        for xx in range(int(cx - R - 2), int(cx + R + 3)):
+            dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+            d = (dx * dx + dy * dy) ** 0.5
+            a = _cov(R - d)
+            if a <= 0:
+                continue
+            u = (0.5 - 0.5 * (0.6 * dx + 0.8 * dy) / R) if d > 0 else 0.5
+            t = 1.0 - max(0.0, min(1.0, u))                      # 1 on the upper left, 0 on the lower right
+            body = _mix(METAL_LO, METAL_HI, t ** 1.2)
+            col = _mix(body, _mix(METAL_LO, body, 0.55), _cov(d - (R - 1.1)))          # darker edge line
+            col = _mix(col, _mix((52, 52, 66), body, 0.4), _cov(Rs + rt + bt - d))     # the grey band
+            col = _mix(col, _mix((120, 120, 138), (246, 246, 252), t), _cov(Rs + rt - d))   # the bezel ring
+            col = _mix(col, SCREEN_BG, _cov(Rs - d))
+            cv.blend(xx, yy, (int(col[0]), int(col[1]), int(col[2])), a)
+
+def _ear(cv, px, py, ux, uy, g, flash):
+    """One ear pod: a capsule at (px, py) pointing along (ux, uy), grey housing, light rim, glossy red dome."""
+    b, a, big = g["b"], g["a"], g["sc"] > 1
+    p0, p1 = (px - ux * a, py - uy * a), (px + ux * a, py + uy * a)
+    red, red_dk, hi = (BIG_FLASH, (140, 14, 24), BIG_FLASH_HI) if flash else (BIG_RED, BIG_RED_DK, BIG_RED_HI)
+    cv.polyline([p0, p1], 2 * b + (1.4 if big else 1.0), (214, 214, 224))                       # light rim
+    cv.polyline([p0, p1], 2 * b - (0.2 if big else 0.0), (128, 128, 144))                       # housing
+    cv.polyline([(p0[0] - ux * 0.5, p0[1] - uy * 0.5), p1], 2 * b - (2.6 if big else 2.0), red_dk)   # dark seat
+    o = 1.0 if big else 0.6                                                                    # dome, pushed outward
+    cv.polyline([(p0[0] + ux * o, p0[1] + uy * o), (p1[0] + ux * o, p1[1] + uy * o)], 2 * b - (4.6 if big else 3.2), red)
+    cv.dot(px + ux * o - 0.35 * b, py + uy * o - 0.45 * b, max(0.8, 0.24 * b), hi, 0.85)       # gloss
+
+def _fits(pts, limit):
+    return all(max(abs(x - 12), abs(x + 1 - 12)) ** 2 + max(abs(y - 8), abs(y + 1 - 8)) ** 2 <= limit * limit
+               for x, y, _ in pts)
+
+def _clusters(pts):
+    """Group the pixels of an extra into pieces that touch (within 2 pixels)."""
+    out = []
+    for p in pts:
+        near = [c for c in out if any(abs(p[0] - q[0]) <= 2 and abs(p[1] - q[1]) <= 2 for q in c)]
+        for c in near:
+            out.remove(c)
+        out.append(sum(near, []) + [p])
+    return out
+
+def _inward(pts, limit, busy=()):
+    """Move each piece of an extra the smallest step towards the middle so it fits the round screen (else clip it)."""
+    res = []
+    for c in _clusters(pts):
+        best = None
+        for sx in range(-3, 4):
+            for sy in range(-3, 4):
+                m = [(x + sx, y + sy, k) for x, y, k in c]
+                cost = sx * sx + sy * sy + 30 * sum(1 for x, y, _ in m if (x, y) in busy)
+                if _fits(m, limit) and (best is None or cost < best[0]):
+                    best = (cost, m)
+        res += best[1] if best else [q for q in c if _fits([q], limit)]
+    return res
+
+def draw_face_round(cv, fx, fy, name, sc, limit):
+    """draw_face for a round screen: the 24 x 16 face at (fx, fy), every pixel sc x sc, extras moved inside the circle
+    of radius `limit` (in face pixels) around the face's middle."""
+    e = EXPR_ALL.get(name, EXPR["normal"])
+    main = MAINC[e["col"]]
+    px = lambda x, y, c: cv.rect(fx + x * sc, fy + y * sc, sc, sc, c)
+    z = type("Z", (), dict(pset=staticmethod(px), rect=staticmethod(lambda *a: None)))
+    busy = set()
+    z2 = type("Z2", (), dict(pset=staticmethod(lambda x, y, c: (busy.add((x, y)), px(x, y, c))),
+                             rect=staticmethod(lambda *a: None)))
+    z = z2
+    right = EYES[e["eyes"][1]]
+    bitmap(z, EYES[e["eyes"][0]], 3, 2, main)
+    bitmap(z, right, 21 - len(right[0]), 2, main, mirror=True)
+    m = MOUTHS.get(e["mouth"])
+    if m:
+        bitmap(z, m, (24 - len(m[0])) // 2, MOUTH_Y.get(e["mouth"], 10), main)
+    for k in e["extras"]:
+        pts = []
+        EXTRAS[k](lambda x, y, c: pts.append((x, y, c)))
+        for x, y, c in _inward(pts, limit, busy):
+            px(x, y, c)
+
+def draw_omni_big(cv, x, y, face_name, scale=2, flash=False):
+    """OMNI's round head like the real mascot: metal sphere, light bezel ring round a black circular screen, two red
+    ear pods tilted 45 degrees at the top corners, a dark tab on top and dark cups at the sides. (x, y) is the
+    top-left of the box omni_big_size(scale) gives. flash=True lights the ear pods up in ROG red with a halo.
+    scale 2 is the big head (the face at 2x), scale 1 a small thumbnail with the face at 1x."""
+    g = _geo(scale)
+    sc, R, b = g["sc"], g["R"], g["b"]
+    cx, cy = x + g["cx"], y + g["cy"]
+    big = sc > 1
+    ears = [(s * g["d"] * 0.7071, -g["d"] * 0.7071, s * 0.7071, -0.7071) for s in (-1, 1)]
+    if flash:
+        for ex, ey, _, _ in ears:
+            cv.dot(cx + ex, cy + ey, b + (3.5 if big else 2.0), BIG_FLASH, 0.35)
+    if big:                                                         # a hint of the red hoodie collar
+        cv.rrect(cx - int(0.62 * R), cy + int(R) - 5, int(1.24 * R), 7, 3, (190, 34, 40))
+        cv.rrect(cx - int(0.62 * R) + 2, cy + int(R) - 5, int(1.24 * R) - 4, 1, 1, BIG_RED_HI, 0.5)
+    _helmet(cv, cx, cy, g)
+    tw, th = (int(0.3 * R), 3) if big else (5, 2)                   # tab on top, cups at the sides
+    cv.rrect(cx - tw // 2, cy - int(R) - th + 1, tw, th + 1, 1.2, TAB)
+    cw, ch = (6, int(0.8 * R)) if big else (3, 11)
+    for s in (-1, 1):
+        px = cx + s * (R - 0.5) - cw / 2.0 + s * (cw / 2.0 - 0.5)
+        cv.rrect(int(round(px)), int(round(cy - ch / 2.0 - 1)), cw, ch, cw / 2.0 if not big else 2.6, CUP)
+        cv.rrect(int(round(px + (0 if s < 0 else cw - 1))), int(round(cy - ch / 2.0 + 2)), 1, ch - 6, 0.5, CUP_HI, 0.8)
+    for ex, ey, ux, uy in ears:
+        _ear(cv, cx + ex, cy + ey, ux, uy, g, flash)
+    fx, fy = cx - 12 * sc, cy - 8 * sc
+    draw_face_round(cv, fx, fy, face_name, sc, g["Rs"] / sc + 0.15)
 
 # ---------------------------------------------------------------- the app
 KEYS = {0x41 + i: chr(65 + i) for i in range(26)}                   # letters, digits ...: taken only in TALK mode
