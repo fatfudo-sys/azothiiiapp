@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T04:12:47Z",
+ "updated": "2026-12-03T04:17:24Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -6023,6 +6023,157 @@
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "japanese",
+   "name": {
+    "zh": "日文字卡",
+    "en": "Japanese Flashcards"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "五十音、日文單字與例句字卡，附羅馬拼音與間隔複習",
+    "en": "Kana and everyday Japanese words as flashcards, with romaji and spaced review"
+   },
+   "intro": {
+    "zh": "給想學日文的中文使用者：鍵盤螢幕出一張張字卡，大大的假名或單字，按 INS 翻面看讀音、羅馬拼音、繁體中文意思與一句例句。內建平假名與片假名（清音、濁音、拗音）、約 480 個初級（N5 程度）單字和約 140 個初階（N4 程度）單字。答對的卡片用萊特納盒（Leitner）間隔複習：1、2、4、8、16 天後再出現，還不熟的今天再問一次。統計畫面顯示學過幾張、今天要複習幾張、連續學習天數，另有五十音表可隨時對照。",
+    "en": "For Chinese speakers learning Japanese: the keyboard screen shows one flashcard at a time, a big kana or word; INS turns it over to the reading, romaji, the meaning in Traditional Chinese and an example sentence. Built in are hiragana and katakana (basic, voiced and combined sounds), about 480 beginner (N5 level) words and about 140 elementary (N4 level) words. Cards you knew come back after 1, 2, 4, 8, then 16 days (Leitner boxes); ones you did not know come round again today. A stats screen shows the cards learnt, how many are due and your streak, and a kana table is always one key away."
+   },
+   "keys": [
+    [
+     "INS",
+     "顯示答案；今天的卡片做完後到統計畫面；五十音表：下一頁"
+    ],
+    [
+     "INS＋→ / INS＋Enter",
+     "我會了（卡片）；五十音表：選下一個假名"
+    ],
+    [
+     "INS＋← / INS＋Backspace",
+     "還不熟（卡片）；五十音表：選上一個假名"
+    ],
+    [
+     "INS＋↑ / INS＋↓",
+     "下一個／上一個畫面（字卡、統計、五十音表）"
+    ],
+    [
+     "INS＋1 / 2 / 3",
+     "同 INS／INS＋→／INS＋←"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9 / F10 / F11",
+     "備用：顯示答案／我會了／還不熟"
+    ],
+    [
+     "F7 / F8",
+     "備用：上一個／下一個畫面"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "所有假名、單字、羅馬拼音、中文意思與例句都內建在 App 裡（例句為原創），不連網。單字程度為概略分組，並非官方詞表；羅馬拼音採赫本式，長音直接寫出（例如 ou、oo），を 顯示為 wo、ぢ／づ 顯示為 di／du。日文用 Windows 內建字型繪製（優先使用「Yu Gothic UI」，其次 Meiryo、MS Gothic），中文意思用「微軟正黑體」；若找不到字型，字卡只顯示羅馬拼音。學習進度存在本機 azoth_japanese_save.json；沒開電腦的日子不會補發新卡片，到期的複習會累積到下次。在商店頁可選牌組、題型與每天新卡片數，改變後立即生效：「日文→中文」看日文想讀音與意思，「中文→日文」看中文想日文（假名牌組則是羅馬拼音→假名），「讀音」看漢字想讀音。只有按住 INS 時才會攔截後面的按鍵；F7–F11 執行時會被攔截。3 分鐘沒按鍵會回到字卡。",
+    "en": "All kana, words, romaji, Chinese meanings and the (original) example sentences are built in; no network. The levels are an approximate grouping, not an official list. Romaji is Hepburn with long vowels written out (ou, oo); wo, di and du are shown for を, ぢ and づ. Japanese is drawn with a Windows font (Yu Gothic UI first, then Meiryo, MS Gothic), Chinese meanings with Microsoft JhengHei; without a font the cards show romaji only. Progress is kept on this PC in azoth_japanese_save.json; days the PC was off add no new cards, and reviews that fall due simply wait. The deck, the quiz direction and the new cards per day are set on the store page and apply at once: Japanese to Chinese shows the word and asks for reading and meaning, Chinese to Japanese shows the meaning and asks for the word (romaji to kana for the kana decks), Reading shows a kanji word and asks for its reading. Keys after INS are taken only while INS is held; F7-F11 are swallowed while it runs. After 3 minutes without a key it returns to the card."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/japanese/1.0.0/app.py",
+   "sha256": "ec5748347f0b021b783c7220b7a4195ea77fa58cbdf821d5833fcdcc3c885328",
+   "size": 153536,
+   "shots": [
+    "apps/japanese/1.0.0/shot1.png",
+    "apps/japanese/1.0.0/shot2.png",
+    "apps/japanese/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "deck",
+     "type": "choice",
+     "choices": [
+      [
+       "hiragana",
+       "平假名"
+      ],
+      [
+       "katakana",
+       "片假名"
+      ],
+      [
+       "kana",
+       "平假名＋片假名"
+      ],
+      [
+       "n5",
+       "N5 程度單字"
+      ],
+      [
+       "n4",
+       "N4 程度單字"
+      ],
+      [
+       "all",
+       "全部"
+      ]
+     ],
+     "default": "hiragana",
+     "label": {
+      "zh": "牌組",
+      "en": "Deck"
+     }
+    },
+    {
+     "key": "direction",
+     "type": "choice",
+     "choices": [
+      [
+       "jp2zh",
+       "日文 → 中文"
+      ],
+      [
+       "zh2jp",
+       "中文 → 日文"
+      ],
+      [
+       "read",
+       "讀音（漢字 → 假名）"
+      ]
+     ],
+     "default": "jp2zh",
+     "label": {
+      "zh": "題型",
+      "en": "Direction"
+     }
+    },
+    {
+     "key": "per_day",
+     "type": "choice",
+     "choices": [
+      [
+       5,
+       "每天 5 張"
+      ],
+      [
+       10,
+       "每天 10 張"
+      ],
+      [
+       20,
+       "每天 20 張"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "每天新卡片",
+      "en": "New cards a day"
+     }
+    }
    ]
   },
   {

@@ -33,11 +33,12 @@ PER_DAY = (5, 10, 20)
 OPT_DEFAULTS = {"deck": "hiragana", "direction": "jp2zh", "per_day": 5}
 ACCENT = SYS_PINK
 DECK_NAME = {"hiragana": "HIRAGANA", "katakana": "KATAKANA", "kana": "KANA", "n5": "N5", "n4": "N4", "all": "ALL"}
+DECK_SHORT = {"hiragana": "HIRA", "katakana": "KATA", "kana": "KANA", "n5": "N5", "n4": "N4", "all": "ALL"}
 POS = {"n": "NOUN", "v1": "VERB 1", "v5": "VERB 5", "vs": "NOUN+SURU", "irr": "IRREGULAR", "i": "I-ADJ", "na": "NA-ADJ",
        "adv": "ADVERB", "pron": "PRONOUN", "num": "NUMBER", "ctr": "COUNTER", "conj": "CONJ", "exp": "PHRASE",
        "kana": "KANA"}
 WIDE = R - L + 1                        # the width text may use
-AREA_TOP, AREA_H = 12, 62               # the card area between the header and the footer
+AREA_TOP, AREA_H = 13, 63               # the card area between the header and the footer
 
 # ---------------------------------------------------------------- kana
 # Columns of the gojuon chart (rows are the vowels a i u e o); "・" is a gap. n sits under U, wo under O.
@@ -49,8 +50,8 @@ VOICED_COLS = ("がぎぐげご", "ざじずぜぞ", "だぢづでど", "ばび�
 VOICED_HEAD = ("G", "Z", "D", "B", "P")
 COMBO_ROWS = ("きゃきゅきょ", "しゃしゅしょ", "ちゃちゅちょ", "にゃにゅにょ", "ひゃひゅひょ", "みゃみゅみょ", "りゃりゅりょ",
               "ぎゃぎゅぎょ", "じゃじゅじょ", "びゃびゅびょ", "ぴゃぴゅぴょ")
-PAGES = ("BASIC", "VOICED", "COMBO 1", "COMBO 2", "COMBO 3")
-COMBO_PAGE_ROWS = ((0, 4), (4, 8), (8, 11))
+PAGES = ("BASIC", "VOICED", "COMBO 1", "COMBO 2", "COMBO 3", "COMBO 4")
+COMBO_PAGE_ROWS = ((0, 3), (3, 6), (6, 9), (9, 11))
 # every unit with its Hepburn romaji, written by hand; sim() checks it against the converter below
 KANA_ROMAJI_TEXT = (
     "あ a い i う u え e お o か ka き ki く ku け ke こ ko さ sa し shi す su せ se そ so た ta ち chi つ tsu て te と to "
@@ -117,7 +118,7 @@ def romaji(reading):
 
 def table_cells(script, page):
     """One page of the kana table: [(column, row, kana, romaji)] in the order the selection moves. Page 0 is the
-    5x10 gojuon chart, 1 the voiced and half-voiced kana, 2-4 the combined sounds (ya yu yo after a consonant)."""
+    5x10 gojuon chart, 1 the voiced and half-voiced kana, 2-5 the combined sounds (ya yu yo after a consonant)."""
     conv = to_kata if script == "k" else (lambda s: s)
     cells = []
     if page in (0, 1):
@@ -236,7 +237,7 @@ WORD_TEXT = """
 冊|さつ|satsu|本（書）|ctr|本を二冊買った。|買了兩本書。
 台|だい|dai|台（機器）|ctr|車が二台ある。|有兩輛車。
 個|こ|ko|個（小物）|ctr|卵を六個買う。|買六顆蛋。
-歳|さい|sai|歲|ctr|弟は十歳です。|弟弟十歲。
+歳|さい|sai|歲|ctr|私は二十歳です。|我二十歲。
 階|かい|kai|樓層|ctr|三階に行く。|去三樓。
 匹|ひき|hiki|隻（小動物）|ctr|猫が二匹いる。|有兩隻貓。
 時|じ|ji|點鐘|ctr|今は三時です。|現在三點。
@@ -390,7 +391,7 @@ WORD_TEXT = """
 入れる|いれる|ireru|放入|v1|砂糖を入れる。|加糖。
 つける|つける|tsukeru|開啟|v1|電気をつける。|開燈。
 する|する|suru|做|irr|宿題をする。|寫作業。
-ある|ある|aru|有（物品）|v5|机の上に本がある。|桌上有書。
+ある|ある|aru|有（物品）|v5|お金がある。|我有錢。
 いる|いる|iru|在（人）|v1|部屋に猫がいる。|房間裡有貓。
 かかる|かかる|kakaru|花費|v5|時間がかかる。|要花時間。
 死ぬ|しぬ|shinu|死|v5|魚が死んだ。|魚死了。
@@ -739,7 +740,7 @@ WORD_TEXT = """
 文化|ぶんか|bunka|文化|n|日本の文化が好き。|我喜歡日本文化。
 社会|しゃかい|shakai|社會|n|社会の勉強をする。|學習社會科。
 池|いけ|ike|池塘|n|池に魚がいる。|池裡有魚。
-橋|はし|hashi|橋|n|橋を渡る。|過橋。
+橋|はし|hashi|橋|n|橋の上を歩く。|走在橋上。
 島|しま|shima|島|n|台湾は島です。|台灣是一座島。
 港|みなと|minato|港口|n|港に船がいる。|港口有船。
 村|むら|mura|村莊|n|小さい村に住む。|住在小村莊。
@@ -1072,7 +1073,7 @@ def cblit(cv, r, cx, y, color):
 COLORS = {"w": LABEL, "a": ACCENT, "d": LABEL2, "f": GRAY2, "g": SYS_GREEN, "o": SYS_ORANGE}
 BIG1 = (48, 44, 40, 36, 32, 28, 24, 20)                 # one line, as large as fits
 BIG2 = (26, 24, 22, 20, 18, 16, 14, 13, 12, 11)         # a long text over up to three lines
-SMALL_JP = (13, 12, 11)
+SMALL_JP = (12, 11)
 EXAMPLE_PX = (11, 10)
 
 def card_mode(c, direction, ok):
@@ -1101,7 +1102,7 @@ def card_face(fonts, c, mode, shown):
         return None if r is None else ("r", r, col, gap, 0)
     def tt(text, size, col, gap):
         return ("t", text, col, gap, size)
-    rom = c["rom"]
+    rom = c["rom"].upper()
     rsize = fit_size(rom, WIDE, (8, 7))
     if mode == "lt":
         items = [tt(rom, fit_size(rom, WIDE, (24, 20, 16, 14, 12, 10), 0.17), "w", 0), tt(POS[c["pos"]], 8, "d", 6)]
@@ -1118,16 +1119,16 @@ def card_face(fonts, c, mode, shown):
     if mode == "kr" and not shown:
         return "mid", [tt(rom, fit_size(rom, WIDE, (40, 36, 32, 28, 24), 0.17), "a", 0)]
     if mode == "jp":
-        items = [jp(c["reading"], 14, SMALL_JP, "a", 0), tt(rom, rsize, "d", 2), zh(c["mean"], 14, SMALL_JP, "w", 3),
-                 jp(c["ex"], 12, EXAMPLE_PX, "d", 4), zh(c["exz"], 12, EXAMPLE_PX, "d", 2)]
+        items = [jp(c["reading"], 12, SMALL_JP, "a", 0), tt(rom, rsize, "d", 1), zh(c["mean"], 12, SMALL_JP, "w", 2),
+                 jp(c["ex"], 12, EXAMPLE_PX, "d", 3), zh(c["exz"], 12, EXAMPLE_PX, "d", 1)]
     elif mode == "zh":
-        items = [jp(c["word"], 24, BIG2, "w", 0, 2)]
+        items = [jp(c["word"], 22, BIG2[1:], "w", 0, 2)]
         if c["reading"] != c["word"]:
-            items.append(jp(c["reading"], 12, (12, 11), "a", 3))
-        items += [tt(rom, rsize, "d", 3), jp(c["ex"], 12, EXAMPLE_PX, "d", 4)]
+            items.append(jp(c["reading"], 12, (12, 11), "a", 2))
+        items += [tt(rom, rsize, "d", 2), jp(c["ex"], 12, EXAMPLE_PX, "d", 3)]
     elif mode == "rd":
-        items = [jp(c["reading"], 22, BIG2, "a", 0, 2), tt(rom, rsize, "d", 3), zh(c["mean"], 14, SMALL_JP, "w", 4),
-                 jp(c["ex"], 12, EXAMPLE_PX, "d", 4)]
+        items = [jp(c["reading"], 22, BIG2[1:], "a", 0, 2), tt(rom, rsize, "d", 3), zh(c["mean"], 12, SMALL_JP, "w", 3),
+                 jp(c["ex"], 12, EXAMPLE_PX, "d", 3)]
     elif mode == "kf":
         other = "KATAKANA" if c["deck"] == "hiragana" else "HIRAGANA"
         items = [tt(rom, fit_size(rom, WIDE, (28, 24, 20), 0.17), "a", 0),
@@ -1320,9 +1321,12 @@ class App:
                 self.faces.clear()
             self.faces[key] = face
         box = self.d["cards"][k][0]
-        cap = card_label(c) if not self.shown else ("BOX %d OF %d" % (box, TOP_BOX) if box else "LEARNING")
-        return dict(left=len(self.queue), shown=self.shown, align=face[0], items=tuple(face[1]), caption=cap,
-                    title="NEW" if k in self.d["new"] else "REVIEW")
+        title = "NEW" if k in self.d["new"] else "REVIEW"
+        if self.shown:                                         # the answer: where the card is in the boxes, no footer
+            title, cap = ("BOX %d OF %d" % (box, TOP_BOX) if box else "LEARNING"), ""
+        else:
+            cap = card_label(c)
+        return dict(left=len(self.queue), shown=self.shown, align=face[0], items=tuple(face[1]), caption=cap, title=title)
     def snapshot(self):
         self._opts()
         t = self._day()
@@ -1344,9 +1348,9 @@ class App:
             for k in ids:
                 boxes[d["cards"][k][0]] += 1
             base.update(learned=len(ids), total=len(pool(self.deck)), due=sum(1 for k in ids if d["cards"][k][1] <= t),
-                        streak=self.streak(t), boxes=boxes, deck=DECK_NAME[self.deck])
+                        streak=self.streak(t), boxes=boxes, deck=DECK_SHORT[self.deck])
         else:
-            px = 10 if self.t_page == 0 else 11
+            px = 10 if self.t_page < 2 else 11
             cells = tuple((c, r, rom, self.fonts.raster("jp", kana, px) if self.fonts.ok() else None)
                           for c, r, kana, rom in table_cells(self.t_script, self.t_page))
             base.update(script=self.t_script, page=self.t_page, cur=self.t_cur, cells=cells)
@@ -1388,7 +1392,7 @@ def render_card(cv, s):
     bottom(cv, s, s["caption"], GRAY2)
 
 def render_stats(cv, s):
-    header(cv, "STATS", ACCENT, s["deck"])
+    header(cv, "STATS", ACCENT, "%s/%d" % (s["deck"], s["total"]))
     cols = ((s["learned"], "LEARNED", LABEL), (s["due"], "DUE", SYS_ORANGE if s["due"] else SYS_GREEN),
             (s["streak"], "STREAK", SYS_YELLOW if s["streak"] else LABEL2))
     for i, (n, label, col) in enumerate(cols):
@@ -1406,38 +1410,33 @@ def render_stats(cv, s):
         else:
             cv.rrect(x, base - 2, bw, 2, 1.0, GRAY5)
         csmooth(cv, "NEW" if i == 0 else "%dD" % INTERVALS[i - 1], 69, 7, GRAY2, 0.15, x + bw / 2.0)
-    bottom(cv, s, "%d OF %d CARDS" % (s["learned"], s["total"]))
+    bottom(cv, s)
 
 def render_table(cv, s):
     page, cur, cells = s["page"], s["cur"], s["cells"]
     header(cv, "KATAKANA" if s["script"] == "k" else "HIRAGANA", ACCENT, PAGES[page])
-    if page == 0:                                               # 5x10 chart: kana only, romaji from the heads
-        x0, cw, y0, rh = 29, 11, 22, 10
-        for c, head in enumerate(BASIC_HEAD):
+    if page < 2:                                                # grids: kana only, romaji from the heads and the footer
+        x0, cw, y0, rh = (29, 11, 22, 10) if page == 0 else (27, 22, 22, 10)
+        for c, head in enumerate(BASIC_HEAD if page == 0 else VOICED_HEAD):
             csmooth(cv, head, 13, 7, GRAY2, 0.15, x0 + c * cw + cw / 2.0)
         for r, ch in enumerate(ROW_HEAD):
             csmooth(cv, ch, y0 + r * rh + 1, 7, GRAY2, 0.15, 24)
-    elif page == 1:
-        x0, cw, y0, rh = 27, 22, 22, 10
-        for c, head in enumerate(VOICED_HEAD):
-            csmooth(cv, head, 13, 7, GRAY2, 0.15, x0 + c * cw + cw / 2.0)
-        for r, ch in enumerate(ROW_HEAD):
-            csmooth(cv, ch, y0 + r * rh + 1, 7, GRAY2, 0.15, 24)
-    else:
-        x0, cw, y0, rh = 23, 38, 14, 15
+    else:                                                       # combined sounds: kana with its romaji below
+        x0, cw, y0, rh = 23, 38, 14, 20
     for i, (c, r, rom, ras) in enumerate(cells):
         x, y = x0 + c * cw, y0 + r * rh
         if i == cur:
-            cv.rrect(x, y, cw - 1, rh - 1, 3, GRAY4)
+            cv.rrect(x, y - 1 if page > 1 else y, cw - 1, rh - 1, 3, GRAY3)
         ink = ACCENT if i == cur else LABEL
-        if ras is None:                                         # no Japanese font: the romaji instead
-            csmooth(cv, rom, y + (rh - 8) // 2 + (1 if rh > 10 else 0), 7, ink, 0.15, x + cw / 2.0)
-        elif page == 0:
-            blit(cv, ras, x + (cw - ras[0]) // 2, y + (rh - len(ras[1])) // 2, ink)
+        if page < 2:
+            if ras is not None:
+                blit(cv, ras, x + (cw - ras[0]) // 2, y + (rh - len(ras[1])) // 2, ink)
         else:
-            blit(cv, ras, x + 1, y + (rh - len(ras[1])) // 2 - (0 if page == 1 else 1), ink)
-            draw_smooth(cv, rom, x + 1 + ras[0] + 2, y + (rh - 7) // 2 - (0 if page == 1 else 1), 7,
-                        ACCENT if i == cur else LABEL2, 0.15)
+            if ras is not None:
+                blit(cv, ras, x + (cw - ras[0]) // 2, y, ink)
+            csmooth(cv, rom, y + 12, 7, ACCENT if i == cur else LABEL2, 0.15, x + cw / 2.0)
+    if page < 2 and all(cell[3] is None for cell in cells):     # no Japanese font: the grid cannot be drawn
+        csmooth(cv, "NO JAPANESE FONT", 44, 7, GRAY1, 0.15)
     sel = cells[cur] if 0 <= cur < len(cells) else None
     bottom(cv, s, sel[2] if sel else "", ACCENT)
 
@@ -1450,7 +1449,54 @@ def render(s):
 # glyphs of the Japanese in the previews (WenQuanYi Zen Hei, anti-aliased), so that they can show it without
 # Windows: {px: {char: [advance, rows of coverage digits]}}, JSON, zlib, base64
 CJK_GLYPHS = (
-    "@@GLYPHS@@"
+    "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"
+    "d9iMet1J4uXL/wIcBUX0"
 )
 
 def preview_text():
@@ -1546,7 +1592,7 @@ def sim():
         shown = [cell[2] for page in pages for cell in page]
         check("table %s shows every kana once" % sc, sorted(shown), sorted(BY_ID[k]["word"] for k in pool(
             "hiragana" if sc == "h" else "katakana")))
-        check("table %s sizes" % sc, [len(p) for p in pages], [46, 25, 12, 12, 9])
+        check("table %s sizes" % sc, [len(p) for p in pages], [46, 25, 9, 9, 9, 6])
         check("page 0 is a 5x10 grid", (max(c[0] for c in pages[0]), max(c[1] for c in pages[0])), (9, 4))
         check("cells do not overlap", [len({(c[0], c[1]) for c in p}) for p in pages], [len(p) for p in pages])
     # ---- the vocabulary
@@ -1654,7 +1700,7 @@ def sim():
     a.on_key("F9")
     s = a.snapshot()
     check("INS: next page", (s["page"], s["cur"], len(s["cells"])), (1, 0, 25))
-    for _ in range(4):
+    for _ in range(5):
         a.on_key("F9")
     s = a.snapshot()
     check("after the last page the other script", (s["script"], s["page"]), ("k", 0))
@@ -1748,7 +1794,7 @@ def sim():
     g, cg, dg, og = _app({"deck": "n5"}, None)
     s = g.snapshot()
     check("without Japanese: romaji cards", (g.fonts.ok(), s["items"][0][0], s["items"][0][1]),
-          (False, "t", BY_ID[pool("n5")[0]]["rom"]))
+          (False, "t", BY_ID[pool("n5")[0]]["rom"].upper()))
     g.on_key("F9")
     render(g.snapshot())
     for v in ("F8", "F8"):
