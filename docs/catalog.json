@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T04:17:24Z",
+ "updated": "2026-12-03T04:18:27Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -3407,6 +3407,153 @@
      "label": {
       "zh": "送出時發出喀聲",
       "en": "Click on send"
+     }
+    }
+   ]
+  },
+  {
+   "id": "claudemon",
+   "name": {
+    "zh": "Claude 使用量與工作狀態",
+    "en": "Claude Code Monitor"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "Claude Code 用了多少 token，每個工作階段現在在做什麼",
+    "en": "How much Claude Code you used, and what each session is doing"
+   },
+   "intro": {
+    "zh": "從 Claude Code 自己的本機紀錄統計用量：目前 5 小時區段的 token 數（可和自訂額度比較）、今天、近 7 天長條圖、各模型占比，也可顯示估算費用。另外透過 Claude Code 的 hooks 顯示每個工作階段的狀態：綠點工作中、橘色等你處理、藍色已完成、灰色閒置，需要你時會嗶一聲。本程式與 Anthropic 無關，也不使用任何商標圖樣。",
+    "en": "Counts your Claude Code usage from its own local logs: tokens in the current 5-hour block (optionally against a budget you set), today, a 7-day bar chart, the share of each model and, if you like, an estimated cost. With Claude Code hooks it also shows what each session is doing: green working, orange waiting for you, blue done, grey idle, and it beeps when a session needs you. Not affiliated with Anthropic; no logos are used."
+   },
+   "keys": [
+    [
+     "INS",
+     "切換畫面（用量／本週／模型／工作階段／設定）"
+    ],
+    [
+     "INS＋→ ／ INS＋←",
+     "下一個／上一個工作階段、日期或設定頁"
+    ],
+    [
+     "INS＋Enter",
+     "工作階段詳細資料／返回"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：切換畫面"
+    ],
+    [
+     "F10 ／ F11",
+     "備用：下一個／上一個"
+    ],
+    [
+     "F8",
+     "備用：詳細資料／返回"
+    ],
+    [
+     "F12",
+     "備用：離開"
+    ]
+   ],
+   "notes": {
+    "zh": "【讀取什麼】只讀 Claude Code 的紀錄檔（預設 ~/.claude/projects/*/*.jsonl，可用環境變數 CLAUDE_CONFIG_DIR 或選項「Claude 設定資料夾」改變）裡的用量欄位：輸入、輸出、快取寫入、快取讀取的 token 數，模型名稱、時間、工作階段 ID 與專案資料夾名稱。對話內容、提示與回覆文字絕不讀取、不儲存、不傳送；本程式不連網。為了加快下次啟動，會在程式的資料夾存一份只含上述數字的快取。\n【用量的限制】Claude 方案真正的使用上限（/usage 顯示的百分比）無法從本機得知，所以長條只和你在選項設定的「5 小時區段額度」比較；沒設定額度時畫面寫 TOKENS 而不是 %。總 token＝輸入＋輸出＋快取寫入，快取讀取另外列出。5 小時區段的算法與社群工具 ccusage 相同（從第一則訊息所在的整點起算，滿 5 小時為一段）。EST. 估算費用是以 API 公開牌價（內建 opus、sonnet、haiku 價格表，日後可能過時）換算，不是訂閱帳單。\n【工作狀態：設定 hooks（只需一次）】程式啟動時會把 claude_hook.py 與 hooks_snippet.json 寫進它的資料夾（SETUP 畫面會顯示路徑）。請把 hooks_snippet.json 的內容加進你自己的 ~/.claude/settings.json（本程式絕不會修改該檔），然後重新啟動 Claude Code。內容如下，路徑請以資料夾中的 hooks_snippet.json 為準：\n{\n  \"hooks\": {\n    \"UserPromptSubmit\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PreToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PostToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Notification\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Stop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SubagentStop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionEnd\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}]\n  }\n}\n事件對應：UserPromptSubmit、PreToolUse、PostToolUse＝工作中；Notification＝等你處理（權限、閒置提示、詢問）；Stop、SubagentStop＝已完成；SessionStart＝閒置；SessionEnd＝結束。輔助程式只把 t、event、session、cwd、kind 五個欄位寫進 status.jsonl（保留最後 500 行），絕不寫入提示、工具輸入或訊息內容。沒有 hooks 時改用紀錄檔的修改時間推測（6 秒內有寫入＝工作中，否則閒置，無法得知「等你處理」），畫面顯示 NO HOOKS。工作中超過 5 分鐘沒有新事件會變成 IDLE?，已完成 15 分鐘後轉為閒置，6 小時沒有動靜的工作階段會移除。\n【其他】只攔截按住 INS 時的按鍵與 F8 到 F12，其餘照常打字。本程式與 Anthropic 無關，亦未獲其授權或背書。",
+    "en": "WHAT IS READ: only the usage fields of Claude Code's own log files (by default ~/.claude/projects/*/*.jsonl; change the folder with the CLAUDE_CONFIG_DIR environment variable or the Claude config folder option): input, output, cache-write and cache-read token counts, model name, time, session id and project folder name. Conversation text, prompts and replies are never read into the app, stored or sent, and the app uses no network. To start faster next time it keeps a cache in its own data folder that holds only those numbers.\nTOKENS VS PLAN LIMITS: your plan's real usage limit (the percentages shown by Claude's /usage) is NOT available locally. The bar therefore only compares the 5-hour block with the 5-hour block budget you set in the options; without a budget the screen says TOKENS, not %. Total tokens = input + output + cache creation; cache reads are shown separately. The 5-hour block follows the community tool ccusage (it starts at the hour of the first message and lasts five hours). EST. costs are API-equivalent list prices (a small built-in opus, sonnet and haiku table that may go out of date), not your subscription bill.\nSTATUS, SET UP THE HOOKS ONCE: on start the app writes claude_hook.py and hooks_snippet.json into its data folder (the SETUP screen shows where). Add the content of hooks_snippet.json to your own ~/.claude/settings.json (the app never edits that file) and restart Claude Code. It looks like this; use the path written in hooks_snippet.json:\n{\n  \"hooks\": {\n    \"UserPromptSubmit\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PreToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PostToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Notification\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Stop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SubagentStop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionEnd\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}]\n  }\n}\nEvents: UserPromptSubmit, PreToolUse, PostToolUse = working; Notification = waiting for you (permission, idle prompt, question); Stop, SubagentStop = done; SessionStart = idle; SessionEnd = gone. The helper writes only t, event, session, cwd and kind to status.jsonl (last 500 lines) and never a prompt, tool input or message text. Without hooks the state is guessed from the log files' modification times (written in the last 6 s = working, otherwise idle; waiting cannot be known) and the screen says NO HOOKS. Working for over 5 minutes without a new event turns into IDLE?, done turns idle after 15 minutes, and a session silent for 6 hours is dropped.\nOTHER: only keys pressed while INS is held, and F8 to F12, are swallowed; everything else types as usual. Not affiliated with, authorized or endorsed by Anthropic."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/claudemon/1.0.0/app.py",
+   "sha256": "66b7a59a012f02a8a96102c1d152923dc4f536560ce7170aeb40c40d1dea3c0e",
+   "size": 112365,
+   "shots": [
+    "apps/claudemon/1.0.0/shot1.png",
+    "apps/claudemon/1.0.0/shot2.png",
+    "apps/claudemon/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "block_budget",
+     "type": "number",
+     "min": 0,
+     "max": 5000,
+     "default": 0,
+     "label": {
+      "zh": "5 小時區段額度（千 token）",
+      "en": "5-hour block budget (thousand tokens)"
+     },
+     "help": {
+      "zh": "0＝不設定（畫面顯示 TOKENS）。設定後長條與百分比是和這個數字比較，不是 Claude 方案的真正上限。",
+      "en": "0 = none (the screen says TOKENS). With a number the bar and % compare with it; this is not your plan's real limit."
+     }
+    },
+    {
+     "key": "show_cost",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "顯示估算費用（EST.）",
+      "en": "Show estimated cost (EST.)"
+     },
+     "help": {
+      "zh": "以 API 公開牌價估算，不是訂閱帳單。",
+      "en": "API list prices; not your subscription bill."
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "提示音",
+      "en": "Beep"
+     },
+     "help": {
+      "zh": "工作階段需要你時嗶兩聲，完成時嗶一聲（需要設定 hooks）。",
+      "en": "Double beep when a session waits for you, one beep when it is done (needs the hooks)."
+     }
+    },
+    {
+     "key": "config_dir",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "Claude 設定資料夾",
+      "en": "Claude config folder"
+     },
+     "help": {
+      "zh": "留空＝使用環境變數 CLAUDE_CONFIG_DIR，再不然是使用者資料夾下的 .claude。",
+      "en": "Empty = the CLAUDE_CONFIG_DIR variable, else .claude in your user folder."
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       5,
+       "5 秒"
+      ],
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ]
+     ],
+     "default": 10,
+     "label": {
+      "zh": "重新讀取紀錄的間隔",
+      "en": "Re-read the logs every"
+     },
+     "help": {
+      "zh": "工作狀態（hooks）每 2 秒檢查一次，這裡只影響用量紀錄。",
+      "en": "Hook status is checked every 2 seconds; this only affects the usage logs."
      }
     }
    ]
