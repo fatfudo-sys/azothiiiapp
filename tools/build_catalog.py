@@ -161,6 +161,13 @@ def main():
         if pages:
             apps[app_id]["pages"] = [dict(p, shot=base + "page_%s.png" % p["id"]) for p in pages]
         print("built %-9s v%s  %d shots  sha256 %s" % (app_id, meta["version"], len(shots), apps[app_id]["sha256"][:12]))
+    # an app that is also a page of a carousel says which carousels have it (the store shows a 輪播 tag)
+    for a in apps.values():
+        a.pop("in_boards", None)
+    for a in apps.values():
+        for pg in a.get("pages", []):
+            if pg["id"] in apps and pg["id"] != a["id"]:
+                apps[pg["id"]].setdefault("in_boards", []).append(a["id"])
     catalog = {"schema": 1, "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                "launcher": publish_launcher(terms), "apps": [apps[k] for k in sorted(apps)]}
     text = json.dumps(catalog, ensure_ascii=False, indent=1)
@@ -168,6 +175,15 @@ def main():
     with open(cat_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text + "\n")
     print("catalog.json: %d apps" % len(apps))
+    # the store's own files are fetched with a version in the address, so a browser never keeps an old copy
+    index = os.path.join(SITE, "index.html")
+    if os.path.exists(index):
+        html = open(index, encoding="utf-8").read()
+        for name in ("store.js", "store.css"):
+            v = hashlib.sha256(open(os.path.join(SITE, name), "rb").read()).hexdigest()[:8]
+            html = re.sub(r'(%s)(\?v=[0-9a-f]+)?"' % re.escape(name), r'\1?v=%s"' % v, html)
+        with open(index, "w", encoding="utf-8", newline="\n") as f:
+            f.write(html)
 
 if __name__ == "__main__":
     main()

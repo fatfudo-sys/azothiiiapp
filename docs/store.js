@@ -87,6 +87,7 @@ function badges(app) {
   if (s.update) out.push(el("span", { class: "badge up" }, "有更新"));
   if (app.network) out.push(el("span", { class: "badge" }, "需要網路"));
   out.push(el("span", { class: "badge" }, CAT_NAME[app.category] || app.category));
+  if ((app.in_boards || []).length) out.push(el("span", { class: "badge board", title: "這個程式也是輪播看板的一頁" }, "輪播"));
   return out;
 }
 
@@ -105,7 +106,7 @@ function renderGrid() {
   grid.replaceChildren();
   const q = query.trim().toLowerCase();
   const apps = catalog.filter((a) => (filter === "all" || a.category === filter) &&
-    (!q || [a.id, a.name.zh, a.name.en, a.tagline.zh, a.tagline.en].some((t) => (t || "").toLowerCase().includes(q))));
+    (!q || [a.id, a.name.zh, a.name.en, a.tagline.zh, a.tagline.en, (a.in_boards || []).length ? "輪播 board" : ""].some((t) => (t || "").toLowerCase().includes(q))));
   $("none").hidden = apps.length > 0 || catalog.length === 0;
   for (const app of apps) {
     grid.append(el("article", { class: "card" },
@@ -123,7 +124,8 @@ function renderGrid() {
 function renderChips() {
   const nav = $("chips");
   const used = new Set(catalog.map((a) => a.category));      // no chip for a category without apps
-  nav.replaceChildren(...CATS.filter(([k]) => k === "all" || used.has(k)).map(([k, label]) =>
+  const extra = [...used].filter((k) => !CAT_NAME[k]).map((k) => [k, k]);   // a category this page does not know yet still gets its chip
+  nav.replaceChildren(...CATS.concat(extra).filter(([k]) => k === "all" || used.has(k)).map(([k, label]) =>
     el("button", { class: "chip", type: "button", "aria-pressed": String(filter === k), onclick: () => { filter = k; render(); } }, label)));
 }
 
@@ -163,7 +165,9 @@ function renderDetail() {
       el("img", { src: s, alt: "" })) ) : []));
   $("d-keys").tBodies[0].replaceChildren(...app.keys.map(([k, v]) => el("tr", {}, el("td", {}, el("kbd", {}, k)), el("td", {}, v))));
   $("d-notes").textContent = (app.notes && app.notes.zh) || "";
-  $("d-meta").textContent = "大小 " + (app.size / 1024).toFixed(1) + " KB · sha256 " + app.sha256.slice(0, 12) + "…";
+  const inBoards = (app.in_boards || []).map(nameOf);
+  $("d-meta").textContent = (inBoards.length ? "也收在輪播看板：" + inBoards.join("、") + " · " : "") +
+    "大小 " + (app.size / 1024).toFixed(1) + " KB · sha256 " + app.sha256.slice(0, 12) + "…";
   $("d-actions").replaceChildren(...buttons(app, true));
   const m = $("d-msg");
   m.textContent = msg.id === app.id ? msg.text : ""; m.classList.toggle("err", msg.id === app.id && msg.err);

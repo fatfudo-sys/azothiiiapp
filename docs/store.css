@@ -205,3 +205,5 @@ pre { margin: 6px 0 0; padding: 12px; max-height: 160px; overflow: auto; backgro
   font-size: .9rem; padding: 8px 10px; border-radius: 10px; border: .5px solid var(--line); background: var(--surface); color: inherit; }
 .cfg-list input[type=number] { width: 7em; font: inherit; padding: 6px 8px; border-radius: 10px; border: .5px solid var(--line);
   background: var(--surface); color: inherit; }
+
+.badge.board { background: var(--tint); color: var(--accent); }

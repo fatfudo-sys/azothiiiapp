@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T03:50:01Z",
+ "updated": "2026-12-03T03:57:19Z",
  "launcher": {
   "version": "1.2.0",
   "file": "launcher/1.2.0/azoth_launcher.py",
@@ -62,6 +62,9 @@
     "apps/airquality/1.0.0/shot1.png",
     "apps/airquality/1.0.0/shot2.png",
     "apps/airquality/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -130,6 +133,9 @@
     "apps/alarm/1.0.0/shot1.png",
     "apps/alarm/1.0.0/shot2.png",
     "apps/alarm/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -315,6 +321,10 @@
     "apps/battery/1.0.0/shot1.png",
     "apps/battery/1.0.0/shot2.png",
     "apps/battery/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -1535,6 +1545,10 @@
     "apps/breakreminder/1.0.0/shot1.png",
     "apps/breakreminder/1.0.0/shot2.png",
     "apps/breakreminder/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -1675,6 +1689,10 @@
     "apps/calendar/1.2.0/shot1.png",
     "apps/calendar/1.2.0/shot2.png",
     "apps/calendar/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -2733,6 +2751,10 @@
     "apps/cistatus/1.0.0/shot1.png",
     "apps/cistatus/1.0.0/shot2.png",
     "apps/cistatus/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "carousel"
    ]
   },
   {
@@ -2789,6 +2811,9 @@
     "apps/clipboard/1.0.0/shot1.png",
     "apps/clipboard/1.0.0/shot2.png",
     "apps/clipboard/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -2853,6 +2878,12 @@
     "apps/clock/1.2.0/shot1.png",
     "apps/clock/1.2.0/shot2.png",
     "apps/clock/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "board_dev",
+    "board_market",
+    "carousel"
    ]
   },
   {
@@ -2917,6 +2948,10 @@
     "apps/clockfaces/1.0.0/shot1.png",
     "apps/clockfaces/1.0.0/shot2.png",
     "apps/clockfaces/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -3189,6 +3224,10 @@
     "apps/commodities/1.0.0/shot1.png",
     "apps/commodities/1.0.0/shot2.png",
     "apps/commodities/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_market",
+    "carousel"
    ]
   },
   {
@@ -3253,6 +3292,9 @@
     "apps/countdown/1.2.0/shot1.png",
     "apps/countdown/1.2.0/shot2.png",
     "apps/countdown/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -3317,6 +3359,10 @@
     "apps/crypto/1.2.0/shot1.png",
     "apps/crypto/1.2.0/shot2.png",
     "apps/crypto/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_market",
+    "carousel"
    ]
   },
   {
@@ -3596,6 +3642,10 @@
     "apps/deskyoga/1.0.0/shot1.png",
     "apps/deskyoga/1.0.0/shot2.png",
     "apps/deskyoga/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -3660,6 +3710,9 @@
     "apps/dice/1.0.0/shot1.png",
     "apps/dice/1.0.0/shot2.png",
     "apps/dice/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -3772,6 +3825,10 @@
     "apps/diskspace/1.0.0/shot1.png",
     "apps/diskspace/1.0.0/shot2.png",
     "apps/diskspace/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -3966,6 +4023,10 @@
     "apps/earthquakes/1.0.0/shot1.png",
     "apps/earthquakes/1.0.0/shot2.png",
     "apps/earthquakes/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -4090,6 +4151,10 @@
     "apps/f1/1.0.0/shot1.png",
     "apps/f1/1.0.0/shot2.png",
     "apps/f1/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -4138,6 +4203,10 @@
     "apps/feargreed/1.0.0/shot1.png",
     "apps/feargreed/1.0.0/shot2.png",
     "apps/feargreed/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_market",
+    "carousel"
    ]
   },
   {
@@ -4202,6 +4271,10 @@
     "apps/fishtank/1.0.0/shot1.png",
     "apps/fishtank/1.0.0/shot2.png",
     "apps/fishtank/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -4266,6 +4339,9 @@
     "apps/flights/1.0.0/shot1.png",
     "apps/flights/1.0.0/shot2.png",
     "apps/flights/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -4330,6 +4406,10 @@
     "apps/focustree/1.0.0/shot1.png",
     "apps/focustree/1.0.0/shot2.png",
     "apps/focustree/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "carousel"
    ]
   },
   {
@@ -4762,6 +4842,10 @@
     "apps/fx/1.2.0/shot1.png",
     "apps/fx/1.2.0/shot2.png",
     "apps/fx/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_market",
+    "carousel"
    ]
   },
   {
@@ -4818,6 +4902,10 @@
     "apps/github/1.0.0/shot1.png",
     "apps/github/1.0.0/shot2.png",
     "apps/github/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "carousel"
    ]
   },
   {
@@ -4882,6 +4970,9 @@
     "apps/habits/1.0.0/shot1.png",
     "apps/habits/1.0.0/shot2.png",
     "apps/habits/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -5018,6 +5109,10 @@
     "apps/holidays/1.0.0/shot1.png",
     "apps/holidays/1.0.0/shot2.png",
     "apps/holidays/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -5270,6 +5365,10 @@
     "apps/iss/1.0.0/shot1.png",
     "apps/iss/1.0.0/shot2.png",
     "apps/iss/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -5485,6 +5584,10 @@
     "apps/launches/1.0.0/shot1.png",
     "apps/launches/1.0.0/shot2.png",
     "apps/launches/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -5617,6 +5720,10 @@
     "apps/life/1.0.0/shot1.png",
     "apps/life/1.0.0/shot2.png",
     "apps/life/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -5741,6 +5848,10 @@
     "apps/livescores/1.0.0/shot1.png",
     "apps/livescores/1.0.0/shot2.png",
     "apps/livescores/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -5886,6 +5997,10 @@
     "apps/market/1.2.0/shot1.png",
     "apps/market/1.2.0/shot2.png",
     "apps/market/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_market",
+    "carousel"
    ]
   },
   {
@@ -5954,6 +6069,9 @@
     "apps/mediaremote/1.0.0/shot1.png",
     "apps/mediaremote/1.0.0/shot2.png",
     "apps/mediaremote/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -6174,6 +6292,10 @@
     "apps/messageboard/1.0.0/shot1.png",
     "apps/messageboard/1.0.0/shot2.png",
     "apps/messageboard/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -6322,6 +6444,10 @@
     "apps/moonphase/1.0.0/shot1.png",
     "apps/moonphase/1.0.0/shot2.png",
     "apps/moonphase/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -6374,6 +6500,10 @@
     "apps/netinfo/1.0.0/shot1.png",
     "apps/netinfo/1.0.0/shot2.png",
     "apps/netinfo/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -6434,6 +6564,10 @@
     "apps/netspeed/1.0.0/shot1.png",
     "apps/netspeed/1.0.0/shot2.png",
     "apps/netspeed/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -6718,6 +6852,9 @@
     "apps/onair/1.0.0/shot1.png",
     "apps/onair/1.0.0/shot2.png",
     "apps/onair/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -6774,6 +6911,10 @@
     "apps/online/1.0.0/shot1.png",
     "apps/online/1.0.0/shot2.png",
     "apps/online/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -6834,6 +6975,10 @@
     "apps/onthisday/1.0.0/shot1.png",
     "apps/onthisday/1.0.0/shot2.png",
     "apps/onthisday/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -6894,6 +7039,10 @@
     "apps/packages/1.0.0/shot1.png",
     "apps/packages/1.0.0/shot2.png",
     "apps/packages/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "carousel"
    ]
   },
   {
@@ -7103,6 +7252,10 @@
     "apps/ping/1.0.0/shot1.png",
     "apps/ping/1.0.0/shot2.png",
     "apps/ping/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -7171,6 +7324,10 @@
     "apps/plant/1.0.0/shot1.png",
     "apps/plant/1.0.0/shot2.png",
     "apps/plant/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -7445,6 +7602,10 @@
     "apps/quotes/1.0.0/shot1.png",
     "apps/quotes/1.0.0/shot2.png",
     "apps/quotes/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -7505,6 +7666,9 @@
     "apps/rain/1.0.0/shot1.png",
     "apps/rain/1.0.0/shot2.png",
     "apps/rain/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -7609,6 +7773,9 @@
     "apps/screentime/1.0.0/shot1.png",
     "apps/screentime/1.0.0/shot2.png",
     "apps/screentime/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -7745,6 +7912,11 @@
     "apps/sitemonitor/1.0.0/shot1.png",
     "apps/sitemonitor/1.0.0/shot2.png",
     "apps/sitemonitor/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -7813,6 +7985,10 @@
     "apps/slideshow/1.1.0/shot1.png",
     "apps/slideshow/1.1.0/shot2.png",
     "apps/slideshow/1.1.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -8029,6 +8205,10 @@
     "apps/sprout/1.0.0/shot1.png",
     "apps/sprout/1.0.0/shot2.png",
     "apps/sprout/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -8097,6 +8277,10 @@
     "apps/standings/1.0.0/shot1.png",
     "apps/standings/1.0.0/shot2.png",
     "apps/standings/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -8400,6 +8584,10 @@
     "apps/steam/1.0.0/shot1.png",
     "apps/steam/1.0.0/shot2.png",
     "apps/steam/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   },
   {
@@ -8620,6 +8808,10 @@
     "apps/suntimes/1.0.0/shot1.png",
     "apps/suntimes/1.0.0/shot2.png",
     "apps/suntimes/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -8668,6 +8860,10 @@
     "apps/sysmon/1.2.0/shot1.png",
     "apps/sysmon/1.2.0/shot2.png",
     "apps/sysmon/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -8904,6 +9100,9 @@
     "apps/tally/1.0.0/shot1.png",
     "apps/tally/1.0.0/shot2.png",
     "apps/tally/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -9072,6 +9271,9 @@
     "apps/tempgraph/1.0.0/shot1.png",
     "apps/tempgraph/1.0.0/shot2.png",
     "apps/tempgraph/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -9136,6 +9338,10 @@
     "apps/timer/1.2.0/shot1.png",
     "apps/timer/1.2.0/shot2.png",
     "apps/timer/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -9264,6 +9470,10 @@
     "apps/topprocess/1.0.0/shot1.png",
     "apps/topprocess/1.0.0/shot2.png",
     "apps/topprocess/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -9827,6 +10037,10 @@
     "apps/typingstats/1.0.0/shot1.png",
     "apps/typingstats/1.0.0/shot2.png",
     "apps/typingstats/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "carousel"
    ]
   },
   {
@@ -9875,6 +10089,10 @@
     "apps/uptime/1.0.0/shot1.png",
     "apps/uptime/1.0.0/shot2.png",
     "apps/uptime/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_pc",
+    "carousel"
    ]
   },
   {
@@ -9927,6 +10145,9 @@
     "apps/uv/1.0.0/shot1.png",
     "apps/uv/1.0.0/shot2.png",
     "apps/uv/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "carousel"
    ]
   },
   {
@@ -9991,6 +10212,10 @@
     "apps/water/1.0.0/shot1.png",
     "apps/water/1.0.0/shot2.png",
     "apps/water/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -10119,6 +10344,10 @@
     "apps/weathernow/1.2.0/shot1.png",
     "apps/weathernow/1.2.0/shot2.png",
     "apps/weathernow/1.2.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -10175,6 +10404,10 @@
     "apps/wordclock/1.0.0/shot1.png",
     "apps/wordclock/1.0.0/shot2.png",
     "apps/wordclock/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_chill",
+    "carousel"
    ]
   },
   {
@@ -10311,6 +10544,10 @@
     "apps/wordofday/1.0.0/shot1.png",
     "apps/wordofday/1.0.0/shot2.png",
     "apps/wordofday/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_desk",
+    "carousel"
    ]
   },
   {
@@ -10375,6 +10612,10 @@
     "apps/worktimer/1.0.0/shot1.png",
     "apps/worktimer/1.0.0/shot2.png",
     "apps/worktimer/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_dev",
+    "carousel"
    ]
   },
   {
@@ -10587,6 +10828,10 @@
     "apps/worldnews/1.0.0/shot1.png",
     "apps/worldnews/1.0.0/shot2.png",
     "apps/worldnews/1.0.0/shot3.png"
+   ],
+   "in_boards": [
+    "board_news",
+    "carousel"
    ]
   }
  ]
