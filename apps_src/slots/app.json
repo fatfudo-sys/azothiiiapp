@@ -1,30 +1,31 @@
 {
   "id": "slots",
-  "name": {"zh": "幸運老虎機", "en": "Lucky Slots"},
+  "name": {"zh": "幸運老虎機 JACKPOT", "en": "Spin to Win Slots"},
   "category": "games",
-  "tagline": {"zh": "三輪經典老虎機，用虛擬硬幣轉轉看", "en": "A classic three-reel slot machine with virtual coins"},
+  "tagline": {"zh": "復古街機老虎機，累積 JACKPOT 等你三個 7 全拿", "en": "A retro arcade slot machine with a progressive jackpot"},
   "intro": {
-    "zh": "按一下 INS 就拉霸：扣下賭注，三個轉輪依序停下，中間那條賠付線上三個相同圖案就照賠率表得分，櫻桃出現在線上任何位置也有獎；三個 7 是頭獎，會有幾格慶祝動畫。賭注可選 1／2／5／10，也能自動連轉 10 次。圖案（櫻桃、檸檬、鈴鐺、BAR、7、星星、四葉草）都是自己畫的像素圖。長期返還約 95%。",
-    "en": "Tap INS to spin: the bet comes off, the three reels stop one after another, and three of a kind on the middle line pays from the pay table; cherries anywhere on the line pay too. Three sevens is the jackpot, with a few frames of celebration. Bet 1, 2, 5 or 10, or let it auto-spin 10 times. The symbols (cherry, lemon, bell, bar, seven, star, clover) are original pixel drawings. In the long run it returns about 95% of what is bet."
+    "zh": "仿街機的老虎機畫面：綠色 SPIN TO WIN 招牌、青色框的三個轉輪、右側紅球拉桿，底下是 CREDIT 列、賭注和金幣堆。每一注都會把 5% 放進標題下方的累積 JACKPOT 獎池（從 200 起算），中間線上三個 7 就把整個獎池全部拿走，獎池再從頭累積，並有閃爍的 JACKPOT 與金幣雨慶祝。按 INS 拉霸（拉桿會拉下再彈回），INS＋→ 是 BET ONE（賭注 1／2／5／10 循環），INS＋↑ 是 MAX BET（用最大能付得起的賭注直接拉霸），也能自動連轉 10 次。圖案都是自己畫的。長期返還約 94–96%（含 JACKPOT）。",
+    "en": "An arcade-style slot machine screen: a green SPIN TO WIN banner, three reels in a teal frame, a lever with a red ball on the right, and a CREDIT bar with the bet and a coin pile below. Every bet puts 5% into the progressive JACKPOT pool shown under the banner (it starts at 200); three sevens on the middle line take the whole pool, which then starts over, with a flashing JACKPOT and a coin shower. Press INS to spin (the lever pulls down and springs back), INS+Right is BET ONE (bet 1, 2, 5, 10 in turn), INS+Up is MAX BET (the largest bet you can afford, and spin), or let it auto-spin 10 times. All symbols are original drawings. In the long run it returns about 94-96% of what is bet, jackpot included."
   },
   "keys": [
-    ["INS／INS＋1／INS＋空白鍵", "拉霸（轉一次）；在賠率表／統計頁時回到遊戲"],
-    ["INS＋↑／INS＋→／INS＋3", "下一個賭注（1／2／5／10 循環）"],
-    ["INS＋↓", "上一個賭注"],
-    ["INS＋Enter／INS＋2", "自動連轉 10 次（大獎或硬幣用完時停止；再按一次停止）"],
+    ["INS／INS＋空白鍵", "SPIN 拉霸（拉桿拉下）；在賠率表／統計頁時回到遊戲"],
+    ["INS＋→／INS＋1", "BET ONE：下一個賭注（1／2／5／10 循環；硬幣不夠就不往上）"],
+    ["INS＋↑／INS＋2", "MAX BET：改用付得起的最大賭注並直接拉霸"],
+    ["INS＋↓", "調低賭注（反向循環）"],
+    ["INS＋Enter", "自動連轉 10 次（大獎或硬幣用完時停止；再按一次停止）"],
     ["INS＋←", "切換賠率表／統計頁"],
     ["INS＋Backspace", "硬幣用完時連按兩次：立刻補 100 枚"],
     ["INS＋Esc", "離開"],
-    ["F9", "備用：拉霸"],
-    ["F10", "備用：自動連轉"],
-    ["F11", "備用：下一個賭注"],
+    ["F9", "備用：SPIN 拉霸"],
+    ["F10", "備用：BET ONE"],
+    ["F11", "備用：MAX BET"],
     ["F12", "備用：離開"]
   ],
   "notes": {
-    "zh": "只用虛擬硬幣，純屬娛樂，不是賭博：沒有真錢、不能購買、不能兌換，也沒有任何連結。起始 100 枚，硬幣存檔；用完時休息一分鐘就免費補回 100 枚。只有按住 INS 時才會攔截後面的方向鍵、Enter、Backspace 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。",
-    "en": "Virtual coins only, just for fun, not gambling: no real money, nothing to buy or cash out, and no links. You start with 100 coins and they are saved; when they run out, a free 100 comes after a one-minute break. Arrows, Enter, Backspace and digits are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."
+    "zh": "只用虛擬硬幣，純屬娛樂，不是賭博：沒有真錢、不能購買、不能兌換，累積 JACKPOT 獎池同樣是虛擬的，也沒有任何連結。起始 100 枚，硬幣和獎池都會存檔；用完時休息一分鐘就免費補回 100 枚。只有按住 INS 時才會攔截後面的方向鍵、Enter、Backspace、空白鍵和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。",
+    "en": "Virtual coins only, just for fun, not gambling: no real money, nothing to buy or cash out, the progressive jackpot pool is virtual too, and there are no links. You start with 100 coins; coins and the pool are saved, and when the coins run out a free 100 comes after a one-minute break. Arrows, Enter, Backspace, Space and digits are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "network": false,
-  "preview": {"mode": "dir", "ext": "png", "shots": ["1_spinning.png", "2_jackpot.png", "3_win.png"]}
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_jackpot.png", "2_spin.png", "3_idle.png"]}
 }
