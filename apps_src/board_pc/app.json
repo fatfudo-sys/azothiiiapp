@@ -1,0 +1,70 @@
+{
+  "id": "board_pc",
+  "name": {
+    "zh": "電腦監控輪播",
+    "en": "PC Monitor Board"
+  },
+  "category": "board",
+  "tagline": {
+    "zh": "電腦與網路狀態一次看：效能、網速、延遲、磁碟、電池與連線。",
+    "en": "Your PC and network at a glance: load, speed, latency, disk, battery and connection."
+  },
+  "intro": {
+    "zh": "電腦監控輪播包含 10 個頁面：電腦狀態、網路速度、Ping 延遲、磁碟空間、最耗資源的程式、電池、開機時間、網路資訊、網路連線監測、網站監測。它們在鍵盤螢幕上輪流顯示；要顯示哪些頁面、順序、每頁停留幾秒，以及換頁規則（定時、依時段、事件插播、鍵盤閒置），都在這個介紹頁下方的「輪播設定」調整，儲存後一秒內套用。想要全部 64 個頁面，請用「輪播看板」。",
+    "en": "PC Monitor Board has 10 pages: PC Monitor, Network Speed, Ping, Disk Space, Top Processes, Battery, Uptime, Network Info, Internet Monitor, Site Monitor. They take turns on the keyboard screen; which pages, their order, how long each stays and the switching rules (timed, by time of day, event alerts, keyboard idle) are set under \"Carousel settings\" below this description and apply within a second. For all 64 pages use the \"Carousel\" app."
+  },
+  "keys": [
+    [
+      "INS",
+      "下一頁"
+    ],
+    [
+      "INS＋← / →",
+      "上一頁／下一頁"
+    ],
+    [
+      "INS＋↑",
+      "釘住目前頁面／恢復輪播"
+    ],
+    [
+      "INS＋Enter",
+      "目前頁面的主要動作（等同 F9）"
+    ],
+    [
+      "INS＋1 / 2 / 3",
+      "交給目前頁面（等同 F9 / F10 / F11）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "F6 / F7 / F8",
+      "備用：釘住、上一頁、下一頁"
+    ],
+    [
+      "F9–F11",
+      "備用：交給目前頁面"
+    ],
+    [
+      "F12",
+      "備用：離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 時才會攔截方向鍵、Enter 和數字鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F6–F12 仍可使用。按鍵後該頁會停留 30 秒再繼續輪播。閒置規則只看鍵盤，不看滑鼠。各頁面的資料來源與限制和它們的獨立版本相同；有些頁面會連上網路。畫面文字為英文。",
+    "en": "Arrow keys, Enter and digits are taken only while INS is held; Ctrl, Shift or Alt+INS (copy, paste) are left alone. F6-F12 still work. After a key press the page stays for 30 seconds. The idle rule looks at the keyboard only, not the mouse. Each page has the same data source and limits as its standalone version; some pages use the internet."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_first.png",
+      "2_switch.png",
+      "3_alert.png"
+    ]
+  },
+  "host": "carousel"
+}

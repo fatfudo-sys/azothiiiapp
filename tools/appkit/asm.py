@@ -12,7 +12,8 @@ An app with a pages.json next to its body.py is a host of pages (the carousel). 
 body -- apps_src/<host>/pages/<page>.py, or the body.py of the app of that name -- and is embedded as a function
 `_page_<id>()` that runs the page's code and returns its namespace, so that many pages can live in one file.
 
-Usage:  python3 tools/appkit/asm.py [--check] ID [ID ...]      (--check: report stale app.py files, write nothing)
+Usage:  python3 tools/appkit/asm.py [--check] [--boards] ID [ID ...]      (--check: report stale app.py files, write nothing;
+        --boards: also every carousel, the main one and the themed ones)
 """
 import ast, io, json, os, pprint, re, sys, tokenize
 
@@ -43,21 +44,55 @@ def parse_body(path):
         lines.pop(0)
     return doc, imports, uses, "\n".join(lines).strip("\n") + "\n"
 
+def app_meta(app_id):
+    try:
+        with open(os.path.join(SRC, app_id, "app.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+def host_of(app_id):
+    """The app whose body and pages an app is made of: itself, or the "host" named in its app.json (a themed
+    carousel is a pages.json of its own on top of the carousel's body)."""
+    h = app_meta(app_id).get("host")
+    return h if isinstance(h, str) and re.match(r"^[a-z0-9_]+$", h) else app_id
+
+def boards():
+    """Every app that is a carousel: the host itself and all the themed ones that use it."""
+    out = []
+    for d in sorted(os.listdir(SRC)):
+        if os.path.isfile(os.path.join(SRC, d, "pages.json")) or host_of(d) != d:
+            out.append(d)
+    return out
+
 def body_of(app_id):
-    """The body an app is assembled from: its own body.py, or -- for a carousel page published as an app of its own --
-    the page named by "source" in its app.json (e.g. "carousel/pages/rain.py"), so the code lives in one place."""
+    """The body an app is assembled from: its own body.py; the host's body.py for a themed carousel ("host" in its
+    app.json); or -- for a carousel page published as an app of its own -- the page named by "source" in its
+    app.json (e.g. "carousel/pages/rain.py"), so the code lives in one place."""
     own = os.path.join(SRC, app_id, "body.py")
     if os.path.exists(own):
         return own
-    with open(os.path.join(SRC, app_id, "app.json"), encoding="utf-8") as f:
-        src = json.load(f).get("source", "")
+    host = host_of(app_id)
+    if host != app_id:
+        return os.path.join(SRC, host, "body.py")
+    src = app_meta(app_id).get("source", "")
     if not re.match(r"^[a-z0-9_]+/pages/[a-z0-9_]+\.py$", src):
         raise SystemExit("%s has no body.py and no valid \"source\" in app.json" % app_id)
     return os.path.join(SRC, *src.split("/"))
 
 def page_path(host, page):
+    """Where a page's code is: the host's pages folder, the body.py of the app of that name, or -- for a themed
+    carousel -- the pages folder of the carousel it is made from."""
     own = os.path.join(SRC, host, "pages", page + ".py")
-    return own if os.path.exists(own) else os.path.join(SRC, page, "body.py")
+    if os.path.exists(own):
+        return own
+    alt = os.path.join(SRC, page, "body.py")
+    parent = host_of(host)
+    if not os.path.exists(alt) and parent != host:
+        shared = os.path.join(SRC, parent, "pages", page + ".py")
+        if os.path.exists(shared):
+            return shared
+    return alt
 
 def page_function(page, code):
     """A page's code as a function returning its namespace. Lines inside a multi-line string are left as they are."""
@@ -128,6 +163,8 @@ def main():
     args = sys.argv[1:]
     check = "--check" in args
     ids = [a for a in args if not a.startswith("--")]
+    if "--boards" in args:
+        ids += boards()
     if not ids:
         raise SystemExit(__doc__)
     stale = 0

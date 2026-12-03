@@ -23067,10 +23067,19 @@ def _first(pid, i=0):
     return page_ns(pid)["previews"]()[i][1]
 
 def previews():
-    """Three screens for the store, then one thumbnail per page for the settings on the store page."""
-    out = [("1_clock.png", dict(page="clock", s=_first("clock"), toast=None, err="")),
-           ("2_switch.png", dict(page="weathernow", s=_first("weathernow"), toast=("WEATHER NOW", "3/4", False), err="")),
-           ("3_alert.png", dict(page="timer", s=_first("timer", 2), toast=None, err=""))]
+    """Three screens for the store, then one thumbnail per page for the settings on the store page. The full
+    carousel shows the clock, a page switch and a timer alert; a themed carousel shows its own first pages."""
+    if APP == "carousel":
+        out = [("1_clock.png", dict(page="clock", s=_first("clock"), toast=None, err="")),
+               ("2_switch.png", dict(page="weathernow", s=_first("weathernow"), toast=("WEATHER NOW", "3/4", False), err="")),
+               ("3_alert.png", dict(page="timer", s=_first("timer", 2), toast=None, err=""))]
+    else:
+        a, b = PAGE_IDS[0], PAGE_IDS[1]
+        c = next((m["id"] for m in PAGE_META if m.get("alert")), PAGE_IDS[-1])
+        out = [("1_first.png", dict(page=a, s=_first(a), toast=None, err="")),
+               ("2_switch.png", dict(page=b, s=_first(b), err="",
+                                     toast=(META[b]["name"]["en"].upper(), "2/%d" % len(PAGE_IDS), False))),
+               ("3_alert.png", dict(page=c, s=_first(c, 2), toast=None, err=""))]
     return out + [("page_%s.png" % pid, dict(page=pid, s=_first(pid), toast=None, err="")) for pid in PAGE_IDS]
 
 def sim():
@@ -23094,7 +23103,18 @@ def sim():
         if ns.get("attention"):
             check("page %s: attention answers yes or no" % pid, ns["attention"](s) in (True, False), True)
         check("page %s: keys are function keys" % pid, [k for k in ns["KEYS"] if not 0x78 <= k <= 0x7A], [])
-    # settings
+    # the settings and the rotation are checked on a fixed set of pages, so every themed carousel gets the same checks
+    real = (list(PAGE_META), list(PAGE_IDS), dict(META))
+    fixture = [{"id": i, "name": {"zh": i, "en": i.upper()}, "group": "time", "default": i in ("clock", "timer", "sysmon")}
+               for i in ("clock", "calendar", "timer", "sysmon", "market", "fx", "countdown")]
+    for m in fixture:
+        if m["id"] in ("timer", "countdown"):
+            m["alert"] = {"zh": "", "en": "", "on": True}
+        if m["id"] == "sysmon":
+            m["alert"] = {"zh": "", "en": "", "on": False}
+    PAGE_META[:] = fixture
+    PAGE_IDS[:] = [m["id"] for m in fixture]
+    META.clear(); META.update({m["id"]: m for m in fixture})
     base = default_config()
     check("defaults", ([p["id"] for p in base["pages"] if p["on"]], base["mode"], base["secs"], base["idle"]["on"]),
           ([m["id"] for m in PAGE_META if m.get("default")], "auto", 10, False))
@@ -23167,43 +23187,49 @@ def sim():
     check("the time-of-day set replaces the list, then gives it back",
           [r3.update(0.0, noon, [], 0, yes), r3.update(10.0, noon, [], 0, yes), r3.update(11.0, D(2026, 12, 7, 18, 0), [], 0, yes)],
           ["market", "fx", "clock"])
-    # the app: keys, isolation of a failing page
+    PAGE_META[:] = real[0]; PAGE_IDS[:] = real[1]            # back to the pages this carousel really has
+    META.clear(); META.update(real[2])
+    # the app: keys, isolation of a failing page (the timer and the clock when they are there, else the first two pages)
+    A = "timer" if "timer" in PAGE_IDS else PAGE_IDS[0]
+    B = "clock" if "clock" in PAGE_IDS and A != "clock" else next(i for i in PAGE_IDS if i != A)
     t = [1000.0]
-    a = App(persist=False, cfg={"pages": [{"id": "timer", "on": True}, {"id": "clock", "on": True}],
-                                "alerts": {"timer": True}}, mono=lambda: t[0], wall=lambda: noon, idle=lambda: 0.0)
+    a = App(persist=False, cfg={"pages": [{"id": A, "on": True}, {"id": B, "on": True}], "secs": 10 if A == "timer" else 3600,
+                                "alerts": {A: True} if META[A].get("alert") else {}},
+            mono=lambda: t[0], wall=lambda: noon, idle=lambda: 0.0)
     def press(key, new=True):
         if new:
             fresh_q.put(VK[key])
         a.on_key(key)
     s = a.snapshot()
-    check("first page", (s["page"], s["toast"]), ("timer", None))
-    press("F9")
-    check("F9 reaches the page on screen", a.pages["timer"]["app"].running, True)
-    press("F10", new=False); press("F9", new=False)
-    check("auto-repeat only for keys the page allows (the timer allows F10, not F9)",
-          (len(a.pages["timer"]["app"].laps), a.pages["timer"]["app"].running), (1, True))
+    check("first page", (s["page"], s["toast"]), (A, None))
+    if A == "timer":
+        press("F9")
+        check("F9 reaches the page on screen", a.pages["timer"]["app"].running, True)
+        press("F10", new=False); press("F9", new=False)
+        check("auto-repeat only for keys the page allows (the timer allows F10, not F9)",
+              (len(a.pages["timer"]["app"].laps), a.pages["timer"]["app"].running), (1, True))
     t[0] += 20
-    check("the page stays after a key press", a.snapshot()["page"], "timer")
+    check("the page stays after a key press", a.snapshot()["page"], A)
     press("F8")
     s = a.snapshot()
-    check("F8 next page, with its name shown", (s["page"], s["toast"]), ("clock", ("WORLD CLOCK", "2/2", False)))
+    check("F8 next page, with its name shown", (s["page"], s["toast"]), (B, (META[B]["name"]["en"].upper(), "2/2", False)))
     press("F8", new=False)
-    check("holding F8 does not race through the pages", a.snapshot()["page"], "clock")
+    check("holding F8 does not race through the pages", a.snapshot()["page"], B)
     press("F6")
     t[0] += 500
-    check("F6 pins", (a.rotor.pinned, a.snapshot()["page"], a.snapshot()["toast"]), (True, "clock", None))
+    check("F6 pins", (a.rotor.pinned, a.snapshot()["page"], a.snapshot()["toast"]), (True, B, None))
     press("F6")
     check("wanted pages include those with an alert switched on", a.wanted(),
-          {"timer", "clock"} | {m["id"] for m in PAGE_META if m.get("alert", {}).get("on") and m["id"] != "timer"})
-    a.pages["clock"]["app"].snapshot = lambda: 1 / 0
+          {A, B} | {m["id"] for m in PAGE_META if m.get("alert", {}).get("on")})
+    a.pages[B]["app"].snapshot = lambda: 1 / 0
     t[0] += 500
     a.snapshot(); a.snapshot()
-    check("a failing page is dropped and the rest goes on", (a.broken, a.snapshot()["page"]), ({"clock": "ZeroDivisionError"}, "timer"))
-    a.pages["timer"]["app"].snapshot = lambda: 1 / 0
+    check("a failing page is dropped and the rest goes on", (a.broken, a.snapshot()["page"]), ({B: "ZeroDivisionError"}, A))
+    a.pages[A]["app"].snapshot = lambda: 1 / 0
     t[0] += 5
     a.snapshot()
-    check("nothing left to show", (a.snapshot()["page"], sorted(a.broken)), ("", ["clock", "timer"]))
-    for _, sn in previews() + [("", s), ("", a.snapshot()), ("", dict(page="clock", s={"bad": 1}, toast=None, err=""))]:
+    check("nothing left to show", (a.snapshot()["page"], sorted(a.broken)), ("", sorted([A, B])))
+    for _, sn in previews() + [("", s), ("", a.snapshot()), ("", dict(page=A, s={"bad": 1}, toast=None, err=""))]:
         render(sn)
     print("carousel sim:", "ok" if ok else "FAILED")
     return ok

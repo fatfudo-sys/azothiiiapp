@@ -1,0 +1,10 @@
+[
+ {"id": "github", "name": {"zh": "GitHub 星數", "en": "GitHub Stars"}, "group": "dev", "default": true},
+ {"id": "cistatus", "name": {"zh": "CI 狀態", "en": "CI Status"}, "group": "dev", "default": true, "alert": {"zh": "專案最新的 GitHub Actions 執行由成功變為失敗", "en": "A repository's latest GitHub Actions run goes from passing to failing", "on": true}},
+ {"id": "packages", "name": {"zh": "套件下載量", "en": "Package Downloads"}, "group": "dev", "default": true},
+ {"id": "sitemonitor", "name": {"zh": "網站監測", "en": "Site Monitor"}, "group": "dev", "default": true, "alert": {"zh": "原本正常的網站連續兩次檢查失敗", "en": "A site that was up fails two checks in a row", "on": true}},
+ {"id": "typingstats", "name": {"zh": "打字統計", "en": "Typing Stats"}, "group": "system", "default": true},
+ {"id": "worktimer", "name": {"zh": "工時計時", "en": "Work Timer"}, "group": "focus", "default": true},
+ {"id": "focustree", "name": {"zh": "專注樹", "en": "Focus Tree"}, "group": "focus", "default": true, "alert": {"zh": "專注時段完成、樹長成時（最多 60 秒）", "en": "A focus session completes (for up to 60 seconds)", "on": true}},
+ {"id": "clock", "name": {"zh": "世界時鐘", "en": "World Clock"}, "group": "time", "default": true}
+]

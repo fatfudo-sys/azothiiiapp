@@ -1,0 +1,8 @@
+[
+ {"id": "market", "name": {"zh": "全球股市看盤", "en": "Market Watch"}, "group": "finance", "default": true},
+ {"id": "crypto", "name": {"zh": "加密貨幣行情", "en": "Crypto Ticker"}, "group": "finance", "default": true},
+ {"id": "fx", "name": {"zh": "匯率看板", "en": "FX Rates"}, "group": "finance", "default": true},
+ {"id": "commodities", "name": {"zh": "原物料行情", "en": "Commodities"}, "group": "finance", "default": true},
+ {"id": "feargreed", "name": {"zh": "加密貨幣恐懼貪婪指數", "en": "Crypto Fear & Greed"}, "group": "finance", "default": true},
+ {"id": "clock", "name": {"zh": "世界時鐘", "en": "World Clock"}, "group": "time", "default": true}
+]

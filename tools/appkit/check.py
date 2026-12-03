@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import asm
 
-CATEGORIES = ("time", "weather", "finance", "system", "focus", "info", "dev", "tools", "games", "pets")
+CATEGORIES = ("time", "weather", "finance", "system", "focus", "info", "dev", "tools", "games", "pets", "board")
 NO_NET = {"http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9",
           "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
 

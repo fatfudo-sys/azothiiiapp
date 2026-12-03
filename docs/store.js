@@ -1,7 +1,7 @@
 "use strict";
 const API = "http://127.0.0.1:47321";
 const CATS = [["all", "全部"], ["time", "時間"], ["weather", "天氣"], ["finance", "金融"], ["system", "電腦"],
-  ["focus", "效率"], ["info", "資訊"], ["dev", "開發"], ["tools", "工具"], ["games", "遊戲"], ["pets", "寵物"]];
+  ["focus", "效率"], ["info", "資訊"], ["dev", "開發"], ["tools", "工具"], ["games", "遊戲"], ["pets", "寵物"], ["board", "輪播看板"]];
 const CAT_NAME = Object.fromEntries(CATS.slice(1));
 const STAR_AT = [1, 3, 10, 30, 100];   // launches on this PC needed for 1..5 stars
 

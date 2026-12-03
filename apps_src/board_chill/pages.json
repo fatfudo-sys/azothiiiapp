@@ -1,0 +1,11 @@
+[
+ {"id": "fishtank", "name": {"zh": "水族箱", "en": "Fish Tank"}, "group": "pets", "default": true},
+ {"id": "plant", "name": {"zh": "桌上盆栽", "en": "Desk Plant"}, "group": "pets", "default": true},
+ {"id": "life", "name": {"zh": "生命遊戲", "en": "Game of Life"}, "group": "pets", "default": true},
+ {"id": "moonphase", "name": {"zh": "月相", "en": "Moon Phase"}, "group": "weather", "default": true},
+ {"id": "suntimes", "name": {"zh": "日出日落", "en": "Sun Times"}, "group": "weather", "default": true},
+ {"id": "wordclock", "name": {"zh": "文字時鐘", "en": "Word Clock"}, "group": "time", "default": true},
+ {"id": "clockfaces", "name": {"zh": "時鐘錶面", "en": "Clock Faces"}, "group": "time", "default": true},
+ {"id": "slideshow", "name": {"zh": "相片輪播", "en": "Slideshow"}, "group": "tools", "default": true},
+ {"id": "messageboard", "name": {"zh": "留言板", "en": "Message Board"}, "group": "info", "default": true}
+]

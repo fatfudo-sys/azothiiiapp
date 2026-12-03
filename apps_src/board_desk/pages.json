@@ -1,0 +1,12 @@
+[
+ {"id": "clock", "name": {"zh": "世界時鐘", "en": "World Clock"}, "group": "time", "default": true},
+ {"id": "calendar", "name": {"zh": "月曆", "en": "Calendar"}, "group": "time", "default": true},
+ {"id": "weathernow", "name": {"zh": "即時天氣", "en": "Weather Now"}, "group": "weather", "default": true},
+ {"id": "timer", "name": {"zh": "碼錶計時器", "en": "Timer"}, "group": "time", "default": true, "alert": {"zh": "計時器時間到", "en": "The timer ends", "on": true}},
+ {"id": "sprout", "name": {"zh": "水芽", "en": "Water Sprout"}, "group": "focus", "default": true, "alert": {"zh": "超過提醒間隔沒喝水、盆栽垂頭時（07:00–22:00，最多 60 秒）", "en": "No glass for longer than the reminder interval (07:00-22:00, up to 60 seconds)", "on": true}},
+ {"id": "water", "name": {"zh": "喝水提醒", "en": "Water Reminder"}, "group": "focus", "default": true, "alert": {"zh": "超過設定的時間沒喝水（07:00–22:00，未達目標時）", "en": "No glass of water for longer than the set interval (07:00-22:00, goal not reached)", "on": true}},
+ {"id": "deskyoga", "name": {"zh": "桌前伸展", "en": "Desk Stretch"}, "group": "focus", "default": true, "alert": {"zh": "在鍵盤前累積到設定時間（預設 50 分鐘），提醒起身伸展（最多 60 秒）", "en": "Time to move after the set keyboard time (50 minutes by default; up to 60 seconds)", "on": true}},
+ {"id": "breakreminder", "name": {"zh": "休息提醒", "en": "Break Reminder"}, "group": "focus", "default": true, "alert": {"zh": "該休息時（最多 60 秒）", "en": "A break is due (for up to 60 seconds)", "on": true}},
+ {"id": "quotes", "name": {"zh": "每日名言", "en": "Daily Quote"}, "group": "info", "default": true},
+ {"id": "wordofday", "name": {"zh": "每日一字", "en": "Word of the Day"}, "group": "info", "default": true}
+]

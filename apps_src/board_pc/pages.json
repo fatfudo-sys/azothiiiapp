@@ -1,0 +1,12 @@
+[
+ {"id": "sysmon", "name": {"zh": "電腦狀態", "en": "PC Monitor"}, "group": "system", "default": true, "alert": {"zh": "CPU 持續滿載十秒", "en": "CPU at 90 % or more for ten seconds", "on": false}},
+ {"id": "netspeed", "name": {"zh": "網路速度", "en": "Network Speed"}, "group": "system", "default": true},
+ {"id": "ping", "name": {"zh": "Ping 延遲", "en": "Ping"}, "group": "system", "default": true},
+ {"id": "diskspace", "name": {"zh": "磁碟空間", "en": "Disk Space"}, "group": "system", "default": true},
+ {"id": "topprocess", "name": {"zh": "最耗資源的程式", "en": "Top Processes"}, "group": "system", "default": true},
+ {"id": "battery", "name": {"zh": "電池", "en": "Battery"}, "group": "system", "default": true, "alert": {"zh": "使用電池時電量降到 20% 與 10%", "en": "The charge falls to 20% and to 10% while on battery", "on": true}},
+ {"id": "uptime", "name": {"zh": "開機時間", "en": "Uptime"}, "group": "system", "default": true},
+ {"id": "netinfo", "name": {"zh": "網路資訊", "en": "Network Info"}, "group": "system", "default": true},
+ {"id": "online", "name": {"zh": "網路連線監測", "en": "Internet Monitor"}, "group": "system", "default": true, "alert": {"zh": "網路斷線與恢復連線時", "en": "The internet drops or comes back", "on": true}},
+ {"id": "sitemonitor", "name": {"zh": "網站監測", "en": "Site Monitor"}, "group": "dev", "default": true, "alert": {"zh": "原本正常的網站連續兩次檢查失敗", "en": "A site that was up fails two checks in a row", "on": true}}
+]

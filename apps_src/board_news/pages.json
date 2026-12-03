@@ -1,0 +1,12 @@
+[
+ {"id": "worldnews", "name": {"zh": "BBC 國際新聞", "en": "World News"}, "group": "info", "default": true},
+ {"id": "onthisday", "name": {"zh": "歷史上的今天", "en": "On This Day"}, "group": "info", "default": true},
+ {"id": "holidays", "name": {"zh": "國定假日", "en": "Public Holidays"}, "group": "time", "default": true},
+ {"id": "earthquakes", "name": {"zh": "全球地震", "en": "Earthquakes"}, "group": "info", "default": true, "alert": {"zh": "出現新的規模 6 以上地震", "en": "A new earthquake of magnitude 6 or more is reported", "on": true}},
+ {"id": "iss", "name": {"zh": "國際太空站位置", "en": "ISS Tracker"}, "group": "info", "default": true},
+ {"id": "launches", "name": {"zh": "火箭發射倒數", "en": "Rocket Launches"}, "group": "info", "default": true, "alert": {"zh": "已確認的火箭發射前最後 60 秒", "en": "The last 60 seconds before a confirmed rocket launch", "on": false}},
+ {"id": "livescores", "name": {"zh": "即時比分", "en": "Live Scores"}, "group": "info", "default": true},
+ {"id": "f1", "name": {"zh": "F1 賽程與積分", "en": "Formula 1"}, "group": "info", "default": true},
+ {"id": "standings", "name": {"zh": "聯賽排名", "en": "League Standings"}, "group": "info", "default": true},
+ {"id": "steam", "name": {"zh": "Steam 線上人數", "en": "Steam Players"}, "group": "info", "default": true}
+]
