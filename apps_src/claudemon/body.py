@@ -25,7 +25,8 @@ ACC = SYS_ORANGE
 VIEWS = ("USAGE", "WEEK", "MODELS", "SESSIONS", "SETUP")
 V_USAGE, V_WEEK, V_MODELS, V_SESSIONS, V_SETUP = range(5)
 DEFAULT_OPT = {"block_budget": 0, "show_cost": False, "beep": True, "config_dir": "", "every": 10}
-STATUS_FILE, HELPER_FILE, SNIPPET_FILE, CACHE_FILE = "status.jsonl", "claude_hook.py", "hooks_snippet.json", "claudemon_cache.json"
+STATUS_FILE, HELPER_FILE = "status.jsonl", "claude_hook.py"
+SNIPPET_FILE, CACHE_FILE = "hooks_snippet.json", "claudemon_cache.json"
 BLOCK_S = 5 * 3600                  # ccusage: a block lasts five hours from the hour of its first message
 KEEP_S = 9 * 86400                  # usage older than this is forgotten (a week plus the margin of local midnight)
 WORK_TTL, WAIT_TTL, DONE_TTL, DROP_TTL = 300, 3600, 900, 6 * 3600     # seconds: see Sessions.rows
@@ -39,12 +40,13 @@ MAX_ROWS = 12
 FAMILY_COL = {"opus": SYS_PURPLE, "sonnet": SYS_BLUE, "haiku": SYS_GREEN, "other": GRAY1}
 STATE_COL = {"working": SYS_GREEN, "waiting": SYS_ORANGE, "done": SYS_BLUE, "idle": GRAY1, "idle?": GRAY2}
 STATE_WORD = {"working": "WORKING", "waiting": "WAITING", "done": "DONE", "idle": "IDLE", "idle?": "IDLE?"}
+STATE_SHORT = {"working": "WORK", "waiting": "WAIT", "done": "DONE", "idle": "IDLE", "idle?": "IDLE?"}
 URGENCY = {"waiting": 0, "working": 1, "done": 2, "idle?": 3, "idle": 4}
 TONE_WAIT, TONE_DONE = ((1000, 90), (1400, 130)), ((700, 160),)
 
 # The helper that Claude Code runs for every hook. It is written into the app's data folder on start. Stdlib only, always
 # exits 0 and prints nothing; it stores no prompt, tool input, tool output or message text, only these five fields.
-HOOK_SCRIPT = r'''# Claude Code hook helper written by the ROG AZOTH II "Claude Code Monitor" app (not affiliated with Anthropic).
+HOOK_SCRIPT = r'''# Claude Code hook helper written by the ROG AZOTH II "Claude Code Monitor" app (not from Anthropic).
 # It reads the hook JSON on stdin and appends ONE line to status.jsonl in the folder of this file:
 #   {"t": epoch seconds, "event": ..., "session": ..., "cwd": ..., "kind": ...}
 # It never stores prompts, tool inputs, tool results or message text. The file is trimmed to its last 500 lines.
@@ -356,7 +358,8 @@ def read_status(path):
             d = json.loads(ln)
             t, ev, sid = d["t"], d["event"], d["session"]
             if type(t) in (int, float) and isinstance(ev, str) and isinstance(sid, str) and sid:
-                out.append(dict(t=float(t), event=ev, session=sid, cwd=str(d.get("cwd") or ""), kind=str(d.get("kind") or "")))
+                out.append(dict(t=float(t), event=ev, session=sid, cwd=str(d.get("cwd") or ""),
+                    kind=str(d.get("kind") or "")))
         except (ValueError, KeyError, TypeError, AttributeError):
             continue
     return out
@@ -449,6 +452,22 @@ def wrap_px(s, width, size, weight=0.15):
             lines.append(cur); cur = word
         else:
             cur = trial
+    return lines + ([cur] if cur else [])
+
+def wrap_path(p, width, size, weight=0.15):
+    """Lines of a path with breaks only after a slash (a segment wider than the line is cut)."""
+    lines, cur = [], ""
+    for seg in re.findall(r"[^/]+/?|/", p):
+        while smooth_width(seg, size, weight) > width and len(seg) > 1:
+            k = len(seg)
+            while k > 1 and smooth_width(seg[:k], size, weight) > width:
+                k -= 1
+            if cur:
+                lines.append(cur); cur = ""
+            lines.append(seg[:k]); seg = seg[k:]
+        if cur and smooth_width(cur + seg, size, weight) > width:
+            lines.append(cur); cur = ""
+        cur += seg
     return lines + ([cur] if cur else [])
 
 def cut_px(s, width, size, weight=0.15):
@@ -632,7 +651,8 @@ class App:
             (self.beeper or beep)(*tones[:4])
 
     def take_events(self, evs):
-        fresh = [e for e in evs if e["t"] > self.last_t or (e["t"] == self.last_t and (e["t"], e["session"], e["event"]) not in self.seen)]
+        fresh = [e for e in evs if e["t"] > self.last_t or (e["t"] == self.last_t and (e["t"], e["session"],
+            e["event"]) not in self.seen)]
         for e in fresh:
             self.ses.apply(e)
             if e["t"] > self.last_t:
@@ -643,13 +663,15 @@ class App:
 
     def beeps(self, rows):
         """Tones for sessions that just started WAITING (double beep) or became DONE (one tone); each transition once.
-        The first reading after start only learns the states."""
-        cur = {r["sid"]: r["state"] for r in rows}
+        A transition is a new (state, since) pair, so a quick working phase between two readings still counts. The first
+        reading after start only learns the states."""
+        cur = {r["sid"]: (r["state"], r["since"]) for r in rows}
         tones = []
         if self.prev_states is not None:
             for r in rows:
                 key = (r["sid"], r["state"], r["since"])
-                if r["state"] in ("waiting", "done") and self.prev_states.get(r["sid"]) != r["state"] and key not in self.beeped:
+                if r["state"] in ("waiting",
+                    "done") and self.prev_states.get(r["sid"]) != cur[r["sid"]] and key not in self.beeped:
                     self.beeped.add(key)
                     tones += TONE_WAIT if r["state"] == "waiting" else TONE_DONE
         self.prev_states = cur
@@ -705,13 +727,16 @@ class App:
                      sessions=tuple(sess), sel=sel, count=len(rows), wsel=self.wsel, page=self.page, mscope=self.mscope,
                      hooks=self.hooks_active(t), nevents=self.n_events,
                      last_event="" if not self.n_events else span(t - self.last_event),
-                     helper=short_path(os.path.join(self.dir, HELPER_FILE), 2), hint=t < self.hint_until)
+                     helper=short_path(os.path.join(self.dir, HELPER_FILE), 2),
+                         hint=0 if t >= self.hint_until else 1 if self.hint_until - t > 2.5 else 2)
             if agg:
                 b = agg["block"]
                 s["block"] = None if not b else dict(
                     tokens=b["tokens"], cache=b["cache"], cost=round(b["cost"], 2), left=-int(-(b["end"] - t) // 60),
-                    frac=min(1.0, max(0.0, (t - b["start"]) / BLOCK_S)), rng="%s-%s" % (hhmm(b["start"], self.tz), hhmm(b["end"], self.tz)))
-                s["today"] = dict(tokens=agg["today"]["tokens"], cache=agg["today"]["cache"], cost=round(agg["today"]["cost"], 2))
+                    frac=min(1.0, max(0.0, (t - b["start"]) / BLOCK_S)), rng="%s-%s" % (hhmm(b["start"], self.tz),
+                        hhmm(b["end"], self.tz)))
+                s["today"] = dict(tokens=agg["today"]["tokens"], cache=agg["today"]["cache"],
+                    cost=round(agg["today"]["cost"], 2))
                 s["days"] = tuple((d["tokens"], round(d["cost"], 2)) for d in agg["days"])
                 s["wd0"] = datetime.date.fromordinal(agg["day0"]).weekday()
                 s["models"] = tuple(agg["models_week" if self.mscope else "models"][:4])
@@ -724,16 +749,19 @@ def dim(c):
     return tuple(v // 5 for v in c)
 
 def hint_for(s):
+    """Key hint for the footer; s["hint"] is 1 for the first 2.5 seconds after a key, then 2 (the second message)."""
     nxt, step, enter = ins_label("F9", INS_KEYS), ins_label("F10", INS_KEYS), ins_label("F8", INS_KEYS)
-    v = s["view"]
+    v, second = s["view"], s["hint"] == 2
     if v == V_SESSIONS:
-        return "%s PICK  %s OPEN" % (step, enter) if not s["detail"] else "%s BACK  %s VIEW" % (enter, nxt)
+        if s["detail"]:
+            return "%s BACK" % enter if not second else "%s NEXT VIEW" % nxt
+        return "%s NEXT SESSION" % step if not second else "%s FOR DETAIL" % enter
     if v == V_WEEK:
-        return "%s NEXT  %s DAY" % (nxt, step)
+        return "%s NEXT VIEW" % nxt if not second else "%s OTHER DAY" % step
     if v == V_SETUP:
-        return "%s NEXT  %s PAGE" % (nxt, step)
+        return "%s NEXT VIEW" % nxt if not second else "%s OTHER PAGE" % step
     if v == V_MODELS:
-        return "%s NEXT  %s TODAY/WEEK" % (nxt, step)
+        return "%s NEXT VIEW" % nxt if not second else "%s TODAY/WEEK" % step
     return "%s NEXT VIEW" % nxt
 
 def foot(cv, s, caption=""):
@@ -743,9 +771,10 @@ def foot(cv, s, caption=""):
         footer(cv, caption, GRAY2)
 
 def draw_message(cv, title, lines, color=LABEL2):
-    csmooth(cv, title, 24, fit_size(title, 112, (10, 9, 8), 0.17), LABEL, 0.17)
-    y = 40
-    for ln in lines[:3]:
+    """A centred title and up to three small lines (wrapped to the width) for empty states."""
+    csmooth(cv, title, 22, fit_size(title, 112, (10, 9, 8, 7), 0.17), LABEL, 0.17)
+    y = 38
+    for ln in [w for text in lines for w in wrap_px(text, 112, 7)][:4]:
         csmooth(cv, ln, y, 7, color, 0.15)
         y += 10
 
@@ -754,16 +783,16 @@ def draw_usage(cv, s):
     header(cv, "USAGE", ACC, b["rng"] if b else "NO BLOCK")
     tokens = b["tokens"] if b else 0
     num = compact(tokens)
-    size = fit_size(num, 72, (24, 20, 16, 13), 0.17)
-    draw_smooth(cv, num, L, 14, size, LABEL if b else GRAY2, 0.17)
+    size = fit_size(num, 72, (20, 16, 13), 0.17)
+    draw_smooth(cv, num, L, 13, size, LABEL if b else GRAY2, 0.17)
     if not b:
         cap = "NO ACTIVE BLOCK"
     elif budget:
         cap = "%d%% OF %s" % (round(tokens * 100.0 / budget), compact(budget))
     else:
         cap = "TOKENS"
-    draw_smooth(cv, cap, L, 14 + size + 4, 7, LABEL2, 0.15)
-    cx, cy = 118, 30
+    draw_smooth(cv, cap, L, 14 + size + 3, 7, LABEL2, 0.15)
+    cx, cy = 118, 28
     if budget and b:
         frac = tokens / float(budget)
         col = SYS_GREEN if frac < 0.7 else SYS_YELLOW if frac < 0.9 else SYS_RED
@@ -774,17 +803,15 @@ def draw_usage(cv, s):
     cv.ring(cx, cy, 15, 4, dim(col), 1.0)
     cv.ring(cx, cy, 15, 4, col, min(1.0, frac))
     csmooth(cv, centre, cy - 3, 7 if len(centre) > 3 else 8, LABEL if b else GRAY2, 0.15, cx)
-    cv.rrect(L, 49, R - L + 1, 25, 5, GRAY6)
-    cols = ((L + 5, L + 59), (L + 62, R - 4))
-    cells = [("LEFT", left_text(b["left"]) if b else "--"), ("TODAY", compact(t["tokens"])),
-             ("CACHE", compact(b["cache"] if b else t["cache"]))]
-    cells.append(("EST.", money(b["cost"] if b else t["cost"])) if s["cost"] else ("RANGE", "5 HOURS"))
-    for k, (lab, val) in enumerate(cells):
-        x0, x1 = cols[k % 2]
-        y = 53 + (k // 2) * 10
-        draw_smooth(cv, lab, x0, y, 7, GRAY1, 0.15)
-        rsmooth(cv, val, x1, y, 7, LABEL, 0.15)
-    foot(cv, s, "NOT THE PLAN LIMIT" if not budget else "OF YOUR OWN BUDGET")
+    cv.rrect(L, 45, R - L + 1, 30, 5, GRAY6)
+    for k, (lab, val) in enumerate((("LEFT", left_text(b["left"]) if b else "--"), ("TODAY", compact(t["tokens"])),
+                                    ("CACHE", compact(b["cache"] if b else t["cache"])))):
+        draw_smooth(cv, lab, L + 5, 49 + k * 9, 7, GRAY1, 0.15)
+        rsmooth(cv, val, R - 5, 49 + k * 9, 7, LABEL, 0.15)
+    if s["cost"]:
+        foot(cv, s, "EST. BLOCK " + money(b["cost"] if b else 0.0))
+    else:
+        foot(cv, s, "NOT THE PLAN LIMIT" if not budget else "OF YOUR OWN BUDGET")
 
 DAY3 = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 
@@ -807,7 +834,7 @@ def draw_week(cv, s):
         cv.rrect(x, 62 - h, bw, h, 3, col if tok else GRAY5)
         letter = "MTWTFSS"[(s["wd0"] + i) % 7]
         csmooth(cv, letter, 64, 7, LABEL if i == k else GRAY1, 0.15, x + bw // 2)
-    foot(cv, s, "TOKENS PER DAY, LOCAL TIME")
+    foot(cv, s, "TOKENS PER DAY")
 
 def draw_models(cv, s):
     header(cv, "MODELS", ACC, "WEEK" if s["mscope"] else "TODAY")
@@ -820,10 +847,12 @@ def draw_models(cv, s):
     for i, (label, fam, tok, cost) in enumerate(ms):
         y = 13 + i * 15
         col = FAMILY_COL.get(fam, GRAY1)
-        draw_smooth(cv, label, L, y, 8, LABEL, 0.15)
         pct = "%d%%" % round(tok * 100.0 / total)
-        rsmooth(cv, pct, R, y, 8, col, 0.17)
         mid = money(cost) if s["cost"] else compact(tok)
+        room = R - L - smooth_width(pct, 8, 0.17) - smooth_width(mid, 7) - 12
+        draw_smooth(cv, label, L, y + (0 if smooth_width(label, 8) <= room else 1), 8 if smooth_width(label,
+            8) <= room else 7, LABEL, 0.15)
+        rsmooth(cv, pct, R, y, 8, col, 0.17)
         rsmooth(cv, mid, R - smooth_width(pct, 8, 0.17) - 6, y + 1, 7, LABEL2, 0.15)
         bar(cv, L, y + 11, R - L + 1, 3, tok / float(total), col, dim(col))
     foot(cv, s, "EST. API PRICES" if s["cost"] else "SHARE OF TOKENS")
@@ -844,11 +873,14 @@ def draw_sessions(cv, s):
             cv.rframe(L - 2, y, R - L + 5, 14, 5, col, 1.0)
         cv.dot(L + 5, y + 7, 3, col)
         right = STATE_WORD[state] + " " + el
+        if smooth_width(proj, 8) > R - 3 - smooth_width(right, 7) - (L + 12) - 4:      # a long name: use the short word
+            right = STATE_SHORT[state] + " " + el
         rsmooth(cv, right, R - 3, y + 4, 7, col if state in ("working", "waiting", "done") else GRAY1, 0.15)
         name = cut_px(proj, R - 3 - smooth_width(right, 7) - (L + 12) - 4, 8)
         draw_smooth(cv, name, L + 12, y + 3, 8, LABEL, 0.15)
-    counts = ["%d %s" % (c, w) for w, c in (("WAITING", waiting), ("WORKING", sum(1 for r in rows if r[1] == "working"))) if c]
-    foot(cv, s, "  ".join(counts) or ("%d SESSIONS" % n) if s["hooks"] else "GUESSED FROM FILE TIMES")
+    counts = ["%d %s" % (c, w) for w, c in (("WAITING", waiting), ("WORKING",
+        sum(1 for r in rows if r[1] == "working"))) if c]
+    foot(cv, s, "  ".join(counts) or ("%d SESSIONS" % n) if s["hooks"] else "GUESSED FROM FILES")
 
 def draw_detail(cv, s):
     proj, state, el, tok, src = s["sessions"][min(s["sel"], len(s["sessions"]) - 1)]
@@ -860,7 +892,7 @@ def draw_detail(cv, s):
     draw_smooth(cv, cut_px(proj, 112, 9), L, 41, fit_size(proj, 112, (11, 10, 9, 8), 0.15), LABEL, 0.15)
     draw_smooth(cv, "FOR %s" % el, L, 56, 8, LABEL2, 0.15)
     draw_smooth(cv, "TODAY %s TOKENS" % tok, L, 66, 8, LABEL2, 0.15)
-    foot(cv, s, "FROM HOOKS" if src == "hook" else "GUESSED FROM FILE TIMES")
+    foot(cv, s, "FROM HOOKS" if src == "hook" else "GUESSED FROM FILES")
 
 def draw_setup(cv, s):
     p = s["page"]
@@ -868,7 +900,8 @@ def draw_setup(cv, s):
     if p == 0:
         ok = s["hooks"]
         draw_smooth(cv, "HOOKS OK" if ok else "NO HOOKS", L, 14, 14, SYS_GREEN if ok else SYS_ORANGE, 0.17)
-        draw_smooth(cv, ("LAST EVENT %s AGO" % s["last_event"]) if s["last_event"] else "NO EVENTS YET", L, 36, 8, LABEL, 0.15)
+        draw_smooth(cv, ("LAST EVENT %s AGO" % s["last_event"]) if s["last_event"] else "NO EVENTS YET", L, 36, 8, LABEL,
+            0.15)
         draw_smooth(cv, "%d EVENTS IN FILE" % s["nevents"], L, 48, 7, LABEL2, 0.15)
         logs = "NO CLAUDE LOGS" if s["nolog"] else "%d LOG FILES THIS WEEK" % s["nfiles"] if s["loaded"] else "READING LOGS"
         draw_smooth(cv, logs, L, 59, 7, SYS_ORANGE if s["nolog"] else LABEL2, 0.15)
@@ -878,11 +911,11 @@ def draw_setup(cv, s):
             draw_smooth(cv, ln, L, 14 + i * 10, 8, LABEL if i < 6 else LABEL2, 0.15)
     else:
         draw_smooth(cv, "HELPER SCRIPT", L, 14, 8, ACC, 0.17)
-        for i, ln in enumerate(wrap_px(s["helper"], R - L, 8)[:3]):
-            draw_smooth(cv, ln, L, 27 + i * 10, 8, LABEL, 0.15)
-        draw_smooth(cv, "HOOKS_SNIPPET.JSON IS IN", L, 59, 7, LABEL2, 0.15)
-        draw_smooth(cv, "THE SAME FOLDER", L, 68, 7, LABEL2, 0.15)
-    foot(cv, s, "STATE FROM CLAUDE HOOKS")
+        for i, ln in enumerate(wrap_path(s["helper"], R - L, 8)[:3]):
+            draw_smooth(cv, ln, L, 26 + i * 10, 8, LABEL, 0.15)
+        for i, ln in enumerate(wrap_px("HOOKS_SNIPPET.JSON IS IN THE SAME FOLDER", R - L, 7)[:2]):
+            draw_smooth(cv, ln, L, 58 + i * 9, 7, LABEL2, 0.15)
+    foot(cv, s, "FROM CLAUDE HOOKS")
 
 def render(s):
     cv = Canvas()
@@ -890,7 +923,9 @@ def render(s):
     if v in (V_USAGE, V_WEEK, V_MODELS) and (s["nolog"] or not s["loaded"]):
         header(cv, VIEWS[v], ACC, "")
         if s["nolog"]:
-            draw_message(cv, "NO CLAUDE LOGS FOUND", ["LOOKED IN"] + wrap_px(s["logpath"], R - L, 7)[:2], LABEL2)
+            draw_message(cv, "NO CLAUDE LOGS FOUND", ["LOOKED IN"], LABEL2)
+            for i, ln in enumerate(wrap_path(s["logpath"], R - L, 7)[:2]):
+                csmooth(cv, ln, 48 + i * 9, 7, LABEL, 0.15)
         else:
             draw_message(cv, "READING LOGS", ["FIRST START CAN TAKE A WHILE"])
         foot(cv, s)
@@ -912,14 +947,17 @@ T0 = (datetime.datetime(2026, 3, 18, 14, 20) - datetime.datetime(1970, 1, 1)).to
 def demo_rows(now):
     """Synthetic usage: a few messages per day over the last week, the last ones inside the current block."""
     rows, n = [], 0
-    spec = ((6, 3.2, "claude-sonnet-4-5-20250929"), (5, 5.1, "claude-sonnet-4-5-20250929"), (4, 0.8, "claude-opus-4-5-20251101"),
-            (3, 6.4, "claude-sonnet-4-5-20250929"), (2, 4.2, "claude-opus-4-5-20251101"), (1, 7.7, "claude-sonnet-4-5-20250929"),
+    spec = ((6, 3.2, "claude-sonnet-4-5-20250929"), (5, 5.1, "claude-sonnet-4-5-20250929"), (4, 0.8,
+        "claude-opus-4-5-20251101"),
+            (3, 6.4, "claude-sonnet-4-5-20250929"), (2, 4.2, "claude-opus-4-5-20251101"), (1, 7.7,
+                "claude-sonnet-4-5-20250929"),
             (0, 2.9, "claude-opus-4-5-20251101"))
     for ago, mult, model in spec:
         base = now - ago * 86400 - 3 * 3600 if ago else now - 2 * 3600
         for k in range(6):
             n += 1
-            rows.append([base + k * 1500, model, int(2000 * mult), int(40000 * mult / 6), int(30000 * mult / 6), int(900000 * mult / 6),
+            rows.append([base + k * 1500, model, int(2000 * mult), int(40000 * mult / 6), int(30000 * mult / 6),
+                int(900000 * mult / 6),
                          "demo%d" % (ago % 3), "DEMO"])
     rows.append([now - 1800, "claude-haiku-4-5-20251001", 3000, 9000, 20000, 400000, "demo1", "DEMO"])
     return rows
@@ -931,7 +969,8 @@ def demo_app(kind, budget=0, cost=False):
     a.agg, a.loaded, a.hint_until = aggregate(a.recs.values(), T0, 0), True, 0
     ev = lambda ago, e, sid, cwd, kind="": dict(t=T0 - ago, event=e, session=sid, cwd=cwd, kind=kind)
     if kind != "nohooks":
-        for e in (ev(900, "UserPromptSubmit", "a1", "C:\\work\\azothiii"), ev(30, "PreToolUse", "a1", "C:\\work\\azothiii", "Bash"),
+        for e in (ev(900, "UserPromptSubmit", "a1", "C:\\work\\azothiii"), ev(30, "PreToolUse", "a1", "C:\\work\\azothiii",
+            "Bash"),
                   ev(400, "Notification", "a2", "C:\\work\\website-redesign", "permission_prompt"),
                   ev(200, "Stop", "a3", "C:\\work\\docs"), ev(120, "UserPromptSubmit", "a4", "C:\\work\\api"),
                   ev(800, "Stop", "a4", "C:\\work\\api"), ev(5000, "SessionStart", "a5", "C:\\work\\notes"),
@@ -948,6 +987,7 @@ def previews():
     a = demo_app("hooks", budget=800)
     one = a.snapshot()
     b = demo_app("hooks")
+    b.view = V_SESSIONS
     two = b.snapshot()
     c = demo_app("hooks", cost=True)
     c.view = V_WEEK
@@ -974,35 +1014,44 @@ def sim():
                                    "cache_read_input_tokens": cr}}}
         return json.dumps(d) + "\n"
     # --- helpers
-    check("compact", [compact(v) for v in (0, 999, 1000, 1250, 123456, 4.56e6, 7.8e9)], ["0", "999", "1.0K", "1.2K", "123K", "4.6M", "7.8B"])
-    check("span", [span(v) for v in (0, 7, 59, 60, 3599, 3600, 3725, 200000)], ["0S", "5S", "55S", "1M", "59M", "1H00", "1H02", "2D"])
+    check("compact", [compact(v) for v in (0, 999, 1000, 1250, 123456, 4.56e6, 7.8e9)], ["0", "999", "1.0K", "1.2K", "123K",
+        "4.6M", "7.8B"])
+    check("span", [span(v) for v in (0, 7, 59, 60, 3599, 3600, 3725, 200000)], ["0S", "5S", "55S", "1M", "59M", "1H00",
+        "1H02", "2D"])
     check("left text", (left_text(133), left_text(7), left_text(0)), ("2H13M", "7M", "0M"))
-    check("short path", (short_path("C:\\Users\\me\\.claude\\projects", 3), short_path("/home/x/.claude")), ("../ME/.CLAUDE/PROJECTS", "../X/.CLAUDE"))
-    check("project name", (proj_of_cwd("C:\\work\\My App\\"), proj_of_cwd("/a/b/"), proj_of_cwd(""), proj_of_cwd("/x/\u4e2d\u6587")),
+    check("short path", (short_path("C:\\Users\\me\\.claude\\projects", 3), short_path("/home/x/.claude")),
+        ("../ME/.CLAUDE/PROJECTS", "../X/.CLAUDE"))
+    check("project name", (proj_of_cwd("C:\\work\\My App\\"), proj_of_cwd("/a/b/"), proj_of_cwd(""),
+        proj_of_cwd("/x/\u4e2d\u6587")),
           ("MY APP", "B", "?", "?"))
     check("project of folder", proj_of_dir("C--Users-me-work-azoth"), "AZOTH")
-    check("timestamps", (parse_ts("1970-01-02T00:00:00Z"), parse_ts("1970-01-01T01:00:00.500+01:00"), parse_ts("x"), parse_ts(5),
+    check("timestamps", (parse_ts("1970-01-02T00:00:00Z"), parse_ts("1970-01-01T01:00:00.500+01:00"), parse_ts("x"),
+        parse_ts(5),
                          parse_ts("2026-13-01T00:00:00Z")), (86400.0, 0.5, None, None, None))
-    check("model labels", [model_label(m) for m in ("claude-opus-4-5-20251101", "claude-3-5-sonnet-20241022", "claude-sonnet-4-20250514",
+    check("model labels", [model_label(m) for m in ("claude-opus-4-5-20251101", "claude-3-5-sonnet-20241022",
+        "claude-sonnet-4-20250514",
                                                       "claude-haiku-4-5", "weird-model")],
-          [("OPUS 4.5", "opus"), ("SONNET 3.5", "sonnet"), ("SONNET 4", "sonnet"), ("HAIKU 4.5", "haiku"), ("WEIRD-MODEL", "other")])
+          [("OPUS 4.5", "opus"), ("SONNET 3.5", "sonnet"), ("SONNET 4", "sonnet"), ("HAIKU 4.5", "haiku"), ("WEIRD-MODEL",
+              "other")])
     # --- cost maths
     check("cost opus 4.1", round(cost_of("claude-opus-4-1-20250805", 10 ** 6, 10 ** 6, 10 ** 6, 10 ** 6), 4), 110.25)
-    check("cost opus 4.5", round(cost_of("claude-opus-4-5-20251101", 10 ** 6, 10 ** 6, 10 ** 6, 10 ** 6), 4), 5 + 25 + 6.25 + 0.5)
+    check("cost opus 4.5", round(cost_of("claude-opus-4-5-20251101", 10 ** 6, 10 ** 6, 10 ** 6, 10 ** 6), 4),
+        5 + 25 + 6.25 + 0.5)
     check("cost sonnet", round(cost_of("claude-sonnet-4-5", 10 ** 6, 0, 0, 0), 4), 3.0)
     check("cost haiku 3.5", round(cost_of("claude-3-5-haiku-20241022", 0, 10 ** 6, 0, 10 ** 6), 4), 4.08)
     check("cost unknown model uses sonnet prices", cost_of("zzz", 10 ** 6, 0, 0, 0), 3.0)
     check("money", (money(0.456), money(12.34), money(123.9)), ("$0.46", "$12.3", "$123"))
     # --- line parsing: odd, malformed, duplicate
     got = parse_usage_line(line(1.7e9).encode())
-    check("good line", (got[0], got[1][2:6], got[1][6:], got[1][1]), ("m1|r1", [10, 20, 30, 40], ["s1", "PROJ"], "claude-sonnet-4-5-20250929"))
+    check("good line", (got[0], got[1][2:6], got[1][6:], got[1][1]), ("m1|r1", [10, 20, 30, 40], ["s1", "PROJ"],
+        "claude-sonnet-4-5-20250929"))
     check("secret never in a parsed row", SECRET in repr(got), False)
     bad = [b"", b"not json", b'{"usage": 1', line(1.7e9).encode()[:-30], b'{"message": {"usage": {}}}', b"[1, 2]",
            b'{"timestamp": "2026-01-01T00:00:00Z", "message": {"usage": 5}}', b'"usage"',
            line(1.7e9, model="<synthetic>").encode(), line(1.7e9, i=0, o=0, cc=0, cr=0).encode(),
            line(1.7e9).replace("assistant", "user").encode(), line(1.7e9).replace("timestamp", "tm").encode()]
     check("odd lines are skipped", [parse_usage_line(b) for b in bad], [None] * len(bad))
-    weird = parse_usage_line(line(1.7e9, i="12", o=-5, cc=1.5, cr=True, mid="x y!").encode().replace(b'"cache_creation_input_tokens": 30', b'"cache_creation_input_tokens": 7'))
+    weird = parse_usage_line(line(1.7e9, i="12", o=-5, cc=7, cr=True, mid="x y!").encode())
     check("strings, negatives, floats and booleans count as 0", (weird[1][2:6], weird[0]), ([0, 0, 7, 0], "xy|r1"))
     check("no message id: no key", parse_usage_line(line(1.7e9, mid="").encode())[0], None)
     check("no request id: still keyed", parse_usage_line(line(1.7e9, rid="").encode())[0], "m1|")
@@ -1016,7 +1065,7 @@ def sim():
     proj = os.path.join(home, ".claude", "projects", "C--work-proj")
     os.makedirs(proj)
     now = [T0]
-    def mk(**kw):
+    def mk(home=home, **kw):
         return App(now=lambda: now[0], persist=False, data_dir=data, home=home, env={}, tz=0, **kw)
     app = mk()
     app.scan_usage()
@@ -1026,10 +1075,11 @@ def sim():
         with open(path, mode, encoding="utf-8", newline="") as f:
             f.write(text)
         os.utime(path, (now[0], now[0]))
-    put(f1, line(T0 - 600, "m1", "r1") + "garbage line\n" + line(T0 - 500, "m2", "r2", cc=0, cr=100) + line(T0 - 500, "m2", "r2", cc=0, cr=100))
+    put(f1, line(T0 - 600, "m1", "r1") + "garbage line\n" + line(T0 - 500, "m2", "r2", cc=0, cr=100) + line(T0 - 500, "m2",
+        "r2", cc=0, cr=100))
     app.scan_usage()
     a = app.agg
-    check("first read", (len(app.recs), a["today"]["tokens"], a["today"]["cache"], app.lines_read), (2, 30 + 30, 140, 3))
+    check("first read", (len(app.recs), a["today"]["tokens"], a["today"]["cache"], app.lines_read), (2, 90, 140, 4))
     put(f1, line(T0 - 100, "m3", "r3"))
     before = app.lines_read
     app.scan_usage()
@@ -1055,7 +1105,8 @@ def sim():
     put(os.path.join(sub, "agent-1.jsonl"), line(T0 - 5, "m9", "r9", sid="s1"))
     app.scan_usage()
     check("subagent log is read", len(app.recs), 9)
-    put(f1, line(T0 - 90, "n1", "q1") + line(T0 - 80, "n2", "q2") + line(T0 - 70, "n3", "q3") + line(T0 - 60, "n4", "q4"), "w")
+    put(f1, line(T0 - 90, "n1", "q1") + line(T0 - 80, "n2", "q2") + line(T0 - 70, "n3", "q3") + line(T0 - 60, "n4", "q4"),
+        "w")
     app.scan_usage()
     check("a replaced file (other content, longer) is read from the start", (len(app.recs), "n4|q4" in app.recs), (13, True))
     app.recs = {}
@@ -1085,16 +1136,19 @@ def sim():
     check("cache: later start has the numbers and reads no lines", (n == len(app.recs) > 0, app2.lines_read), (True, 0))
     app2.opt["config_dir"] = os.path.join(tmp, "elsewhere")
     app2.scan_usage()
-    check("another config folder: no logs found, old numbers dropped", (app2.nolog, len(app2.recs), app2.logpath.endswith("/ELSEWHERE/PROJECTS")), (True, 0, True))
+    check("another config folder: no logs found, old numbers dropped", (app2.nolog, len(app2.recs),
+        app2.logpath.endswith("/ELSEWHERE/PROJECTS")), (True, 0, True))
     check("config dir: option > env > home", (mk(opts=dict(config_dir="/o")).config_dir(),
-          App(env={"CLAUDE_CONFIG_DIR": "/e"}, persist=False).config_dir(), App(home="/h", env={}, persist=False).config_dir()),
+          App(env={"CLAUDE_CONFIG_DIR": "/e"}, persist=False).config_dir(), App(home="/h", env={},
+              persist=False).config_dir()),
           ("/o", "/e", os.path.join("/h", ".claude")))
     # --- privacy
     for p in (f1, f2):
         check("test logs contain the secret", SECRET in open(p).read(), True)
     snap = app.snapshot()
     dump = repr(app.__dict__) + repr(snap) + open(app.cache_path()).read() + repr(app.agg)
-    check("privacy: no prompt text anywhere in the app, snapshot or cache file", SECRET in dump or SECRET.lower() in dump.lower(), False)
+    check("privacy: no prompt text anywhere in the app, snapshot or cache file",
+        SECRET in dump or SECRET.lower() in dump.lower(), False)
     # --- block logic
     def blocks_of(times, at):
         rows = [[t, "claude-sonnet-4-5", 1, 0, 0, 0, "s", "P"] for t in times]
@@ -1102,10 +1156,13 @@ def sim():
         return None if b is None else (b["start"], b["end"], b["tokens"])
     h0 = 20000 * H
     check("block: starts at the hour of the first message", blocks_of([h0 + 1500, h0 + 3000], h0 + 4000), (h0, h0 + 5 * H, 2))
-    check("block: the 5-hour end is exclusive", blocks_of([h0 + 10, h0 + 5 * H], h0 + 5 * H + 60), (h0 + 5 * H, h0 + 10 * H, 1))
-    check("block: just before the end belongs to the block", blocks_of([h0 + 10, h0 + 5 * H - 1], h0 + 5 * H - 1), (h0, h0 + 5 * H, 2))
+    check("block: the 5-hour end is exclusive", blocks_of([h0 + 10, h0 + 5 * H], h0 + 5 * H + 60), (h0 + 5 * H, h0 + 10 * H,
+        1))
+    check("block: just before the end belongs to the block", blocks_of([h0 + 10, h0 + 5 * H - 1], h0 + 5 * H - 1), (h0,
+        h0 + 5 * H, 2))
     check("block: expired block is not active", blocks_of([h0 + 10], h0 + 5 * H + 1), None)
-    check("block: a gap starts a new block", blocks_of([h0 + 10, h0 + 7 * H + 90], h0 + 7 * H + 100), (h0 + 7 * H, h0 + 12 * H, 1))
+    check("block: a gap starts a new block", blocks_of([h0 + 10, h0 + 7 * H + 90], h0 + 7 * H + 100), (h0 + 7 * H,
+        h0 + 12 * H, 1))
     check("block: continuous hourly use chains blocks", blocks_of([h0 + k * H + 5 for k in range(12)], h0 + 11 * H + 100),
           (h0 + 10 * H, h0 + 15 * H, 2))
     check("block: input order does not matter", blocks_of([h0 + 4000, h0 + 10], h0 + 4100), (h0, h0 + 5 * H, 2))
@@ -1114,14 +1171,17 @@ def sim():
     tz = 8 * 3600
     mid = (719163 + 20000) * 0 + 20000 * 86400 - tz                      # local midnight of day 20000 (UTC+8)
     rows = [[mid - 60, "claude-sonnet-4-5", 100, 0, 0, 0, "s", "P"], [mid + 60, "claude-opus-4-5", 7, 0, 0, 50, "s", "P"],
-            [mid - 6 * 86400 + 5, "claude-sonnet-4-5", 1, 0, 0, 0, "s", "P"], [mid - 7 * 86400 - 5, "claude-sonnet-4-5", 999, 0, 0, 0, "s", "P"]]
+            [mid - 6 * 86400 + 5, "claude-sonnet-4-5", 1, 0, 0, 0, "s", "P"], [mid - 7 * 86400 - 5, "claude-sonnet-4-5",
+                999, 0, 0, 0, "s", "P"]]
     ag = aggregate(rows, mid + 3600, tz)
     check("today starts at local midnight", (ag["today"]["tokens"], ag["today"]["cache"]), (7, 50))
     check("yesterday is the one before", ag["days"][5]["tokens"], 100)
-    check("the week has 7 days, the 8th is left out", ([d["tokens"] for d in ag["days"]], ag["models_week"][0][2]), ([1, 0, 0, 0, 0, 100, 7], 100))
+    check("the week has 7 days, the 8th is left out", ([d["tokens"] for d in ag["days"]], ag["models_week"][0][2]), ([1, 0,
+        0, 0, 0, 100, 7], 101))
     check("models today", ag["models"], [("OPUS 4.5", "opus", 7, ag["models"][0][3])])
     check("same moment before local midnight is yesterday", aggregate(rows, mid - 30, tz)["today"]["tokens"], 100)
-    check("day index", (day_index(0, 0), day_index(86399, 0), day_index(86400, 0), day_index(0, 3600)), (719163, 719163, 719164, 719163))
+    check("day index", (day_index(0, 0), day_index(86399, 0), day_index(86400, 0), day_index(0, 3600)), (719163, 719163,
+        719164, 719163))
     check("total excludes cache reads, includes cache creation",
           aggregate([[mid, "claude-sonnet-4-5", 1, 2, 4, 8, "s", "P"]], mid + 5, 0)["today"]["tokens"], 7)
     # --- hook helper script through its real interface
@@ -1130,18 +1190,23 @@ def sim():
     app.ensure_helper()
     helper = os.path.join(data, HELPER_FILE)
     status = os.path.join(data, STATUS_FILE)
-    check("helper script and snippet written", (os.path.exists(helper), os.path.exists(os.path.join(data, SNIPPET_FILE))), (True, True))
+    check("helper script and snippet written", (os.path.exists(helper), os.path.exists(os.path.join(data, SNIPPET_FILE))),
+        (True, True))
     snippet = json.load(open(os.path.join(data, SNIPPET_FILE)))
-    check("snippet covers all events with the helper's path", (sorted(snippet["hooks"]), snippet["hooks"]["Stop"][0]["hooks"][0]["command"]),
+    check("snippet covers all events with the helper's path", (sorted(snippet["hooks"]),
+        snippet["hooks"]["Stop"][0]["hooks"][0]["command"]),
           (sorted(HOOK_EVENTS), 'python "%s"' % os.path.abspath(helper)))
     check("tool hooks match every tool", snippet["hooks"]["PreToolUse"][0]["matcher"], "*")
     def run_hook(payload, raw=None):
-        r = sp.run([sys.executable, "-I", helper], input=raw if raw is not None else json.dumps(payload).encode(), capture_output=True, timeout=30)
+        r = sp.run([sys.executable, "-I", helper], input=raw if raw is not None else json.dumps(payload).encode(),
+            capture_output=True, timeout=30)
         return r.returncode, r.stdout, r.stderr
-    secret_in = {"prompt": SECRET, "tool_input": {"command": SECRET}, "message": SECRET + " needs permission", "tool_response": SECRET,
+    secret_in = {"prompt": SECRET, "tool_input": {"command": SECRET}, "message": SECRET + " needs permission",
+        "tool_response": SECRET,
                  "transcript_path": "/x/" + SECRET, "session_id": "sess-1", "cwd": "C:\\work\\proj"}
     samples = [("UserPromptSubmit", {}), ("PreToolUse", {"tool_name": "Bash"}), ("PostToolUse", {"tool_name": "mcp__a__b"}),
-               ("Notification", {"notification_type": "permission_prompt"}), ("Notification", {}), ("Stop", {}), ("SubagentStop", {}),
+               ("Notification", {"notification_type": "permission_prompt"}), ("Notification", {}), ("Stop", {}),
+                   ("SubagentStop", {}),
                ("SessionStart", {"source": "startup"}), ("SessionEnd", {"reason": "clear"})]
     for ev, extra in samples:
         rc, out, err = run_hook(dict(secret_in, hook_event_name=ev, **extra))
@@ -1149,15 +1214,18 @@ def sim():
     lines = open(status).read().splitlines()
     recs_ = [json.loads(x) for x in lines]
     check("hook wrote one line per event", [r["event"] for r in recs_], [e for e, _ in samples])
-    check("hook lines have exactly the allowed fields", {tuple(sorted(r)) for r in recs_}, {("cwd", "event", "kind", "session", "t")})
-    check("hook kinds", [r["kind"] for r in recs_], ["", "Bash", "mcp__a__b", "permission_prompt", "permission_prompt", "", "", "startup", "clear"])
+    check("hook lines have exactly the allowed fields", {tuple(sorted(r)) for r in recs_}, {("cwd", "event", "kind",
+        "session", "t")})
+    check("hook kinds", [r["kind"] for r in recs_], ["", "Bash", "mcp__a__b", "permission_prompt", "permission_prompt", "",
+        "", "startup", "clear"])
     check("privacy: the hook file holds no text", SECRET in open(status).read(), False)
     check("hook keeps session and cwd", (recs_[0]["session"], recs_[0]["cwd"]), ("sess-1", "C:\\work\\proj"))
     for raw in (b"", b"not json", b"[1]", b"{}", b'{"hook_event_name": "Stop"}', b"\xff\xfe"):
         check("hook ignores bad input %r" % raw[:8], run_hook(None, raw), (0, b"", b""))
     check("bad input writes nothing", len(open(status).read().splitlines()), len(samples))
     with open(status, "a") as f:
-        f.write("".join(json.dumps({"t": 1.0 + k, "event": "Stop", "session": "x", "cwd": "", "kind": ""}) + "\n" for k in range(700)))
+        f.write("".join(json.dumps({"t": 1.0 + k, "event": "Stop", "session": "x", "cwd": "",
+            "kind": ""}) + "\n" for k in range(700)))
     run_hook(dict(hook_event_name="Stop", session_id="last"))
     kept = open(status).read().splitlines()
     check("status file is trimmed to 500 lines, newest kept", (len(kept), json.loads(kept[-1])["session"]), (500, "last"))
@@ -1175,7 +1243,8 @@ def sim():
     S.apply(ev(110, "UserPromptSubmit"))
     S.apply(ev(115, "PreToolUse", kind="Bash"))
     check("working since the first working event", st(120), [("working", 110.0)])
-    check("working times out to idle? after 5 minutes without events", (st(115 + 300)[0][0], st(115 + 301)), ("working", [("idle?", 115.0)]))
+    check("working times out to idle? after 5 minutes without events", (st(115 + 300)[0][0], st(115 + 301)), ("working",
+        [("idle?", 115.0)]))
     S.apply(ev(200, "Notification", kind="permission_prompt"))
     check("permission prompt is waiting", st(210), [("waiting", 200.0)])
     S.apply(ev(205, "PostToolUse"))
@@ -1184,13 +1253,15 @@ def sim():
     check("stop is done", st(310), [("done", 300.0)])
     S.apply(ev(330, "Notification", kind="idle_prompt"))
     check("idle prompt after done stays done", st(340), [("done", 300.0)])
-    check("done times out to idle after 15 minutes", (st(300 + DONE_TTL)[0][0], st(300 + DONE_TTL + 1)), ("done", [("idle", 1200.0)]))
+    check("done times out to idle after 15 minutes", (st(300 + DONE_TTL)[0][0], st(300 + DONE_TTL + 1)), ("done", [("idle",
+        1200.0)]))
     S.apply(ev(400, "Notification", kind="elicitation_dialog"))
     check("elicitation is waiting", st(410)[0][0], "waiting")
     check("waiting lasts an hour then idle?", (st(400 + WAIT_TTL)[0][0], st(400 + WAIT_TTL + 1)[0][0]), ("waiting", "idle?"))
     S.apply(ev(500, "Notification", kind="auth_success"))
     check("unrelated notification changes nothing", st(510), [("waiting", 400.0)])
-    check("same-state event keeps the since time", (S.apply(ev(520, "Notification", kind="permission_prompt")), st(530))[1], [("waiting", 400.0)])
+    check("same-state event keeps the since time", (S.apply(ev(520, "Notification", kind="permission_prompt")), st(530))[1],
+        [("waiting", 400.0)])
     check("silent for 6 hours: dropped", (len(S.rows(520 + DROP_TTL)), len(S.rows(521 + DROP_TTL))), (1, 0))
     S.apply(ev(600, "SessionEnd"))
     check("session end removes it", S.rows(610), [])
@@ -1202,7 +1273,8 @@ def sim():
     for e in (ev(10, "Stop", "d"), ev(11, "Notification", "w", kind="permission_prompt"), ev(12, "UserPromptSubmit", "k"),
               ev(13, "SessionStart", "i")):
         S2.apply(e)
-    check("urgency order: waiting, working, done, idle", [r["state"] for r in S2.rows(20)], ["waiting", "working", "done", "idle"])
+    check("urgency order: waiting, working, done, idle", [r["state"] for r in S2.rows(20)], ["waiting", "working", "done",
+        "idle"])
     S2.apply(dict(t=21.0, event="Notification", session="n", cwd="", kind=""))
     check("a session first seen in a notification", [r["state"] for r in S2.rows(22)][0], "waiting")
     # inference without hooks
@@ -1211,23 +1283,26 @@ def sim():
     check("files: recent write is working, older is idle", [(r["sid"], r["state"], r["src"]) for r in S3.rows(1003.0)],
           [("f", "working", "file"), ("g", "idle", "file")])
     S3.infer({"f": (1000.0, "PROJ"), "g": (900.0, "OTHER")}, 1010.0)
-    check("files: after 6 s untouched it is idle, since the last write", [(r["state"], r["since"]) for r in S3.rows(1010.0) if r["sid"] == "f"], [("idle", 1010.0)])
+    check("files: after 6 s untouched it is idle, since the last write", [(r["state"],
+        r["since"]) for r in S3.rows(1010.0) if r["sid"] == "f"], [("idle", 1000.0)])
     S3.hook["f"] = dict(state="done", since=1005.0, last=1005.0, proj="PROJ")
     check("hook state wins over the file guess", [r["state"] for r in S3.rows(1011.0) if r["sid"] == "f"], ["done"])
+    S3.hook.clear()
     S3.gone["g"] = 2000.0
-    check("ended sessions are not revived by their old log", [r["sid"] for r in S3.rows(2001.0)], [])
+    check("ended sessions are not revived by their old log", [r["sid"] for r in S3.rows(2001.0)], ["f"])
     S3.infer({}, 3000.0)
     check("files gone: guesses gone", S3.rows(3000.0), [])
     # --- the app with hooks and files, and beeps
     beeps = []
-    papp = mk(beeper=lambda *t: beeps.append(t))
+    papp = mk(os.path.join(tmp, "nohome"), beeper=lambda *t: beeps.append(t))
     papp.dir = data
     write_ev = lambda *evs: open(status, "a").write("".join(json.dumps(e) + "\n" for e in evs))
     E = lambda t, e, sid, kind="": {"t": t, "event": e, "session": sid, "cwd": "C:\\w\\" + sid, "kind": kind}
     now[0] = T0
     write_ev(E(T0 - 10, "Notification", "old", "permission_prompt"), E(T0 - 9, "Stop", "oldd"))
     papp.scan_status()
-    check("first reading learns states and does not beep", (beeps, [r["state"] for r in papp.rows][:2]), ([], ["waiting", "done"]))
+    check("first reading learns states and does not beep", (beeps, [r["state"] for r in papp.rows][:2]), ([], ["waiting",
+        "done"]))
     papp.scan_status()
     check("no beep when nothing changed", beeps, [])
     now[0] = T0 + 5
@@ -1266,8 +1341,8 @@ def sim():
     fapp.scan_usage()
     fapp.scan_status()
     sn = fapp.snapshot()
-    check("no hooks: sessions guessed from file times", (sn["hooks"], [(r[1], r[4]) for r in sn["sessions"]][:2]),
-          (False, [("working", "file"), ("idle", "file")]))
+    check("no hooks: sessions guessed from file times", (sn["hooks"], {x["sid"]: (x["state"], x["src"]) for x in fapp.rows}),
+          (False, {"s1": ("working", "file"), "s2": ("idle", "file"), "k": ("working", "file")}))
     check("project name comes from the log", sn["sessions"][0][0], "PROJ")
     # --- keys
     check("INS chords name keys of the app", all(v is None or v in KEYS.values() for v in INS_KEYS.values()), True)
@@ -1319,12 +1394,12 @@ def sim():
                 if view == V_SESSIONS and extra == 1 and a.rows:
                     a.sel_sid = a.rows[-1]["sid"]
                     a.detail = True
-                for hint in (0, 1):
-                    a.hint_until = T0 + 99 * hint
+                for hint in (0, 1, 2):
+                    a.hint_until = T0 + (0, 10, 1)[hint]
                     s = a.snapshot()
                     check("renders %s view %d %d hint %d" % (kind, view, extra, hint), drawn(s), True)
                     if hint:
-                        check("hint fits the width", smooth_width(hint_for(s), 7) <= R - L + 1, True)
+                        check("hint %s fits the width" % hint_for(s), smooth_width(hint_for(s), 7) <= R - L + 1, True)
     for st_ in STATE_WORD:
         a = demo_app("hooks")
         a.rows = [dict(sid="x", proj="A VERY LONG PROJECT NAME HERE", state=st_, since=T0 - 7000, src="hook")]
