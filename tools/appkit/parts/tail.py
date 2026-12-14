@@ -85,7 +85,8 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
     F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
     `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once.
-    `ins` (from ins_table) turns INS chords into the app's own key names; see InsLayer."""
+    `ins` (from ins_table) turns INS chords into the app's own key names; see InsLayer. `ins=None` (an app with no keys at
+    all) creates no INS layer: INS and every other key pass through untouched; only F12 and Ctrl+Alt+Q act."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -98,7 +99,7 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
     seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
-    layer = InsLayer(ins or {})
+    layer = InsLayer(ins) if ins is not None else None         # an app without keys has no INS layer: INS types as usual
     vk_of = {name: vk for vk, name in dict.items(swallow)}
 
     def hand_on(name, fresh):
@@ -120,7 +121,7 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
-                    take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
+                    take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift)) if layer else (False, None, False)
                     if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
@@ -140,7 +141,7 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
                         return 1
                 elif wparam in (0x101, 0x105):                         # key up
                     seen.discard(vk)
-                    take, name, fresh = layer.key_up(vk)
+                    take, name, fresh = layer.key_up(vk) if layer else (False, None, False)
                     if take:
                         hand_on(name, fresh)
                         return 1
@@ -211,8 +212,9 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT, globals().get("watch_key"), ins_table(KEYS, globals().get("INS_KEYS")))
-        print("Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
+        keyless = not KEYS and not globals().get("INS_KEYS")          # no keys: no INS layer, F12 / Ctrl+Alt+Q only
+        start_hook(KEYS, REPEAT, globals().get("watch_key"), None if keyless else ins_table(KEYS, globals().get("INS_KEYS")))
+        print("Running. F12 or Ctrl+Alt+Q quits." if keyless else "Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:
         while not quit_flag.is_set():

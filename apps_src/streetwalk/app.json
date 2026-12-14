@@ -1,0 +1,218 @@
+{
+  "id": "streetwalk",
+  "name": {
+    "zh": "街景漫步",
+    "en": "Street Walk"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "隨機落在世界某個街頭，自己慢慢往前走，完全不用按鍵",
+    "en": "Dropped at a random street in the world, it walks on by itself: no keys at all"
+  },
+  "intro": {
+    "zh": "打開後，鍵盤螢幕會隨機落在世界上某個城市的 Google 街景裡，然後自己慢慢往前走：每隔幾秒前進一步，偶爾在路口轉彎、停下來環顧四周，走幾分鐘後再跳到另一個地方。畫面底部的膠囊顯示地名（例如 TOKYO, JAPAN）和一個小狀態點。完全不需要操作鍵盤，地區機率、起點、速度、轉彎頻率都在商店頁設定。",
+    "en": "Once started, the keyboard screen drops you at a random city in Google Street View and walks slowly forward on its own: a step every few seconds, now and then a turn at a corner or a look around, and after a few minutes a jump somewhere else. A capsule at the bottom shows the place (for example TOKYO, JAPAN) and a small status dot. No key presses are needed; the regions, the start place, the speed and how often it turns are set on the store page."
+  },
+  "keys": [
+    [
+      "不需要任何按鍵",
+      "打開就自己逛；設定都在商店頁"
+    ],
+    [
+      "F12",
+      "離開（所有程式共通）"
+    ]
+  ],
+  "notes": {
+    "zh": "運作方式：程式在背景開一個看不見的 Edge 或 Chrome（需要已安裝其中之一，Windows 10／11 內建 Edge），打開一般的 Google 地圖網頁，替你按方向鍵前進、轉彎，並把畫面截成小圖送到鍵盤。不需要任何金鑰，也不會攔截任何按鍵；只有 F12（以及 Ctrl+Alt+Q）可以離開。\n\n【請先看清楚風險】這是用程式操作 Google 地圖網站，不是官方的街景 API。依 Google 的服務條款，自動化使用地圖網站不被允許，請自行斟酌後使用；Google 隨時可能改版，改版後可能無法前進、畫面多出按鈕或完全失效；Google 也可能判定為異常流量而顯示「確認你不是機器人」或同意頁面，這時程式會暫停並顯示 VERIFY 畫面，直到你處理完（見下）。本程式不會輸入、點擊或解題，也不會繞過這些頁面。\n\n第一次使用：在商店頁打開「顯示瀏覽器視窗」，啟動程式，會跳出一個瀏覽器視窗，在裡面登入你自己的 Google 帳號（也可以順便處理同意頁面），登入完成後把「顯示瀏覽器視窗」關掉，程式會改回隱藏模式開始漫步。登入資料只存在這台電腦、程式資料夾內的 streetwalk_profile 資料夾（瀏覽器的設定檔），程式只讀取網址、頁面標題和少數幾個偵測字串，不會讀取 Cookie 或頁面其他內容，也不會在 Google 頁面輸入任何東西。要清除登入：打開「啟動時清除登入資料」，下次啟動時會刪除該資料夾（此選項開著的話每次啟動都會清除，用完請關掉），或直接刪除資料夾。\n\n地點：內建 24 個地區、一百多個確定有街景的城市（地區代號：japan, taiwan, korea, southeast_asia, hongkong_macau, usa_west, usa_east, usa_central, canada, mexico, southamerica, uk_ireland, france, germany, italy, spain_portugal, nordics, benelux, eastern_europe, australia, new_zealand, middle_east, southern_africa, india），在商店頁以「代號=權重」一行一個設定（權重 0 到 100，0 表示不去；留空表示每個地區機率相同；寫錯的代號或權重會被忽略，啟動時在畫面上顯示約 6 秒）。先依權重選地區，再在城市中隨機選一個，最後在城市範圍內隨機取點；最近去過的城市會避開。也可以指定起點：填地名（例如 Taipei 101，只查詢一次並記住，向 OpenStreetMap Nominatim 查詢，會把你輸入的文字送給它）或「緯度,經度」，每次啟動後的第一個地點就是它。街景附近沒有道路或沒有影像的點會自動跳過。\n\n走路：每 6／4／2.5 秒（慢／普通／快，上下浮動 25%）按一次前進；轉彎機率 15／30／50%，多為 20 到 45 度的小轉彎，約四分之一是 90 度的路口轉彎；每 8 到 15 步停下來左右環顧一下；前進沒有效果（死路）時先隨機轉 90 到 180 度再試，連續 3 次不行就跳到新地點；每隔設定的分鐘數（預設 5，0 表示不跳）也會跳到新地點。轉彎的角度由按住方向鍵的時間決定，這個換算（每秒約 60 度）是估計值，實際轉的角度可能不同。\n\n畫面為 119 x 86 像素的縮小截圖，約每半秒更新一次，只截取畫面中央以避開地圖介面；介面隱藏用的樣式是猜的，Google 改版後可能殘留按鈕。沒有網路時顯示 OFFLINE 並稍後重試；瀏覽器被關掉或當掉時會自動重開（間隔 2、4、8 … 最長 60 秒）。街景影像屬於 Google 及其攝影者，請遵守相關條款，不要把畫面用於其他用途。",
+    "en": "How it works: in the background the app opens a hidden Edge or Chrome (one of them must be installed; Edge comes with Windows 10/11), loads the ordinary Google Maps web page, presses the arrow keys for you to turn and walk forward, and sends small screenshots of the picture to the keyboard. It needs no key of any kind and swallows no key; only F12 (and Ctrl+Alt+Q) quits.\n\nRead the risks first. This drives the Google Maps website; it is not the official Street View API. Automated use of the Maps website is outside Google's terms of service, so use it at your own judgement. Google can change the page at any time, after which walking may stop working, buttons may show up on the picture, or nothing works at all. Google may also decide the traffic is unusual and show a \"verify you are not a robot\" page or a consent page; the app then pauses and shows the VERIFY screen until you have dealt with it (see below). The app never types, clicks through or solves such pages, and does not try to get around them.\n\nFirst use: turn on \"Show the browser window\" on the store page and start the app. A browser window opens; sign in to your own Google account there (and deal with a consent page if one comes up), then turn \"Show the browser window\" off again and the app goes back to hidden mode and starts walking. The sign-in lives only on this PC, in the browser profile folder streetwalk_profile inside the app's data folder. The app only reads the page address, the page title and a few detection phrases; it never reads cookies or other page content and never types into Google pages. To clear the sign-in, turn on \"Clear the sign-in at start\": the folder is deleted at the next start (while the switch stays on it is deleted at every start, so turn it off afterwards), or just delete the folder yourself.\n\nPlaces: 24 built-in regions with well over a hundred cities that have Street View coverage (region ids: japan, taiwan, korea, southeast_asia, hongkong_macau, usa_west, usa_east, usa_central, canada, mexico, southamerica, uk_ireland, france, germany, italy, spain_portugal, nordics, benelux, eastern_europe, australia, new_zealand, middle_east, southern_africa, india). On the store page give one name=weight per line (weights 0 to 100, 0 means never; an empty list means all regions equally likely; unknown names and bad weights are ignored and listed on the screen for about 6 seconds at start). A region is picked by weight, then a city of it at random, then a random point inside the city's area; cities visited recently are avoided. You can also set a start place: a name (for example Taipei 101; looked up once and remembered, on OpenStreetMap Nominatim, which receives the text you typed) or \"latitude,longitude\"; it is the first place after every start. Points without a road or imagery nearby are skipped automatically.\n\nWalking: a forward step every 6 / 4 / 2.5 seconds (slow / normal / fast, +-25 % jitter); a chance of 15 / 30 / 50 % to turn first, mostly small turns of 20 to 45 degrees and about a quarter 90 degree corners; every 8 to 15 steps it stands and looks around. If a step does nothing (a dead end) it turns 90 to 180 degrees at random and tries again, and after 3 in a row it jumps to a new place; it also jumps every set number of minutes (default 5, 0 = never). Turns are made by holding the arrow key for a time; the conversion (about 60 degrees per second) is an estimate, so real angles may differ.\n\nThe picture is a 119 x 86 pixel screenshot about every half second, cropped to the middle of the page to avoid the Maps buttons; the style rules that hide the Maps interface are guesses and may leave some buttons visible after Google changes the page. Without a network it shows OFFLINE and tries again; a browser that is closed or hangs is restarted (after 2, 4, 8 ... at most 60 seconds). Street View imagery belongs to Google and its photographers; please respect the terms and do not use the pictures for anything else."
+  },
+  "options": [
+    {
+      "key": "regions",
+      "type": "lines",
+      "label": {
+        "zh": "地區與機率",
+        "en": "Regions and weights"
+      },
+      "help": {
+        "zh": "每行「代號=權重」，權重 0 到 100（0＝不去）；留空＝每個地區機率相同。代號：japan, taiwan, korea, southeast_asia, hongkong_macau, usa_west, usa_east, usa_central, canada, mexico, southamerica, uk_ireland, france, germany, italy, spain_portugal, nordics, benelux, eastern_europe, australia, new_zealand, middle_east, southern_africa, india",
+        "en": "One name=weight per line, weight 0 to 100 (0 = never); empty = all regions equally likely. Names: japan, taiwan, korea, southeast_asia, hongkong_macau, usa_west, usa_east, usa_central, canada, mexico, southamerica, uk_ireland, france, germany, italy, spain_portugal, nordics, benelux, eastern_europe, australia, new_zealand, middle_east, southern_africa, india"
+      },
+      "default": [
+        "japan=5",
+        "taiwan=5",
+        "korea=1",
+        "southeast_asia=1",
+        "hongkong_macau=1",
+        "usa_west=2",
+        "usa_east=2",
+        "usa_central=2",
+        "canada=1",
+        "mexico=1",
+        "southamerica=1",
+        "uk_ireland=2",
+        "france=2",
+        "germany=2",
+        "italy=2",
+        "spain_portugal=2",
+        "nordics=2",
+        "benelux=2",
+        "eastern_europe=2",
+        "australia=1",
+        "new_zealand=1",
+        "middle_east=1",
+        "southern_africa=1",
+        "india=1"
+      ],
+      "max": 30
+    },
+    {
+      "key": "start",
+      "type": "text",
+      "label": {
+        "zh": "指定起點（選填）",
+        "en": "Start place (optional)"
+      },
+      "help": {
+        "zh": "地名（例如 Taipei 101）或「緯度,經度」；每次啟動後的第一個地點。地名會向 OpenStreetMap 查詢一次並記住",
+        "en": "A place name (for example Taipei 101) or latitude,longitude; the first place after every start. A name is looked up once on OpenStreetMap and remembered"
+      },
+      "default": ""
+    },
+    {
+      "key": "speed",
+      "type": "choice",
+      "choices": [
+        [
+          "slow",
+          "慢（約 6 秒一步）"
+        ],
+        [
+          "normal",
+          "普通（約 4 秒一步）"
+        ],
+        [
+          "fast",
+          "快（約 2.5 秒一步）"
+        ]
+      ],
+      "default": "normal",
+      "label": {
+        "zh": "走路速度",
+        "en": "Walking speed"
+      }
+    },
+    {
+      "key": "turn_rate",
+      "type": "choice",
+      "choices": [
+        [
+          "low",
+          "少（15%）"
+        ],
+        [
+          "normal",
+          "普通（30%）"
+        ],
+        [
+          "high",
+          "多（50%）"
+        ]
+      ],
+      "default": "normal",
+      "label": {
+        "zh": "轉彎頻率",
+        "en": "How often it turns"
+      }
+    },
+    {
+      "key": "hop_minutes",
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 5,
+      "label": {
+        "zh": "幾分鐘後換地點",
+        "en": "Jump to a new place after (minutes)"
+      },
+      "help": {
+        "zh": "0 表示不自動換地點（死路或沒有街景時仍會換）",
+        "en": "0 = never (dead ends and missing imagery still make it jump)"
+      }
+    },
+    {
+      "key": "browser",
+      "type": "choice",
+      "choices": [
+        [
+          "auto",
+          "自動（先 Edge 再 Chrome）"
+        ],
+        [
+          "edge",
+          "Edge"
+        ],
+        [
+          "chrome",
+          "Chrome"
+        ]
+      ],
+      "default": "auto",
+      "label": {
+        "zh": "使用的瀏覽器",
+        "en": "Browser"
+      }
+    },
+    {
+      "key": "show_name",
+      "type": "bool",
+      "default": true,
+      "label": {
+        "zh": "顯示地名",
+        "en": "Show the place name"
+      },
+      "help": {
+        "zh": "畫面底部的地名膠囊",
+        "en": "The capsule with the place name at the bottom"
+      }
+    },
+    {
+      "key": "show_window",
+      "type": "bool",
+      "default": false,
+      "label": {
+        "zh": "顯示瀏覽器視窗",
+        "en": "Show the browser window"
+      },
+      "help": {
+        "zh": "第一次登入 Google 帳號，或需要通過「確認你不是機器人」時打開；開著的時候程式不會漫步，鍵盤上顯示登入提示。完成後請關掉",
+        "en": "Turn on to sign in to Google the first time, or to pass a verification page. While it is on the app does not walk and the keyboard shows a sign-in hint. Turn it off when done"
+      }
+    },
+    {
+      "key": "clear_login",
+      "type": "bool",
+      "default": false,
+      "label": {
+        "zh": "啟動時清除登入資料",
+        "en": "Clear the sign-in at start"
+      },
+      "help": {
+        "zh": "下次啟動時刪除瀏覽器設定檔資料夾（登入資料）。開著的話每次啟動都會清除，用完請關掉",
+        "en": "Deletes the browser profile folder (the sign-in) at the next start. While on, it is deleted at every start: turn it off afterwards"
+      }
+    }
+  ],
+  "version": "1.0.0",
+  "network": true,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_tokyo.png",
+      "2_taipei_dusk.png",
+      "3_signin.png"
+    ]
+  }
+}

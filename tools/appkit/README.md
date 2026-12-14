@@ -201,6 +201,21 @@ scale x scale) and `draw_omni_big(cv, x, y, face, scale=3, flash=False)` (head a
 `omni_big_size(scale)`; `flash=True` lights the ear pods ROG red). Changing a face or the helmet changes both apps:
 re-check and re-version both.
 
+### A browser in the background (`# uses: cdp`)
+
+`parts/cdp.py` drives a real Edge or Chrome over the DevTools protocol (stdlib only, hand-written WebSocket client, always on
+127.0.0.1). `find_browser(prefer="auto")` -> path or `None` (env `AZOTH_BROWSER` wins); `b = Browser(path)`;
+`b.start(profile_dir, visible=False, url, size=(960, 540), extra_args=(), gpu=False)`, then `goto(url)`, `key(name, down_ms)` and
+`hold(name, ms)` (arrow keys), `click(x, y)`, `eval(js)`, `url()`, `title()`, `text()`, `screenshot(w, h, quality, clip)` (JPEG
+bytes), `inject_css(css)`, `alive()`, `stop()` (safe twice; closes politely so the profile is saved, then kills the process tree).
+Every call may raise `CdpError` / `CdpTimeout` / `CdpClosed` / `OSError`: wrap calls, and restart the browser with a back-off.
+If the parent dies the browser is killed too (Linux: PR_SET_PDEATHSIG; Windows: a job object; elsewhere only `atexit` and
+`stop()`). Test it against a local Chromium with `python3 tools/appkit/tests/test_cdp.py` (set `AZOTH_BROWSER` if needed); the
+Windows-only parts (job object, taskkill, Edge paths) are untested. `apps_src/streetwalk` is the example.
+
+An app with `KEYS = {}` and no `INS_KEYS` takes no keys at all: the kit installs no INS layer, so INS and every other key reach
+other programs untouched; only F12 and Ctrl+Alt+Q still quit. Its `App` still needs an `on_key` (never called with a key).
+
 ### Network apps
 
 - Free endpoints without keys or logins only. Send nothing personal. One request per refresh where possible;

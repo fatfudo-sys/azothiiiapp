@@ -406,6 +406,26 @@ def bar(cv, x, y, w, h, frac, color, track=GRAY5):
     if fill > 0:
         cv.rrect(x, y, max(fill, h), h, h / 2.0, color)
 
+# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
+INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
+               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
+
+def ins_label(key, own=None):
+    """How to press one of the app's keys (e.g. "F9") with INS, for on-screen hints: "INS", "INS+>", "INS+BKSP" ...
+    Inside the carousel a page's F9/F10/F11 are reached with INS+1/2/3; on its own, the app's INS_KEYS (pass it as
+    `own`) over the kit's defaults. Falls back to the key's own name."""
+    if "PAGE_FUNCS" in globals():
+        return {"F9": "INS+1", "F10": "INS+2", "F11": "INS+3"}.get(key, key)
+    table = dict(INS_DEFAULT)
+    table.update({k: v for k, v in (own or {}).items()})
+    short = {"LEFT": "<", "RIGHT": ">", "BACKSPACE": "BKSP", "DOWN": "DN"}
+    order = list(own or {}) + [c for c in table if c not in (own or {})]       # the app's own chords first
+    chords = [c for c in order if table.get(c) == key]
+    if not chords:
+        return key
+    best = "INS" if "INS" in chords else chords[0]
+    return best if best == "INS" else "INS+" + short.get(best[4:], best[4:])
+
 # ---------------------------------------------------------------- settings (kept in the folder the store gives this app)
 SAVE = os.path.join(os.environ.get("AZOTH_DATA") or os.path.dirname(os.path.abspath(__file__)), "azoth_%s_save.json" % APP)
 
@@ -417,6 +437,22 @@ def load_settings(defaults):
             d = json.load(f)
         for k, v in defaults.items():
             if type(d.get(k)) is type(v):
+                out[k] = d[k]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+CONFIG = os.path.join(os.path.dirname(SAVE), "config.json")     # written by the store page (app.json "options")
+
+def load_options(defaults):
+    """The settings made on the store page, merged over the defaults the same way as load_settings. Cheap enough to
+    call every few seconds, so a change on the store page applies while the app runs."""
+    out = dict(defaults)
+    try:
+        with open(CONFIG, encoding="utf-8") as f:
+            d = json.load(f)
+        for k, v in defaults.items():
+            if type(d.get(k)) is type(v) or (type(v) in (int, float) and type(d.get(k)) in (int, float)):
                 out[k] = d[k]
     except (OSError, ValueError, AttributeError):
         pass
@@ -835,10 +871,6 @@ INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER
 INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
 INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
-# what an INS chord means when the app does not say otherwise (an app's INS_KEYS overrides, None removes one)
-INS_DEFAULT = {"INS": "F9", "INS+ENTER": "F10", "INS+BACKSPACE": "F11", "INS+1": "F9", "INS+2": "F10", "INS+3": "F11",
-               "INS+LEFT": "LEFT", "INS+RIGHT": "RIGHT", "INS+UP": "UP", "INS+DOWN": "DOWN", "INS+ESC": "QUIT"}
-
 def ins_table(keys, own=None):
     """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
     names = set(dict.values(keys))
@@ -913,7 +945,8 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
     F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
     `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once.
-    `ins` (from ins_table) turns INS chords into the app's own key names; see InsLayer."""
+    `ins` (from ins_table) turns INS chords into the app's own key names; see InsLayer. `ins=None` (an app with no keys at
+    all) creates no INS layer: INS and every other key pass through untouched; only F12 and Ctrl+Alt+Q act."""
     user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
     class KBD(ctypes.Structure):
         _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD),
@@ -926,7 +959,7 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
     kernel32.GetModuleHandleW.restype = wt.HINSTANCE
     held = set()                               # keys whose key-down we swallowed: their key-up is swallowed too
     seen = set()                               # keys that are down, so `watch` is not called for auto-repeat
-    layer = InsLayer(ins or {})
+    layer = InsLayer(ins) if ins is not None else None         # an app without keys has no INS layer: INS types as usual
     vk_of = {name: vk for vk, name in dict.items(swallow)}
 
     def hand_on(name, fresh):
@@ -948,7 +981,7 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
                     ctrl = user32.GetAsyncKeyState(0x11) & 0x8000
                     alt = user32.GetAsyncKeyState(0x12) & 0x8000
                     shift = user32.GetAsyncKeyState(0x10) & 0x8000
-                    take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift))
+                    take, name, fresh = layer.key_down(vk, bool(ctrl or alt or shift)) if layer else (False, None, False)
                     if take:                                           # INS and INS chords are not typing: no watch(vk)
                         hand_on(name, fresh)
                         return 1
@@ -968,7 +1001,7 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
                         return 1
                 elif wparam in (0x101, 0x105):                         # key up
                     seen.discard(vk)
-                    take, name, fresh = layer.key_up(vk)
+                    take, name, fresh = layer.key_up(vk) if layer else (False, None, False)
                     if take:
                         hand_on(name, fresh)
                         return 1
@@ -1039,8 +1072,9 @@ def main():
     link = Link()
     app.start()
     if not a.selftest:
-        start_hook(KEYS, REPEAT, globals().get("watch_key"), ins_table(KEYS, globals().get("INS_KEYS")))
-        print("Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
+        keyless = not KEYS and not globals().get("INS_KEYS")          # no keys: no INS layer, F12 / Ctrl+Alt+Q only
+        start_hook(KEYS, REPEAT, globals().get("watch_key"), None if keyless else ins_table(KEYS, globals().get("INS_KEYS")))
+        print("Running. F12 or Ctrl+Alt+Q quits." if keyless else "Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
     last, frames = None, 0
     try:
         while not quit_flag.is_set():
