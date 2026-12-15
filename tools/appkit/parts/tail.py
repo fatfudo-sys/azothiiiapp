@@ -11,6 +11,9 @@ INS_NAMES = {0x25: "LEFT", 0x26: "UP", 0x27: "RIGHT", 0x28: "DOWN", 0x0D: "ENTER
 INS_NAMES.update({0x30 + i: str(i) for i in range(10)})
 INS_NAMES.update({0x60 + i: str(i) for i in range(10)})                  # number pad
 INS_NAMES.update({0x41 + i: chr(0x41 + i) for i in range(26)})
+# F11 and F12 are chord keys only for an app whose table has "INS+F11" / "INS+F12" (audiodev): everywhere else INS+F12
+# is not taken by the layer, so F12 keeps quitting exactly as before.
+INS_FN = {"INS+F11": (0x7A, "F11"), "INS+F12": (0x7B, "F12")}
 def ins_table(keys, own=None):
     """INS chord -> the key name the app already handles (or "QUIT"). Defaults naming a key the app lacks are dropped."""
     names = set(dict.values(keys))
@@ -27,6 +30,8 @@ class InsLayer:
     (swallow the key?, key name to hand to the app or None, is it a new press rather than auto-repeat?)."""
     def __init__(self, table):
         self.table, self.down, self.used, self.held = table, False, False, set()
+        self.names = dict(INS_NAMES)
+        self.names.update({vk: n for c, (vk, n) in INS_FN.items() if c in table})
     def key_down(self, vk, mods=False):
         if vk == INS_VK:
             if self.down:
@@ -35,11 +40,11 @@ class InsLayer:
                 return False, None, False                      # Ctrl/Shift/Alt+Ins (copy, paste ...) are left alone
             self.down, self.used = True, False
             return True, None, False
-        if self.down and vk in INS_NAMES and not mods:
+        if self.down and vk in self.names and not mods:
             fresh = vk not in self.held
             self.held.add(vk)
             self.used = True
-            return True, self.table.get("INS+" + INS_NAMES[vk]), fresh
+            return True, self.table.get("INS+" + self.names[vk]), fresh
         return False, None, False
     def key_up(self, vk):
         if vk == INS_VK and self.down:
@@ -79,6 +84,31 @@ def ins_check(keys, own):
     want(L.key_up(0x41), (True, None, False), "A up after INS")
     want(ins_table({1: "F9", 2: "LEFT"}, {"INS": "LEFT", "INS+2": None}),
          {"INS": "LEFT", "INS+1": "F9", "INS+LEFT": "LEFT", "INS+ESC": "QUIT"}, "table")
+    # F11 / F12 are chord keys only when the table names them: INS+F12 is then taken (never quits), F12 alone is not
+    want(L.names, INS_NAMES, "an app without INS+F11/F12 chords has the old key set")
+    want(L.key_down(INS_VK), (True, None, False), "INS down (no Fn chords)")
+    want(L.key_down(0x7B), (False, None, False), "INS+F12 is left to the F12 quit when the app has no such chord")
+    want(L.key_down(0x7A), (False, None, False), "INS+F11 is left alone when the app has no such chord")
+    L.key_up(INS_VK)
+    F = InsLayer({"INS+F11": "A", "INS+F12": "B", "INS+ESC": "QUIT"})
+    want(F.key_down(0x7B), (False, None, False), "F12 alone is not taken by the layer (it quits)")
+    F.key_down(INS_VK)
+    want(F.key_down(0x7A), (True, "A", True), "INS+F11")
+    want(F.key_down(0x7B), (True, "B", True), "INS+F12 is taken and named")
+    want(F.key_down(0x7B), (True, "B", False), "INS+F12 repeat")
+    want(F.key_up(0x7B), (True, None, False), "F12 up after INS+F12 is swallowed")
+    want(F.key_up(INS_VK), (True, None, True), "INS up after Fn chords")
+    want(F.key_down(0x7B), (False, None, False), "F12 alone again")
+    G = InsLayer({"INS+F11": "A"})
+    G.key_down(INS_VK)
+    want((G.key_down(0x7A)[1], G.key_down(0x7B)), ("A", (False, None, False)), "only the chords the table names")
+    want(F.names.keys() - INS_NAMES.keys(), {0x7A, 0x7B}, "layer names")
+    own_t = ins_table(keys, own)
+    OL = InsLayer(own_t)
+    OL.key_down(INS_VK)
+    for fk, vk in (("INS+F11", 0x7A), ("INS+F12", 0x7B)):
+        if fk in own_t:
+            want(OL.key_down(vk)[:2], (True, own_t[fk]), "this app's " + fk)
     return ok
 
 def start_hook(swallow, repeat=(), watch=None, ins=None):

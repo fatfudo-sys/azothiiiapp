@@ -149,6 +149,8 @@ of typing. The kit turns each INS chord into a key name the app already handles,
   ```
 
   Every value must be a name in `KEYS` (or `"QUIT"`); `--sim` checks this in every app.
+- `INS+F11` and `INS+F12` are chords only for an app whose `INS_KEYS` names them (`apps_src/audiodev`); for every other app
+  INS+F12 is not taken and F12 quits as always. An app using them needs chord-only key names (`F13`, `F14`) in `KEYS`.
 - INS chords work whether or not `typing_paused` is set, and auto-repeat only for keys in `REPEAT`.
   Ctrl, Shift or Alt + INS (copy, paste) are never taken. F9-F12 keep working as spare keys.
 - Key hints on screen name INS first, e.g. `INS NEXT  INS+> PAGE`. `app.json` `keys` lists the INS chords first and
