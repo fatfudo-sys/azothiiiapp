@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-21T10:20:58Z",
+ "updated": "2026-12-21T10:30:54Z",
  "launcher": {
   "version": "1.2.1",
   "file": "launcher/1.2.1/azoth_launcher.py",
@@ -9187,6 +9187,110 @@
    ],
    "in_boards": [
     "carousel"
+   ]
+  },
+  {
+   "id": "randomnumber",
+   "name": {
+    "zh": "隨機數字",
+    "en": "Random Number"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "按一下 INS，抽出一個隨機數字，位數可自己選",
+    "en": "Tap INS to draw one random number with the digits you choose"
+   },
+   "intro": {
+    "zh": "按一下 INS，螢幕上的數字會快速滾動，然後逐位停下，變成一個全新的隨機數字，大大地顯示在正中央。位數（1 到 12 位）在商店頁設定，可選擇是否允許開頭是 0、是否加千分位逗號，以及是否在下方用小字列出前 5 次抽到的數字。畫面角落有本次已經抽了幾次的小計數。",
+    "en": "Tap INS and the digits roll for a moment, then settle one by one into a brand-new random number shown big in the middle of the screen. The number of digits (1 to 12) is chosen on the store page, along with whether leading zeros are allowed, whether to show thousands separators, and whether the previous five numbers are listed in small type underneath. A tiny counter in the corner shows how many numbers were drawn this session."
+   },
+   "keys": [
+    [
+     "INS",
+     "抽一個新的隨機數字"
+    ],
+    [
+     "INS+Backspace",
+     "清除歷史紀錄"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "F9",
+     "備用：抽數字"
+    ],
+    [
+     "F11",
+     "備用：清除歷史"
+    ],
+    [
+     "F12",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "數字由作業系統的亂數產生器（Python 的 random.SystemRandom）抽出，範圍內每個數字機率相同。預設不允許開頭為 0（4 位數就是 1000 到 9999，1 位數則是 0 到 9）；打開「允許開頭為 0」後會從 0 到 99…9 全部範圍抽，並補零顯示。滾動動畫只是 2、3 個畫面（螢幕每秒只更新約 1.8 次），結果在按下 INS 的瞬間就已決定。換位數會從下一次抽取開始生效，畫面上的提示文字幾秒內更新。最後一個數字與歷史紀錄會被記住；不連網。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F11、F12。",
+    "en": "Numbers come from the operating system's random generator (Python's random.SystemRandom); every value in the range is equally likely. By default a number never starts with 0 (4 digits means 1000 to 9999; 1 digit means 0 to 9). With leading zeros on, the whole range 0 to 99...9 is used and shown zero-padded. The roll is only 2 or 3 frames (the screen refreshes about 1.8 times a second); the result is decided the moment INS is pressed. A change of digit count applies from the next draw and the on-screen text follows within a few seconds. The last number and the history are remembered; no network. Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F11 and F12 are swallowed while it runs."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/randomnumber/1.0.0/app.py",
+   "sha256": "4f3fbd0c730d000112bfd74994b858487a45ebda8c216ae028a00e2cbd17c104",
+   "size": 59535,
+   "shots": [
+    "apps/randomnumber/1.0.0/shot1.png",
+    "apps/randomnumber/1.0.0/shot2.png",
+    "apps/randomnumber/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "digits",
+     "type": "number",
+     "min": 1,
+     "max": 12,
+     "default": 4,
+     "label": {
+      "zh": "位數 (1–12)",
+      "en": "Digits (1-12)"
+     },
+     "help": {
+      "zh": "每次抽出的數字有幾位，下一次抽取開始生效",
+      "en": "How many digits each number has; applies from the next draw"
+     }
+    },
+    {
+     "key": "leading_zeros",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "允許開頭為 0",
+      "en": "Allow leading zeros"
+     },
+     "help": {
+      "zh": "關：4 位數是 1000–9999；開：0000–9999，補零顯示",
+      "en": "Off: 4 digits is 1000-9999; on: 0000-9999, zero-padded"
+     }
+    },
+    {
+     "key": "group",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "千分位逗號",
+      "en": "Thousands separator"
+     }
+    },
+    {
+     "key": "history",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示前 5 次數字",
+      "en": "Show the previous 5 numbers"
+     }
+    }
    ]
   },
   {
