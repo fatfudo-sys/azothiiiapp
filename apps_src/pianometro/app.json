@@ -1,0 +1,21 @@
+{
+  "id": "pianometro",
+  "name": {"zh": "鋼琴節拍器", "en": "Piano Metronome"},
+  "category": "focus",
+  "tagline": {"zh": "鋼琴音色的節拍器，強拍高音、弱拍低音，螢幕有小鋼琴鍵跟著亮", "en": "A metronome with piano tones: high C on the downbeat, lower C on the rest"},
+  "intro": {"zh": "用程式合成的鋼琴風音色打拍子：每小節第一拍是高八度的 C，其餘是低一點的 C，細分拍更輕。螢幕左邊是大大的 BPM 和速度術語（LARGO 到 PRESTO），右邊一排圓點是本小節的拍數，下方的小鋼琴鍵會隨拍子輪流亮起。按一下 INS 開始或停止，按住 INS 再按左右鍵調整速度，按住不放會越調越快。拍號、細分、音量、音色和預設速度在商店頁設定。", "en": "Ticks with a piano-like tone that the app synthesizes itself: the first beat of every bar is a high C, the others a lower C, and subdivisions are softer. The screen shows a big BPM with its tempo word (LARGO to PRESTO), one dot per beat of the bar and a small piano keyboard whose keys light up with the beats. Tap INS to start or stop; hold INS and press left or right to change the tempo, and keep holding to go faster. Time signature, subdivision, volume, timbre and default tempo are set on the store page."},
+  "keys": [["INS", "開始／停止"], ["INS+←", "BPM −1（按住連續，越按越快）"], ["INS+→", "BPM +1（按住連續，越按越快）"], ["INS+Esc", "離開"], ["F9", "備用：開始／停止"], ["F10", "備用：BPM −1（可按住）"], ["F11", "備用：BPM +1（可按住）"], ["F12", "離開"]],
+  "notes": {"zh": "節拍以聲音為準：螢幕每秒只更新約 1.8 次，所以拍點動畫是「每拍亮一下」，速度超過約 110 BPM 時畫面會跳拍。聲音由電腦的 Windows 音訊播放（winsound），每拍播一次，速度很快時前一拍的尾音會被下一拍截斷；音色是合成的，聽起來只是鋼琴風。BPM 20 到 300，拍號 2/4 3/4 4/4 5/4 6/8 7/8（BPM 一律是每一拍的速度）。商店頁的設定幾秒內生效；BPM 與是否開始會被記住（「開機自動開始」打開時一定會開始）。只攔截 INS 組合鍵與 F9 到 F12，其他按鍵照常打字。", "en": "The sound is the reference: the screen only refreshes about 1.8 times a second, so the beat dots flash once per beat and skip beats above roughly 110 BPM. The audio is played by Windows (winsound), one sound per beat, so at high tempos the tail of one beat is cut by the next; the tone is synthesized and only piano-like. BPM 20 to 300; signatures 2/4 3/4 4/4 5/4 6/8 7/8 (BPM is always the rate of the beats shown). Store page options apply within a few seconds. The BPM and whether it was running are remembered (with Autostart on it always starts). Only INS chords and F9 to F12 are swallowed; normal typing is untouched."},
+  "options": [
+    {"key": "sig", "type": "choice", "choices": [["2/4", "2/4"], ["3/4", "3/4"], ["4/4", "4/4"], ["5/4", "5/4"], ["6/8", "6/8"], ["7/8", "7/8"]], "default": "4/4", "label": {"zh": "拍號", "en": "Time signature"}},
+    {"key": "sub", "type": "choice", "choices": [["none", "無 None"], ["eighth", "八分音符 Eighths"], ["triplet", "三連音 Triplets"], ["sixteenth", "十六分音符 Sixteenths"]], "default": "none", "label": {"zh": "細分拍", "en": "Subdivision"}},
+    {"key": "bpm", "type": "number", "min": 20, "max": 300, "default": 100, "label": {"zh": "預設 BPM", "en": "Default BPM"}, "help": {"zh": "改這裡會立刻套用；平常用 INS+左右調整，會被記住", "en": "Changing it applies at once; the INS+left/right tempo is remembered"}},
+    {"key": "accent", "type": "bool", "default": true, "label": {"zh": "強拍高音", "en": "Accent the downbeat"}},
+    {"key": "vol", "type": "number", "min": 0, "max": 100, "default": 70, "label": {"zh": "音量 (0–100)", "en": "Volume (0-100)"}},
+    {"key": "timbre", "type": "choice", "choices": [["piano", "鋼琴 Piano"], ["wood", "木魚 Woodblock"], ["clave", "電子 clave"]], "default": "piano", "label": {"zh": "音色", "en": "Timbre"}},
+    {"key": "autostart", "type": "bool", "default": false, "label": {"zh": "開機自動開始", "en": "Start automatically"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_downbeat.png", "2_compound.png", "3_paused.png"]}
+}
