@@ -1,0 +1,21 @@
+{
+  "id": "sundial",
+  "name": {"zh": "日晷", "en": "Sundial"},
+  "category": "time",
+  "tagline": {"zh": "石刻日晷的影子，指著電腦現在的時間", "en": "A stone sundial whose shadow points at your PC's time"},
+  "intro": {"zh": "斜角看過去的石刻圓盤日晷：邊緣一圈羅馬數字，中央立著三角形的晷針，深色的影子會依時間轉動，早晚拉長、中午縮短，並亮起影子指到的那個數字。入夜後影子消失，換成藍黑色的夜晚日晷、月亮和星星，只用小字顯示時間。可以在商店頁設定緯度、經度、時間模式（時鐘時間或真太陽時）、配色、是否顯示數字時間、12／24 小時制，以及影子每秒或每分鐘移動一次。", "en": "A stone sundial seen at an angle: Roman numerals around the rim, a triangular gnomon in the middle and a dark shadow that turns with the time, long in the morning and evening, short at noon, lighting up the numeral it points at. At night the shadow is gone and a dark blue dial with a moon and stars shows the time in small text. On the store page you set latitude, longitude, the time mode (clock time or true solar time), the colours, the digital time line, 12/24 hour format and whether the shadow moves every second or every minute."},
+  "keys": [["INS", "換配色（石頭／青銅／夜藍）"], ["INS+←", "顯示時間 -1 小時（預覽別的時間的影子）"], ["INS+→", "顯示時間 +1 小時"], ["INS+Enter", "回到現在的時間"], ["INS+Esc", "離開"], ["F9", "備用：換配色"], ["F10", "備用：-1 小時"], ["F11", "備用：+1 小時"], ["F12", "離開"]],
+  "options": [
+    {"key": "lat", "type": "number", "min": -90, "max": 90, "default": 25.0, "label": {"zh": "緯度（北緯為正，南緯為負）", "en": "Latitude (north positive, south negative)"}, "help": {"zh": "預設 25.0 是台北；南半球的日晷數字會反向轉", "en": "25.0 is Taipei; in the southern hemisphere the dial runs the other way"}},
+    {"key": "lon", "type": "number", "min": -180, "max": 180, "default": 121.5, "label": {"zh": "經度（東經為正）", "en": "Longitude (east positive)"}, "help": {"zh": "只在「真太陽時」模式使用", "en": "Only used in true solar mode"}},
+    {"key": "mode", "type": "choice", "choices": [["clock", "時鐘時間 Clock time"], ["solar", "真太陽時 True solar"]], "default": "clock", "label": {"zh": "時間模式", "en": "Time mode"}, "help": {"zh": "時鐘時間：影子正好指著電腦的時間；真太陽時：再加上經度差和均時差", "en": "Clock time: the shadow points exactly at the PC's time. True solar: adds the longitude and equation-of-time correction"}},
+    {"key": "style", "type": "choice", "choices": [["stone", "石頭 Stone"], ["bronze", "青銅 Bronze"], ["night-blue", "夜藍 Night blue"]], "default": "stone", "label": {"zh": "配色", "en": "Style"}, "help": {"zh": "平常用 INS 切換，會被記住", "en": "INS switches it while running and the choice is remembered"}},
+    {"key": "show_digital", "type": "bool", "default": true, "label": {"zh": "顯示數字時間與日期", "en": "Show digital time and date"}},
+    {"key": "time_format", "type": "choice", "choices": [[24, "24 小時"], [12, "12 小時"]], "default": 24, "label": {"zh": "時間格式", "en": "Time format"}},
+    {"key": "seconds_sweep", "type": "bool", "default": false, "label": {"zh": "影子每秒移動（否則每分鐘）", "en": "Move the shadow every second (else every minute)"}}
+  ],
+  "notes": {"zh": "這是理想化的模擬，不是真的在陽光下的日晷：影子顯示的是這台電腦的時間，不是看窗外的太陽。「時鐘時間」模式中正午一定是 12:00；「真太陽時」模式會加上經度差和均時差（夏令時間時會差一小時，和真的日晷一樣）。影子長度由太陽高度推算，日出到日落之間才有影子，極夜或永晝也不會當掉。螢幕每秒約更新 1.8 次，只有影子會慢慢動。只攔截 INS 組合鍵與 F9 到 F12，其他按鍵照常打字。畫面文字為英文。", "en": "An idealised simulation, not a real sundial in real sunlight: the shadow shows this PC's clock, it does not follow the sun outside. In clock-time mode noon is always 12:00; true solar mode adds the longitude and equation-of-time correction (and is an hour off during daylight saving time, like a real dial). The shadow length comes from the sun's height and exists only between sunrise and sunset; polar night and midnight sun are handled. The screen refreshes about 1.8 times a second, so only the slow shadow moves. Only INS chords and F9 to F12 are swallowed; normal typing is untouched."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_morning.png", "2_noon.png", "3_night.png"]}
+}
