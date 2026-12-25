@@ -1,0 +1,33 @@
+{
+  "id": "popclock",
+  "name": {"zh": "世界人口時鐘", "en": "World Population Clock"},
+  "category": "info",
+  "tagline": {"zh": "轉動的地球上，即時跳動的人口估算值", "en": "An estimated head count ticking over a turning globe"},
+  "intro": {
+    "zh": "轉動的地球、每秒跳動的世界人口估算數字，地球上閃爍的光點代表新生兒。按 INS 切換「今天出生／死亡／淨增加」與「下一個一億里程碑」兩個頁面。完全離線計算，不需要網路。",
+    "en": "A turning globe under a world population figure that ticks every second, with lights popping up on land for births. INS switches to today's births, deaths and net change, and to the next hundred-million milestone. Worked out entirely offline."
+  },
+  "keys": [
+    ["INS", "下一頁（人口／今天／下一個里程碑）"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "畫面上的數字全部是估算值，不是即時統計。預設基準取自聯合國《世界人口展望 2024》中推估值（透過公開統計網站轉述，未直接向聯合國資料庫核對）：2025 年 7 月 1 日 8,231,613,070 人，每年出生 132,399,173 人、死亡 63,135,984 人。以固定速率推算，離基準日越久誤差可能越大；可在商店頁面改成更新的數字。球面上的光點只是示意（每秒約 4 個），不代表實際出生地點；地圖輪廓為粗略示意。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Every figure is an estimate, not a live statistic. The built-in base comes from the UN World Population Prospects 2024 medium variant (as reproduced by public statistics sites, not checked against the UN database itself): 8,231,613,070 people on 1 July 2025, 132,399,173 births and 63,135,984 deaths a year. It is extrapolated at a constant rate, so the error may grow with time; newer figures can be entered on the store page. The lights on the globe are only an illustration (about 4 a second), not real birthplaces, and the map outlines are coarse. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+  },
+  "options": [
+    {"key": "base", "type": "number", "min": 1000000000, "max": 20000000000, "default": 8231613070,
+     "label": {"zh": "基準人口", "en": "Base population"},
+     "help": {"zh": "基準日當天的世界人口（估計值）", "en": "World population (estimate) on the base date"}},
+    {"key": "date", "type": "text", "default": "2025-07-01",
+     "label": {"zh": "基準日期", "en": "Base date"},
+     "help": {"zh": "格式 YYYY-MM-DD（UTC）；格式錯誤時改用內建基準", "en": "YYYY-MM-DD (UTC); the built-in base is used if unreadable"}},
+    {"key": "births", "type": "number", "min": 0, "max": 500000000, "default": 132399173,
+     "label": {"zh": "每年出生人數", "en": "Births a year"}},
+    {"key": "deaths", "type": "number", "min": 0, "max": 500000000, "default": 63135984,
+     "label": {"zh": "每年死亡人數", "en": "Deaths a year"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_globe.png", "2_today.png", "3_milestone.png"]}
+}

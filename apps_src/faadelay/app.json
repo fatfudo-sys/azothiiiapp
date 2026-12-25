@@ -1,0 +1,51 @@
+{
+  "id": "faadelay",
+  "name": {"zh": "美國機場延誤", "en": "US Airport Delays"},
+  "category": "info",
+  "tagline": {
+    "zh": "翻牌機場看板：FAA 目前通報的停飛等待、地面延誤與關閉",
+    "en": "A split-flap board of the ground stops, delays and closures the FAA reports now"
+  },
+  "intro": {
+    "zh": "以翻牌看板顯示美國聯邦航空總署（FAA）目前的機場狀態：Ground Stop、Ground Delay、起降延誤與關閉公告，你指定的機場排在最前面；可打開單一機場看原因與分鐘數。螢幕文字為英文。僅供參考，班機請以航空公司為準。",
+    "en": "The FAA's current airport status on a split-flap board: ground stops, ground delay programs, arrival and departure delays and closure notices, your airports first; open one airport for the reason and the minutes. For information only: ask your airline about your flight."
+  },
+  "keys": [
+    ["INS 或 INS＋→", "下一頁／下一個機場"],
+    ["INS＋←", "上一頁／上一個機場"],
+    ["INS＋Enter", "切換：全部看板／我的機場／單一機場"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl+Alt+Q", "離開（或按商店的停止鈕）"]
+  ],
+  "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 nasstatus.faa.gov，XML 格式依公開的 FAA NAS Status 介面撰寫，只用自製範例測試。資料：FAA（nasstatus.faa.gov，免金鑰、不送出任何個人資料），每 5 分鐘查一次。「NO DELAY」表示 FAA 沒有通報該機場的事件，不保證你的班機準點。部分關閉公告只限特定航機，依公告文字標示為 LIMITED（判斷可能有誤）。只涵蓋美國機場。時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach nasstatus.faa.gov, so the XML parser follows the public FAA NAS Status format and was only tested on made-up samples. Data: FAA (nasstatus.faa.gov, no key, nothing personal sent), one request every 5 minutes. NO DELAY means the FAA lists nothing for that airport, not that your flight is on time. Some closure notices apply only to certain aircraft and are marked LIMITED from their wording (which can be wrong). US airports only. Times use this PC's zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {
+      "key": "airports",
+      "type": "lines",
+      "label": {"zh": "我的機場", "en": "My airports"},
+      "help": {"zh": "一行一個三碼代號，例如 JFK、LAX、SFO", "en": "One three-letter code per line, e.g. JFK, LAX, SFO"},
+      "default": ["JFK", "LAX", "ORD", "ATL"],
+      "max": 12
+    },
+    {
+      "key": "start",
+      "type": "choice",
+      "choices": [["board", "全部看板"], ["mine", "我的機場"], ["detail", "單一機場"]],
+      "default": "board",
+      "label": {"zh": "啟動時顯示", "en": "Start on"}
+    },
+    {
+      "key": "rotate",
+      "type": "choice",
+      "choices": [[0, "不自動翻頁"], [6, "6 秒"], [10, "10 秒"], [20, "20 秒"]],
+      "default": 10,
+      "label": {"zh": "自動翻頁", "en": "Turn pages"}
+    }
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_board.png", "2_detail.png", "3_mine.png"]}
+}

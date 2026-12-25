@@ -1,0 +1,16 @@
+{
+  "id": "pixeltrain",
+  "name": {"zh": "列車車窗風景", "en": "Train Window"},
+  "category": "art",
+  "tagline": {"zh": "坐在靠窗座位，看山谷、海岸和雪夜一層層往後退", "en": "A window seat: valley, coast and snowy night rolling by in layers"},
+  "intro": {"zh": "像素風的列車車窗：遠山慢慢移動、樹和電線桿飛快掠過，三條路線分別是櫻花山谷、夕陽海岸（小島燈塔與帆船）和下雪的夜晚（亮燈的小屋）。偶爾穿過隧道或與對向列車交會；車廂裡的窗簾、茶瓶和便當跟著搖晃。INS＋左右換路線，也可以定時自動換。", "en": "A pixel-art train window: far mountains crawl while trees and telegraph poles flash past. Three lines: a spring valley with cherry trees, a sunset coast with a lighthouse island and a sailing boat, and a snowy night with lit houses. Now and then there is a tunnel or a passing train, and the curtain, tea bottle and lunch box sway with the car. INS+left/right changes line, or let it change by itself."},
+  "keys": [["INS＋→", "下一條路線"], ["INS＋←", "上一條路線"], ["INS＋Esc", "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"]],
+  "notes": {"zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），風景是一格一格地移動。隧道約每 53 秒出現一次、交會列車約每 37 秒一次，可在商店頁關閉。風景是虛構的，不是任何實際路線。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。", "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so the scenery moves in steps. A tunnel comes about every 53 seconds and a passing train about every 37; both can be switched off on the store page. The scenery is imaginary, not a real railway. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."},
+  "options": [
+    {"key": "change", "type": "choice", "choices": [["off", "不自動換 Never"], ["3", "每 3 分鐘 Every 3 min"], ["5", "每 5 分鐘 Every 5 min"], ["10", "每 10 分鐘 Every 10 min"]], "default": "5", "label": {"zh": "自動換路線", "en": "Change line automatically"}},
+    {"key": "events", "type": "bool", "default": true, "label": {"zh": "隧道與交會列車", "en": "Tunnels and passing trains"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_valley.png", "2_coast.png", "3_snow.png"]}
+}

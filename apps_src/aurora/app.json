@@ -1,0 +1,101 @@
+{
+ "id": "aurora",
+ "name": {
+  "zh": "極光預報",
+  "en": "Aurora Watch"
+ },
+ "category": "weather",
+ "tagline": {
+  "zh": "行星 Kp 指數化成鍵盤上的極光，Kp 越高越絢爛",
+  "en": "The planetary Kp index as an aurora that grows with it"
+ },
+ "intro": {
+  "zh": "山脊上方的極光簾幕隨目前的 Kp 指數（0–9）變高、變亮、由綠轉紫紅；下方指針錶顯示數值與 NOAA 磁暴等級（G1–G5），左上角是未來 24 小時最高值。「預報」畫面用三小時一格的長條列出接下來約一天的 Kp。可設定 Kp 達到門檻時提示音。資料來自 NOAA 太空天氣預測中心，免金鑰。",
+  "en": "A curtain of aurora over a mountain skyline grows taller, brighter and more violet with the current Kp index (0-9); a dial shows the value and NOAA's storm level (G1-G5), with the highest value of the next 24 hours in the corner. A forecast view lists about the next day in three-hour bars. An optional chime when Kp reaches your threshold. Data from NOAA's Space Weather Prediction Center, no key."
+ },
+ "keys": [
+  [
+   "INS／INS＋1",
+   "切換「現在／預報」"
+  ],
+  [
+   "INS＋Enter",
+   "立即重新抓取（最多每分鐘一次）"
+  ],
+  [
+   "INS＋Esc",
+   "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+  ]
+ ],
+ "notes": {
+  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。Kp 是全球單一指數，代表地磁擾動程度，不代表你所在地一定看得到極光（還要看緯度、天色和雲量）。資料：NOAA SWPC products/noaa-planetary-k-index-forecast.json；EST 表示目前時段仍是估計值，預報值可能改變。畫面的極光是示意動畫，不是實景。時間標籤用電腦當地時間。抓不到資料時保留舊資料並標 OLD。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Kp is one worldwide index of geomagnetic disturbance; it does not promise an aurora where you are (latitude, darkness and cloud matter). Data: NOAA SWPC products/noaa-planetary-k-index-forecast.json; EST means the current period is still an estimate, and forecasts change. The aurora is an illustration, not a picture of the sky. Hour labels use this PC's local time. When a fetch fails the old data stays and is marked OLD. It only reads from NOAA and sends nothing personal. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "every",
+   "type": "choice",
+   "default": 15,
+   "choices": [
+    [
+     15,
+     "15 分鐘"
+    ],
+    [
+     30,
+     "30 分鐘"
+    ],
+    [
+     60,
+     "60 分鐘"
+    ]
+   ],
+   "label": {
+    "zh": "更新頻率",
+    "en": "Refresh"
+   }
+  },
+  {
+   "key": "alert",
+   "type": "choice",
+   "default": 0,
+   "choices": [
+    [
+     0,
+     "關閉"
+    ],
+    [
+     4,
+     "Kp 4 以上"
+    ],
+    [
+     5,
+     "Kp 5（G1）以上"
+    ],
+    [
+     6,
+     "Kp 6（G2）以上"
+    ],
+    [
+     7,
+     "Kp 7（G3）以上"
+    ]
+   ],
+   "label": {
+    "zh": "提示音門檻",
+    "en": "Chime at"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_storm.png",
+   "2_forecast.png",
+   "3_quiet.png"
+  ]
+ }
+}

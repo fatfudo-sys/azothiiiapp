@@ -1,0 +1,23 @@
+{
+  "id": "lunar",
+  "name": {"zh": "農曆與節氣", "en": "Lunar Calendar"},
+  "category": "time",
+  "tagline": {"zh": "撕頁日曆上的農曆日期，和二十四節氣圓盤", "en": "The lunar date on a tear-off page, and a wheel of the 24 solar terms"},
+  "intro": {
+    "zh": "像撕頁日曆一樣顯示今天的農曆月日、干支生肖年與下一個節氣；第二頁是四季配色的二十四節氣圓盤，第三頁列出接下來的節氣與傳統節日。全部在這台電腦上計算，不需要網路。",
+    "en": "A tear-off calendar page with today's lunar month and day, the year's sign and the next solar term; a season-coloured wheel of the 24 solar terms; and a list of coming terms and traditional festivals. Everything is computed on this PC, without the network."
+  },
+  "keys": [
+    ["INS", "換頁：日曆 → 節氣圓盤 → 接下來"],
+    ["INS＋→", "看後一天"],
+    ["INS＋←", "看前一天（90 秒沒按鍵會回到今天）"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。農曆與節氣依天文公式（J. Meeus，《Astronomical Algorithms》）以 UTC+8 計算，支援 1950–2099 年；開發時與第三方曆法函式庫逐日比對過，但朔日或節氣剛好落在午夜前後一分鐘內時，可能與某些曆書差一天。日期依電腦目前的日期。中文以 Windows 的微軟正黑體繪製，畫不出中文時改以英文顯示。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Lunar dates and solar terms are computed from astronomical formulas (J. Meeus, Astronomical Algorithms) in UTC+8 for 1950-2099; they were compared day by day with third-party calendar libraries during development, but where a new moon or term falls within a minute of midnight some almanacs may differ by one day. The date is the PC's. Chinese text is drawn with Microsoft JhengHei on Windows; if it cannot be drawn, English is shown."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_day.png", "2_wheel.png", "3_list.png"]}
+}

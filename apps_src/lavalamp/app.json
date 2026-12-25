@@ -1,0 +1,45 @@
+{
+  "id": "lavalamp",
+  "name": {
+    "zh": "熔岩燈",
+    "en": "Lava Lamp"
+  },
+  "category": "art",
+  "tagline": {
+    "zh": "蠟球慢慢升起、拉長、融合又落下：三盞燈、一盞大燈、整片熔液",
+    "en": "Wax that rises, merges and sinks: three lamps, one big lamp or a sea of it"
+  },
+  "intro": {
+    "zh": "復古熔岩燈：蠟球在彩色液體裡緩緩上升、相黏、分開再沉下去。按住 INS 按左右鍵換畫面：架上三盞不同配色的燈、一盞大燈、或整個螢幕都是熔液。慢而柔和，不閃爍，適合整天開著。",
+    "en": "A retro lava lamp: blobs of wax drift up through coloured liquid, stick together, pull apart and sink again. INS with left or right changes the view: three lamps with their own colours on a shelf, one big lamp, or the whole screen full of liquid. Slow and soft, never flashing."
+  },
+  "keys": [
+    [
+      "INS＋→",
+      "下一個畫面"
+    ],
+    [
+      "INS＋←",
+      "上一個畫面"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 按左右鍵換畫面。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式即時計算，不使用圖檔；選的畫面會記住。螢幕約每秒更新一次。",
+    "en": "Keys are taken only while INS is held (left and right change the view); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is computed by the program as it runs (no image files); the chosen view is remembered. The screen updates about once a second."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_three.png",
+      "2_big.png",
+      "3_liquid.png"
+    ]
+  }
+}

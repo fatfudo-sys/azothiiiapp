@@ -1,0 +1,32 @@
+{
+  "id": "geogallery",
+  "name": {"zh": "幾何畫廊", "en": "Geometry Gallery"},
+  "category": "art",
+  "tagline": {"zh": "鍵盤上的小畫廊，每隔幾分鐘換一幅幾何構圖", "en": "A tiny gallery that hangs a new geometric composition every few minutes"},
+  "intro": {
+    "zh": "在你的電腦上即時生成的幾何構圖：分割格子、圓弧拼貼、方中有方三種畫法，搭配五套配色。每幅畫有自己的編號，換畫時色塊會一塊一塊長出來，之後靜靜掛著。可以掛成有木框和編號牌的樣子，也可以滿版顯示。",
+    "en": "Geometric compositions generated on your PC: split grids, arc tiles and nested squares in five palettes. Each picture has its own number; a new one grows in block by block and then simply hangs there. Show it framed on a wall with its number plate, or edge to edge."
+  },
+  "keys": [
+    ["INS＋→", "下一幅"],
+    ["INS＋←", "上一幅"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl＋Alt＋Q", "離開（F12 不攔）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。畫面由程式按編號生成，不使用任何現成畫作，也不需要網路。會記住你用按鍵翻到的位置。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Pictures are generated from a number; no existing artwork is used and no network is needed. How far you have paged with the keys is remembered."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "every", "type": "choice", "label": {"zh": "換畫間隔", "en": "New picture every"},
+     "choices": [[1, "1 分鐘"], [3, "3 分鐘"], [5, "5 分鐘"], [10, "10 分鐘"], [30, "30 分鐘"], [60, "1 小時"]], "default": 5},
+    {"key": "display", "type": "choice", "label": {"zh": "展示方式", "en": "Display"},
+     "choices": [["frame", "掛在牆上（含畫框與編號）"], ["full", "滿版"]], "default": "frame"},
+    {"key": "palette", "type": "choice", "label": {"zh": "配色", "en": "Palette"},
+     "choices": [["auto", "每幅自動換"], ["primary", "原色"], ["dusk", "暮色"], ["sage", "鼠尾草"], ["night", "夜色"], ["sea", "海風"]],
+     "default": "auto"}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_grid.png", "2_tiles.png", "3_nest.png"]}
+}

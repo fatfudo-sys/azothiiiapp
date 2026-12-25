@@ -1,0 +1,27 @@
+{
+  "id": "obsstatus",
+  "name": {"zh": "OBS 直播狀態", "en": "OBS Status"},
+  "category": "system",
+  "tagline": {"zh": "鍵盤上的導播小螢幕：直播、錄影、掉幀一眼看", "en": "A studio monitor on your keyboard: LIVE, REC, dropped frames"},
+  "intro": {
+    "zh": "連到這台電腦上的 OBS（內建的 WebSocket 伺服器），顯示是否直播或錄影中、已經多久、目前場景、掉幀比例與位元率。直播時整個畫面外框亮紅燈，掉幀時下方變橘色並畫出每秒掉了幾幀。待機顯示 STANDBY 與剩餘硬碟空間，OBS 沒開時是彩條測試畫面。按 INS 看 CPU、FPS、繪製延遲與掉幀的音量表畫面。只讀取狀態，不控制 OBS。",
+    "en": "Connects to the OBS on this PC (its built-in WebSocket server) and shows whether you are live or recording, for how long, the scene, the share of dropped frames and the bitrate. While live a red tally frame surrounds the screen; dropping frames turns the lower panel orange with a column for every second. It shows STANDBY and free disk space when idle, and colour bars when OBS is not running. INS switches to level meters for CPU, FPS, render lag and drops. It reads the status only and never controls OBS."
+  },
+  "keys": [
+    ["INS", "監看畫面／儀表畫面"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {
+    "zh": "需要 OBS 28 以上：工具（Tools）→ WebSocket 伺服器設定（WebSocket Server Settings）→ 啟用伺服器，埠號預設 4455；「顯示連線資訊」裡的密碼填到本商店頁。只連 127.0.0.1（本機），不連其他電腦；只送出 GetStreamStatus、GetRecordStatus、GetStats、GetCurrentProgramScene 四種讀取請求，不開始或停止任何東西。密碼以純文字存在這台電腦的程式資料夾（config.json），只用來向本機的 OBS 驗證，不顯示也不記錄。掉幀百分比與位元率是依最近約 10 秒的數值計算。只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。依 obs-websocket 5 公開的協定文件編寫，以模擬伺服器測試，未對實際的 OBS 測試。",
+    "en": "Needs OBS 28 or later: Tools, WebSocket Server Settings, enable the server (port 4455 by default); put the password from \"Show Connect Info\" on this store page. It connects to 127.0.0.1 only, never another computer, and sends four read requests: GetStreamStatus, GetRecordStatus, GetStats and GetCurrentProgramScene. Nothing is started or stopped. The password is stored as plain text in the app's data folder (config.json) on this PC, used only to sign in to the local OBS, never drawn or logged. The drop share and bitrate are worked out over about the last 10 seconds. Keys after INS are taken only while INS is held; F8-F12 are never taken. Written from the obs-websocket 5 protocol documents and tested against a stand-in server, not against a real OBS."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "password", "type": "text", "secret": true, "default": "", "label": {"zh": "WebSocket 伺服器密碼", "en": "WebSocket server password"}, "help": {"zh": "OBS：工具 → WebSocket 伺服器設定 → 顯示連線資訊。以純文字存在這台電腦，只傳給本機的 OBS。", "en": "OBS: Tools, WebSocket Server Settings, Show Connect Info. Stored as plain text on this PC, sent only to the local OBS."}},
+    {"key": "port", "type": "number", "min": 1, "max": 65535, "default": 4455, "label": {"zh": "埠號", "en": "Port"}},
+    {"key": "scene", "type": "bool", "default": true, "label": {"zh": "顯示場景名稱", "en": "Show the scene name"}},
+    {"key": "beep", "type": "bool", "default": false, "label": {"zh": "開始掉幀時提示音", "en": "Beep when frames start dropping"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_live.png", "2_meters.png", "3_no_signal.png"]}
+}

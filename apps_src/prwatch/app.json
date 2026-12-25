@@ -1,0 +1,133 @@
+{
+ "id": "prwatch",
+ "name": {
+  "zh": "待審 PR",
+  "en": "Pull Requests to Review"
+ },
+ "category": "dev",
+ "tagline": {
+  "zh": "等你審查的 PR 像出餐單一樣掛在鐵軌上",
+  "en": "Pull requests waiting for your review, hung like order tickets on a rail"
+ },
+ "intro": {
+  "zh": "用你自己的 GitHub 權杖查詢「指定要你審查、還開著的 PR」。黑板上方的鐵軌一張單代表一個 PR，顏色越紅代表這個 PR 開立越久（從建立時間算起，不是從指定你審查的時間）；下面寫著它的儲存庫、編號與標題，最新的排前面並自動輪播，INS 可逐張翻看。右上角是你自己開著的 PR 數。有新的審查請求時鈴鐺會響、新單子滑進來；都審完了就顯示 ALL CLEAR。",
+  "en": "With your own GitHub token it looks up the open pull requests that ask for your review. Each one is a ticket on the rail above the chalkboard, redder the longer ago it was opened (counted from creation, not from the review request); below are its repository, number and title, newest first and turning by themselves, or one at a time with INS. The top right shows how many of your own are open. A new request rings the bell and slides a ticket in; when everything is reviewed it says ALL CLEAR."
+ },
+ "keys": [
+  [
+   "INS／INS＋→",
+   "下一張單子"
+  ],
+  [
+   "INS＋←",
+   "上一張單子"
+  ],
+  [
+   "INS＋Enter",
+   "立刻重新查詢"
+  ],
+  [
+   "INS＋Esc",
+   "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+  ]
+ ],
+ "notes": {
+  "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。資料來自 GitHub 搜尋 API（api.github.com/search/issues），查詢條件是 is:open is:pr review-requested:@me（可改成只算直接指定你的 user-review-requested）。需要你自己的權杖：fine-grained 權杖請給要看的儲存庫「Pull requests：Read-only」，classic 權杖看私人儲存庫需要 repo 權限。權杖以純文字存在這台電腦的程式資料夾（config.json），只傳給 api.github.com，不顯示也不記錄。fine-grained 權杖只看得到授權給它的儲存庫；組織若要求 SSO 授權或限制權杖，結果可能少算。畫面可能讓旁人看到私人專案的名稱，可在選項開啟「隱藏名稱與標題」。每 5 分鐘查一次（可改）。此程式以 GitHub 公開文件格式編寫，未用真實帳號實際連線測試。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Data: the GitHub search API (api.github.com/search/issues) with is:open is:pr review-requested:@me (optionally user-review-requested, direct requests only). It needs a token of your own: a fine-grained token with \"Pull requests: Read-only\" on the repositories you want, or a classic token (private repositories need the repo scope). The token is stored as plain text in the app's data folder (config.json) on this PC only, sent only to api.github.com, never drawn or logged. A fine-grained token sees only the repositories granted to it, and organisations that require SSO authorisation or restrict tokens may make the count lower. Others may see private names on the keyboard: the \"hide names and titles\" option covers that. Checked every 5 minutes (changeable). Written from GitHub's documented formats; not tried against a real account. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "token",
+   "type": "text",
+   "secret": true,
+   "default": "",
+   "label": {
+    "zh": "GitHub 個人存取權杖",
+    "en": "GitHub personal access token"
+   },
+   "help": {
+    "zh": "GitHub → Settings → Developer settings → Personal access tokens。以純文字存在這台電腦，只傳給 api.github.com。",
+    "en": "GitHub, Settings, Developer settings, Personal access tokens. Stored as plain text on this PC, sent only to api.github.com."
+   }
+  },
+  {
+   "key": "direct",
+   "type": "bool",
+   "default": false,
+   "label": {
+    "zh": "只算直接指定我的（不含團隊）",
+    "en": "Only direct requests (not team requests)"
+   }
+  },
+  {
+   "key": "drafts",
+   "type": "bool",
+   "default": false,
+   "label": {
+    "zh": "包含草稿 PR",
+    "en": "Include draft pull requests"
+   }
+  },
+  {
+   "key": "mine",
+   "type": "bool",
+   "default": true,
+   "label": {
+    "zh": "顯示我自己開著的 PR 數",
+    "en": "Show how many of my own are open"
+   }
+  },
+  {
+   "key": "private",
+   "type": "bool",
+   "default": false,
+   "label": {
+    "zh": "隱藏名稱與標題",
+    "en": "Hide names and titles"
+   }
+  },
+  {
+   "key": "every",
+   "type": "choice",
+   "choices": [
+    [
+     2,
+     "2 分鐘"
+    ],
+    [
+     5,
+     "5 分鐘"
+    ],
+    [
+     15,
+     "15 分鐘"
+    ]
+   ],
+   "default": 5,
+   "label": {
+    "zh": "查詢頻率",
+    "en": "Check every"
+   }
+  },
+  {
+   "key": "sound",
+   "type": "bool",
+   "default": false,
+   "label": {
+    "zh": "有新的審查請求時提示音",
+    "en": "Beep on a new request"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_rail.png",
+   "2_busy.png",
+   "3_clear.png"
+  ]
+ }
+}

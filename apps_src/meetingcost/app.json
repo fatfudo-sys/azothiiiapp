@@ -1,0 +1,35 @@
+{
+  "id": "meetingcost",
+  "name": {"zh": "會議成本錶", "en": "Meeting Cost Meter"},
+  "category": "tools",
+  "tagline": {"zh": "像計程車跳錶一樣累加的會議成本", "en": "The cost of a meeting, ticking like a taxi meter"},
+  "intro": {
+    "zh": "按 INS 開始，鍵盤螢幕變成一台計程車跳錶：依「人數 × 每人每小時成本 × 時間」即時累加金額，下方小車跟著前進。開會途中可用 INS＋上下加減人數，INS＋Backspace 結束並印出一張收據。",
+    "en": "Press INS and the screen becomes a taxi meter: the cost adds up live from people x cost per person-hour x time, with a little cab driving below. Change the head count during the meeting with INS+Up/Down; INS+Backspace ends it and prints a receipt."
+  },
+  "keys": [
+    ["INS", "開始／暫停（收據畫面：開始新的一場）"],
+    ["INS＋↑", "人數加一"],
+    ["INS＋↓", "人數減一"],
+    ["INS＋Backspace", "結束並顯示收據；再按一次歸零"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "金額只是用您填的平均時薪粗估，不含任何實際薪資資料，也不代表真實成本。中途改人數或費率只影響之後的時間。進行中的會議不會存檔，關閉 App 就歸零。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。不連網路。",
+    "en": "The figure is a rough estimate from the average hourly cost you enter; it uses no salary data and is not a real cost. A change of head count or rate applies from that moment on. A running meeting is not saved: closing the app clears it. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. No network."
+  },
+  "options": [
+    {"key": "people", "type": "number", "min": 1, "max": 99, "default": 5,
+     "label": {"zh": "預設人數", "en": "Default head count"}},
+    {"key": "rate", "type": "number", "min": 0, "max": 1000000, "default": 500,
+     "label": {"zh": "每人每小時成本", "en": "Cost per person per hour"},
+     "help": {"zh": "團隊平均值即可，單位為下面選的貨幣", "en": "A team average, in the currency below"}},
+    {"key": "currency", "type": "choice",
+     "choices": [["NT$", "新台幣 NT$"], ["$", "美元 $"], ["HK$", "港幣 HK$"], ["EUR", "歐元 EUR"], ["GBP", "英鎊 GBP"],
+                 ["JPY", "日圓 JPY"], ["CNY", "人民幣 CNY"]],
+     "default": "NT$", "label": {"zh": "貨幣", "en": "Currency"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_running.png", "2_for_hire.png", "3_receipt.png"]}
+}

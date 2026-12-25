@@ -1,0 +1,30 @@
+{
+  "id": "gitstatus",
+  "name": {"zh": "Git 工作區", "en": "Git Workspace"},
+  "category": "dev",
+  "tagline": {"zh": "本機儲存庫的分支、未提交檔案與領先／落後", "en": "Branch, uncommitted files and ahead/behind of your local repos"},
+  "intro": {
+    "zh": "把您指定的本機 Git 儲存庫畫在鍵盤螢幕上：分支名稱、用小型提交圖表示領先與落後上游幾個提交，下方是已暫存、已修改、未追蹤與衝突的檔案數，還有 stash 與上次 fetch 的時間（整個新資料夾只算一個未追蹤項目）。多個儲存庫有總覽清單，按 INS 翻頁。全程唯讀。",
+    "en": "Your chosen local Git repositories on the keyboard: the branch, a small commit graph showing how far it is ahead of and behind its upstream, and counts of staged, edited, untracked and conflicting files, plus stashes and the time since the last fetch (a whole new folder counts as one untracked item). Several repositories get an overview list; INS turns the pages. Read-only throughout."
+  },
+  "keys": [
+    ["INS／INS＋→", "下一頁（總覽／各儲存庫）"],
+    ["INS＋←", "上一頁"],
+    ["INS＋Enter", "立刻重新讀取"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "需要電腦上已安裝 Git。只在背景（不開視窗）執行 git status 與 git rev-parse，並關閉選擇性鎖定與 fsmonitor；不會 fetch、pull、commit 或寫入任何東西，所以「落後」只反映您上次 fetch 時的狀況。git status 仍會套用該儲存庫自己設定的檔案過濾器（例如 Git LFS），請只加入您信任的專案。資料夾與分支名稱會顯示在鍵盤螢幕上，不會傳到任何地方。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Needs Git installed. It runs only git status and git rev-parse, in the background with no window, with optional locks and fsmonitor off; it never fetches, pulls, commits or writes, so \"behind\" is as of your last fetch. git status still applies the file filters a repository configures for itself (Git LFS, for example), so add only projects you trust. Folder and branch names appear on the keyboard screen and are sent nowhere. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+  },
+  "options": [
+    {"key": "repos", "type": "lines", "max": 8, "default": [],
+     "label": {"zh": "儲存庫資料夾", "en": "Repository folders"},
+     "help": {"zh": "一行一個完整路徑，例如 C:\\Users\\me\\code\\my-app，最多 8 個", "en": "One full path per line, e.g. C:\\Users\\me\\code\\my-app, up to 8"}},
+    {"key": "every", "type": "choice", "choices": [[10, "10 秒"], [30, "30 秒"], [60, "1 分鐘"], [300, "5 分鐘"]], "default": 30,
+     "label": {"zh": "讀取頻率", "en": "Read every"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_graph.png", "2_list.png", "3_clean.png"]}
+}

@@ -1,0 +1,45 @@
+{
+  "id": "inkmountain",
+  "name": {
+    "zh": "水墨山水",
+    "en": "Ink Mountains"
+  },
+  "category": "art",
+  "tagline": {
+    "zh": "宣紙上的水墨山水：霧、松、倒影與一葉慢慢划過的小舟",
+    "en": "An ink-wash landscape: mist, a pine, reflections and a little boat drifting by"
+  },
+  "intro": {
+    "zh": "有紙紋的宣紙上，墨色濃淡疊出高峰與遠山，山腳的霧緩緩飄移，前景是一株斜松，小舟載著斗笠漁人慢慢划過水面。按住 INS 按左右鍵切換三個場景：晨曦紅日、月夜漁火、初雪。純欣賞用，適合整天開著。",
+    "en": "On grainy paper, washes of ink build tall peaks and faint far ranges; fog drifts at their feet, a pine leans from a rock, and a boat with a straw-hatted boatman slowly crosses the water. INS with left or right changes between three scenes: dawn with a red sun, a moonlit night with a lantern, and first snow. Made to be left on all day."
+  },
+  "keys": [
+    [
+      "INS＋→",
+      "下一個場景"
+    ],
+    [
+      "INS＋←",
+      "上一個場景"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 按左右鍵切換場景。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。圖畫由程式即時繪製，不使用任何圖檔；場景選擇會記住。畫面約每秒更新一次，小舟划過水面單程約 45 秒，再掉頭回來。",
+    "en": "Keys are taken only while INS is held (left and right change the scene); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). The picture is drawn by the program itself (no image files); the chosen scene is remembered. It updates about once a second and the boat takes about 45 seconds to cross, then turns back."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_dawn.png",
+      "2_moon.png",
+      "3_snow.png"
+    ]
+  }
+}

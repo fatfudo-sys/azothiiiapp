@@ -1,0 +1,20 @@
+{
+  "id": "planets",
+  "name": {"zh": "行星位置", "en": "Orrery"},
+  "category": "info",
+  "tagline": {"zh": "黃銅太陽系儀：八大行星此刻在太陽的哪一邊", "en": "A brass orrery: where each planet is around the Sun today"},
+  "intro": {"zh": "從北方往下俯視的太陽系儀，八顆行星畫在今天的實際角度上；「內行星」畫面把水星到火星的橢圓軌道依真實比例畫出，並用虛線連到地球。角落顯示選到的行星離太陽、離地球多遠（天文單位）。自動輪流介紹，也可手動選；縮時模式每秒快轉 10 天、拖出軌跡。全部在電腦上計算，不連網路。（實時星座圖是你抬頭看到的天空，這個是整個太陽系的俯視圖。）", "en": "A solar system seen from the north: the eight planets at today's real angles. The inner view draws Mercury to Mars on their true elliptical orbits, to scale, with a dashed line from Earth. The corners give the chosen planet's distance from the Sun and from Earth in astronomical units. It tours the planets by itself or you choose; time-lapse runs ten days a second with trails. All computed on this PC, no network. (The Live Star Chart shows the sky above you; this is the system from above.)"},
+  "keys": [
+    ["INS／INS＋1", "切換「全部／內行星」"],
+    ["INS＋→／INS＋←（INS＋2／INS＋3）", "選下一顆／上一顆行星（可按住）"],
+    ["INS＋Enter", "縮時（每秒 10 天）；再按一次回到今天"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。位置用 JPL 公開的行星近似軌道根數（E. M. Standish，1800–2050 年適用）計算，角度誤差通常遠小於 1 度，不適合精密用途。「全部」畫面的軌道間距是等距示意（不按比例），天體大小也是示意。0 度（春分方向）朝右，行星逆時針公轉；「地球」實為地月質心。AU＝天文單位，約 1.5 億公里。", "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Positions come from JPL's published approximate Keplerian elements (E. M. Standish, valid 1800-2050); angles are usually well within a degree, not for precise work. In the ALL view the rings are evenly spaced (not to scale) and body sizes are symbolic. Longitude 0 (the March equinox) points right and planets move anticlockwise; \"Earth\" is the Earth-Moon barycentre. AU is the astronomical unit, about 150 million km."},
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "tour", "type": "bool", "default": true, "label": {"zh": "自動輪流介紹行星", "en": "Tour the planets by itself"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_all.png", "2_inner.png", "3_lapse.png"]}
+}

@@ -1,0 +1,25 @@
+{
+  "id": "typingrpg",
+  "name": {"zh": "打字打怪", "en": "Typing Quest"},
+  "category": "games",
+  "tagline": {"zh": "你平常打的每一個字都在幫小勇者揮劍", "en": "Every key you type anywhere is a swing of the little hero's sword"},
+  "intro": {
+    "zh": "照常工作、打字就好：每按一個鍵，鍵盤螢幕上的小勇者就對怪物造成傷害。打倒怪物得到經驗值、升級、往下一關走；每十關一隻戴王冠的頭目，場景從草原、洞穴、雪原、沙丘到火山。打得快會出現暴擊，停手一分鐘就在營火旁休息。按 INS 看怪物圖鑑。怪物全部是原創像素圖，進度自動存檔。",
+    "en": "Just work and type: every key press hits the monster on the keyboard screen. Beat it for XP, level up and move on; every tenth stage has a crowned boss, through meadow, cave, snowfield, dunes and volcano. Fast typing lands critical hits, and after a quiet minute the hero rests by a campfire. INS opens the monster book. All monsters are original pixel art and progress is saved."
+  },
+  "keys": [
+    ["INS", "怪物圖鑑／回到戰鬥"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {
+    "zh": "只「觀察」按鍵次數，不攔截也不改變任何輸入：除了排除 Shift、Ctrl、Alt、Windows 鍵、F 鍵與音量／多媒體鍵之外，不看是哪個鍵，也不保存打過的內容；存檔只有關卡、等級、經驗值、總按鍵數和擊倒數（azoth_typingrpg_save.json）。長按只算一次。只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。以系統管理員身分執行的視窗裡打的字，一般權限的程式看不到，不會計入。遊戲沒有失敗或扣分。部分遊戲的反作弊可能不喜歡任何鍵盤監聽程式，玩那類遊戲時請先停止本 App。",
+    "en": "It only observes how often keys are pressed and never blocks or changes input: apart from leaving out Shift, Ctrl, Alt, the Windows, F and volume / media keys it does not look at which key, and keeps nothing you typed; the save file holds stage, level, XP, total presses and defeat counts (azoth_typingrpg_save.json). Holding a key counts once. Keys after INS are taken only while INS is held; F8-F12 are never taken. Typing in windows run as administrator is not visible to a normal program and is not counted. There is no losing. Some games' anti-cheat may dislike any keyboard hook: stop this app before playing those."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "difficulty", "type": "choice", "choices": [[0, "輕鬆"], [1, "標準"], [2, "耐打"]], "default": 1, "label": {"zh": "怪物血量", "en": "Monster toughness"}},
+    {"key": "sound", "type": "bool", "default": false, "label": {"zh": "升級時提示音", "en": "Jingle on level up"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_fight.png", "2_boss.png", "3_book.png"]}
+}

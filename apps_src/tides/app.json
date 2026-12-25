@@ -1,0 +1,143 @@
+{
+ "id": "tides",
+ "name": {
+  "zh": "潮汐與海浪",
+  "en": "Tides & Waves"
+ },
+ "category": "weather",
+ "tagline": {
+  "zh": "海面漲落、浪高週期，一張會動的海岸剖面",
+  "en": "Sea level and waves as a moving slice of the coast"
+ },
+ "intro": {
+  "zh": "選一個海岸地點，螢幕畫出海岸剖面：水面停在模式推算的海平面高度，沿沙灘漲上退下，浪和小船依浪高、週期起伏，天色跟著當地時間。「潮位曲線」畫面列出過去 6 小時到未來一天的高潮、低潮時間；「湧浪」畫面看波浪從哪個方向來、浪高、週期和海水溫度。內建 18 個地點，也可自填經緯度。",
+  "en": "Pick a coast and watch a cross-section of it: the water stands at the modelled sea level and creeps up and down the beach, the waves and a small boat move with the wave height and period, and the sky follows the local hour. A curve view lists high and low water from 6 hours ago to a day ahead; a swell view shows where the waves come from, their height, period and the water temperature. 18 built-in places or your own coordinates."
+ },
+ "keys": [
+  [
+   "INS／INS＋1",
+   "切換畫面（海岸／潮位曲線／湧浪）"
+  ],
+  [
+   "INS＋→／INS＋←（INS＋2／INS＋3）",
+   "下一個／上一個地點"
+  ],
+  [
+   "INS＋Esc",
+   "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+  ]
+ ],
+ "notes": {
+  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：Open-Meteo Marine API（open-meteo.com，CC BY 4.0，非商業用途免費、免金鑰），每小時更新；只送出所選地點的經緯度。海面高度是解析度約數公里的數值模式結果，相對於平均海平面，含潮汐，但和官方潮汐表可能差很多（河口、港灣尤其明顯）。請勿用於航行、釣魚、戲水等安全判斷，請以氣象主管機關公告為準。時間為該地點的當地時間。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: Open-Meteo Marine API (open-meteo.com, CC BY 4.0, free for non-commercial use, no key), refreshed hourly; only the chosen coordinates are sent. Sea level is a numerical model on a grid of several kilometres, relative to mean sea level and including tides, and can differ a lot from official tide tables (most of all in estuaries and harbours). Do not use it for navigation, fishing or swimming safety; follow your weather authority. Times are local to the place. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "place",
+   "type": "choice",
+   "default": "tamsui",
+   "choices": [
+    [
+     "tamsui",
+     "淡水"
+    ],
+    [
+     "keelung",
+     "基隆"
+    ],
+    [
+     "taichung",
+     "台中港"
+    ],
+    [
+     "anping",
+     "安平"
+    ],
+    [
+     "kaohsiung",
+     "高雄"
+    ],
+    [
+     "kenting",
+     "墾丁"
+    ],
+    [
+     "hualien",
+     "花蓮"
+    ],
+    [
+     "toucheng",
+     "頭城"
+    ],
+    [
+     "penghu",
+     "澎湖"
+    ],
+    [
+     "kinmen",
+     "金門"
+    ],
+    [
+     "hongkong",
+     "香港"
+    ],
+    [
+     "tokyobay",
+     "東京灣"
+    ],
+    [
+     "naha",
+     "那霸"
+    ],
+    [
+     "singapore",
+     "新加坡"
+    ],
+    [
+     "sydney",
+     "雪梨"
+    ],
+    [
+     "honolulu",
+     "檀香山"
+    ],
+    [
+     "sanfrancisco",
+     "舊金山"
+    ],
+    [
+     "vancouver",
+     "溫哥華"
+    ]
+   ],
+   "label": {
+    "zh": "地點",
+    "en": "Place"
+   }
+  },
+  {
+   "key": "custom",
+   "type": "text",
+   "default": "",
+   "label": {
+    "zh": "自訂座標（緯度,經度）",
+    "en": "Own coordinates (lat,lon)"
+   },
+   "help": {
+    "zh": "例如 25.19,121.40。填了就以此為準；要在海上或海邊。",
+    "en": "For example 25.19,121.40. Overrides the place; must be on or by the sea."
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_shore.png",
+   "2_curve.png",
+   "3_swell.png"
+  ]
+ }
+}

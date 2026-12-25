@@ -1,0 +1,16 @@
+{
+  "id": "matrixfall",
+  "name": {"zh": "代碼雨", "en": "Code Rain"},
+  "category": "art",
+  "tagline": {"zh": "符號像雨一樣落下，偶爾浮現你設定的字", "en": "Glyphs fall like rain, and now and then your own word surfaces"},
+  "intro": {"zh": "一行行像素符號帶著發亮的頭部往下流。INS＋→換配色（翠綠、琥珀、冰藍、櫻花、彩虹），INS＋←換字型風格（小字、大字、0 與 1）。每 30 秒，中間會打開一條暗帶，你在商店頁填的短字會一個字母一個字母解碼浮現。", "en": "Columns of pixel glyphs stream down with glowing heads. INS+right changes the colour (green, amber, ice, sakura, spectrum) and INS+left the glyph style (small, big, ones and zeros). Every 30 seconds a dark band opens and the short word you set on the store page decodes into view letter by letter."},
+  "keys": [["INS＋→", "下一個配色"], ["INS＋←", "下一種字型風格"], ["INS＋Esc", "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"]],
+  "notes": {"zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），雨是一格一格往下掉的。浮現的字只支援英文字母、數字與簡單標點（最多 19 個字元，9 個以內用大字），留空就不顯示。符號是本程式自己畫的像素圖案。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。", "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so the rain falls in steps. The word may hold Latin letters, digits and simple punctuation (19 characters at most, drawn large up to 9); leave it empty for none. The glyphs are pixel shapes made for this app. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."},
+  "options": [
+    {"key": "message", "type": "text", "default": "AZOTH", "label": {"zh": "浮現的字", "en": "Hidden word"}, "help": {"zh": "英文、數字與簡單標點，最多 19 字元；留空就不顯示", "en": "Letters, digits, simple punctuation, up to 19; empty for none"}},
+    {"key": "speed", "type": "choice", "choices": [["slow", "慢 Slow"], ["normal", "一般 Normal"], ["fast", "快 Fast"]], "default": "normal", "label": {"zh": "雨速", "en": "Speed"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_green.png", "2_amber_big.png", "3_word.png"]}
+}

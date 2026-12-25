@@ -1,0 +1,12 @@
+{
+  "id": "pixelcafe",
+  "name": {"zh": "像素咖啡店", "en": "Pixel Cafe"},
+  "category": "art",
+  "tagline": {"zh": "像素畫的小咖啡店，早上、中午、傍晚、深夜各有風景", "en": "A tiny pixel-art coffee shop that changes from morning to night"},
+  "intro": {"zh": "跟著電腦時間變化的像素咖啡店：早上客人看報紙、中午打電腦、傍晚配蛋糕，深夜打烊後店貓睡在櫃台上。咖啡機冒著熱氣，店員忙進忙出，窗外有行人走過、雲在飄。INS＋左右可以固定在任一時段。", "en": "A pixel coffee shop that follows the PC clock: the guest reads a paper in the morning, types on a laptop at noon, has cake in the evening, and at night the shop is closed with the cat asleep on the counter. Steam rises, the barista works, people walk past and clouds drift. INS+left/right holds any time of day."},
+  "keys": [["INS＋→", "下一個時段（自動／早上／中午／傍晚／深夜）"], ["INS＋←", "上一個時段"], ["INS＋Esc", "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"]],
+  "notes": {"zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。自動模式依電腦時間：6–11 點早上、11–17 點中午、17–20 點傍晚、其他為深夜。畫面每秒換一格。選擇的時段會存檔。圖案為本程式原創像素畫，全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。", "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. AUTO uses the PC clock: 6-11 morning, 11-17 noon, 17-20 evening, otherwise night. The picture changes once a second. The chosen setting is saved. The pixel art is original to this app and drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_morning.png", "2_evening.png", "3_night.png"]}
+}

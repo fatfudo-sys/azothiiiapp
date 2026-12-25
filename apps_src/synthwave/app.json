@@ -1,0 +1,15 @@
+{
+  "id": "synthwave",
+  "name": {"zh": "合成波公路", "en": "Synthwave Highway"},
+  "category": "art",
+  "tagline": {"zh": "條紋夕陽下開不完的復古公路：棕櫚樹、午夜城市、線框山谷", "en": "An endless retro drive under a striped sun: palms, a midnight city, a wireframe valley"},
+  "intro": {"zh": "透視公路與霓虹格線不斷向你湧來。夕陽場景有條紋落日、路邊棕櫚樹和一台紅尾燈跑車；午夜場景有藍色條紋月亮、城市天際線和從頭頂掠過的路燈；線框山谷有旋轉的水晶和青色網格山脈。INS＋左右切換場景，車速可在商店頁設定。", "en": "A road in perspective and a neon grid keep coming at you. The sunset has a striped sun, palm trees and a sports car with red tail lights; midnight has a striped blue moon, a skyline and street lamps passing overhead; the wireframe valley has a turning crystal between outlined mountains. INS+left/right changes scene; the speed is set on the store page."},
+  "keys": [["INS＋→", "下一個場景"], ["INS＋←", "上一個場景"], ["INS＋Esc", "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"]],
+  "notes": {"zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），公路是一格一格前進的。場景選擇會存檔。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。", "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so the road moves in steps. The chosen scene is saved. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."},
+  "options": [
+    {"key": "speed", "type": "choice", "choices": [["slow", "慢速 Slow"], ["cruise", "巡航 Cruise"], ["fast", "快速 Fast"]], "default": "cruise", "label": {"zh": "車速", "en": "Speed"}, "help": {"zh": "幾秒內生效", "en": "Applies within a few seconds"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_sunset.png", "2_midnight.png", "3_valley.png"]}
+}

@@ -1,0 +1,28 @@
+{
+  "id": "eatwhat",
+  "name": {"zh": "今天吃什麼", "en": "What to Eat"},
+  "category": "tools",
+  "tagline": {"zh": "你的口袋名單上了迴轉台，按 INS 幫你決定這一餐", "en": "Your dishes on a conveyor belt: press INS and lunch is decided"},
+  "intro": {
+    "zh": "不知道要吃什麼的時候，按 INS 讓迴轉台跑起來，停在框裡的那一盤就是答案。不想吃抽到的？按 INS＋→，今天先把它排除再抽一次。清單是你自己的，在商店頁面一行填一個。",
+    "en": "When nobody can decide, press INS to run the conveyor belt and eat whatever plate stops in the frame. Not that one? INS+Right leaves it out for today and spins again. The list is yours: one dish per line on the store page."
+  },
+  "keys": [
+    ["INS", "讓迴轉台跑一次"],
+    ["INS＋→", "不要這個：今天先排除，再抽一次"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。結果是電腦隨機抽的，不會連續兩次抽到同一項；排除的項目隔天自動回來。清單與上次結果只存在這台電腦。中文以 Windows 的微軟正黑體繪製；畫不出中文時只顯示英數字名稱或編號。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The pick is random and never the same twice in a row; dishes left out come back the next day. The list and the last result stay on this PC. Chinese names are drawn with Microsoft JhengHei on Windows; where that is not possible only Latin names or a number are shown."
+  },
+  "options": [
+    {"key": "dishes", "type": "lines", "max": 24,
+     "label": {"zh": "餐點清單（一行一個）", "en": "Dishes (one per line)"},
+     "help": {"zh": "最多 24 項，每項最多 8 個字。留空使用預設清單。", "en": "Up to 24, at most 8 characters each. Empty uses the default list."},
+     "default": ["滷肉飯", "牛肉麵", "便當", "火鍋", "義大利麵", "咖哩飯", "壽司", "水餃", "沙拉", "漢堡"]}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_counter.png", "2_spin.png", "3_result.png"]}
+}

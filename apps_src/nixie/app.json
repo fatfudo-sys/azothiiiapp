@@ -1,0 +1,29 @@
+{
+  "id": "nixie",
+  "name": {"zh": "輝光管時鐘", "en": "Nixie Tube Clock"},
+  "category": "time",
+  "tagline": {"zh": "玻璃管裡的橘紅燈絲，木座上的復古時鐘", "en": "Orange filaments in glass tubes on a wooden stand"},
+  "intro": {
+    "zh": "輝光管造型的時鐘：玻璃管、網狀陽極、疊在後面的暗燈絲和發光的數字，下方霓虹光條隨秒數填滿，銅牌寫著日期。分鐘跳動時，換掉的數字會先輪轉幾下。可選四管（時分）或六管（加秒）。",
+    "en": "A clock made of glowing number tubes: glass, anode mesh, the dark cathodes stacked behind and the lit figure. A neon bar fills with the seconds and a brass plate carries the date. Changed figures spin before settling. Four tubes (hours and minutes) or six (with seconds)."
+  },
+  "keys": [
+    ["INS（單按）", "燈管顯示日期 8 秒（月.日）"],
+    ["INS＋→", "四管／六管切換"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl＋Alt＋Q", "離開（F12 不攔）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。時間取自這台電腦的時鐘，不需要網路。燈管上的日期為 月.日（六管時為 年.月.日）。夜間（22:00–07:00）可自動調暗，在商店頁面開關。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The time comes from this PC's clock; no network. The date on the tubes is month.day (year.month.day on six tubes). It can dim itself from 22:00 to 07:00 (set on the store page)."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "tubes", "type": "choice", "label": {"zh": "燈管數", "en": "Tubes"},
+     "choices": [[4, "四管：時、分"], [6, "六管：時、分、秒"]], "default": 4},
+    {"key": "h24", "type": "bool", "label": {"zh": "24 小時制", "en": "24-hour clock"}, "default": true},
+    {"key": "night", "type": "bool", "label": {"zh": "夜間自動調暗", "en": "Dim at night"}, "default": true}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_time.png", "2_six.png", "3_date.png"]}
+}

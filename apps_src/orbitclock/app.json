@@ -1,0 +1,29 @@
+{
+  "id": "orbitclock",
+  "name": {"zh": "行星環時鐘", "en": "Orbit Clock"},
+  "category": "time",
+  "tagline": {"zh": "時、分、秒是繞著太陽轉的星球", "en": "Hours, minutes and seconds as bodies circling a sun"},
+  "intro": {
+    "zh": "把時間做成迷你星系：內圈行星 12 小時繞一圈（時）、帶環行星 1 小時一圈（分）、彗星 1 分鐘一圈（秒）。12 點在正上方，每條軌道從上方亮到星球所在位置，照時鐘的方向就看得懂。三種畫面：立體星系、平面星圖配大數字、同心光環。",
+    "en": "Time as a tiny solar system: the inner planet circles once in 12 hours, a ringed planet once an hour and a comet once a minute. Twelve is at the top and each orbit is lit from there to its body, so it reads like a clock. Three views: a tilted system, a flat map with large digits, and concentric rings."
+  },
+  "keys": [
+    ["INS＋→", "換畫面"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl＋Alt＋Q", "離開（F12 不攔）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。這是以時間為主題的圖案，不是天文模型。時間取自這台電腦，不需要網路。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a picture of the time, not an astronomy model. The time comes from this PC; no network."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "view", "type": "choice", "label": {"zh": "畫面", "en": "View"},
+     "choices": [["tilt", "立體星系"], ["map", "平面星圖＋大數字"], ["rings", "同心光環"]], "default": "tilt"},
+    {"key": "h24", "type": "bool", "label": {"zh": "24 小時制數字", "en": "24-hour digits"}, "default": true},
+    {"key": "seconds", "type": "bool", "label": {"zh": "顯示秒彗星", "en": "Show the seconds comet"}, "default": true,
+     "help": {"zh": "關閉後每分鐘才更新一次畫面", "en": "When off, the screen is updated once a minute"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_system.png", "2_map.png", "3_rings.png"]}
+}

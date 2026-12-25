@@ -1,0 +1,15 @@
+{
+  "id": "fireworks",
+  "name": {"zh": "夜空煙火", "en": "Night Fireworks"},
+  "category": "art",
+  "tagline": {"zh": "港灣大橋、山坡草地、城市高塔，上空一直有煙火綻放", "en": "Fireworks over a harbour bridge, a hillside and a city tower"},
+  "intro": {"zh": "煙火彈拖著火花升空，開出牡丹、圓環、金色垂柳和雙層花，天空會映上當下的顏色。三種景色：港灣大橋（水面倒影）、有人鋪野餐墊看煙火的山坡、有高塔的城市夜景。INS＋左右切換景色，煙火密度可在商店頁調整。", "en": "Shells climb on trails of sparks and open into peonies, rings, golden willows and double blooms, and the sky takes on their colour. Three views: a harbour bridge with reflections on the water, a hillside where two people watch from a blanket, and a city with a tall tower. INS+left/right changes the view; how busy the sky is can be set on the store page."},
+  "keys": [["INS＋→", "下一個景色"], ["INS＋←", "上一個景色"], ["INS＋Esc", "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"]],
+  "notes": {"zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），所以每朵煙火大約用三到四格開完。沒有聲音，也沒有全畫面閃光。景色選擇會存檔。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。", "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so each burst plays out over three or four steps. No sound and no full-screen flashes. The chosen view is saved. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."},
+  "options": [
+    {"key": "pace", "type": "choice", "choices": [["calm", "悠閒 Calm"], ["normal", "一般 Normal"], ["festive", "熱鬧 Festive"]], "default": "normal", "label": {"zh": "煙火密度", "en": "How busy"}, "help": {"zh": "幾秒內生效", "en": "Applies within a few seconds"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_harbour.png", "2_hillside.png", "3_city.png"]}
+}

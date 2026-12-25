@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-25T04:18:28Z",
+ "updated": "2026-12-25T05:00:51Z",
  "launcher": {
   "version": "1.2.2",
   "file": "launcher/1.2.2/azoth_launcher.py",
@@ -28,7 +28,12 @@
     "currencycalc",
     "commodities",
     "fortune",
-    "horoscope"
+    "horoscope",
+    "lunar",
+    "eatwhat",
+    "salecountdown",
+    "abacus",
+    "inkmountain"
    ]
   },
   {
@@ -55,7 +60,14 @@
     "iss",
     "earthquakes",
     "worldcams",
-    "board_market"
+    "board_market",
+    "aurora",
+    "co2",
+    "popclock",
+    "wikitrend",
+    "planets",
+    "splitflap",
+    "tides"
    ]
   },
   {
@@ -81,7 +93,10 @@
     "teamsstatus",
     "freesteam",
     "freeios",
-    "holidays"
+    "holidays",
+    "usalerts",
+    "faadelay",
+    "debtclock"
    ]
   },
   {
@@ -104,7 +119,10 @@
     "currencycalc",
     "clock",
     "worktimer",
-    "breakreminder"
+    "breakreminder",
+    "bundesliga",
+    "gridmix",
+    "pegel"
    ]
   },
   {
@@ -127,7 +145,10 @@
     "steam",
     "keys",
     "typing",
-    "screentime"
+    "screentime",
+    "obsstatus",
+    "downloads",
+    "btbattery"
    ]
   },
   {
@@ -164,7 +185,9 @@
     "coinpusher",
     "lcdcatch",
     "hangman",
-    "chesspuzzle"
+    "chesspuzzle",
+    "typingrpg",
+    "retrolcd"
    ]
   },
   {
@@ -187,7 +210,12 @@
     "cat",
     "chicken",
     "typingeyes",
-    "praise"
+    "praise",
+    "anniversary",
+    "pixelcafe",
+    "pixeltrain",
+    "typingrpg",
+    "korean"
    ]
   },
   {
@@ -215,7 +243,16 @@
     "clipboard",
     "calculator",
     "linkqr",
-    "mediaremote"
+    "mediaremote",
+    "standup",
+    "meetingcost",
+    "gitstatus",
+    "jobdone",
+    "spinwheel",
+    "unreadmail",
+    "prwatch",
+    "hourglass",
+    "downloads"
    ]
   },
   {
@@ -236,7 +273,13 @@
     "topprocess",
     "github",
     "cistatus",
-    "packages"
+    "packages",
+    "aistatus",
+    "hnai",
+    "modelprice",
+    "trainlog",
+    "prwatch",
+    "gitstatus"
    ]
   },
   {
@@ -263,7 +306,25 @@
     "sundial",
     "moonphase",
     "wordclock",
-    "board_chill"
+    "board_chill",
+    "neoncity",
+    "synthwave",
+    "inkmountain",
+    "zengarden",
+    "campfire",
+    "lavalamp",
+    "deepsea",
+    "kaleido",
+    "matrixfall",
+    "fireworks",
+    "pixeltrain",
+    "pixelcafe",
+    "geogallery",
+    "ripple",
+    "nixie",
+    "orbitclock",
+    "vinylclock",
+    "metroclock"
    ]
   },
   {
@@ -277,6 +338,18 @@
     "en": "Start here: what the little screen can do"
    },
    "apps": [
+    "neoncity",
+    "synthwave",
+    "inkmountain",
+    "pixeltrain",
+    "campfire",
+    "deepsea",
+    "splitflap",
+    "nixie",
+    "aurora",
+    "typingrpg",
+    "pixelcafe",
+    "bundesliga",
     "clock",
     "weathernow",
     "market",
@@ -298,6 +371,51 @@
   }
  ],
  "apps": [
+  {
+   "id": "abacus",
+   "name": {
+    "zh": "算盤時鐘",
+    "en": "Abacus Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "用木算盤的珠子撥出現在幾點幾分幾秒",
+    "en": "The time set in the beads of a wooden abacus"
+   },
+   "intro": {
+    "zh": "六根算盤桿兩兩一組表示時、分、秒，靠到中樑的珠子才算數，每秒自己撥珠。剛開始可以看下方的數字對照，熟了就把數字收起來；也能換成日本式的一珠加四珠算盤。",
+    "en": "Six rods, in pairs for hours, minutes and seconds; only the beads pushed to the middle bar count, and they move every second. Read along with the digits underneath, hide them once you can read the beads, or switch to the Japanese 1+4 soroban."
+   },
+   "keys": [
+    [
+     "INS",
+     "珠子下方：數字 → 日期 → 不顯示"
+    ],
+    [
+     "INS＋→",
+     "中式算盤（上二下五）／日式算盤（上一下四）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。讀法：每根桿代表一位數，中樑上方的珠子靠樑算 5，下方每顆靠樑算 1；亮橘色的就是有算的珠子。只使用電腦的時鐘，不需網路。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. To read it: each rod is one digit; a bead above the bar pushed against it counts 5, each bead below counts 1; the bright orange beads are the ones that count. Uses only the PC's clock, no network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/abacus/1.0.0/app.py",
+   "sha256": "a016fc0aca4e36420dc2f3a3a3e86545451ff2f613b9d7bc984385b9569153ea",
+   "size": 49183,
+   "shots": [
+    "apps/abacus/1.0.0/shot1.png",
+    "apps/abacus/1.0.0/shot2.png",
+    "apps/abacus/1.0.0/shot3.png"
+   ],
+   "demo": "apps/abacus/1.0.0/demo.png"
+  },
   {
    "id": "airquality",
    "name": {
@@ -353,10 +471,111 @@
     "apps/airquality/1.0.0/shot2.png",
     "apps/airquality/1.0.0/shot3.png"
    ],
+   "demo": "apps/airquality/1.0.0/demo.png",
    "in_boards": [
     "carousel"
+   ]
+  },
+  {
+   "id": "aistatus",
+   "name": {
+    "zh": "AI 服務狀態",
+    "en": "AI Service Status"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "各家 AI 服務是否正常，一排紅綠燈一眼看完",
+    "en": "Are the AI services up? One row of traffic lights"
+   },
+   "intro": {
+    "zh": "每個服務一支紅綠燈：綠燈是官方狀態頁回報正常，黃燈是小問題或維護中，紅燈是重大故障，暗燈加問號表示狀態頁讀不到。有狀況時燈號閃爍並輪流顯示是哪一家；按 INS 選服務，INS＋Enter 看事件標題。預設 Claude、Copilot、Cursor、DeepSeek、Groq、OpenAI（依字母排列），可自行增減。",
+    "en": "One traffic light per service: green when its own status page reports all is well, amber for a minor issue or maintenance, red for a major outage, dark with a question mark when the page cannot be read. Troubled lights blink and take turns being named; INS picks a service and INS+Enter shows the incident's title. Defaults: Claude, Copilot, Cursor, DeepSeek, Groq, OpenAI (alphabetical); choose your own."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個服務"
+    ],
+    [
+     "INS＋←",
+     "上一個服務"
+    ],
+    [
+     "INS＋Enter",
+     "詳細內容／燈號板切換"
+    ],
+    [
+     "INS＋Backspace",
+     "立刻重新查詢"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
    ],
-   "demo": "apps/airquality/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來源是各服務自己的公開狀態頁（Statuspage 格式的 /api/v2/summary.json），不需金鑰、不登入、不送任何個人資料，每 3／5／10 分鐘查一次。燈號只反映狀態頁寫的內容：你那邊實際連不連得上可能不同，狀態頁也可能更新得慢。COPILOT 只看 GitHub 狀態頁裡名稱含 Copilot 的元件。本程式與這些公司無關，不使用任何標誌，也不做排名或評比。事件標題是英文原文（大寫顯示）。開發時這些網址無法連線，是依公開的格式製作：各網站是否提供這個格式、網址是否仍然相同未經實測；讀不到就顯示問號。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: each service's own public status page (Statuspage format, /api/v2/summary.json); no key, no sign-in, nothing personal sent; asked every 3, 5 or 10 minutes. A light only says what that page says: your own connection may differ and pages can lag. COPILOT looks only at the components named Copilot on GitHub's page. Not affiliated with any of these companies; no logos, no ranking. Incident titles are shown as written (English, upper case). These hosts could not be reached while building: it follows the published format, and whether each site serves it at that address is untested; a page that cannot be read shows a question mark."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/aistatus/1.0.0/app.py",
+   "sha256": "4092f67f21186d19d6eb6e93525ed2894796bd1a008860b3b9acd5a0a8162de3",
+   "size": 66215,
+   "shots": [
+    "apps/aistatus/1.0.0/shot1.png",
+    "apps/aistatus/1.0.0/shot2.png",
+    "apps/aistatus/1.0.0/shot3.png"
+   ],
+   "demo": "apps/aistatus/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "services",
+     "type": "lines",
+     "label": {
+      "zh": "要看的服務",
+      "en": "Services"
+     },
+     "help": {
+      "zh": "一行一個：CLAUDE、COPILOT、CURSOR、DEEPSEEK、GROQ、OPENAI、COHERE、ELEVENLABS，或「名稱|https://狀態頁網址」（Statuspage 格式）。留空＝前六個",
+      "en": "One per line: CLAUDE, COPILOT, CURSOR, DEEPSEEK, GROQ, OPENAI, COHERE, ELEVENLABS, or NAME|https://status.page (Statuspage format). Empty = the first six"
+     },
+     "default": [],
+     "max": 18
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       3,
+       "3 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "多久查一次",
+      "en": "Check every"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "有服務出狀況時提示音",
+      "en": "Beep when a service gets worse"
+     }
+    }
+   ]
   },
   {
    "id": "alarm",
@@ -425,10 +644,10 @@
     "apps/alarm/1.0.0/shot2.png",
     "apps/alarm/1.0.0/shot3.png"
    ],
+   "demo": "apps/alarm/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/alarm/1.0.0/demo.png"
+   ]
   },
   {
    "id": "animetoday",
@@ -601,6 +820,149 @@
     }
    ],
    "demo": "apps/animetoday/1.0.0/demo.png"
+  },
+  {
+   "id": "anniversary",
+   "name": {
+    "zh": "紀念日與推し活",
+    "en": "Anniversary & Fan Days"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "用應援色數日子：跳動的愛心與螢光棒海",
+    "en": "Count the days in your support colour: a beating heart and a penlight sea"
+   },
+   "intro": {
+    "zh": "在商店頁填上日期和名稱（交往、入坑、出道、演唱會都可以），過去的日子顯示「第幾天」，未來的顯示倒數。愛心畫面會跳動，裡面的水位跟著下一個里程碑（每 100 天、週年）漲高；LIVE 畫面是一排排揮動的應援色螢光棒和霓虹數字；清單畫面一次看全部。週年和整百天時撒彩帶。應援色有 10 種，不使用任何官方圖片或標誌。",
+    "en": "Type dates and names on the store page (a couple, a fandom, a debut, a concert): past dates show the day number, future ones count down. The heart beats and fills up towards the next milestone (every 100 days, each year); the LIVE scene is rows of penlights swaying in your colour under a neon number; a list shows them all. Confetti on anniversaries and round hundreds. Ten support colours; no official art or logos."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換場景（愛心／螢光棒／清單）"
+    ],
+    [
+     "INS＋→／INS＋←（INS＋2／INS＋3）",
+     "下一個／上一個日期"
+    ],
+    [
+     "INS＋Enter",
+     "換應援色"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。日期依電腦的當地日期計算。「當天算第 1 天」可在設定關閉。2 月 29 日的紀念日，平年算在 2 月 28 日。遇到週年或整百天，開啟程式或換日時會自動切到那個日期。按鍵換的顏色會保留，直到你在商店頁改應援色。中文名稱使用 Windows 內建字型顯示。日期和名稱只存在這台電腦，不會傳出去。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Days follow this PC's local date. \"The first day counts as day 1\" can be switched off. A 29 February anniversary falls on 28 February in common years. On an anniversary or a round hundred the screen turns to that date when the app starts or the day changes. A colour picked with the keys stays until you change the colour on the store page. Chinese names are drawn with Windows fonts. Your dates and names stay on this PC."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/anniversary/1.0.0/app.py",
+   "sha256": "14ef773af686c0c17d6172fc1335da346f51c3da9544db44a387b129e2afd513",
+   "size": 117538,
+   "shots": [
+    "apps/anniversary/1.0.0/shot1.png",
+    "apps/anniversary/1.0.0/shot2.png",
+    "apps/anniversary/1.0.0/shot3.png"
+   ],
+   "demo": "apps/anniversary/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "entries",
+     "type": "lines",
+     "default": [],
+     "max": 12,
+     "label": {
+      "zh": "日期清單",
+      "en": "Dates"
+     },
+     "help": {
+      "zh": "一行一個：YYYY-MM-DD 名稱。例如：2025-04-12 第一次演唱會",
+      "en": "One per line: YYYY-MM-DD name. For example: 2025-04-12 First live"
+     }
+    },
+    {
+     "key": "color",
+     "type": "choice",
+     "default": "pink",
+     "choices": [
+      [
+       "red",
+       "紅"
+      ],
+      [
+       "orange",
+       "橙"
+      ],
+      [
+       "yellow",
+       "黃"
+      ],
+      [
+       "green",
+       "綠"
+      ],
+      [
+       "mint",
+       "薄荷綠"
+      ],
+      [
+       "aqua",
+       "水藍"
+      ],
+      [
+       "blue",
+       "藍"
+      ],
+      [
+       "purple",
+       "紫"
+      ],
+      [
+       "pink",
+       "粉紅"
+      ],
+      [
+       "white",
+       "白"
+      ]
+     ],
+     "label": {
+      "zh": "應援色",
+      "en": "Support colour"
+     }
+    },
+    {
+     "key": "day1",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "當天算第 1 天",
+      "en": "The first day counts as day 1"
+     }
+    },
+    {
+     "key": "hundred",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "每 100 天也慶祝",
+      "en": "Celebrate every 100 days too"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "紀念日當天提示音",
+      "en": "Chime on anniversary days"
+     }
+    }
+   ]
   },
   {
    "id": "asusnews",
@@ -794,6 +1156,107 @@
    "demo": "apps/audiodev/1.0.1/demo.png"
   },
   {
+   "id": "aurora",
+   "name": {
+    "zh": "極光預報",
+    "en": "Aurora Watch"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "行星 Kp 指數化成鍵盤上的極光，Kp 越高越絢爛",
+    "en": "The planetary Kp index as an aurora that grows with it"
+   },
+   "intro": {
+    "zh": "山脊上方的極光簾幕隨目前的 Kp 指數（0–9）變高、變亮、由綠轉紫紅；下方指針錶顯示數值與 NOAA 磁暴等級（G1–G5），左上角是未來 24 小時最高值。「預報」畫面用三小時一格的長條列出接下來約一天的 Kp。可設定 Kp 達到門檻時提示音。資料來自 NOAA 太空天氣預測中心，免金鑰。",
+    "en": "A curtain of aurora over a mountain skyline grows taller, brighter and more violet with the current Kp index (0-9); a dial shows the value and NOAA's storm level (G1-G5), with the highest value of the next 24 hours in the corner. A forecast view lists about the next day in three-hour bars. An optional chime when Kp reaches your threshold. Data from NOAA's Space Weather Prediction Center, no key."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換「現在／預報」"
+    ],
+    [
+     "INS＋Enter",
+     "立即重新抓取（最多每分鐘一次）"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。Kp 是全球單一指數，代表地磁擾動程度，不代表你所在地一定看得到極光（還要看緯度、天色和雲量）。資料：NOAA SWPC products/noaa-planetary-k-index-forecast.json；EST 表示目前時段仍是估計值，預報值可能改變。畫面的極光是示意動畫，不是實景。時間標籤用電腦當地時間。抓不到資料時保留舊資料並標 OLD。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Kp is one worldwide index of geomagnetic disturbance; it does not promise an aurora where you are (latitude, darkness and cloud matter). Data: NOAA SWPC products/noaa-planetary-k-index-forecast.json; EST means the current period is still an estimate, and forecasts change. The aurora is an illustration, not a picture of the sky. Hour labels use this PC's local time. When a fetch fails the old data stays and is marked OLD. It only reads from NOAA and sends nothing personal. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/aurora/1.0.0/app.py",
+   "sha256": "1a570cc48ba8bc388b1dfe7bb25dbf1eec66fb734b4e7457aacafa3afb6c8b06",
+   "size": 112021,
+   "shots": [
+    "apps/aurora/1.0.0/shot1.png",
+    "apps/aurora/1.0.0/shot2.png",
+    "apps/aurora/1.0.0/shot3.png"
+   ],
+   "demo": "apps/aurora/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "every",
+     "type": "choice",
+     "default": 15,
+     "choices": [
+      [
+       15,
+       "15 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ],
+      [
+       60,
+       "60 分鐘"
+      ]
+     ],
+     "label": {
+      "zh": "更新頻率",
+      "en": "Refresh"
+     }
+    },
+    {
+     "key": "alert",
+     "type": "choice",
+     "default": 0,
+     "choices": [
+      [
+       0,
+       "關閉"
+      ],
+      [
+       4,
+       "Kp 4 以上"
+      ],
+      [
+       5,
+       "Kp 5（G1）以上"
+      ],
+      [
+       6,
+       "Kp 6（G2）以上"
+      ],
+      [
+       7,
+       "Kp 7（G3）以上"
+      ]
+     ],
+     "label": {
+      "zh": "提示音門檻",
+      "en": "Chime at"
+     }
+    }
+   ]
+  },
+  {
    "id": "battery",
    "name": {
     "zh": "電池",
@@ -844,11 +1307,11 @@
     "apps/battery/1.0.0/shot2.png",
     "apps/battery/1.0.0/shot3.png"
    ],
+   "demo": "apps/battery/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/battery/1.0.0/demo.png"
+   ]
   },
   {
    "id": "blackjack",
@@ -2077,11 +2540,318 @@
     "apps/breakreminder/1.0.0/shot2.png",
     "apps/breakreminder/1.0.0/shot3.png"
    ],
+   "demo": "apps/breakreminder/1.0.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
+   ]
+  },
+  {
+   "id": "btbattery",
+   "name": {
+    "zh": "藍牙裝置電量",
+    "en": "Bluetooth Battery"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "耳機、滑鼠、手把還剩多少電，像試管裡的液體一樣看",
+    "en": "How much charge your headset, mouse and pad have left, as liquid in glass vials"
+   },
+   "intro": {
+    "zh": "把和這台電腦配對的藍牙裝置畫成一支支試管：液面高度就是電量，五成以上是青綠色、不到五成變黃、低於警戒值變紅閃框。一頁三支，上方顯示目前選中裝置的完整名稱和狀態，按 INS 換下一個。裝置沒有回報電量時畫成空試管加問號，不猜數字。",
+    "en": "The Bluetooth devices paired with this PC as glass vials: the liquid level is the battery, teal from half up, yellow below, red with a blinking rim under your warning level. Three per page, with the chosen device's full name and state on top; INS moves on. A device that reports no level is an empty vial with a question mark, never a guess."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個裝置"
+    ],
+    [
+     "INS＋←",
+     "上一個裝置"
+    ],
+    [
+     "INS＋Enter",
+     "立刻重新讀取"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
    ],
-   "demo": "apps/breakreminder/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。用一個隱藏的 Windows PowerShell 小程式讀 Windows 自己的裝置屬性（Get-PnpDevice），只讀取：不連線、不配對、不改任何設定，也不連網路。這個小程式以 RemoteSigned 執行原則啟動，只影響它自己。顯示的是 Windows 回報的值：很多裝置根本不回報（會顯示問號）；有些只回報 20% 之類的粗略級距；沒連線時 Windows 保留的是上次的值（灰色、標 LAST）。電量屬性與「是否連線」屬性是 Windows 沒有正式文件說明的裝置屬性，日後可能改變。只列藍牙裝置，2.4 GHz 接收器、USB 裝置看不到。裝置名稱只顯示在鍵盤上，不寫入檔案。PowerShell 被公司政策擋掉時會顯示 CAN'T READ，並拉長重試間隔。尚未在實機 Windows 與藍牙裝置上測試。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. One hidden Windows PowerShell helper reads Windows' own device properties (Get-PnpDevice); it only reads: nothing is connected, paired or changed, and no network is used. It is started with the RemoteSigned execution policy, for that one process only. The numbers are what Windows reports: many devices report nothing (question mark), some only coarse steps, and for a disconnected device Windows keeps the last value (grey, marked LAST). The battery and \"connected\" properties are not formally documented by Microsoft and could change. Bluetooth only: 2.4 GHz dongles and USB devices are not seen. Device names are only drawn on the keyboard, never saved. If PowerShell is blocked by policy it shows CAN'T READ and retries more and more rarely. Not yet tested on real Windows with real Bluetooth devices."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/btbattery/1.0.0/app.py",
+   "sha256": "273e75e2a27f62f3c4455c5fc3e54208521ee9ecff69a541ff1c72dcb8834b05",
+   "size": 73961,
+   "shots": [
+    "apps/btbattery/1.0.0/shot1.png",
+    "apps/btbattery/1.0.0/shot2.png",
+    "apps/btbattery/1.0.0/shot3.png"
+   ],
+   "demo": "apps/btbattery/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       60,
+       "1 分鐘"
+      ],
+      [
+       180,
+       "3 分鐘"
+      ],
+      [
+       600,
+       "10 分鐘"
+      ]
+     ],
+     "default": 180,
+     "label": {
+      "zh": "多久讀一次",
+      "en": "Read every"
+     }
+    },
+    {
+     "key": "low",
+     "type": "number",
+     "min": 5,
+     "max": 50,
+     "default": 20,
+     "label": {
+      "zh": "低電量警戒（%）",
+      "en": "Low battery warning (%)"
+     }
+    },
+    {
+     "key": "connected_only",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "只顯示已連線的裝置",
+      "en": "Connected devices only"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bundesliga",
+   "name": {
+    "zh": "德甲",
+    "en": "Bundesliga"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "你支持的德甲球隊與積分榜，畫在一座球場上",
+    "en": "Your Bundesliga club and the table, drawn on a football pitch"
+   },
+   "intro": {
+    "zh": "球場版面輪流顯示：你支持球隊的名次、積分與近五場戰績；上一場比分與下一場賽程（含開球倒數）；18 隊依積分站位的「積分競賽」；以及積分榜。球隊比賽進行中會顯示目前比分。螢幕文字為英文，不使用任何隊徽。",
+    "en": "Pages on a football pitch take turns: your club's place, points and last five results; the last score and the next fixture with a countdown; a points race with all 18 teams placed by points; and the table. While your club plays, the current score is shown. No club logos."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "下一頁"
+    ],
+    [
+     "INS＋←",
+     "上一頁"
+    ],
+    [
+     "INS＋Enter",
+     "跳到積分榜／積分榜翻頁"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
+   ],
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 OpenLigaDB，資料格式依公開文件撰寫，只用自製範例測試。資料來自社群維護的 OpenLigaDB（api.openligadb.de，免金鑰），比分可能延遲或有誤，請以官方公布為準。每 15 分鐘更新，球隊比賽中每 3 分鐘；不送出任何個人資料。歐洲賽事名額的顏色依一般分配方式標示，實際名額可能不同。開球時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach OpenLigaDB, so the parser follows the public documentation and was only tested on made-up samples. Data comes from the community-run OpenLigaDB (api.openligadb.de, no key): scores can be late or wrong, check official sources. Refreshed every 15 minutes, every 3 minutes while your club plays; nothing personal is sent. The colours for European places follow the usual allocation, which can differ in a season. Kick-off times use this PC's time zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/bundesliga/1.0.0/app.py",
+   "sha256": "7343f722abf3fdc6288f47507e88317238b3bad91779c9a6ff3deef1ec8dd3d5",
+   "size": 123189,
+   "shots": [
+    "apps/bundesliga/1.0.0/shot1.png",
+    "apps/bundesliga/1.0.0/shot2.png",
+    "apps/bundesliga/1.0.0/shot3.png"
+   ],
+   "demo": "apps/bundesliga/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "club",
+     "type": "choice",
+     "choices": [
+      [
+       "bayern",
+       "拜仁慕尼黑 Bayern"
+      ],
+      [
+       "dortmund",
+       "多特蒙德 Dortmund"
+      ],
+      [
+       "leverkusen",
+       "勒沃庫森 Leverkusen"
+      ],
+      [
+       "leipzig",
+       "RB 萊比錫 Leipzig"
+      ],
+      [
+       "stuttgart",
+       "斯圖加特 Stuttgart"
+      ],
+      [
+       "frankfurt",
+       "法蘭克福 Frankfurt"
+      ],
+      [
+       "freiburg",
+       "弗萊堡 Freiburg"
+      ],
+      [
+       "hoffenheim",
+       "霍芬海姆 Hoffenheim"
+      ],
+      [
+       "wolfsburg",
+       "沃夫斯堡 Wolfsburg"
+      ],
+      [
+       "gladbach",
+       "門興格拉德巴赫 Gladbach"
+      ],
+      [
+       "mainz",
+       "美因茨 Mainz"
+      ],
+      [
+       "augsburg",
+       "奧格斯堡 Augsburg"
+      ],
+      [
+       "unionberlin",
+       "柏林聯合 Union Berlin"
+      ],
+      [
+       "bremen",
+       "雲達不萊梅 Bremen"
+      ],
+      [
+       "koeln",
+       "科隆 Köln"
+      ],
+      [
+       "hamburg",
+       "漢堡 Hamburg"
+      ],
+      [
+       "stpauli",
+       "聖保利 St. Pauli"
+      ],
+      [
+       "heidenheim",
+       "海登海姆 Heidenheim"
+      ],
+      [
+       "schalke",
+       "沙爾克 04 Schalke"
+      ],
+      [
+       "elversberg",
+       "埃爾費爾斯貝格 Elversberg"
+      ],
+      [
+       "paderborn",
+       "帕德博恩 Paderborn"
+      ],
+      [
+       "hertha",
+       "柏林赫塔 Hertha"
+      ],
+      [
+       "bochum",
+       "波鴻 Bochum"
+      ],
+      [
+       "kiel",
+       "基爾 Kiel"
+      ],
+      [
+       "darmstadt",
+       "達姆施塔特 Darmstadt"
+      ],
+      [
+       "hannover",
+       "漢諾威 Hannover"
+      ],
+      [
+       "nuernberg",
+       "紐倫堡 Nürnberg"
+      ],
+      [
+       "duesseldorf",
+       "杜塞道夫 Düsseldorf"
+      ],
+      [
+       "kaiserslautern",
+       "凱澤斯勞滕 Kaiserslautern"
+      ]
+     ],
+     "default": "bayern",
+     "label": {
+      "zh": "支持的球隊",
+      "en": "Your club"
+     },
+     "help": {
+      "zh": "本季不在德甲的球隊只會看到積分榜",
+      "en": "A club not in this season's league still shows the table"
+     }
+    },
+    {
+     "key": "rotate",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不自動換頁"
+      ],
+      [
+       8,
+       "8 秒"
+      ],
+      [
+       12,
+       "12 秒"
+      ],
+      [
+       20,
+       "20 秒"
+      ]
+     ],
+     "default": 12,
+     "label": {
+      "zh": "自動換頁",
+      "en": "Turn pages"
+     }
+    }
+   ]
   },
   {
    "id": "calculator",
@@ -2223,11 +2993,56 @@
     "apps/calendar/1.2.0/shot2.png",
     "apps/calendar/1.2.0/shot3.png"
    ],
+   "demo": "apps/calendar/1.2.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
+   ]
+  },
+  {
+   "id": "campfire",
+   "name": {
+    "zh": "營火",
+    "en": "Campfire"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "星空下的營火：火舌搖曳、火星上升，三個露營地",
+    "en": "A campfire under the stars: dancing flames, rising embers, three camps"
+   },
+   "intro": {
+    "zh": "鍵盤上的一堆營火：層層火舌、飄起的火星與薄煙，火光映在四周。按住 INS 按左右鍵換營地：松樹林（有人在烤棉花糖、銀河橫過夜空）、月下海灘（潮水與椰子樹）、極光雪地（亮著燈的帳篷）。沒有聲音，也沒有閃爍。",
+    "en": "A campfire on your keyboard: layered flames, floating embers and thin smoke, with firelight on everything near. INS with left or right moves camp: a pine forest (someone toasting a marshmallow under the Milky Way), a moonlit beach with surf and a palm, or snow under an aurora with a lit tent. No sound and no flashing."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個營地"
+    ],
+    [
+     "INS＋←",
+     "上一個營地"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/calendar/1.2.0/demo.png"
+   "notes": {
+    "zh": "按住 INS 按左右鍵換營地。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式繪製，不使用圖檔；選的營地會記住。螢幕約每秒更新一次，火焰是一格一格跳動的。",
+    "en": "Keys are taken only while INS is held (left and right change camp); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is drawn by the program (no image files); the chosen camp is remembered. The screen updates about once a second, so the flames move in steps."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/campfire/1.0.0/app.py",
+   "sha256": "9e76eff80dd1a3616cab7b965fb6b7c53fe9db4df8e64b4c48a86f5620240e1c",
+   "size": 106679,
+   "shots": [
+    "apps/campfire/1.0.0/shot1.png",
+    "apps/campfire/1.0.0/shot2.png",
+    "apps/campfire/1.0.0/shot3.png"
+   ],
+   "demo": "apps/campfire/1.0.0/demo.png"
   },
   {
    "id": "carousel",
@@ -3290,11 +4105,11 @@
     "apps/cistatus/1.0.0/shot2.png",
     "apps/cistatus/1.0.0/shot3.png"
    ],
+   "demo": "apps/cistatus/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "carousel"
-   ],
-   "demo": "apps/cistatus/1.0.0/demo.png"
+   ]
   },
   {
    "id": "claudekeys",
@@ -4154,10 +4969,10 @@
     "apps/clipboard/1.0.0/shot2.png",
     "apps/clipboard/1.0.0/shot3.png"
    ],
+   "demo": "apps/clipboard/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/clipboard/1.0.0/demo.png"
+   ]
   },
   {
    "id": "clock",
@@ -4222,13 +5037,13 @@
     "apps/clock/1.2.0/shot2.png",
     "apps/clock/1.2.0/shot3.png"
    ],
+   "demo": "apps/clock/1.2.0/demo.png",
    "in_boards": [
     "board_desk",
     "board_dev",
     "board_market",
     "carousel"
-   ],
-   "demo": "apps/clock/1.2.0/demo.png"
+   ]
   },
   {
    "id": "clockfaces",
@@ -4293,11 +5108,73 @@
     "apps/clockfaces/1.0.0/shot2.png",
     "apps/clockfaces/1.0.0/shot3.png"
    ],
+   "demo": "apps/clockfaces/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
+   ]
+  },
+  {
+   "id": "co2",
+   "name": {
+    "zh": "大氣二氧化碳",
+    "en": "Atmospheric CO2"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "Mauna Loa 最新濃度，和 1958 年至今的條紋長趨勢",
+    "en": "The latest Mauna Loa reading over its record since 1958, in stripes"
+   },
+   "intro": {
+    "zh": "顯示美國 NOAA 在夏威夷 Mauna Loa 觀測站的最新月平均二氧化碳濃度（ppm）。「趨勢」畫面把 1958 年起的每一年畫成由冷到熱的條紋，游標逐年走過；「季節」畫面看最近五年每年的鋸齒起伏；「點陣」畫面用一點代表 1 ppm，灰色是工業化前約 280，橘色是之後增加的。免金鑰。",
+    "en": "The latest monthly mean CO2 (ppm) measured by NOAA at Mauna Loa, Hawaii. TREND paints every year since 1958 as a stripe from cool to hot while a cursor walks through them; SEASONS shows the yearly saw-tooth of the last five years; DOTS draws one dot per ppm, grey for the roughly 280 before industry and orange for what was added since. No key."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換畫面（趨勢／季節／點陣）"
+    ],
+    [
+     "INS＋Enter",
+     "立即重新抓取（最多每分鐘一次）"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
    ],
-   "demo": "apps/clockfaces/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：NOAA Global Monitoring Laboratory 的 co2_mm_mlo.csv（Mauna Loa 月平均），每天抓兩次；近期幾個月的數值之後可能被 NOAA 修訂。2022 年底到 2023 年中因火山噴發，觀測暫時改在 Maunakea 進行。趨勢條紋與曲線使用去季節化數值。280 ppm 是常用的工業化前約略值。抓不到時顯示上次的資料並標 CACHED。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的平滑示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: co2_mm_mlo.csv (Mauna Loa monthly means) from NOAA's Global Monitoring Laboratory, fetched twice a day; recent months may still be revised by NOAA. From late 2022 to mid 2023 a volcanic eruption moved the measurements to Maunakea for a while. The stripes and trend use the deseasonalised values. 280 ppm is the usual round figure for the level before industry. When a fetch fails the last data is shown and marked CACHED. It only reads from NOAA and sends nothing personal. The store pictures use made-up smooth sample values. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/co2/1.0.0/app.py",
+   "sha256": "db0766ea54ce1e31b422dc50e03ac177afb13b04e6f840f0303c217eb3172db8",
+   "size": 110974,
+   "shots": [
+    "apps/co2/1.0.0/shot1.png",
+    "apps/co2/1.0.0/shot2.png",
+    "apps/co2/1.0.0/shot3.png"
+   ],
+   "demo": "apps/co2/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "since",
+     "type": "number",
+     "default": 1990,
+     "min": 1959,
+     "max": 2025,
+     "label": {
+      "zh": "與哪一年比較",
+      "en": "Compare with the year"
+     },
+     "help": {
+      "zh": "「季節」畫面顯示從那一年到現在增加了多少 ppm（例如你的出生年）。",
+      "en": "SEASONS shows how much CO2 rose since that year (your birth year, say)."
+     }
+    }
+   ]
   },
   {
    "id": "coffee46",
@@ -4572,11 +5449,11 @@
     "apps/commodities/1.0.0/shot2.png",
     "apps/commodities/1.0.0/shot3.png"
    ],
+   "demo": "apps/commodities/1.0.0/demo.png",
    "in_boards": [
     "board_market",
     "carousel"
-   ],
-   "demo": "apps/commodities/1.0.0/demo.png"
+   ]
   },
   {
    "id": "countdown",
@@ -4641,10 +5518,10 @@
     "apps/countdown/1.2.0/shot2.png",
     "apps/countdown/1.2.0/shot3.png"
    ],
+   "demo": "apps/countdown/1.2.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/countdown/1.2.0/demo.png"
+   ]
   },
   {
    "id": "crypto",
@@ -4709,11 +5586,11 @@
     "apps/crypto/1.2.0/shot2.png",
     "apps/crypto/1.2.0/shot3.png"
    ],
+   "demo": "apps/crypto/1.2.0/demo.png",
    "in_boards": [
     "board_market",
     "carousel"
-   ],
-   "demo": "apps/crypto/1.2.0/demo.png"
+   ]
   },
   {
    "id": "currencycalc",
@@ -4937,6 +5814,156 @@
    "demo": "apps/dailyword/1.0.1/demo.png"
   },
   {
+   "id": "debtclock",
+   "name": {
+    "zh": "美國國債時鐘",
+    "en": "US Debt Clock"
+   },
+   "category": "finance",
+   "tagline": {
+    "zh": "美國財政部公布的公共債務總額，用里程表滾輪顯示",
+    "en": "The US Treasury's published public debt figure on odometer wheels"
+   },
+   "intro": {
+    "zh": "把美國財政部「Debt to the Penny」最新一筆公共債務總額顯示在里程表滾輪上，滾輪會從前一筆紀錄轉到最新一筆；另有最近 30 筆紀錄的走勢重播，以及「民間持有／政府內部持有」的分配。只顯示官方公布的數字，不推估、不加評論。螢幕文字為英文。",
+    "en": "The latest total public debt from the US Treasury's Debt to the Penny on odometer wheels, rolling from the previous record to the latest; a replay of the last 30 records; and the split into debt held by the public and intragovernmental holdings. Published figures only: nothing is projected and there is no commentary."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "下一頁"
+    ],
+    [
+     "INS＋←",
+     "上一頁"
+    ],
+    [
+     "INS＋Enter",
+     "滾輪再轉一次"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
+   ],
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 fiscaldata.treasury.gov，資料格式依官方 API 文件撰寫，只用自製範例測試（預覽圖的數字是虛構的）。資料：U.S. Treasury Fiscal Data「Debt to the Penny」（api.fiscaldata.treasury.gov，免金鑰、不送出任何個人資料），每 6 小時查一次。這是每個營業日公布一次的數字，通常落後一個營業日以上，不是即時跳動；滾動中的數字只是動畫，停下來才是官方數字。金額單位為美元，省略角分。超過兩天抓不到新資料會標示 OLD。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach fiscaldata.treasury.gov, so the parser follows the official API documentation and was only tested on made-up samples (the figures in the preview pictures are invented). Data: U.S. Treasury Fiscal Data, Debt to the Penny (api.fiscaldata.treasury.gov, no key, nothing personal sent), read every 6 hours. The figure is published once per business day and is usually at least a business day behind; it does not tick in real time. Digits seen while the wheels roll are only animation; the figure at rest is the published one. US dollars, cents left out. Marked OLD after two days without a successful fetch.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/debtclock/1.0.0/app.py",
+   "sha256": "71bd4f5ea0e6d2e037e50032a8dca2292d5cec1ac17d4b083a358ea124b65280",
+   "size": 113341,
+   "shots": [
+    "apps/debtclock/1.0.0/shot1.png",
+    "apps/debtclock/1.0.0/shot2.png",
+    "apps/debtclock/1.0.0/shot3.png"
+   ],
+   "demo": "apps/debtclock/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "rotate",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不自動換頁"
+      ],
+      [
+       15,
+       "15 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ],
+      [
+       60,
+       "60 秒"
+      ]
+     ],
+     "default": 30,
+     "label": {
+      "zh": "自動換頁",
+      "en": "Turn pages"
+     }
+    },
+    {
+     "key": "roll",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "只在有新資料或換頁時"
+      ],
+      [
+       20,
+       "每 20 秒"
+      ],
+      [
+       60,
+       "每 60 秒"
+      ]
+     ],
+     "default": 20,
+     "label": {
+      "zh": "滾輪重播",
+      "en": "Roll the wheels again"
+     }
+    }
+   ]
+  },
+  {
+   "id": "deepsea",
+   "name": {
+    "zh": "深海水母",
+    "en": "Deep-Sea Jellyfish"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "漆黑深海裡發光的水母，一收一放慢慢上浮",
+    "en": "Glowing jellyfish pulsing slowly upward through the dark"
+   },
+   "intro": {
+    "zh": "半透明的水母在深藍黑暗中一收一放地漂浮，觸手在身後擺動，海雪緩緩飄落。按住 INS 按左右鍵換畫面：三隻水母漫遊、一隻佔滿畫面的巨大水母、或一整群小水母。純觀賞，不需要餵食或照顧。",
+    "en": "Translucent jellyfish pulse through deep blue darkness with their tentacles trailing, while marine snow sinks past. INS with left or right changes the view: three jellies wandering, one giant filling the screen, or a whole bloom of small ones. Purely to watch: nothing to feed or look after."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個畫面"
+    ],
+    [
+     "INS＋←",
+     "上一個畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "按住 INS 按左右鍵換畫面。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。水母是程式畫的想像圖，不代表特定物種；選的畫面會記住。螢幕約每秒更新一次。",
+    "en": "Keys are taken only while INS is held (left and right change the view); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). The jellyfish are drawn by the program from imagination, not from a particular species; the chosen view is remembered. The screen updates about once a second."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/deepsea/1.0.0/app.py",
+   "sha256": "d0dd6eb698c00ee6ee018938c3022982293d5d843a089d9e29c780658e18c4e8",
+   "size": 106092,
+   "shots": [
+    "apps/deepsea/1.0.0/shot1.png",
+    "apps/deepsea/1.0.0/shot2.png",
+    "apps/deepsea/1.0.0/shot3.png"
+   ],
+   "demo": "apps/deepsea/1.0.0/demo.png"
+  },
+  {
    "id": "deskyoga",
    "name": {
     "zh": "桌前伸展",
@@ -4995,11 +6022,11 @@
     "apps/deskyoga/1.0.0/shot2.png",
     "apps/deskyoga/1.0.0/shot3.png"
    ],
+   "demo": "apps/deskyoga/1.0.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
-   ],
-   "demo": "apps/deskyoga/1.0.0/demo.png"
+   ]
   },
   {
    "id": "dice",
@@ -5064,10 +6091,10 @@
     "apps/dice/1.0.0/shot2.png",
     "apps/dice/1.0.0/shot3.png"
    ],
+   "demo": "apps/dice/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/dice/1.0.0/demo.png"
+   ]
   },
   {
    "id": "dino",
@@ -5181,11 +6208,97 @@
     "apps/diskspace/1.0.0/shot2.png",
     "apps/diskspace/1.0.0/shot3.png"
    ],
+   "demo": "apps/diskspace/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
+   ]
+  },
+  {
+   "id": "downloads",
+   "name": {
+    "zh": "下載進度",
+    "en": "Downloads Belt"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "下載資料夾裡正在長大的檔案：大小與速度，裝箱上輸送帶",
+    "en": "Files growing in your Downloads folder: size and speed, boxed on a conveyor belt"
+   },
+   "intro": {
+    "zh": "下載資料夾裡有檔案正在變大時，鍵盤螢幕上的輸送帶就動起來：紙箱代表檔案，箱上是目前大小，上方是每秒增加多少，資料方塊一塊塊掉進箱子。下載完成時紙箱封好、打勾並顯示 DONE。同時有好幾個檔案時按 INS 切換，按 INS＋Enter 看最近的清單。只讀檔名、大小和時間，從不開啟檔案內容。",
+    "en": "When a file in your Downloads folder grows, the conveyor belt on the keyboard starts moving: the cardboard box is the file, with its size on it, the speed above, and little blocks of data dropping in. When it finishes the box is taped up, ticked and marked DONE. INS switches between several files and INS+Enter shows the recent list. Only names, sizes and times are read; files are never opened."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個檔案"
+    ],
+    [
+     "INS＋←",
+     "上一個檔案"
+    ],
+    [
+     "INS＋Enter",
+     "最近清單／輸送帶切換"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
    ],
-   "demo": "apps/diskspace/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。每 1.5 秒列一次資料夾，只看檔名、大小、時間，不讀檔案內容，也不連網路。瀏覽器沒有告訴外部程式檔案總大小，所以沒有百分比和剩餘時間；速度是最近約 6 秒檔案長大的量，MB 以 1024 計。以暫存副檔名（.crdownload、.part、.partial、.download、.opdownload、.tmp）改名成正式檔案判定為完成；其他直接寫入的檔案停止變大只標為 STOPPED（可能是下載完，也可能是中斷）。複製進下載資料夾的大檔也會顯示。有些下載工具一開始就配置好完整大小，這種情況看不到速度。預設看 Windows 的「下載」資料夾（含搬移過的位置），可在設定改。檔名會顯示在鍵盤螢幕上，不想給旁人看到可開啟「隱藏檔名」。尚未在實機的 Windows 下載情境上測試。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The folder is listed every 1.5 s; only names, sizes and times are looked at, contents are never read, and nothing goes to the network. Browsers do not tell other programs the total size, so there is no percentage or time left; the speed is how much the file grew over about the last 6 s, and 1 MB counts 1024 KB. A file is DONE when its working name (.crdownload, .part, .partial, .download, .opdownload, .tmp) turns into the final one; a file written directly that stops growing is only marked STOPPED (finished or interrupted). Large files copied into the folder show too. Downloaders that reserve the full size at the start show no speed. It watches the Windows Downloads folder (also when moved), or the folder set in the settings. File names appear on the keyboard: switch on \"hide names\" if others can see it. Not yet tested against real downloads on Windows."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/downloads/1.0.0/app.py",
+   "sha256": "e5b59bba70d652cac7dded334cd274c19387012c3b5de922a9e53b3b7744f63f",
+   "size": 75836,
+   "shots": [
+    "apps/downloads/1.0.0/shot1.png",
+    "apps/downloads/1.0.0/shot2.png",
+    "apps/downloads/1.0.0/shot3.png"
+   ],
+   "demo": "apps/downloads/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "folder",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "要看的資料夾（選填）",
+      "en": "Folder to watch (optional)"
+     },
+     "help": {
+      "zh": "留空＝Windows 的「下載」資料夾。例如 D:\\Downloads",
+      "en": "Empty = the Windows Downloads folder, e.g. D:\\Downloads"
+     }
+    },
+    {
+     "key": "hide_names",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "隱藏檔名",
+      "en": "Hide file names"
+     },
+     "help": {
+      "zh": "只顯示副檔名（例如 MP4 FILE）。",
+      "en": "Shows only the kind, e.g. MP4 FILE."
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "完成時提示音",
+      "en": "Beep when finished"
+     }
+    }
+   ]
   },
   {
    "id": "earthlive",
@@ -5381,11 +6494,83 @@
     "apps/earthquakes/1.0.0/shot2.png",
     "apps/earthquakes/1.0.0/shot3.png"
    ],
+   "demo": "apps/earthquakes/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "eatwhat",
+   "name": {
+    "zh": "今天吃什麼",
+    "en": "What to Eat"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "你的口袋名單上了迴轉台，按 INS 幫你決定這一餐",
+    "en": "Your dishes on a conveyor belt: press INS and lunch is decided"
+   },
+   "intro": {
+    "zh": "不知道要吃什麼的時候，按 INS 讓迴轉台跑起來，停在框裡的那一盤就是答案。不想吃抽到的？按 INS＋→，今天先把它排除再抽一次。清單是你自己的，在商店頁面一行填一個。",
+    "en": "When nobody can decide, press INS to run the conveyor belt and eat whatever plate stops in the frame. Not that one? INS+Right leaves it out for today and spins again. The list is yours: one dish per line on the store page."
+   },
+   "keys": [
+    [
+     "INS",
+     "讓迴轉台跑一次"
+    ],
+    [
+     "INS＋→",
+     "不要這個：今天先排除，再抽一次"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/earthquakes/1.0.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。結果是電腦隨機抽的，不會連續兩次抽到同一項；排除的項目隔天自動回來。清單與上次結果只存在這台電腦。中文以 Windows 的微軟正黑體繪製；畫不出中文時只顯示英數字名稱或編號。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The pick is random and never the same twice in a row; dishes left out come back the next day. The list and the last result stay on this PC. Chinese names are drawn with Microsoft JhengHei on Windows; where that is not possible only Latin names or a number are shown."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/eatwhat/1.0.0/app.py",
+   "sha256": "e6581ea168b2da83546ea97e5aa2e1b8b467f6cb396dee97ff8051c8586e0005",
+   "size": 70503,
+   "shots": [
+    "apps/eatwhat/1.0.0/shot1.png",
+    "apps/eatwhat/1.0.0/shot2.png",
+    "apps/eatwhat/1.0.0/shot3.png"
+   ],
+   "demo": "apps/eatwhat/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "dishes",
+     "type": "lines",
+     "max": 24,
+     "label": {
+      "zh": "餐點清單（一行一個）",
+      "en": "Dishes (one per line)"
+     },
+     "help": {
+      "zh": "最多 24 項，每項最多 8 個字。留空使用預設清單。",
+      "en": "Up to 24, at most 8 characters each. Empty uses the default list."
+     },
+     "default": [
+      "滷肉飯",
+      "牛肉麵",
+      "便當",
+      "火鍋",
+      "義大利麵",
+      "咖哩飯",
+      "壽司",
+      "水餃",
+      "沙拉",
+      "漢堡"
+     ]
+    }
+   ]
   },
   {
    "id": "ecosystem",
@@ -5511,11 +6696,135 @@
     "apps/f1/1.0.0/shot2.png",
     "apps/f1/1.0.0/shot3.png"
    ],
+   "demo": "apps/f1/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "faadelay",
+   "name": {
+    "zh": "美國機場延誤",
+    "en": "US Airport Delays"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "翻牌機場看板：FAA 目前通報的停飛等待、地面延誤與關閉",
+    "en": "A split-flap board of the ground stops, delays and closures the FAA reports now"
+   },
+   "intro": {
+    "zh": "以翻牌看板顯示美國聯邦航空總署（FAA）目前的機場狀態：Ground Stop、Ground Delay、起降延誤與關閉公告，你指定的機場排在最前面；可打開單一機場看原因與分鐘數。螢幕文字為英文。僅供參考，班機請以航空公司為準。",
+    "en": "The FAA's current airport status on a split-flap board: ground stops, ground delay programs, arrival and departure delays and closure notices, your airports first; open one airport for the reason and the minutes. For information only: ask your airline about your flight."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "下一頁／下一個機場"
+    ],
+    [
+     "INS＋←",
+     "上一頁／上一個機場"
+    ],
+    [
+     "INS＋Enter",
+     "切換：全部看板／我的機場／單一機場"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
    ],
-   "demo": "apps/f1/1.0.0/demo.png"
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 nasstatus.faa.gov，XML 格式依公開的 FAA NAS Status 介面撰寫，只用自製範例測試。資料：FAA（nasstatus.faa.gov，免金鑰、不送出任何個人資料），每 5 分鐘查一次。「NO DELAY」表示 FAA 沒有通報該機場的事件，不保證你的班機準點。部分關閉公告只限特定航機，依公告文字標示為 LIMITED（判斷可能有誤）。只涵蓋美國機場。時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach nasstatus.faa.gov, so the XML parser follows the public FAA NAS Status format and was only tested on made-up samples. Data: FAA (nasstatus.faa.gov, no key, nothing personal sent), one request every 5 minutes. NO DELAY means the FAA lists nothing for that airport, not that your flight is on time. Some closure notices apply only to certain aircraft and are marked LIMITED from their wording (which can be wrong). US airports only. Times use this PC's zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/faadelay/1.0.0/app.py",
+   "sha256": "6799f65aa5dda4642e0ef172d5f137fbda606ac017ede9db3b39b289ec975b8f",
+   "size": 117991,
+   "shots": [
+    "apps/faadelay/1.0.0/shot1.png",
+    "apps/faadelay/1.0.0/shot2.png",
+    "apps/faadelay/1.0.0/shot3.png"
+   ],
+   "demo": "apps/faadelay/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "airports",
+     "type": "lines",
+     "label": {
+      "zh": "我的機場",
+      "en": "My airports"
+     },
+     "help": {
+      "zh": "一行一個三碼代號，例如 JFK、LAX、SFO",
+      "en": "One three-letter code per line, e.g. JFK, LAX, SFO"
+     },
+     "default": [
+      "JFK",
+      "LAX",
+      "ORD",
+      "ATL"
+     ],
+     "max": 12
+    },
+    {
+     "key": "start",
+     "type": "choice",
+     "choices": [
+      [
+       "board",
+       "全部看板"
+      ],
+      [
+       "mine",
+       "我的機場"
+      ],
+      [
+       "detail",
+       "單一機場"
+      ]
+     ],
+     "default": "board",
+     "label": {
+      "zh": "啟動時顯示",
+      "en": "Start on"
+     }
+    },
+    {
+     "key": "rotate",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不自動翻頁"
+      ],
+      [
+       6,
+       "6 秒"
+      ],
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       20,
+       "20 秒"
+      ]
+     ],
+     "default": 10,
+     "label": {
+      "zh": "自動翻頁",
+      "en": "Turn pages"
+     }
+    }
+   ]
   },
   {
    "id": "feargreed",
@@ -5564,11 +6873,85 @@
     "apps/feargreed/1.0.0/shot2.png",
     "apps/feargreed/1.0.0/shot3.png"
    ],
+   "demo": "apps/feargreed/1.0.0/demo.png",
    "in_boards": [
     "board_market",
     "carousel"
+   ]
+  },
+  {
+   "id": "fireworks",
+   "name": {
+    "zh": "夜空煙火",
+    "en": "Night Fireworks"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "港灣大橋、山坡草地、城市高塔，上空一直有煙火綻放",
+    "en": "Fireworks over a harbour bridge, a hillside and a city tower"
+   },
+   "intro": {
+    "zh": "煙火彈拖著火花升空，開出牡丹、圓環、金色垂柳和雙層花，天空會映上當下的顏色。三種景色：港灣大橋（水面倒影）、有人鋪野餐墊看煙火的山坡、有高塔的城市夜景。INS＋左右切換景色，煙火密度可在商店頁調整。",
+    "en": "Shells climb on trails of sparks and open into peonies, rings, golden willows and double blooms, and the sky takes on their colour. Three views: a harbour bridge with reflections on the water, a hillside where two people watch from a blanket, and a city with a tall tower. INS+left/right changes the view; how busy the sky is can be set on the store page."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個景色"
+    ],
+    [
+     "INS＋←",
+     "上一個景色"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"
+    ]
    ],
-   "demo": "apps/feargreed/1.0.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），所以每朵煙火大約用三到四格開完。沒有聲音，也沒有全畫面閃光。景色選擇會存檔。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。",
+    "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so each burst plays out over three or four steps. No sound and no full-screen flashes. The chosen view is saved. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/fireworks/1.0.0/app.py",
+   "sha256": "b9c791ec2fa54618881bb2659b072abec66dc373425633fa8ec97a482e0bf813",
+   "size": 109651,
+   "shots": [
+    "apps/fireworks/1.0.0/shot1.png",
+    "apps/fireworks/1.0.0/shot2.png",
+    "apps/fireworks/1.0.0/shot3.png"
+   ],
+   "demo": "apps/fireworks/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "pace",
+     "type": "choice",
+     "choices": [
+      [
+       "calm",
+       "悠閒 Calm"
+      ],
+      [
+       "normal",
+       "一般 Normal"
+      ],
+      [
+       "festive",
+       "熱鬧 Festive"
+      ]
+     ],
+     "default": "normal",
+     "label": {
+      "zh": "煙火密度",
+      "en": "How busy"
+     },
+     "help": {
+      "zh": "幾秒內生效",
+      "en": "Applies within a few seconds"
+     }
+    }
+   ]
   },
   {
    "id": "fishtank",
@@ -5633,11 +7016,11 @@
     "apps/fishtank/1.0.0/shot2.png",
     "apps/fishtank/1.0.0/shot3.png"
    ],
+   "demo": "apps/fishtank/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
-   ],
-   "demo": "apps/fishtank/1.0.0/demo.png"
+   ]
   },
   {
    "id": "flights",
@@ -5702,10 +7085,10 @@
     "apps/flights/1.0.0/shot2.png",
     "apps/flights/1.0.0/shot3.png"
    ],
+   "demo": "apps/flights/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/flights/1.0.0/demo.png"
+   ]
   },
   {
    "id": "focustree",
@@ -5770,11 +7153,11 @@
     "apps/focustree/1.0.0/shot2.png",
     "apps/focustree/1.0.0/shot3.png"
    ],
+   "demo": "apps/focustree/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "carousel"
-   ],
-   "demo": "apps/focustree/1.0.0/demo.png"
+   ]
   },
   {
    "id": "followers",
@@ -6212,11 +7595,11 @@
     "apps/fx/1.2.0/shot2.png",
     "apps/fx/1.2.0/shot3.png"
    ],
+   "demo": "apps/fx/1.2.0/demo.png",
    "in_boards": [
     "board_market",
     "carousel"
-   ],
-   "demo": "apps/fx/1.2.0/demo.png"
+   ]
   },
   {
    "id": "gamestats",
@@ -6337,6 +7720,146 @@
     }
    ],
    "demo": "apps/gamestats/1.0.0/demo.png"
+  },
+  {
+   "id": "geogallery",
+   "name": {
+    "zh": "幾何畫廊",
+    "en": "Geometry Gallery"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "鍵盤上的小畫廊，每隔幾分鐘換一幅幾何構圖",
+    "en": "A tiny gallery that hangs a new geometric composition every few minutes"
+   },
+   "intro": {
+    "zh": "在你的電腦上即時生成的幾何構圖：分割格子、圓弧拼貼、方中有方三種畫法，搭配五套配色。每幅畫有自己的編號，換畫時色塊會一塊一塊長出來，之後靜靜掛著。可以掛成有木框和編號牌的樣子，也可以滿版顯示。",
+    "en": "Geometric compositions generated on your PC: split grids, arc tiles and nested squares in five palettes. Each picture has its own number; a new one grows in block by block and then simply hangs there. Show it framed on a wall with its number plate, or edge to edge."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一幅"
+    ],
+    [
+     "INS＋←",
+     "上一幅"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不攔）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。畫面由程式按編號生成，不使用任何現成畫作，也不需要網路。會記住你用按鍵翻到的位置。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Pictures are generated from a number; no existing artwork is used and no network is needed. How far you have paged with the keys is remembered."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/geogallery/1.0.0/app.py",
+   "sha256": "97817050887eeadb6be88679a7a978c6b35757fc4b738c135045a67c43906c31",
+   "size": 111610,
+   "shots": [
+    "apps/geogallery/1.0.0/shot1.png",
+    "apps/geogallery/1.0.0/shot2.png",
+    "apps/geogallery/1.0.0/shot3.png"
+   ],
+   "demo": "apps/geogallery/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "every",
+     "type": "choice",
+     "label": {
+      "zh": "換畫間隔",
+      "en": "New picture every"
+     },
+     "choices": [
+      [
+       1,
+       "1 分鐘"
+      ],
+      [
+       3,
+       "3 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ],
+      [
+       60,
+       "1 小時"
+      ]
+     ],
+     "default": 5
+    },
+    {
+     "key": "display",
+     "type": "choice",
+     "label": {
+      "zh": "展示方式",
+      "en": "Display"
+     },
+     "choices": [
+      [
+       "frame",
+       "掛在牆上（含畫框與編號）"
+      ],
+      [
+       "full",
+       "滿版"
+      ]
+     ],
+     "default": "frame"
+    },
+    {
+     "key": "palette",
+     "type": "choice",
+     "label": {
+      "zh": "配色",
+      "en": "Palette"
+     },
+     "choices": [
+      [
+       "auto",
+       "每幅自動換"
+      ],
+      [
+       "primary",
+       "原色"
+      ],
+      [
+       "dusk",
+       "暮色"
+      ],
+      [
+       "sage",
+       "鼠尾草"
+      ],
+      [
+       "night",
+       "夜色"
+      ],
+      [
+       "sea",
+       "海風"
+      ]
+     ],
+     "default": "auto"
+    }
+   ]
   },
   {
    "id": "germanyboard",
@@ -6742,11 +8265,194 @@
     "apps/github/1.0.0/shot2.png",
     "apps/github/1.0.0/shot3.png"
    ],
+   "demo": "apps/github/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "carousel"
+   ]
+  },
+  {
+   "id": "gitstatus",
+   "name": {
+    "zh": "Git 工作區",
+    "en": "Git Workspace"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "本機儲存庫的分支、未提交檔案與領先／落後",
+    "en": "Branch, uncommitted files and ahead/behind of your local repos"
+   },
+   "intro": {
+    "zh": "把您指定的本機 Git 儲存庫畫在鍵盤螢幕上：分支名稱、用小型提交圖表示領先與落後上游幾個提交，下方是已暫存、已修改、未追蹤與衝突的檔案數，還有 stash 與上次 fetch 的時間（整個新資料夾只算一個未追蹤項目）。多個儲存庫有總覽清單，按 INS 翻頁。全程唯讀。",
+    "en": "Your chosen local Git repositories on the keyboard: the branch, a small commit graph showing how far it is ahead of and behind its upstream, and counts of staged, edited, untracked and conflicting files, plus stashes and the time since the last fetch (a whole new folder counts as one untracked item). Several repositories get an overview list; INS turns the pages. Read-only throughout."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一頁（總覽／各儲存庫）"
+    ],
+    [
+     "INS＋←",
+     "上一頁"
+    ],
+    [
+     "INS＋Enter",
+     "立刻重新讀取"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/github/1.0.0/demo.png"
+   "notes": {
+    "zh": "需要電腦上已安裝 Git。只在背景（不開視窗）執行 git status 與 git rev-parse，並關閉選擇性鎖定與 fsmonitor；不會 fetch、pull、commit 或寫入任何東西，所以「落後」只反映您上次 fetch 時的狀況。git status 仍會套用該儲存庫自己設定的檔案過濾器（例如 Git LFS），請只加入您信任的專案。資料夾與分支名稱會顯示在鍵盤螢幕上，不會傳到任何地方。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Needs Git installed. It runs only git status and git rev-parse, in the background with no window, with optional locks and fsmonitor off; it never fetches, pulls, commits or writes, so \"behind\" is as of your last fetch. git status still applies the file filters a repository configures for itself (Git LFS, for example), so add only projects you trust. Folder and branch names appear on the keyboard screen and are sent nowhere. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/gitstatus/1.0.0/app.py",
+   "sha256": "1120f5ba81ac408e641d20a24008cfd7c5f5689500cc457479e30caed71f836d",
+   "size": 71421,
+   "shots": [
+    "apps/gitstatus/1.0.0/shot1.png",
+    "apps/gitstatus/1.0.0/shot2.png",
+    "apps/gitstatus/1.0.0/shot3.png"
+   ],
+   "demo": "apps/gitstatus/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "repos",
+     "type": "lines",
+     "max": 8,
+     "default": [],
+     "label": {
+      "zh": "儲存庫資料夾",
+      "en": "Repository folders"
+     },
+     "help": {
+      "zh": "一行一個完整路徑，例如 C:\\Users\\me\\code\\my-app，最多 8 個",
+      "en": "One full path per line, e.g. C:\\Users\\me\\code\\my-app, up to 8"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ],
+      [
+       60,
+       "1 分鐘"
+      ],
+      [
+       300,
+       "5 分鐘"
+      ]
+     ],
+     "default": 30,
+     "label": {
+      "zh": "讀取頻率",
+      "en": "Read every"
+     }
+    }
+   ]
+  },
+  {
+   "id": "gridmix",
+   "name": {
+    "zh": "德國發電組成",
+    "en": "German Power Mix"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "德國公共電網過去 24 小時的發電分層圖與再生能源占比",
+    "en": "Germany's public power over 24 hours in coloured layers, with the renewable share"
+   },
+   "intro": {
+    "zh": "以 Energy-Charts 的公開資料顯示德國公共電網發電：過去 24 小時的堆疊分層圖（游標走過一天）、目前組成的甜甜圈圖與進出口量，以及各來源的 GW 排行。白線以下是再生能源。螢幕文字為英文。",
+    "en": "Germany's public electricity generation from Energy-Charts: the last 24 hours as stacked layers with a cursor walking through the day, a donut of the latest mix with import or export, and the sources ranked in GW. Below the white line are the renewables."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "下一頁"
+    ],
+    [
+     "INS＋←",
+     "上一頁"
+    ],
+    [
+     "INS＋Enter",
+     "游標暫停／繼續"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
+   ],
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 Energy-Charts，資料格式依公開 API 文件撰寫，只用自製範例測試；進出口的正負號（正值＝進口）也依文件假設。資料：Energy-Charts（energy-charts.info，Fraunhofer ISE），授權 CC BY 4.0，免金鑰、不送出任何個人資料，每 15 分鐘查一次。這是公共電網的發電（不含工廠自發自用），資料通常落後一小時以上，超過 4 小時標示 OLD；時間用這台電腦的時區。再生能源占比優先採用來源提供的數值，沒有時自行計算（水力、生質能與地熱、風力、太陽能 ÷ 總發電）。OTHER 含燃油、垃圾、抽蓄發電與其他。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach Energy-Charts, so the parser follows the public API documentation and was only tested on made-up samples; the sign of the trade figure (positive = import) is taken from the documentation too. Data: Energy-Charts (energy-charts.info, Fraunhofer ISE), licence CC BY 4.0, no key, nothing personal sent, one request every 15 minutes. This is public grid generation (not industry's own), usually an hour or more behind; after 4 hours it is marked OLD. Times use this PC's zone. The renewable share is the source's figure, else computed (hydro, biomass and geothermal, wind, solar over all generation). OTHER holds oil, waste, pumped storage and the rest.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/gridmix/1.0.0/app.py",
+   "sha256": "c76f9ddc4f8dff33e741e0dfa991df77f2d7fe4df8c73cb7f167803893b2e3ee",
+   "size": 112702,
+   "shots": [
+    "apps/gridmix/1.0.0/shot1.png",
+    "apps/gridmix/1.0.0/shot2.png",
+    "apps/gridmix/1.0.0/shot3.png"
+   ],
+   "demo": "apps/gridmix/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "rotate",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不自動換頁"
+      ],
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       20,
+       "20 秒"
+      ],
+      [
+       40,
+       "40 秒"
+      ]
+     ],
+     "default": 20,
+     "label": {
+      "zh": "自動換頁",
+      "en": "Turn pages"
+     }
+    },
+    {
+     "key": "sweep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "分層圖上的游標走動",
+      "en": "Cursor walks through the day"
+     }
+    }
+   ]
   },
   {
    "id": "guitartuner",
@@ -7017,10 +8723,10 @@
     "apps/habits/1.0.0/shot2.png",
     "apps/habits/1.0.0/shot3.png"
    ],
+   "demo": "apps/habits/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/habits/1.0.0/demo.png"
+   ]
   },
   {
    "id": "hangman",
@@ -7092,6 +8798,167 @@
    "demo": "apps/hangman/1.1.0/demo.png"
   },
   {
+   "id": "hnai",
+   "name": {
+    "zh": "AI 新聞",
+    "en": "AI Wire"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "Hacker News 上的 AI 話題，做成鍵盤上的小報紙",
+    "en": "AI stories from Hacker News as a tiny newspaper"
+   },
+   "intro": {
+    "zh": "從 Hacker News 挑出最近兩天和 AI 有關的熱門文章，一頁一則：大標題、分數、留言數、多久前發的、連到哪個網站。頁面會自己翻，按 INS 換下一則，按 INS＋Enter 看前五名目錄。夜間（預設）或紙張兩種版面，也可以加自己的關鍵字。",
+    "en": "The AI stories Hacker News has been reading over the last two days, one per page: the headline, points, comments, age and the site it links to. Pages turn by themselves; INS goes on and INS+Enter shows the top five. A night look (default) or a paper one, and you can add your own keywords."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一則"
+    ],
+    [
+     "INS＋←",
+     "上一則"
+    ],
+    [
+     "INS＋Enter",
+     "目錄／單則切換"
+    ],
+    [
+     "INS＋Backspace",
+     "立刻重新抓取"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自公開的 Hacker News Search API（hn.algolia.com），不需金鑰、不送任何個人資料，每 10／20／60 分鐘抓一次。挑選方式是在本機用標題關鍵字比對（AI、LLM、各家模型名稱等），可能漏掉或誤收；排序是分數隨時間遞減，不是 HN 首頁的排名。標題為英文原文，以大寫顯示、特殊符號省略；內容由發文者撰寫，本程式不查證。搜尋服務有時會拒絕分數條件，那時改在本機依分數過濾，只看最新的 1000 篇（可能不滿兩天）。不會開瀏覽器或連結。開發時無法連線到這個 API，是依公開文件的格式製作，未經實測。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: the public Hacker News Search API (hn.algolia.com), no key, nothing personal sent, fetched every 10, 20 or 60 minutes. Stories are picked here by keywords in the title (AI, LLM, model names and so on), so some are missed or wrongly included; the order is points fading with age, not HN's front page. Headlines are shown as written by their posters, in upper case without unsupported symbols, and are not checked. If the search service refuses the score filter, the score is checked here instead, over the newest 1000 stories only (possibly less than two days). No browser or link is ever opened. The API could not be reached while building: it follows the documented format and is untested live."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/hnai/1.0.0/app.py",
+   "sha256": "e04d06c6698501b79110229725b68375797d415d77bff3ae6ebea0f31ec6ed0c",
+   "size": 64167,
+   "shots": [
+    "apps/hnai/1.0.0/shot1.png",
+    "apps/hnai/1.0.0/shot2.png",
+    "apps/hnai/1.0.0/shot3.png"
+   ],
+   "demo": "apps/hnai/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "words",
+     "type": "lines",
+     "label": {
+      "zh": "額外的關鍵字（選填）",
+      "en": "Extra keywords (optional)"
+     },
+     "help": {
+      "zh": "一行一個，標題含有就收錄，例如 robotics",
+      "en": "One per line, e.g. robotics"
+     },
+     "default": [],
+     "max": 20
+    },
+    {
+     "key": "min_points",
+     "type": "choice",
+     "choices": [
+      [
+       10,
+       "10 分以上"
+      ],
+      [
+       30,
+       "30 分以上"
+      ],
+      [
+       100,
+       "100 分以上"
+      ]
+     ],
+     "default": 30,
+     "label": {
+      "zh": "最低分數",
+      "en": "Minimum points"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       10,
+       "10 分鐘"
+      ],
+      [
+       20,
+       "20 分鐘"
+      ],
+      [
+       60,
+       "60 分鐘"
+      ]
+     ],
+     "default": 20,
+     "label": {
+      "zh": "多久抓一次",
+      "en": "Fetch every"
+     }
+    },
+    {
+     "key": "flip",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不自動翻頁"
+      ],
+      [
+       12,
+       "12 秒"
+      ],
+      [
+       20,
+       "20 秒"
+      ],
+      [
+       40,
+       "40 秒"
+      ]
+     ],
+     "default": 20,
+     "label": {
+      "zh": "自動翻頁",
+      "en": "Turn pages every"
+     }
+    },
+    {
+     "key": "theme",
+     "type": "choice",
+     "choices": [
+      [
+       "night",
+       "夜間"
+      ],
+      [
+       "paper",
+       "紙張"
+      ]
+     ],
+     "default": "night",
+     "label": {
+      "zh": "版面",
+      "en": "Look"
+     }
+    }
+   ]
+  },
+  {
    "id": "holidays",
    "name": {
     "zh": "國定假日",
@@ -7158,11 +9025,11 @@
     "apps/holidays/1.0.0/shot2.png",
     "apps/holidays/1.0.0/shot3.png"
    ],
+   "demo": "apps/holidays/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
-   ],
-   "demo": "apps/holidays/1.0.0/demo.png"
+   ]
   },
   {
    "id": "horoscope",
@@ -7306,6 +9173,144 @@
    "demo": "apps/horoscope/1.0.1/demo.png"
   },
   {
+   "id": "hourglass",
+   "name": {
+    "zh": "沙漏",
+    "en": "Hourglass"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "看得到時間流走：本小時，或 1 到 60 分鐘",
+    "en": "Watch time run: this hour, or 1 to 60 minutes"
+   },
+   "intro": {
+    "zh": "一座木框玻璃沙漏：沙子漏下、上層凹出漏斗、下層堆成小丘，旁邊寫著剩多少時間。預設顯示這一個整點小時還剩多少，整點到了沙漏自己翻轉；也可以選 1、3、5、10、15、25、45 或 60 分鐘當計時器。",
+    "en": "A wood-framed hourglass: sand runs, a funnel sinks above and a pile grows below, with the time left beside it. By default it shows what is left of the current clock hour and turns itself over when the next begins; or pick 1, 3, 5, 10, 15, 25, 45 or 60 minutes as a timer."
+   },
+   "keys": [
+    [
+     "INS（單按）",
+     "換長度：本小時／1～60 分鐘"
+    ],
+    [
+     "INS＋Enter",
+     "暫停／繼續（計時模式）"
+    ],
+    [
+     "INS＋Backspace",
+     "翻轉沙漏重新計時（計時模式）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不攔）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。計時器不存檔，重新啟動程式會從滿的沙漏開始。時間到的提示音預設關閉，可在商店頁面打開。不需要網路。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. A running timer is not saved: restarting the app starts with a full glass. The sound at the end is off by default. No network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/hourglass/1.0.0/app.py",
+   "sha256": "c8e10787bb7470810e027a02b8b63b3ca87cd60e5cb7097d2f5301a18b4f6e77",
+   "size": 110708,
+   "shots": [
+    "apps/hourglass/1.0.0/shot1.png",
+    "apps/hourglass/1.0.0/shot2.png",
+    "apps/hourglass/1.0.0/shot3.png"
+   ],
+   "demo": "apps/hourglass/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "start",
+     "type": "choice",
+     "label": {
+      "zh": "啟動時的長度",
+      "en": "Length at start"
+     },
+     "choices": [
+      [
+       0,
+       "本小時"
+      ],
+      [
+       1,
+       "1 分鐘"
+      ],
+      [
+       3,
+       "3 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ],
+      [
+       15,
+       "15 分鐘"
+      ],
+      [
+       25,
+       "25 分鐘"
+      ],
+      [
+       45,
+       "45 分鐘"
+      ],
+      [
+       60,
+       "60 分鐘"
+      ]
+     ],
+     "default": 0
+    },
+    {
+     "key": "sand",
+     "type": "choice",
+     "label": {
+      "zh": "沙子顏色",
+      "en": "Sand"
+     },
+     "choices": [
+      [
+       "gold",
+       "金沙"
+      ],
+      [
+       "coral",
+       "珊瑚紅"
+      ],
+      [
+       "mint",
+       "薄荷綠"
+      ],
+      [
+       "snow",
+       "雪白"
+      ]
+     ],
+     "default": "gold"
+    },
+    {
+     "key": "sound",
+     "type": "bool",
+     "label": {
+      "zh": "時間到提示音",
+      "en": "Beep when time is up"
+     },
+     "default": false
+    }
+   ]
+  },
+  {
    "id": "idleminer",
    "name": {
     "zh": "放置礦工",
@@ -7371,6 +9376,51 @@
    "demo": "apps/idleminer/1.1.0/demo.png"
   },
   {
+   "id": "inkmountain",
+   "name": {
+    "zh": "水墨山水",
+    "en": "Ink Mountains"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "宣紙上的水墨山水：霧、松、倒影與一葉慢慢划過的小舟",
+    "en": "An ink-wash landscape: mist, a pine, reflections and a little boat drifting by"
+   },
+   "intro": {
+    "zh": "有紙紋的宣紙上，墨色濃淡疊出高峰與遠山，山腳的霧緩緩飄移，前景是一株斜松，小舟載著斗笠漁人慢慢划過水面。按住 INS 按左右鍵切換三個場景：晨曦紅日、月夜漁火、初雪。純欣賞用，適合整天開著。",
+    "en": "On grainy paper, washes of ink build tall peaks and faint far ranges; fog drifts at their feet, a pine leans from a rock, and a boat with a straw-hatted boatman slowly crosses the water. INS with left or right changes between three scenes: dawn with a red sun, a moonlit night with a lantern, and first snow. Made to be left on all day."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個場景"
+    ],
+    [
+     "INS＋←",
+     "上一個場景"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "按住 INS 按左右鍵切換場景。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。圖畫由程式即時繪製，不使用任何圖檔；場景選擇會記住。畫面約每秒更新一次，小舟划過水面單程約 45 秒，再掉頭回來。",
+    "en": "Keys are taken only while INS is held (left and right change the scene); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). The picture is drawn by the program itself (no image files); the chosen scene is remembered. It updates about once a second and the boat takes about 45 seconds to cross, then turns back."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/inkmountain/1.0.0/app.py",
+   "sha256": "d1803124e959fe5ce270b17ea94969c4eeb7c380ca77ad03932ee9bb33393222",
+   "size": 108655,
+   "shots": [
+    "apps/inkmountain/1.0.0/shot1.png",
+    "apps/inkmountain/1.0.0/shot2.png",
+    "apps/inkmountain/1.0.0/shot3.png"
+   ],
+   "demo": "apps/inkmountain/1.0.0/demo.png"
+  },
+  {
    "id": "iss",
    "name": {
     "zh": "國際太空站位置",
@@ -7417,11 +9467,11 @@
     "apps/iss/1.0.0/shot2.png",
     "apps/iss/1.0.0/shot3.png"
    ],
+   "demo": "apps/iss/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
-   ],
-   "demo": "apps/iss/1.0.0/demo.png"
+   ]
   },
   {
    "id": "japanese",
@@ -7574,6 +9624,148 @@
     }
    ],
    "demo": "apps/japanese/1.0.1/demo.png"
+  },
+  {
+   "id": "jobdone",
+   "name": {
+    "zh": "長任務完成提醒",
+    "en": "Job Done"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "小人跑步陪您等，程式結束就慶祝",
+    "en": "A runner keeps you company, and celebrates when the job ends"
+   },
+   "intro": {
+    "zh": "輸入要盯的程式名稱（算圖、編譯、轉檔、安裝程式等），鍵盤螢幕就變成跑道：程式還在跑，小人就一直跑，並顯示已經執行多久；程式一結束，全螢幕撒彩帶、顯示總時間並發出提示音。一次最多盯 6 個程式。",
+    "en": "Name the programs to watch (a render, a build, an encoder, an installer) and the screen becomes a running track: the runner keeps going while the program is alive, with how long it has been running. When it ends, confetti, the total time and a short tune. Up to 6 programs."
+   },
+   "keys": [
+    [
+     "INS",
+     "關閉慶祝畫面／下一頁"
+    ],
+    [
+     "INS＋Backspace",
+     "清除「已完成」標記"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只用隱藏視窗的 tasklist 查看程式清單（每 5 秒一次），並向 Windows 查詢被盯程式的啟動時間；不讀取程式記憶體，不會結束或修改任何程式。它只知道程式「結束了」，無法判斷工作成功或失敗。若程式在關掉後仍常駐（例如編輯器本身沒關），就不會視為完成；同名的多個程序要全部結束才算。查不到啟動時間時，時間前面會加「>」表示至少這麼久。Windows 上的部分尚未在實機測試。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "It only looks at the process list with a hidden tasklist every 5 seconds and asks Windows when a watched program started; it reads no process memory and never stops or changes a program. It knows that a program ended, not whether its work succeeded. A job inside a program that stays open is not detected, and several processes of one name must all end. A time starting with \">\" means at least that long (the start time could not be read). The Windows parts have not been tried on real hardware. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/jobdone/1.0.0/app.py",
+   "sha256": "f57fb6f8b66b8e69667a5e97a70d0061130a479081c43edbeac44a99c0345a0e",
+   "size": 114838,
+   "shots": [
+    "apps/jobdone/1.0.0/shot1.png",
+    "apps/jobdone/1.0.0/shot2.png",
+    "apps/jobdone/1.0.0/shot3.png"
+   ],
+   "demo": "apps/jobdone/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "names",
+     "type": "lines",
+     "max": 6,
+     "default": [],
+     "label": {
+      "zh": "要盯的程式",
+      "en": "Programs to watch"
+     },
+     "help": {
+      "zh": "一行一個執行檔名稱，例如 ffmpeg.exe、blender、msbuild（沒寫副檔名會補 .exe）",
+      "en": "One program file name per line, e.g. ffmpeg.exe, blender, msbuild (.exe is added when missing)"
+     }
+    },
+    {
+     "key": "min",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不限"
+      ],
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       60,
+       "1 分鐘"
+      ],
+      [
+       300,
+       "5 分鐘"
+      ]
+     ],
+     "default": 10,
+     "label": {
+      "zh": "至少執行多久才慶祝",
+      "en": "Celebrate only if it ran at least"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "完成提示音",
+      "en": "Play a tune when done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kaleido",
+   "name": {
+    "zh": "萬花筒",
+    "en": "Kaleidoscope"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "對稱的彩色圖案慢慢翻轉：黃銅目鏡、彩繪玻璃、方磚鑲嵌",
+    "en": "Slowly turning mirrored colour: brass eyepiece, stained glass, mosaic tiles"
+   },
+   "intro": {
+    "zh": "鍵盤上的萬花筒。按住 INS 按左右鍵換三種畫面：黃銅圓筒裡翻滾的彩色玻璃片（六面對稱）、鋪滿螢幕的彩繪玻璃星花、以及鏡射的方磚鑲嵌。色系每分鐘平滑換一組，圖案持續變化，不閃爍。",
+    "en": "A kaleidoscope on your keyboard. INS with left or right switches between three views: glass shards tumbling in a brass tube (six-fold), a stained-glass star filling the screen, and mirrored mosaic tiles. The colour family glides to a new set every minute while the pattern keeps moving, without flashing."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個畫面"
+    ],
+    [
+     "INS＋←",
+     "上一個畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "按住 INS 按左右鍵換畫面。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式即時計算，不使用圖檔；選的畫面會記住。螢幕約每秒更新一次，所以圖案是一格一格轉動的。",
+    "en": "Keys are taken only while INS is held (left and right change the view); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is computed by the program as it runs (no image files); the chosen view is remembered. The screen updates about once a second, so the pattern moves in steps."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/kaleido/1.0.0/app.py",
+   "sha256": "baa36b080f8b065e6c94e75b9c84fb37873676ab80a16b0685b1ff8113ea0a63",
+   "size": 107274,
+   "shots": [
+    "apps/kaleido/1.0.0/shot1.png",
+    "apps/kaleido/1.0.0/shot2.png",
+    "apps/kaleido/1.0.0/shot3.png"
+   ],
+   "demo": "apps/kaleido/1.0.0/demo.png"
   },
   {
    "id": "keys",
@@ -7733,6 +9925,134 @@
    "demo": "apps/kolposts/1.0.0/demo.png"
   },
   {
+   "id": "korean",
+   "name": {
+    "zh": "韓文字卡",
+    "en": "Korean Flashcards"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "一格一字的韓文字卡：字母、拼讀、單字，附羅馬拼音與中文",
+    "en": "Hangul on paper tiles: letters, syllables and words with romanisation"
+   },
+   "intro": {
+    "zh": "給想學韓文的中文使用者。每個音節放在一張紙色方塊上，翻面後方塊下面寫出實際唸法（韓國政府的羅馬字表記法）與繁體中文意思。牌組有 40 個字母、84 個基本拼讀音節、160 多個日常單字與 27 句常用語，用五個萊特納盒間隔複習。「拆解」畫面把音節分成初聲、中聲、終聲逐一標音；「拼布」畫面像韓國包袱布一樣，每學一張就多縫上一塊色布。",
+    "en": "For Chinese speakers learning Korean. Each syllable block sits on its own paper tile; turned over, the sound as spoken (Revised Romanization) appears under each block with the meaning in Traditional Chinese. Decks: the 40 letters, 84 basic syllables, about 160 everyday words and 27 phrases, reviewed with five Leitner boxes. The parts page splits a block into initial, vowel and final with their sounds, and the patchwork page sews in a coloured square for every card learned, like a Korean wrapping cloth."
+   },
+   "keys": [
+    [
+     "INS",
+     "顯示答案；拆解畫面：下一個音節"
+    ],
+    [
+     "INS＋→",
+     "我會了（拆解畫面：下一個音節）"
+    ],
+    [
+     "INS＋←",
+     "還不熟（拆解畫面：上一個音節）"
+    ],
+    [
+     "INS＋↑ / INS＋↓",
+     "切換畫面：字卡、拆解、拼布"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。單字、拼音與中文意思都內建，不連網。韓文由程式依字母筆畫自己組字繪製（不需要韓文字型），筆形是簡化的無襯線體，和書寫體略有差異。羅馬拼音採韓國的羅馬字表記法（2000），寫出連音、鼻音化、ㄹ 音化等變化，但依該標準不標示緊音化，所以實際唸起來有些音比拼音更緊。單字表為自行整理的入門詞彙，不是任何檢定的官方詞表；中文意思為簡要對照。中文用 Windows 的「微軟正黑體」繪製，找不到時改顯示英文。學習進度存在本機 azoth_korean_save.json。3 分鐘沒按鍵會回到字卡。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Words, romanisation and meanings are built in; no network. The hangul is composed and drawn by the app from the letters' strokes (no Korean font needed), in a simplified sans style that differs a little from handwriting. Romanisation follows the Revised Romanization of Korean (2000): linking, nasalisation and double l are written, tensed pronunciation is not, as the standard says, so some sounds are tenser than spelled. The word list is a small beginner selection, not an official test list, and the meanings are brief. Chinese is drawn with Microsoft JhengHei on Windows; without it the English meaning is shown. Progress is kept in azoth_korean_save.json on this PC. After 3 minutes without a key it returns to the card."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/korean/1.0.0/app.py",
+   "sha256": "a841981b5a88c1c0f9486c4f337b06f12cf8f5426650cb3c96c7b111e386e77a",
+   "size": 142840,
+   "shots": [
+    "apps/korean/1.0.0/shot1.png",
+    "apps/korean/1.0.0/shot2.png",
+    "apps/korean/1.0.0/shot3.png"
+   ],
+   "demo": "apps/korean/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "deck",
+     "type": "choice",
+     "choices": [
+      [
+       "letters",
+       "字母（子音＋母音）"
+      ],
+      [
+       "syllables",
+       "基本拼讀音節"
+      ],
+      [
+       "words",
+       "日常單字"
+      ],
+      [
+       "phrases",
+       "常用語"
+      ],
+      [
+       "all",
+       "全部"
+      ]
+     ],
+     "default": "letters",
+     "label": {
+      "zh": "牌組",
+      "en": "Deck"
+     }
+    },
+    {
+     "key": "direction",
+     "type": "choice",
+     "choices": [
+      [
+       "ko2zh",
+       "韓文 → 讀音與中文"
+      ],
+      [
+       "zh2ko",
+       "中文（或拼音）→ 韓文"
+      ]
+     ],
+     "default": "ko2zh",
+     "label": {
+      "zh": "題型",
+      "en": "Direction"
+     }
+    },
+    {
+     "key": "per_day",
+     "type": "choice",
+     "choices": [
+      [
+       5,
+       "每天 5 張"
+      ],
+      [
+       10,
+       "每天 10 張"
+      ],
+      [
+       20,
+       "每天 20 張"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "每天新卡片",
+      "en": "New cards a day"
+     }
+    }
+   ]
+  },
+  {
    "id": "launches",
    "name": {
     "zh": "火箭發射倒數",
@@ -7791,11 +10111,56 @@
     "apps/launches/1.0.0/shot2.png",
     "apps/launches/1.0.0/shot3.png"
    ],
+   "demo": "apps/launches/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "lavalamp",
+   "name": {
+    "zh": "熔岩燈",
+    "en": "Lava Lamp"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "蠟球慢慢升起、拉長、融合又落下：三盞燈、一盞大燈、整片熔液",
+    "en": "Wax that rises, merges and sinks: three lamps, one big lamp or a sea of it"
+   },
+   "intro": {
+    "zh": "復古熔岩燈：蠟球在彩色液體裡緩緩上升、相黏、分開再沉下去。按住 INS 按左右鍵換畫面：架上三盞不同配色的燈、一盞大燈、或整個螢幕都是熔液。慢而柔和，不閃爍，適合整天開著。",
+    "en": "A retro lava lamp: blobs of wax drift up through coloured liquid, stick together, pull apart and sink again. INS with left or right changes the view: three lamps with their own colours on a shelf, one big lamp, or the whole screen full of liquid. Slow and soft, never flashing."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個畫面"
+    ],
+    [
+     "INS＋←",
+     "上一個畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/launches/1.0.0/demo.png"
+   "notes": {
+    "zh": "按住 INS 按左右鍵換畫面。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式即時計算，不使用圖檔；選的畫面會記住。螢幕約每秒更新一次。",
+    "en": "Keys are taken only while INS is held (left and right change the view); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is computed by the program as it runs (no image files); the chosen view is remembered. The screen updates about once a second."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/lavalamp/1.0.0/app.py",
+   "sha256": "e3d200937d15f2b8df14e3dc9938cdbdc67787146680d63468381b7e61b27af3",
+   "size": 105024,
+   "shots": [
+    "apps/lavalamp/1.0.0/shot1.png",
+    "apps/lavalamp/1.0.0/shot2.png",
+    "apps/lavalamp/1.0.0/shot3.png"
+   ],
+   "demo": "apps/lavalamp/1.0.0/demo.png"
   },
   {
    "id": "lcdcatch",
@@ -7929,11 +10294,11 @@
     "apps/life/1.0.0/shot2.png",
     "apps/life/1.0.0/shot3.png"
    ],
+   "demo": "apps/life/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
-   ],
-   "demo": "apps/life/1.0.0/demo.png"
+   ]
   },
   {
    "id": "linkqr",
@@ -8059,11 +10424,11 @@
     "apps/livescores/1.0.0/shot2.png",
     "apps/livescores/1.0.0/shot3.png"
    ],
+   "demo": "apps/livescores/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
-   ],
-   "demo": "apps/livescores/1.0.0/demo.png"
+   ]
   },
   {
    "id": "localai",
@@ -8274,6 +10639,55 @@
    "demo": "apps/luckyball/1.0.1/demo.png"
   },
   {
+   "id": "lunar",
+   "name": {
+    "zh": "農曆與節氣",
+    "en": "Lunar Calendar"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "撕頁日曆上的農曆日期，和二十四節氣圓盤",
+    "en": "The lunar date on a tear-off page, and a wheel of the 24 solar terms"
+   },
+   "intro": {
+    "zh": "像撕頁日曆一樣顯示今天的農曆月日、干支生肖年與下一個節氣；第二頁是四季配色的二十四節氣圓盤，第三頁列出接下來的節氣與傳統節日。全部在這台電腦上計算，不需要網路。",
+    "en": "A tear-off calendar page with today's lunar month and day, the year's sign and the next solar term; a season-coloured wheel of the 24 solar terms; and a list of coming terms and traditional festivals. Everything is computed on this PC, without the network."
+   },
+   "keys": [
+    [
+     "INS",
+     "換頁：日曆 → 節氣圓盤 → 接下來"
+    ],
+    [
+     "INS＋→",
+     "看後一天"
+    ],
+    [
+     "INS＋←",
+     "看前一天（90 秒沒按鍵會回到今天）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。農曆與節氣依天文公式（J. Meeus，《Astronomical Algorithms》）以 UTC+8 計算，支援 1950–2099 年；開發時與第三方曆法函式庫逐日比對過，但朔日或節氣剛好落在午夜前後一分鐘內時，可能與某些曆書差一天。日期依電腦目前的日期。中文以 Windows 的微軟正黑體繪製，畫不出中文時改以英文顯示。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Lunar dates and solar terms are computed from astronomical formulas (J. Meeus, Astronomical Algorithms) in UTC+8 for 1950-2099; they were compared day by day with third-party calendar libraries during development, but where a new moon or term falls within a minute of midnight some almanacs may differ by one day. The date is the PC's. Chinese text is drawn with Microsoft JhengHei on Windows; if it cannot be drawn, English is shown."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/lunar/1.0.0/app.py",
+   "sha256": "0081e145fa968073ecb03c04ba5164c214dac61cf73f7ca5d1d1b6b9167383f3",
+   "size": 81953,
+   "shots": [
+    "apps/lunar/1.0.0/shot1.png",
+    "apps/lunar/1.0.0/shot2.png",
+    "apps/lunar/1.0.0/shot3.png"
+   ],
+   "demo": "apps/lunar/1.0.0/demo.png"
+  },
+  {
    "id": "market",
    "name": {
     "zh": "全球股市看盤",
@@ -8336,11 +10750,94 @@
     "apps/market/1.2.0/shot2.png",
     "apps/market/1.2.0/shot3.png"
    ],
+   "demo": "apps/market/1.2.0/demo.png",
    "in_boards": [
     "board_market",
     "carousel"
+   ]
+  },
+  {
+   "id": "matrixfall",
+   "name": {
+    "zh": "代碼雨",
+    "en": "Code Rain"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "符號像雨一樣落下，偶爾浮現你設定的字",
+    "en": "Glyphs fall like rain, and now and then your own word surfaces"
+   },
+   "intro": {
+    "zh": "一行行像素符號帶著發亮的頭部往下流。INS＋→換配色（翠綠、琥珀、冰藍、櫻花、彩虹），INS＋←換字型風格（小字、大字、0 與 1）。每 30 秒，中間會打開一條暗帶，你在商店頁填的短字會一個字母一個字母解碼浮現。",
+    "en": "Columns of pixel glyphs stream down with glowing heads. INS+right changes the colour (green, amber, ice, sakura, spectrum) and INS+left the glyph style (small, big, ones and zeros). Every 30 seconds a dark band opens and the short word you set on the store page decodes into view letter by letter."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個配色"
+    ],
+    [
+     "INS＋←",
+     "下一種字型風格"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"
+    ]
    ],
-   "demo": "apps/market/1.2.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），雨是一格一格往下掉的。浮現的字只支援英文字母、數字與簡單標點（最多 19 個字元，9 個以內用大字），留空就不顯示。符號是本程式自己畫的像素圖案。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。",
+    "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so the rain falls in steps. The word may hold Latin letters, digits and simple punctuation (19 characters at most, drawn large up to 9); leave it empty for none. The glyphs are pixel shapes made for this app. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/matrixfall/1.0.0/app.py",
+   "sha256": "ede75a04136e27b7f82e6c4cb68a9f5fa8b480f159fb6a7f05d018619c89f8c8",
+   "size": 106064,
+   "shots": [
+    "apps/matrixfall/1.0.0/shot1.png",
+    "apps/matrixfall/1.0.0/shot2.png",
+    "apps/matrixfall/1.0.0/shot3.png"
+   ],
+   "demo": "apps/matrixfall/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "message",
+     "type": "text",
+     "default": "AZOTH",
+     "label": {
+      "zh": "浮現的字",
+      "en": "Hidden word"
+     },
+     "help": {
+      "zh": "英文、數字與簡單標點，最多 19 字元；留空就不顯示",
+      "en": "Letters, digits, simple punctuation, up to 19; empty for none"
+     }
+    },
+    {
+     "key": "speed",
+     "type": "choice",
+     "choices": [
+      [
+       "slow",
+       "慢 Slow"
+      ],
+      [
+       "normal",
+       "一般 Normal"
+      ],
+      [
+       "fast",
+       "快 Fast"
+      ]
+     ],
+     "default": "normal",
+     "label": {
+      "zh": "雨速",
+      "en": "Speed"
+     }
+    }
+   ]
   },
   {
    "id": "mediaremote",
@@ -8409,10 +10906,130 @@
     "apps/mediaremote/1.0.0/shot2.png",
     "apps/mediaremote/1.0.0/shot3.png"
    ],
+   "demo": "apps/mediaremote/1.0.0/demo.png",
    "in_boards": [
     "carousel"
+   ]
+  },
+  {
+   "id": "meetingcost",
+   "name": {
+    "zh": "會議成本錶",
+    "en": "Meeting Cost Meter"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "像計程車跳錶一樣累加的會議成本",
+    "en": "The cost of a meeting, ticking like a taxi meter"
+   },
+   "intro": {
+    "zh": "按 INS 開始，鍵盤螢幕變成一台計程車跳錶：依「人數 × 每人每小時成本 × 時間」即時累加金額，下方小車跟著前進。開會途中可用 INS＋上下加減人數，INS＋Backspace 結束並印出一張收據。",
+    "en": "Press INS and the screen becomes a taxi meter: the cost adds up live from people x cost per person-hour x time, with a little cab driving below. Change the head count during the meeting with INS+Up/Down; INS+Backspace ends it and prints a receipt."
+   },
+   "keys": [
+    [
+     "INS",
+     "開始／暫停（收據畫面：開始新的一場）"
+    ],
+    [
+     "INS＋↑",
+     "人數加一"
+    ],
+    [
+     "INS＋↓",
+     "人數減一"
+    ],
+    [
+     "INS＋Backspace",
+     "結束並顯示收據；再按一次歸零"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/mediaremote/1.0.0/demo.png"
+   "notes": {
+    "zh": "金額只是用您填的平均時薪粗估，不含任何實際薪資資料，也不代表真實成本。中途改人數或費率只影響之後的時間。進行中的會議不會存檔，關閉 App 就歸零。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。不連網路。",
+    "en": "The figure is a rough estimate from the average hourly cost you enter; it uses no salary data and is not a real cost. A change of head count or rate applies from that moment on. A running meeting is not saved: closing the app clears it. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. No network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/meetingcost/1.0.0/app.py",
+   "sha256": "cb7bcc302f55b88b53fb54bd6cbdb55321cd8dde686e1fbb615aab38e9b2b55d",
+   "size": 107596,
+   "shots": [
+    "apps/meetingcost/1.0.0/shot1.png",
+    "apps/meetingcost/1.0.0/shot2.png",
+    "apps/meetingcost/1.0.0/shot3.png"
+   ],
+   "demo": "apps/meetingcost/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "people",
+     "type": "number",
+     "min": 1,
+     "max": 99,
+     "default": 5,
+     "label": {
+      "zh": "預設人數",
+      "en": "Default head count"
+     }
+    },
+    {
+     "key": "rate",
+     "type": "number",
+     "min": 0,
+     "max": 1000000,
+     "default": 500,
+     "label": {
+      "zh": "每人每小時成本",
+      "en": "Cost per person per hour"
+     },
+     "help": {
+      "zh": "團隊平均值即可，單位為下面選的貨幣",
+      "en": "A team average, in the currency below"
+     }
+    },
+    {
+     "key": "currency",
+     "type": "choice",
+     "choices": [
+      [
+       "NT$",
+       "新台幣 NT$"
+      ],
+      [
+       "$",
+       "美元 $"
+      ],
+      [
+       "HK$",
+       "港幣 HK$"
+      ],
+      [
+       "EUR",
+       "歐元 EUR"
+      ],
+      [
+       "GBP",
+       "英鎊 GBP"
+      ],
+      [
+       "JPY",
+       "日圓 JPY"
+      ],
+      [
+       "CNY",
+       "人民幣 CNY"
+      ]
+     ],
+     "default": "NT$",
+     "label": {
+      "zh": "貨幣",
+      "en": "Currency"
+     }
+    }
+   ]
   },
   {
    "id": "meetlight",
@@ -8802,11 +11419,143 @@
     "apps/messageboard/1.0.0/shot2.png",
     "apps/messageboard/1.0.0/shot3.png"
    ],
+   "demo": "apps/messageboard/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
+   ]
+  },
+  {
+   "id": "metroclock",
+   "name": {
+    "zh": "路線圖時鐘",
+    "en": "Metro Map Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "把一天畫成一條虛構環狀線，小列車開到哪就是幾點",
+    "en": "Your day as a made-up loop line with a little train on it"
+   },
+   "intro": {
+    "zh": "起床、開工、午餐、下班……每個時間點都是一座車站。路線圖上的小列車顯示現在走到哪、下一站是什麼、還有多久；另一個畫面像車站站名牌，大大寫著下一站。站名與時間可以在商店頁面自己改。",
+    "en": "Wake up, start work, lunch, home time: each is a station. A little train on the loop shows where you are, what comes next and how long it takes; a second view is a station sign with the next stop in large letters. Set your own stations and times on the store page."
+   },
+   "keys": [
+    [
+     "INS",
+     "切換路線圖／站名牌（保持 45 秒，之後回到預設）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/messageboard/1.0.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。路線、車站都是虛構的，與任何真實的鐵路或捷運無關。站名中文以 Windows 的微軟正黑體繪製；畫不出中文時顯示你寫的英文名。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The line and its stations are made up and have nothing to do with any real railway. Chinese names are drawn with Microsoft JhengHei on Windows; where that is not possible the English name you wrote is shown."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/metroclock/1.0.0/app.py",
+   "sha256": "b184c73f185dbcb358e5b65378d291dd3bb2cda5fa034331f9baa324c147eb65",
+   "size": 65081,
+   "shots": [
+    "apps/metroclock/1.0.0/shot1.png",
+    "apps/metroclock/1.0.0/shot2.png",
+    "apps/metroclock/1.0.0/shot3.png"
+   ],
+   "demo": "apps/metroclock/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "stations",
+     "type": "lines",
+     "max": 12,
+     "label": {
+      "zh": "車站（一行一站）",
+      "en": "Stations (one per line)"
+     },
+     "help": {
+      "zh": "格式：時間 中文站名 英文名（英文可省略），例如 12:00 午餐 LUNCH。2 到 12 站。",
+      "en": "Time, name, optional English name, e.g. 12:00 午餐 LUNCH. 2 to 12 stations."
+     },
+     "default": [
+      "07:00 起床 WAKE UP",
+      "09:00 開工 START WORK",
+      "12:00 午餐 LUNCH",
+      "15:30 下午茶 TEA TIME",
+      "18:00 下班 HOME TIME",
+      "19:30 晚餐 DINNER",
+      "23:00 晚安 GOOD NIGHT"
+     ]
+    },
+    {
+     "key": "line",
+     "type": "text",
+     "label": {
+      "zh": "路線名稱",
+      "en": "Line name"
+     },
+     "help": {
+      "zh": "最多 6 個字",
+      "en": "Up to 6 characters"
+     },
+     "default": "日常線"
+    },
+    {
+     "key": "color",
+     "type": "choice",
+     "label": {
+      "zh": "路線顏色",
+      "en": "Line colour"
+     },
+     "default": "orange",
+     "choices": [
+      [
+       "orange",
+       "橘"
+      ],
+      [
+       "teal",
+       "藍綠"
+      ],
+      [
+       "violet",
+       "紫"
+      ],
+      [
+       "green",
+       "綠"
+      ],
+      [
+       "rose",
+       "玫瑰"
+      ]
+     ]
+    },
+    {
+     "key": "view",
+     "type": "choice",
+     "label": {
+      "zh": "畫面",
+      "en": "View"
+     },
+     "default": "auto",
+     "choices": [
+      [
+       "auto",
+       "路線圖與站名牌輪流"
+      ],
+      [
+       "map",
+       "只看路線圖"
+      ],
+      [
+       "sign",
+       "只看站名牌"
+      ]
+     ]
+    }
+   ]
   },
   {
    "id": "mines",
@@ -8890,6 +11639,98 @@
    "demo": "apps/mines/1.1.0/demo.png"
   },
   {
+   "id": "modelprice",
+   "name": {
+    "zh": "模型價格表",
+    "en": "Model Prices"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "你常用的 AI 模型，每百萬 token 多少錢",
+    "en": "What your AI models cost per million tokens"
+   },
+   "intro": {
+    "zh": "選幾個模型，鍵盤螢幕畫出每一個的輸入價與輸出價：對數刻度上的兩個圓點連成一條，貴多少一眼就懂。按 INS＋Enter 換成吊牌畫面，看大字價格和可讀的文字長度（context）。價格和上次看到的不同時會標上三角形。",
+    "en": "Pick a few models and the keyboard draws each one's input and output price as two dots joined on a log scale, so the difference is plain at a glance. INS+Enter turns a model into a price tag with large numbers and its context length. A price that changed since it was last seen gets a triangle."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個模型"
+    ],
+    [
+     "INS＋←",
+     "上一個模型"
+    ],
+    [
+     "INS＋Enter",
+     "圖表／價格吊牌切換"
+    ],
+    [
+     "INS＋Backspace",
+     "立刻重新抓取"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自 OpenRouter 公開的模型清單（openrouter.ai/api/v1/models），不需金鑰、不送任何個人資料，每 1／6／24 小時抓一次。顯示的是 OpenRouter 的標價（美元／每百萬 token），各家官方直接使用的價格、快取或批次折扣、稅金可能不同，不含圖片或請求次數等其他費用；下決定前請看官方價目表。沒有指定模型時，列出 Anthropic、DeepSeek、Google、Meta、Mistral、OpenAI（依字母排列）各自最新上架的付費文字模型，僅為範例，不是推薦。「價格變動」是和本機上次看到的值比較。開發時無法連線到這個網址，是依公開文件的格式製作，未經實測。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: OpenRouter's public model list (openrouter.ai/api/v1/models), no key, nothing personal sent, fetched every 1, 6 or 24 hours. The numbers are OpenRouter's list prices in US dollars per million tokens: a provider's direct price, cache or batch discounts and taxes may differ, and image or per-request fees are not included; check the official price list before deciding. With no models chosen it shows the newest paid text model of Anthropic, DeepSeek, Google, Meta, Mistral and OpenAI (alphabetical), as examples, not a recommendation. A price change means different from what this PC saw before. The address could not be reached while building: it follows the documented format and is untested live."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/modelprice/1.0.0/app.py",
+   "sha256": "6e62e12ebf011d02398a1d35c6b464d811d4097a11954c4863a7abe7d89a9484",
+   "size": 66673,
+   "shots": [
+    "apps/modelprice/1.0.0/shot1.png",
+    "apps/modelprice/1.0.0/shot2.png",
+    "apps/modelprice/1.0.0/shot3.png"
+   ],
+   "demo": "apps/modelprice/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "models",
+     "type": "lines",
+     "label": {
+      "zh": "要看的模型",
+      "en": "Models"
+     },
+     "help": {
+      "zh": "一行一個：OpenRouter 的模型 ID（例如 openai/gpt-4o-mini）或 ID 的一部分（取最新的一個）。留空＝六家各一個最新模型",
+      "en": "One per line: an OpenRouter model id (e.g. openai/gpt-4o-mini) or part of one (the newest match). Empty = the newest of six providers"
+     },
+     "default": [],
+     "max": 18
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       1,
+       "1 小時"
+      ],
+      [
+       6,
+       "6 小時"
+      ],
+      [
+       24,
+       "24 小時"
+      ]
+     ],
+     "default": 6,
+     "label": {
+      "zh": "多久抓一次",
+      "en": "Fetch every"
+     }
+    }
+   ]
+  },
+  {
    "id": "moonphase",
    "name": {
     "zh": "月相",
@@ -8956,11 +11797,11 @@
     "apps/moonphase/1.0.0/shot2.png",
     "apps/moonphase/1.0.0/shot3.png"
    ],
+   "demo": "apps/moonphase/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
-   ],
-   "demo": "apps/moonphase/1.0.0/demo.png"
+   ]
   },
   {
    "id": "moyu",
@@ -9157,6 +11998,84 @@
    "demo": "apps/moyu/1.0.1/demo.png"
   },
   {
+   "id": "neoncity",
+   "name": {
+    "zh": "霓虹雨夜城市",
+    "en": "Neon Rain City"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "下著雨的霓虹街道、屋頂看板與燈籠小巷，在鍵盤上慢慢流動",
+    "en": "A rainy neon street, a rooftop billboard and a lantern alley, slowly moving on your keyboard"
+   },
+   "intro": {
+    "zh": "三個夜雨場景：霓虹招牌街道以視差慢慢捲過，撐傘的行人和車燈從濕漉漉的路面經過；屋頂上有冒熱氣的咖啡看板、月亮、飛船和一隻搖尾巴的貓；紅燈籠小巷裡有麵攤的熱氣和霓虹直招。INS＋左右切換場景，雨勢可在商店頁調整。",
+    "en": "Three rainy night scenes. A street of neon signs scrolls by in parallax while a walker with an umbrella and passing headlights cross the wet road; a rooftop has a steaming coffee billboard, the moon, a blimp and a cat swinging its tail; a lantern alley has a steaming noodle stall and vertical neon. INS+left/right changes scene; the rain can be set on the store page."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個場景"
+    ],
+    [
+     "INS＋←",
+     "上一個場景"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕本來就只能更新約 1.8 次），所以雨和招牌是一格一格地動。招牌上的字是虛構的通用招牌，不代表任何真實店家。場景選擇會存檔。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。",
+    "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen can only refresh about 1.8 times a second), so rain and signs move in steps. The sign words are made-up generic shop signs, not real businesses. The chosen scene is saved. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/neoncity/1.0.0/app.py",
+   "sha256": "c94857568ef4f0def8f84821fe3a724d4bcdf70353e682dd426dfe44297bca3e",
+   "size": 111916,
+   "shots": [
+    "apps/neoncity/1.0.0/shot1.png",
+    "apps/neoncity/1.0.0/shot2.png",
+    "apps/neoncity/1.0.0/shot3.png"
+   ],
+   "demo": "apps/neoncity/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "rain",
+     "type": "choice",
+     "choices": [
+      [
+       "off",
+       "不下雨 Off"
+      ],
+      [
+       "drizzle",
+       "毛毛雨 Drizzle"
+      ],
+      [
+       "rain",
+       "下雨 Rain"
+      ],
+      [
+       "storm",
+       "大雨 Downpour"
+      ]
+     ],
+     "default": "rain",
+     "label": {
+      "zh": "雨勢",
+      "en": "Rain"
+     },
+     "help": {
+      "zh": "幾秒內生效",
+      "en": "Applies within a few seconds"
+     }
+    }
+   ]
+  },
+  {
    "id": "netinfo",
    "name": {
     "zh": "網路資訊",
@@ -9207,11 +12126,11 @@
     "apps/netinfo/1.0.0/shot2.png",
     "apps/netinfo/1.0.0/shot3.png"
    ],
+   "demo": "apps/netinfo/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/netinfo/1.0.0/demo.png"
+   ]
   },
   {
    "id": "netspeed",
@@ -9272,11 +12191,11 @@
     "apps/netspeed/1.0.0/shot2.png",
     "apps/netspeed/1.0.0/shot3.png"
    ],
+   "demo": "apps/netspeed/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/netspeed/1.0.0/demo.png"
+   ]
   },
   {
    "id": "news",
@@ -9446,6 +12365,94 @@
    "demo": "apps/nextmeeting/1.0.1/demo.png"
   },
   {
+   "id": "nixie",
+   "name": {
+    "zh": "輝光管時鐘",
+    "en": "Nixie Tube Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "玻璃管裡的橘紅燈絲，木座上的復古時鐘",
+    "en": "Orange filaments in glass tubes on a wooden stand"
+   },
+   "intro": {
+    "zh": "輝光管造型的時鐘：玻璃管、網狀陽極、疊在後面的暗燈絲和發光的數字，下方霓虹光條隨秒數填滿，銅牌寫著日期。分鐘跳動時，換掉的數字會先輪轉幾下。可選四管（時分）或六管（加秒）。",
+    "en": "A clock made of glowing number tubes: glass, anode mesh, the dark cathodes stacked behind and the lit figure. A neon bar fills with the seconds and a brass plate carries the date. Changed figures spin before settling. Four tubes (hours and minutes) or six (with seconds)."
+   },
+   "keys": [
+    [
+     "INS（單按）",
+     "燈管顯示日期 8 秒（月.日）"
+    ],
+    [
+     "INS＋→",
+     "四管／六管切換"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不攔）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。時間取自這台電腦的時鐘，不需要網路。燈管上的日期為 月.日（六管時為 年.月.日）。夜間（22:00–07:00）可自動調暗，在商店頁面開關。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The time comes from this PC's clock; no network. The date on the tubes is month.day (year.month.day on six tubes). It can dim itself from 22:00 to 07:00 (set on the store page)."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/nixie/1.0.0/app.py",
+   "sha256": "73bfb062da77c15c4dcf400c4fd06219736ccd7cfe57733177b08fffd74cb1e8",
+   "size": 106365,
+   "shots": [
+    "apps/nixie/1.0.0/shot1.png",
+    "apps/nixie/1.0.0/shot2.png",
+    "apps/nixie/1.0.0/shot3.png"
+   ],
+   "demo": "apps/nixie/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "tubes",
+     "type": "choice",
+     "label": {
+      "zh": "燈管數",
+      "en": "Tubes"
+     },
+     "choices": [
+      [
+       4,
+       "四管：時、分"
+      ],
+      [
+       6,
+       "六管：時、分、秒"
+      ]
+     ],
+     "default": 4
+    },
+    {
+     "key": "h24",
+     "type": "bool",
+     "label": {
+      "zh": "24 小時制",
+      "en": "24-hour clock"
+     },
+     "default": true
+    },
+    {
+     "key": "night",
+     "type": "bool",
+     "label": {
+      "zh": "夜間自動調暗",
+      "en": "Dim at night"
+     },
+     "default": true
+    }
+   ]
+  },
+  {
    "id": "nowplaying",
    "name": {
     "zh": "正在播放",
@@ -9521,6 +12528,92 @@
     "apps/nowplaying/1.0.1/shot3.png"
    ],
    "demo": "apps/nowplaying/1.0.1/demo.png"
+  },
+  {
+   "id": "obsstatus",
+   "name": {
+    "zh": "OBS 直播狀態",
+    "en": "OBS Status"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "鍵盤上的導播小螢幕：直播、錄影、掉幀一眼看",
+    "en": "A studio monitor on your keyboard: LIVE, REC, dropped frames"
+   },
+   "intro": {
+    "zh": "連到這台電腦上的 OBS（內建的 WebSocket 伺服器），顯示是否直播或錄影中、已經多久、目前場景、掉幀比例與位元率。直播時整個畫面外框亮紅燈，掉幀時下方變橘色並畫出每秒掉了幾幀。待機顯示 STANDBY 與剩餘硬碟空間，OBS 沒開時是彩條測試畫面。按 INS 看 CPU、FPS、繪製延遲與掉幀的音量表畫面。只讀取狀態，不控制 OBS。",
+    "en": "Connects to the OBS on this PC (its built-in WebSocket server) and shows whether you are live or recording, for how long, the scene, the share of dropped frames and the bitrate. While live a red tally frame surrounds the screen; dropping frames turns the lower panel orange with a column for every second. It shows STANDBY and free disk space when idle, and colour bars when OBS is not running. INS switches to level meters for CPU, FPS, render lag and drops. It reads the status only and never controls OBS."
+   },
+   "keys": [
+    [
+     "INS",
+     "監看畫面／儀表畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "需要 OBS 28 以上：工具（Tools）→ WebSocket 伺服器設定（WebSocket Server Settings）→ 啟用伺服器，埠號預設 4455；「顯示連線資訊」裡的密碼填到本商店頁。只連 127.0.0.1（本機），不連其他電腦；只送出 GetStreamStatus、GetRecordStatus、GetStats、GetCurrentProgramScene 四種讀取請求，不開始或停止任何東西。密碼以純文字存在這台電腦的程式資料夾（config.json），只用來向本機的 OBS 驗證，不顯示也不記錄。掉幀百分比與位元率是依最近約 10 秒的數值計算。只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。依 obs-websocket 5 公開的協定文件編寫，以模擬伺服器測試，未對實際的 OBS 測試。",
+    "en": "Needs OBS 28 or later: Tools, WebSocket Server Settings, enable the server (port 4455 by default); put the password from \"Show Connect Info\" on this store page. It connects to 127.0.0.1 only, never another computer, and sends four read requests: GetStreamStatus, GetRecordStatus, GetStats and GetCurrentProgramScene. Nothing is started or stopped. The password is stored as plain text in the app's data folder (config.json) on this PC, used only to sign in to the local OBS, never drawn or logged. The drop share and bitrate are worked out over about the last 10 seconds. Keys after INS are taken only while INS is held; F8-F12 are never taken. Written from the obs-websocket 5 protocol documents and tested against a stand-in server, not against a real OBS."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/obsstatus/1.0.0/app.py",
+   "sha256": "a1d4d6b75cb96863d5a738b32fd2ecfcbaae9a55e65e8c5d70d3345cbe5d1d33",
+   "size": 125384,
+   "shots": [
+    "apps/obsstatus/1.0.0/shot1.png",
+    "apps/obsstatus/1.0.0/shot2.png",
+    "apps/obsstatus/1.0.0/shot3.png"
+   ],
+   "demo": "apps/obsstatus/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "password",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "WebSocket 伺服器密碼",
+      "en": "WebSocket server password"
+     },
+     "help": {
+      "zh": "OBS：工具 → WebSocket 伺服器設定 → 顯示連線資訊。以純文字存在這台電腦，只傳給本機的 OBS。",
+      "en": "OBS: Tools, WebSocket Server Settings, Show Connect Info. Stored as plain text on this PC, sent only to the local OBS."
+     }
+    },
+    {
+     "key": "port",
+     "type": "number",
+     "min": 1,
+     "max": 65535,
+     "default": 4455,
+     "label": {
+      "zh": "埠號",
+      "en": "Port"
+     }
+    },
+    {
+     "key": "scene",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示場景名稱",
+      "en": "Show the scene name"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "開始掉幀時提示音",
+      "en": "Beep when frames start dropping"
+     }
+    }
+   ]
   },
   {
    "id": "omni",
@@ -9982,10 +13075,10 @@
     "apps/onair/1.0.0/shot2.png",
     "apps/onair/1.0.0/shot3.png"
    ],
+   "demo": "apps/onair/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/onair/1.0.0/demo.png"
+   ]
   },
   {
    "id": "online",
@@ -10042,11 +13135,11 @@
     "apps/online/1.0.0/shot2.png",
     "apps/online/1.0.0/shot3.png"
    ],
+   "demo": "apps/online/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/online/1.0.0/demo.png"
+   ]
   },
   {
    "id": "onthisday",
@@ -10107,11 +13200,103 @@
     "apps/onthisday/1.0.0/shot2.png",
     "apps/onthisday/1.0.0/shot3.png"
    ],
+   "demo": "apps/onthisday/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "orbitclock",
+   "name": {
+    "zh": "行星環時鐘",
+    "en": "Orbit Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "時、分、秒是繞著太陽轉的星球",
+    "en": "Hours, minutes and seconds as bodies circling a sun"
+   },
+   "intro": {
+    "zh": "把時間做成迷你星系：內圈行星 12 小時繞一圈（時）、帶環行星 1 小時一圈（分）、彗星 1 分鐘一圈（秒）。12 點在正上方，每條軌道從上方亮到星球所在位置，照時鐘的方向就看得懂。三種畫面：立體星系、平面星圖配大數字、同心光環。",
+    "en": "Time as a tiny solar system: the inner planet circles once in 12 hours, a ringed planet once an hour and a comet once a minute. Twelve is at the top and each orbit is lit from there to its body, so it reads like a clock. Three views: a tilted system, a flat map with large digits, and concentric rings."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "換畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不攔）"
+    ]
    ],
-   "demo": "apps/onthisday/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。這是以時間為主題的圖案，不是天文模型。時間取自這台電腦，不需要網路。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a picture of the time, not an astronomy model. The time comes from this PC; no network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/orbitclock/1.0.0/app.py",
+   "sha256": "6dd06dfa085e53348c3454831dab2d90d6d7f6ca6df566d29af096f61a24b1c5",
+   "size": 106531,
+   "shots": [
+    "apps/orbitclock/1.0.0/shot1.png",
+    "apps/orbitclock/1.0.0/shot2.png",
+    "apps/orbitclock/1.0.0/shot3.png"
+   ],
+   "demo": "apps/orbitclock/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "view",
+     "type": "choice",
+     "label": {
+      "zh": "畫面",
+      "en": "View"
+     },
+     "choices": [
+      [
+       "tilt",
+       "立體星系"
+      ],
+      [
+       "map",
+       "平面星圖＋大數字"
+      ],
+      [
+       "rings",
+       "同心光環"
+      ]
+     ],
+     "default": "tilt"
+    },
+    {
+     "key": "h24",
+     "type": "bool",
+     "label": {
+      "zh": "24 小時制數字",
+      "en": "24-hour digits"
+     },
+     "default": true
+    },
+    {
+     "key": "seconds",
+     "type": "bool",
+     "label": {
+      "zh": "顯示秒彗星",
+      "en": "Show the seconds comet"
+     },
+     "default": true,
+     "help": {
+      "zh": "關閉後每分鐘才更新一次畫面",
+      "en": "When off, the screen is updated once a minute"
+     }
+    }
+   ]
   },
   {
    "id": "packages",
@@ -10172,11 +13357,101 @@
     "apps/packages/1.0.0/shot2.png",
     "apps/packages/1.0.0/shot3.png"
    ],
+   "demo": "apps/packages/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "carousel"
+   ]
+  },
+  {
+   "id": "pegel",
+   "name": {
+    "zh": "德國河川水位",
+    "en": "German River Levels"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "水尺立在水裡，河面跟著真實水位升降",
+    "en": "A gauge staff in water that rises with the real river"
+   },
+   "intro": {
+    "zh": "顯示 1 到 4 個德國河川水位站：螢幕就是一支立在水中的水尺，水面高度就是目前水位，附 24 小時變化、漲跌箭頭與平均高水位（MHW）線。按 INS 看最近三天的水位曲線，INS＋左右切換測站。資料來自德國聯邦水道與航運管理局的 PEGELONLINE，不需帳號。",
+    "en": "One to four German river gauges: the screen is a gauge staff standing in water whose surface is the current level, with the 24-hour change, a trend arrow and the mean high water (MHW) line. INS shows the last three days as a curve, INS+Left/Right switches station. Data from PEGELONLINE of the German waterways administration (WSV), no account needed."
+   },
+   "keys": [
+    [
+     "INS",
+     "水尺畫面／三天曲線"
+    ],
+    [
+     "INS＋→",
+     "下一個測站"
+    ],
+    [
+     "INS＋←",
+     "上一個測站"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/packages/1.0.0/demo.png"
+   "notes": {
+    "zh": "資料來源：PEGELONLINE（WSV），是未經檢核的原始量測值，不是洪水警報；需要警報請看德國官方的洪水預警網站。水位（cm）是相對於各測站水尺零點的數字，不是水深，不同測站之間不能直接比較。畫面上的時間是德國當地時間。此 App 依 REST API v2 的公開文件格式撰寫，開發環境連不到該網站，尚未用真實回應實測。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Source: PEGELONLINE (WSV). These are unchecked raw readings, not a flood warning: for warnings use the official German flood portals. A level in cm is relative to that station's gauge zero, not the depth of the river, so stations cannot be compared directly. The time shown is German local time. Written from the documented format of the REST API v2; the site could not be reached where it was built, so it has not been tried against a real answer. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/pegel/1.0.0/app.py",
+   "sha256": "b61f18a75e8dd0a2f3021d2890710fa4658e22a5f19030086b81fba0c5362555",
+   "size": 117243,
+   "shots": [
+    "apps/pegel/1.0.0/shot1.png",
+    "apps/pegel/1.0.0/shot2.png",
+    "apps/pegel/1.0.0/shot3.png"
+   ],
+   "demo": "apps/pegel/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "stations",
+     "type": "lines",
+     "max": 4,
+     "default": [
+      "KÖLN"
+     ],
+     "label": {
+      "zh": "水位測站",
+      "en": "Gauge stations"
+     },
+     "help": {
+      "zh": "一行一個測站名稱（照 PEGELONLINE 的寫法），例如 KÖLN、BONN、DÜSSELDORF、MAXAU、DRESDEN；最多 4 個",
+      "en": "One station name per line as PEGELONLINE writes it, e.g. KÖLN, BONN, DÜSSELDORF, MAXAU, DRESDEN; up to 4"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       15,
+       "15 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ]
+     ],
+     "default": 15,
+     "label": {
+      "zh": "更新頻率",
+      "en": "Refresh"
+     }
+    }
+   ]
   },
   {
    "id": "photomemories",
@@ -10583,11 +13858,199 @@
     "apps/ping/1.0.0/shot2.png",
     "apps/ping/1.0.0/shot3.png"
    ],
+   "demo": "apps/ping/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
+   ]
+  },
+  {
+   "id": "pixelcafe",
+   "name": {
+    "zh": "像素咖啡店",
+    "en": "Pixel Cafe"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "像素畫的小咖啡店，早上、中午、傍晚、深夜各有風景",
+    "en": "A tiny pixel-art coffee shop that changes from morning to night"
+   },
+   "intro": {
+    "zh": "跟著電腦時間變化的像素咖啡店：早上客人看報紙、中午打電腦、傍晚配蛋糕，深夜打烊後店貓睡在櫃台上。咖啡機冒著熱氣，店員忙進忙出，窗外有行人走過、雲在飄。INS＋左右可以固定在任一時段。",
+    "en": "A pixel coffee shop that follows the PC clock: the guest reads a paper in the morning, types on a laptop at noon, has cake in the evening, and at night the shop is closed with the cat asleep on the counter. Steam rises, the barista works, people walk past and clouds drift. INS+left/right holds any time of day."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個時段（自動／早上／中午／傍晚／深夜）"
+    ],
+    [
+     "INS＋←",
+     "上一個時段"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"
+    ]
    ],
-   "demo": "apps/ping/1.0.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。自動模式依電腦時間：6–11 點早上、11–17 點中午、17–20 點傍晚、其他為深夜。畫面每秒換一格。選擇的時段會存檔。圖案為本程式原創像素畫，全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。",
+    "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. AUTO uses the PC clock: 6-11 morning, 11-17 noon, 17-20 evening, otherwise night. The picture changes once a second. The chosen setting is saved. The pixel art is original to this app and drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/pixelcafe/1.0.0/app.py",
+   "sha256": "6189ee6b10ed0a56aeaed19914af8b41b2d9c08c4d314750ecc0d6fe769648b2",
+   "size": 113552,
+   "shots": [
+    "apps/pixelcafe/1.0.0/shot1.png",
+    "apps/pixelcafe/1.0.0/shot2.png",
+    "apps/pixelcafe/1.0.0/shot3.png"
+   ],
+   "demo": "apps/pixelcafe/1.0.0/demo.png"
+  },
+  {
+   "id": "pixeltrain",
+   "name": {
+    "zh": "列車車窗風景",
+    "en": "Train Window"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "坐在靠窗座位，看山谷、海岸和雪夜一層層往後退",
+    "en": "A window seat: valley, coast and snowy night rolling by in layers"
+   },
+   "intro": {
+    "zh": "像素風的列車車窗：遠山慢慢移動、樹和電線桿飛快掠過，三條路線分別是櫻花山谷、夕陽海岸（小島燈塔與帆船）和下雪的夜晚（亮燈的小屋）。偶爾穿過隧道或與對向列車交會；車廂裡的窗簾、茶瓶和便當跟著搖晃。INS＋左右換路線，也可以定時自動換。",
+    "en": "A pixel-art train window: far mountains crawl while trees and telegraph poles flash past. Three lines: a spring valley with cherry trees, a sunset coast with a lighthouse island and a sailing boat, and a snowy night with lit houses. Now and then there is a tunnel or a passing train, and the curtain, tea bottle and lunch box sway with the car. INS+left/right changes line, or let it change by itself."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一條路線"
+    ],
+    [
+     "INS＋←",
+     "上一條路線"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），風景是一格一格地移動。隧道約每 53 秒出現一次、交會列車約每 37 秒一次，可在商店頁關閉。風景是虛構的，不是任何實際路線。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。",
+    "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so the scenery moves in steps. A tunnel comes about every 53 seconds and a passing train about every 37; both can be switched off on the store page. The scenery is imaginary, not a real railway. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/pixeltrain/1.0.0/app.py",
+   "sha256": "ebb0ddc8482fdb45281d0e71d78738ba1833efe5bb25d0a5b1abe485ed67a193",
+   "size": 113122,
+   "shots": [
+    "apps/pixeltrain/1.0.0/shot1.png",
+    "apps/pixeltrain/1.0.0/shot2.png",
+    "apps/pixeltrain/1.0.0/shot3.png"
+   ],
+   "demo": "apps/pixeltrain/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "change",
+     "type": "choice",
+     "choices": [
+      [
+       "off",
+       "不自動換 Never"
+      ],
+      [
+       "3",
+       "每 3 分鐘 Every 3 min"
+      ],
+      [
+       "5",
+       "每 5 分鐘 Every 5 min"
+      ],
+      [
+       "10",
+       "每 10 分鐘 Every 10 min"
+      ]
+     ],
+     "default": "5",
+     "label": {
+      "zh": "自動換路線",
+      "en": "Change line automatically"
+     }
+    },
+    {
+     "key": "events",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "隧道與交會列車",
+      "en": "Tunnels and passing trains"
+     }
+    }
+   ]
+  },
+  {
+   "id": "planets",
+   "name": {
+    "zh": "行星位置",
+    "en": "Orrery"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "黃銅太陽系儀：八大行星此刻在太陽的哪一邊",
+    "en": "A brass orrery: where each planet is around the Sun today"
+   },
+   "intro": {
+    "zh": "從北方往下俯視的太陽系儀，八顆行星畫在今天的實際角度上；「內行星」畫面把水星到火星的橢圓軌道依真實比例畫出，並用虛線連到地球。角落顯示選到的行星離太陽、離地球多遠（天文單位）。自動輪流介紹，也可手動選；縮時模式每秒快轉 10 天、拖出軌跡。全部在電腦上計算，不連網路。（實時星座圖是你抬頭看到的天空，這個是整個太陽系的俯視圖。）",
+    "en": "A solar system seen from the north: the eight planets at today's real angles. The inner view draws Mercury to Mars on their true elliptical orbits, to scale, with a dashed line from Earth. The corners give the chosen planet's distance from the Sun and from Earth in astronomical units. It tours the planets by itself or you choose; time-lapse runs ten days a second with trails. All computed on this PC, no network. (The Live Star Chart shows the sky above you; this is the system from above.)"
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換「全部／內行星」"
+    ],
+    [
+     "INS＋→／INS＋←（INS＋2／INS＋3）",
+     "選下一顆／上一顆行星（可按住）"
+    ],
+    [
+     "INS＋Enter",
+     "縮時（每秒 10 天）；再按一次回到今天"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。位置用 JPL 公開的行星近似軌道根數（E. M. Standish，1800–2050 年適用）計算，角度誤差通常遠小於 1 度，不適合精密用途。「全部」畫面的軌道間距是等距示意（不按比例），天體大小也是示意。0 度（春分方向）朝右，行星逆時針公轉；「地球」實為地月質心。AU＝天文單位，約 1.5 億公里。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Positions come from JPL's published approximate Keplerian elements (E. M. Standish, valid 1800-2050); angles are usually well within a degree, not for precise work. In the ALL view the rings are evenly spaced (not to scale) and body sizes are symbolic. Longitude 0 (the March equinox) points right and planets move anticlockwise; \"Earth\" is the Earth-Moon barycentre. AU is the astronomical unit, about 150 million km."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/planets/1.0.0/app.py",
+   "sha256": "61e3139d54f1859113886a10173fb9c732ca166e9680dff06b3c265e0013874a",
+   "size": 110150,
+   "shots": [
+    "apps/planets/1.0.0/shot1.png",
+    "apps/planets/1.0.0/shot2.png",
+    "apps/planets/1.0.0/shot3.png"
+   ],
+   "demo": "apps/planets/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "tour",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "自動輪流介紹行星",
+      "en": "Tour the planets by itself"
+     }
+    }
+   ]
   },
   {
    "id": "plant",
@@ -10656,11 +14119,11 @@
     "apps/plant/1.0.0/shot2.png",
     "apps/plant/1.0.0/shot3.png"
    ],
+   "demo": "apps/plant/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
-   ],
-   "demo": "apps/plant/1.0.0/demo.png"
+   ]
   },
   {
    "id": "pomodoro",
@@ -10726,6 +14189,99 @@
     "apps/pomodoro/2.0.0/shot3.png"
    ],
    "demo": "apps/pomodoro/2.0.0/demo.png"
+  },
+  {
+   "id": "popclock",
+   "name": {
+    "zh": "世界人口時鐘",
+    "en": "World Population Clock"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "轉動的地球上，即時跳動的人口估算值",
+    "en": "An estimated head count ticking over a turning globe"
+   },
+   "intro": {
+    "zh": "轉動的地球、每秒跳動的世界人口估算數字，地球上閃爍的光點代表新生兒。按 INS 切換「今天出生／死亡／淨增加」與「下一個一億里程碑」兩個頁面。完全離線計算，不需要網路。",
+    "en": "A turning globe under a world population figure that ticks every second, with lights popping up on land for births. INS switches to today's births, deaths and net change, and to the next hundred-million milestone. Worked out entirely offline."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一頁（人口／今天／下一個里程碑）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "畫面上的數字全部是估算值，不是即時統計。預設基準取自聯合國《世界人口展望 2024》中推估值（透過公開統計網站轉述，未直接向聯合國資料庫核對）：2025 年 7 月 1 日 8,231,613,070 人，每年出生 132,399,173 人、死亡 63,135,984 人。以固定速率推算，離基準日越久誤差可能越大；可在商店頁面改成更新的數字。球面上的光點只是示意（每秒約 4 個），不代表實際出生地點；地圖輪廓為粗略示意。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Every figure is an estimate, not a live statistic. The built-in base comes from the UN World Population Prospects 2024 medium variant (as reproduced by public statistics sites, not checked against the UN database itself): 8,231,613,070 people on 1 July 2025, 132,399,173 births and 63,135,984 deaths a year. It is extrapolated at a constant rate, so the error may grow with time; newer figures can be entered on the store page. The lights on the globe are only an illustration (about 4 a second), not real birthplaces, and the map outlines are coarse. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/popclock/1.0.0/app.py",
+   "sha256": "eef8b431a89390e95ad7b542d9d54ff57f7b87d36c0f5f7e188e49b75bfb471d",
+   "size": 110652,
+   "shots": [
+    "apps/popclock/1.0.0/shot1.png",
+    "apps/popclock/1.0.0/shot2.png",
+    "apps/popclock/1.0.0/shot3.png"
+   ],
+   "demo": "apps/popclock/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "base",
+     "type": "number",
+     "min": 1000000000,
+     "max": 20000000000,
+     "default": 8231613070,
+     "label": {
+      "zh": "基準人口",
+      "en": "Base population"
+     },
+     "help": {
+      "zh": "基準日當天的世界人口（估計值）",
+      "en": "World population (estimate) on the base date"
+     }
+    },
+    {
+     "key": "date",
+     "type": "text",
+     "default": "2025-07-01",
+     "label": {
+      "zh": "基準日期",
+      "en": "Base date"
+     },
+     "help": {
+      "zh": "格式 YYYY-MM-DD（UTC）；格式錯誤時改用內建基準",
+      "en": "YYYY-MM-DD (UTC); the built-in base is used if unreadable"
+     }
+    },
+    {
+     "key": "births",
+     "type": "number",
+     "min": 0,
+     "max": 500000000,
+     "default": 132399173,
+     "label": {
+      "zh": "每年出生人數",
+      "en": "Births a year"
+     }
+    },
+    {
+     "key": "deaths",
+     "type": "number",
+     "min": 0,
+     "max": 500000000,
+     "default": 63135984,
+     "label": {
+      "zh": "每年死亡人數",
+      "en": "Deaths a year"
+     }
+    }
+   ]
   },
   {
    "id": "praise",
@@ -10871,6 +14427,139 @@
    "demo": "apps/praise/1.0.1/demo.png"
   },
   {
+   "id": "prwatch",
+   "name": {
+    "zh": "待審 PR",
+    "en": "Pull Requests to Review"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "等你審查的 PR 像出餐單一樣掛在鐵軌上",
+    "en": "Pull requests waiting for your review, hung like order tickets on a rail"
+   },
+   "intro": {
+    "zh": "用你自己的 GitHub 權杖查詢「指定要你審查、還開著的 PR」。黑板上方的鐵軌一張單代表一個 PR，顏色越紅代表這個 PR 開立越久（從建立時間算起，不是從指定你審查的時間）；下面寫著它的儲存庫、編號與標題，最新的排前面並自動輪播，INS 可逐張翻看。右上角是你自己開著的 PR 數。有新的審查請求時鈴鐺會響、新單子滑進來；都審完了就顯示 ALL CLEAR。",
+    "en": "With your own GitHub token it looks up the open pull requests that ask for your review. Each one is a ticket on the rail above the chalkboard, redder the longer ago it was opened (counted from creation, not from the review request); below are its repository, number and title, newest first and turning by themselves, or one at a time with INS. The top right shows how many of your own are open. A new request rings the bell and slides a ticket in; when everything is reviewed it says ALL CLEAR."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一張單子"
+    ],
+    [
+     "INS＋←",
+     "上一張單子"
+    ],
+    [
+     "INS＋Enter",
+     "立刻重新查詢"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。資料來自 GitHub 搜尋 API（api.github.com/search/issues），查詢條件是 is:open is:pr review-requested:@me（可改成只算直接指定你的 user-review-requested）。需要你自己的權杖：fine-grained 權杖請給要看的儲存庫「Pull requests：Read-only」，classic 權杖看私人儲存庫需要 repo 權限。權杖以純文字存在這台電腦的程式資料夾（config.json），只傳給 api.github.com，不顯示也不記錄。fine-grained 權杖只看得到授權給它的儲存庫；組織若要求 SSO 授權或限制權杖，結果可能少算。畫面可能讓旁人看到私人專案的名稱，可在選項開啟「隱藏名稱與標題」。每 5 分鐘查一次（可改）。此程式以 GitHub 公開文件格式編寫，未用真實帳號實際連線測試。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Data: the GitHub search API (api.github.com/search/issues) with is:open is:pr review-requested:@me (optionally user-review-requested, direct requests only). It needs a token of your own: a fine-grained token with \"Pull requests: Read-only\" on the repositories you want, or a classic token (private repositories need the repo scope). The token is stored as plain text in the app's data folder (config.json) on this PC only, sent only to api.github.com, never drawn or logged. A fine-grained token sees only the repositories granted to it, and organisations that require SSO authorisation or restrict tokens may make the count lower. Others may see private names on the keyboard: the \"hide names and titles\" option covers that. Checked every 5 minutes (changeable). Written from GitHub's documented formats; not tried against a real account. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/prwatch/1.0.0/app.py",
+   "sha256": "4a9b9464fc1e8c4c62e285dbeeb181de7c511fa686a1a74a385b6b35206ede35",
+   "size": 125811,
+   "shots": [
+    "apps/prwatch/1.0.0/shot1.png",
+    "apps/prwatch/1.0.0/shot2.png",
+    "apps/prwatch/1.0.0/shot3.png"
+   ],
+   "demo": "apps/prwatch/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "token",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "GitHub 個人存取權杖",
+      "en": "GitHub personal access token"
+     },
+     "help": {
+      "zh": "GitHub → Settings → Developer settings → Personal access tokens。以純文字存在這台電腦，只傳給 api.github.com。",
+      "en": "GitHub, Settings, Developer settings, Personal access tokens. Stored as plain text on this PC, sent only to api.github.com."
+     }
+    },
+    {
+     "key": "direct",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "只算直接指定我的（不含團隊）",
+      "en": "Only direct requests (not team requests)"
+     }
+    },
+    {
+     "key": "drafts",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "包含草稿 PR",
+      "en": "Include draft pull requests"
+     }
+    },
+    {
+     "key": "mine",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示我自己開著的 PR 數",
+      "en": "Show how many of my own are open"
+     }
+    },
+    {
+     "key": "private",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "隱藏名稱與標題",
+      "en": "Hide names and titles"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       2,
+       "2 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       15,
+       "15 分鐘"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "查詢頻率",
+      "en": "Check every"
+     }
+    },
+    {
+     "key": "sound",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "有新的審查請求時提示音",
+      "en": "Beep on a new request"
+     }
+    }
+   ]
+  },
+  {
    "id": "quotes",
    "name": {
     "zh": "每日名言",
@@ -10937,11 +14626,11 @@
     "apps/quotes/1.0.0/shot2.png",
     "apps/quotes/1.0.0/shot3.png"
    ],
+   "demo": "apps/quotes/1.0.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
-   ],
-   "demo": "apps/quotes/1.0.0/demo.png"
+   ]
   },
   {
    "id": "rain",
@@ -11002,10 +14691,10 @@
     "apps/rain/1.0.0/shot2.png",
     "apps/rain/1.0.0/shot3.png"
    ],
+   "demo": "apps/rain/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/rain/1.0.0/demo.png"
+   ]
   },
   {
    "id": "randomnumber",
@@ -11113,6 +14802,150 @@
    "demo": "apps/randomnumber/1.0.0/demo.png"
   },
   {
+   "id": "retrolcd",
+   "name": {
+    "zh": "液晶掌機時鐘",
+    "en": "Handheld LCD Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "八〇年代液晶掌機風，一隻青蛙在荷葉上追螢火蟲",
+    "en": "A 1980s LCD handheld where a frog chases fireflies"
+   },
+   "intro": {
+    "zh": "把鍵盤螢幕變成一台老式液晶掌機：灰綠色面板上，沒亮的圖案淡淡可見，亮起的就變黑。時間在上方走，下面的青蛙在四片荷葉間跳來跳去抓螢火蟲。按 INS 換機殼顏色。",
+    "en": "Turns the screen into an old LCD handheld: shapes that are off stay faintly visible on the grey-green glass and turn black when lit. The time runs on top while a frog hops across four lily pads after a firefly. INS changes the shell colour."
+   },
+   "keys": [
+    [
+     "INS",
+     "換機殼顏色（黃、紅、藍灰、薄荷）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。純觀賞的時鐘，不是可以操作的遊戲；角色與畫面為原創，與任何掌機廠商無關。只使用電腦的時鐘。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a clock to watch, not a playable game; the character and artwork are original and not connected to any handheld maker. Uses only the PC's clock."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/retrolcd/1.0.0/app.py",
+   "sha256": "94a2125276add3d11c610b7d4af4509141e77a97eeaedf04e03715fbe78c1085",
+   "size": 104191,
+   "shots": [
+    "apps/retrolcd/1.0.0/shot1.png",
+    "apps/retrolcd/1.0.0/shot2.png",
+    "apps/retrolcd/1.0.0/shot3.png"
+   ],
+   "demo": "apps/retrolcd/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "h24",
+     "type": "bool",
+     "label": {
+      "zh": "24 小時制",
+      "en": "24-hour clock"
+     },
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "ripple",
+   "name": {
+    "zh": "打字漣漪",
+    "en": "Typing Ripples"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "每打一陣字，鍵盤上的池塘就盪開一圈圈漣漪",
+    "en": "Every burst of typing sends rings across a tiny pond"
+   },
+   "intro": {
+    "zh": "一方夜裡的小池塘：打字時水面落下水滴，漣漪擴散、互相交錯，把月影和水下的錦鯉晃得彎彎曲曲；停手後水面回歸平靜，錦鯉繼續悠游。有月夜、晨曦、翡翠、水墨四種場景。",
+    "en": "A little pond at night. Typing lets drops fall: rings spread and cross, bending the moon and the carp beneath them. Stop and the water calms while the carp swim on. Four scenes: moonlight, dawn, jade and ink."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "換場景"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不攔）"
+    ]
+   ],
+   "notes": {
+    "zh": "打字完全不受影響：本程式只數「有按鍵被按下」幾次來決定漣漪大小，不知道也不記錄按了哪個鍵，次數也不存檔、不上傳。只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。水滴落點是隨機的，與按鍵位置無關。不需要網路。",
+    "en": "Typing is not affected: the app only counts that keys went down to size the ripples. It does not know or record which key, and the count is neither saved nor sent anywhere. Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Where a drop lands is random and unrelated to the key. No network."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/ripple/1.0.0/app.py",
+   "sha256": "2271a5ca4a13ec7acb26a5f439d11d6ae74e39584264fd295b70d959faa4e3fa",
+   "size": 111224,
+   "shots": [
+    "apps/ripple/1.0.0/shot1.png",
+    "apps/ripple/1.0.0/shot2.png",
+    "apps/ripple/1.0.0/shot3.png"
+   ],
+   "demo": "apps/ripple/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "scene",
+     "type": "choice",
+     "label": {
+      "zh": "場景",
+      "en": "Scene"
+     },
+     "choices": [
+      [
+       "moon",
+       "月夜"
+      ],
+      [
+       "dawn",
+       "晨曦"
+      ],
+      [
+       "jade",
+       "翡翠"
+      ],
+      [
+       "ink",
+       "水墨"
+      ]
+     ],
+     "default": "moon"
+    },
+    {
+     "key": "carp",
+     "type": "bool",
+     "label": {
+      "zh": "水裡有錦鯉",
+      "en": "Carp in the pond"
+     },
+     "default": true
+    },
+    {
+     "key": "drizzle",
+     "type": "bool",
+     "label": {
+      "zh": "沒打字時偶爾飄一滴雨",
+      "en": "An occasional raindrop when idle"
+     },
+     "default": true
+    }
+   ]
+  },
+  {
    "id": "rogdevices",
    "name": {
     "zh": "已連接的 ROG 裝置",
@@ -11170,6 +15003,120 @@
    "demo": "apps/rogdevices/1.0.0/demo.png"
   },
   {
+   "id": "salecountdown",
+   "name": {
+    "zh": "大促倒數",
+    "en": "Sale Countdown"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "618、雙 11、雙 12、年貨節和自訂日期還有幾天",
+    "en": "Days to 618, 11.11, 12.12, the New Year fair and your own dates"
+   },
+   "intro": {
+    "zh": "一張會擺動的價格吊牌顯示距離下一個購物檔期還有幾天幾小時，下方輸送帶上的包裹一直往前走；當天吊牌變金色、撒彩帶。另外有「折價券」畫面列出接下來三個日期，和把整年畫成一圈的「年度環」。內建 618、雙 11、雙 12、年貨節，也可以在商店頁加自己的日期。不出現任何商店名稱或標誌，不連網路。",
+    "en": "A swinging price tag shows the days and hours until the next shopping day while parcels ride a conveyor below; on the day the tag turns gold and confetti falls. A coupon view lists the next three dates and a ring view puts the whole year in one circle. 618, 11.11, 12.12 and the Lunar New Year goods fair are built in and you can add your own dates. No shop name or logo; no network."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換畫面（吊牌／折價券／年度環）"
+    ],
+    [
+     "INS＋→／INS＋←（INS＋2／INS＋3）",
+     "下一個／上一個日期"
+    ],
+    [
+     "INS＋Enter",
+     "回到最近的日期"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。倒數到活動當天 0:00（電腦的當地時間）；各商家的預購、開賣時間可能更早或不同，請以商家公告為準。「年貨節」沒有固定日期：內建值是農曆新年前 21 天的估計（畫面標 EST），可在設定自己填開始日。自訂日期名稱若是中文，使用 Windows 內建字型顯示。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Counts down to 00:00 (this PC's local time) on the day itself; shops may start presales or sales earlier, so check their announcements. The New Year goods fair has no fixed date: the built-in one is an estimate, 21 days before Lunar New Year's Day (marked EST), and you can set your own. Chinese names are drawn with Windows fonts."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/salecountdown/1.0.0/app.py",
+   "sha256": "7fa7d9d7f000076472af73fd6e605e51cbf4d2942c7c28cab34f35125533a500",
+   "size": 119039,
+   "shots": [
+    "apps/salecountdown/1.0.0/shot1.png",
+    "apps/salecountdown/1.0.0/shot2.png",
+    "apps/salecountdown/1.0.0/shot3.png"
+   ],
+   "demo": "apps/salecountdown/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "s618",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示 618",
+      "en": "Show 618"
+     }
+    },
+    {
+     "key": "s1111",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示雙 11",
+      "en": "Show 11.11"
+     }
+    },
+    {
+     "key": "s1212",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示雙 12",
+      "en": "Show 12.12"
+     }
+    },
+    {
+     "key": "nianhuo",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示年貨節",
+      "en": "Show New Year goods fair"
+     }
+    },
+    {
+     "key": "nianhuo_date",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "年貨節開始日（MM-DD）",
+      "en": "Goods fair start (MM-DD)"
+     },
+     "help": {
+      "zh": "留空時用估計值：農曆新年前 21 天。例如 01-10。",
+      "en": "Empty: the estimate, 21 days before Lunar New Year. For example 01-10."
+     }
+    },
+    {
+     "key": "dates",
+     "type": "lines",
+     "default": [],
+     "max": 12,
+     "label": {
+      "zh": "自訂日期",
+      "en": "Your own dates"
+     },
+     "help": {
+      "zh": "一行一個：MM-DD 名稱（每年）或 YYYY-MM-DD 名稱（只一次）。例如：12-24 聖誕禮物",
+      "en": "One per line: MM-DD name (every year) or YYYY-MM-DD name (once). For example: 12-24 Gifts"
+     }
+    }
+   ]
+  },
+  {
    "id": "screentime",
    "name": {
     "zh": "螢幕使用時間",
@@ -11216,10 +15163,10 @@
     "apps/screentime/1.0.0/shot2.png",
     "apps/screentime/1.0.0/shot3.png"
    ],
+   "demo": "apps/screentime/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/screentime/1.0.0/demo.png"
+   ]
   },
   {
    "id": "shooter",
@@ -11357,12 +15304,12 @@
     "apps/sitemonitor/1.0.0/shot2.png",
     "apps/sitemonitor/1.0.0/shot3.png"
    ],
+   "demo": "apps/sitemonitor/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/sitemonitor/1.0.0/demo.png"
+   ]
   },
   {
    "id": "slideshow",
@@ -11431,11 +15378,11 @@
     "apps/slideshow/1.1.0/shot2.png",
     "apps/slideshow/1.1.0/shot3.png"
    ],
+   "demo": "apps/slideshow/1.1.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
-   ],
-   "demo": "apps/slideshow/1.1.0/demo.png"
+   ]
   },
   {
    "id": "slots",
@@ -11592,6 +15539,167 @@
    "demo": "apps/snake/1.1.0/demo.png"
   },
   {
+   "id": "spinwheel",
+   "name": {
+    "zh": "轉盤抽籤",
+    "en": "Spin the Wheel"
+   },
+   "category": "tools",
+   "tagline": {
+    "zh": "把名字放上轉盤，按 INS 一轉，決定誰先、誰主持、誰跑腿",
+    "en": "Put names on the wheel and spin: who goes first, who hosts, who fetches"
+   },
+   "intro": {
+    "zh": "在商店頁面一行填一個名字（人名、家事、獎項都行），鍵盤螢幕上就是一個大轉盤。按 INS 開始轉，轉盤慢慢停下，指針指到的那一格就是結果，用大字顯示並撒紙花。每一格機率相同。開啟「抽過的先拿掉」就能讓大家輪流抽到一次。沒填名字時轉盤上是 1–8。",
+    "en": "Type one name per line on the store page (people, chores, prizes) and the keyboard shows a big wheel. INS spins it; it slows down, and the slice under the pointer is the result, shown large with confetti. Every slice has the same chance. With \"leave picked names out\" everyone gets one turn each. Without names the wheel holds 1-8."
+   },
+   "keys": [
+    [
+     "INS／INS＋Space",
+     "轉一次"
+    ],
+    [
+     "INS＋Backspace",
+     "把拿掉的名字全部放回"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。抽選用作業系統的亂數（SystemRandom），每個名字機率相同，轉動只是動畫。最多 30 個名字；扇形上只寫每個名字的第一個字，完整名字顯示在下方視窗。中文名字用 Windows 字型繪製。開啟「抽過的先拿掉」時，上一次抽中的名字在下次轉之前移除，大家都抽過後自動重來，移除名單存在本機。不連網路。螢幕每秒約 2 格，轉動看起來是一格一格跳。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The pick comes from the system's random source (SystemRandom), every name has the same chance, and the spin is only its animation. Up to 30 names; slices show the first character, the window below the whole name. Chinese names are drawn with a Windows font. With \"leave picked names out\" the last pick is removed before the next spin and everyone returns after all had a turn; that list is kept on this PC. No network. The screen shows about 2 frames a second, so the spin moves in steps."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/spinwheel/1.0.0/app.py",
+   "sha256": "9fbc7ba811af2678a595a22565178e061c9d0400ad275bf9d933a10d6c13562e",
+   "size": 117002,
+   "shots": [
+    "apps/spinwheel/1.0.0/shot1.png",
+    "apps/spinwheel/1.0.0/shot2.png",
+    "apps/spinwheel/1.0.0/shot3.png"
+   ],
+   "demo": "apps/spinwheel/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "names",
+     "type": "lines",
+     "label": {
+      "zh": "轉盤上的名字",
+      "en": "Names on the wheel"
+     },
+     "help": {
+      "zh": "一行一個，最多 30 個。留空＝數字 1–8",
+      "en": "One per line, up to 30. Empty = the numbers 1-8"
+     },
+     "default": [],
+     "max": 30
+    },
+    {
+     "key": "title",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "上方標題（選填）",
+      "en": "Title (optional)"
+     }
+    },
+    {
+     "key": "remove",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "抽過的先拿掉",
+      "en": "Leave picked names out"
+     },
+     "help": {
+      "zh": "全部抽過一輪後自動放回。",
+      "en": "Everyone returns after one full round."
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "停下時提示音",
+      "en": "Beep on the result"
+     }
+    }
+   ]
+  },
+  {
+   "id": "splitflap",
+   "name": {
+    "zh": "機場翻牌時鐘",
+    "en": "Departure Board Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "像機場看板一樣，一片一片翻出時間與日期",
+    "en": "Time and date flapping into place like an airport board"
+   },
+   "intro": {
+    "zh": "機場出發看板風格的時鐘：大翻牌顯示時、分，旁邊是秒；第二排是星期與日期；第三排輪流顯示今年第幾天、第幾週、今天與今年過了多少、距離新年幾天。內容一變，那幾片翻牌就由左到右嘩啦啦翻過去。",
+    "en": "A clock styled as an airport departure board: large flaps for hours and minutes with seconds beside them, a row for weekday and date, and a row that takes turns showing day of the year, week, how much of the day and year is gone and days to New Year. Changed tiles clatter over from left to right."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "第三排換下一項"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不攔）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。這只是看板風格的時鐘，沒有任何航班資料，不需要網路；時間取自這台電腦。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a clock in the look of a departure board: there is no flight data and no network. The time comes from this PC."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/splitflap/1.0.0/app.py",
+   "sha256": "ebf31557fce6ae5b45b2e445d5868bd4c445e98e3d63ac383660eb73c2588f48",
+   "size": 108195,
+   "shots": [
+    "apps/splitflap/1.0.0/shot1.png",
+    "apps/splitflap/1.0.0/shot2.png",
+    "apps/splitflap/1.0.0/shot3.png"
+   ],
+   "demo": "apps/splitflap/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "h24",
+     "type": "bool",
+     "label": {
+      "zh": "24 小時制",
+      "en": "24-hour clock"
+     },
+     "default": true
+    },
+    {
+     "key": "seconds",
+     "type": "bool",
+     "label": {
+      "zh": "顯示秒數",
+      "en": "Show seconds"
+     },
+     "default": true,
+     "help": {
+      "zh": "關閉後畫面只在內容改變時更新",
+      "en": "When off, the screen is only updated as the text changes"
+     }
+    }
+   ]
+  },
+  {
    "id": "sprout",
    "name": {
     "zh": "水芽",
@@ -11658,11 +15766,11 @@
     "apps/sprout/1.0.0/shot2.png",
     "apps/sprout/1.0.0/shot3.png"
    ],
+   "demo": "apps/sprout/1.0.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
-   ],
-   "demo": "apps/sprout/1.0.0/demo.png"
+   ]
   },
   {
    "id": "stamina",
@@ -11896,11 +16004,131 @@
     "apps/standings/1.0.0/shot2.png",
     "apps/standings/1.0.0/shot3.png"
    ],
+   "demo": "apps/standings/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "standup",
+   "name": {
+    "zh": "站會計時",
+    "en": "Stand-up Timer"
+   },
+   "category": "focus",
+   "tagline": {
+    "zh": "圓桌座位＋每人發言倒數，INS 換下一位",
+    "en": "A round table with a time box per person; INS passes the turn"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕變成一張圓桌：每個人一個座位，中央的圓環是目前發言者剩下的時間，右側顯示現在是誰、下一位是誰。超時後圓環變紅並往上計秒，全部講完後列出每個人用了多久的長條圖。可以在商店頁面輸入成員名字（支援中文），不輸入就用座位號碼。",
+    "en": "The screen becomes a round table: a seat for each person and a ring in the middle that drains with the current speaker's time box, with who speaks now and next on the right. Past the limit the ring turns red and counts up; after the last speaker a chart shows how long each took. Enter names on the store page (Chinese works), or use numbered seats."
+   },
+   "keys": [
+    [
+     "INS",
+     "開始／換下一位／看完總結後歸零"
+    ],
+    [
+     "INS＋空白鍵／INS＋Enter",
+     "暫停／繼續"
+    ],
+    [
+     "INS＋Backspace",
+     "回到上一位"
+    ],
+    [
+     "INS＋↓",
+     "結束並歸零"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/standings/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有 INS 組合鍵會被攔截，一般打字完全不受影響，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。超時提示音是電腦喇叭的短嗶聲，可以關閉。名字只顯示在鍵盤螢幕上，不會傳到任何地方；中文名字用 Windows 字型繪製（這部分尚未在實機上測試）。成員與時間設定在下一場開始前生效。",
+    "en": "Only INS chords are taken: typing is untouched and F12 is not used; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The overtime cue is a short beep from the PC and can be switched off. Names appear only on the keyboard screen and are sent nowhere; Chinese names are drawn with a Windows font (not tried on real hardware). Changed settings apply before the next meeting starts."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/standup/1.0.0/app.py",
+   "sha256": "76fb0e97ff2cac9c5b094b70aa7fda0646f4e9234724e10504c523cf15485593",
+   "size": 63067,
+   "shots": [
+    "apps/standup/1.0.0/shot1.png",
+    "apps/standup/1.0.0/shot2.png",
+    "apps/standup/1.0.0/shot3.png"
+   ],
+   "demo": "apps/standup/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "names",
+     "type": "lines",
+     "max": 10,
+     "default": [],
+     "label": {
+      "zh": "成員名字",
+      "en": "Names"
+     },
+     "help": {
+      "zh": "一行一位，依發言順序，最多 10 位；留空就用座位號碼",
+      "en": "One per line in speaking order, up to 10; empty = numbered seats"
+     }
+    },
+    {
+     "key": "people",
+     "type": "number",
+     "min": 2,
+     "max": 10,
+     "default": 5,
+     "label": {
+      "zh": "人數（沒填名字時）",
+      "en": "People (without names)"
+     }
+    },
+    {
+     "key": "box",
+     "type": "choice",
+     "choices": [
+      [
+       30,
+       "30 秒"
+      ],
+      [
+       60,
+       "1 分鐘"
+      ],
+      [
+       90,
+       "1 分半"
+      ],
+      [
+       120,
+       "2 分鐘"
+      ],
+      [
+       180,
+       "3 分鐘"
+      ]
+     ],
+     "default": 90,
+     "label": {
+      "zh": "每人時間",
+      "en": "Time box"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "超時提示音",
+      "en": "Beep when the box is over"
+     }
+    }
+   ]
   },
   {
    "id": "starchart",
@@ -12205,11 +16433,11 @@
     "apps/steam/1.0.0/shot2.png",
     "apps/steam/1.0.0/shot3.png"
    ],
+   "demo": "apps/steam/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
-   ],
-   "demo": "apps/steam/1.0.0/demo.png"
+   ]
   },
   {
    "id": "steamprice",
@@ -13026,11 +17254,85 @@
     "apps/suntimes/1.0.0/shot2.png",
     "apps/suntimes/1.0.0/shot3.png"
    ],
+   "demo": "apps/suntimes/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
+   ]
+  },
+  {
+   "id": "synthwave",
+   "name": {
+    "zh": "合成波公路",
+    "en": "Synthwave Highway"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "條紋夕陽下開不完的復古公路：棕櫚樹、午夜城市、線框山谷",
+    "en": "An endless retro drive under a striped sun: palms, a midnight city, a wireframe valley"
+   },
+   "intro": {
+    "zh": "透視公路與霓虹格線不斷向你湧來。夕陽場景有條紋落日、路邊棕櫚樹和一台紅尾燈跑車；午夜場景有藍色條紋月亮、城市天際線和從頭頂掠過的路燈；線框山谷有旋轉的水晶和青色網格山脈。INS＋左右切換場景，車速可在商店頁設定。",
+    "en": "A road in perspective and a neon grid keep coming at you. The sunset has a striped sun, palm trees and a sports car with red tail lights; midnight has a striped blue moon, a skyline and street lamps passing overhead; the wireframe valley has a turning crystal between outlined mountains. INS+left/right changes scene; the speed is set on the store page."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一個場景"
+    ],
+    [
+     "INS＋←",
+     "上一個場景"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"
+    ]
    ],
-   "demo": "apps/suntimes/1.0.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕只能更新約 1.8 次），公路是一格一格前進的。場景選擇會存檔。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。",
+    "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen refreshes about 1.8 times a second at most), so the road moves in steps. The chosen scene is saved. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/synthwave/1.0.0/app.py",
+   "sha256": "55b0bc88e6a59444a963e9f72ce89e1ccc59745b11aa63fc49fec587b765c004",
+   "size": 107556,
+   "shots": [
+    "apps/synthwave/1.0.0/shot1.png",
+    "apps/synthwave/1.0.0/shot2.png",
+    "apps/synthwave/1.0.0/shot3.png"
+   ],
+   "demo": "apps/synthwave/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "speed",
+     "type": "choice",
+     "choices": [
+      [
+       "slow",
+       "慢速 Slow"
+      ],
+      [
+       "cruise",
+       "巡航 Cruise"
+      ],
+      [
+       "fast",
+       "快速 Fast"
+      ]
+     ],
+     "default": "cruise",
+     "label": {
+      "zh": "車速",
+      "en": "Speed"
+     },
+     "help": {
+      "zh": "幾秒內生效",
+      "en": "Applies within a few seconds"
+     }
+    }
+   ]
   },
   {
    "id": "sysmon",
@@ -13079,11 +17381,11 @@
     "apps/sysmon/1.2.0/shot2.png",
     "apps/sysmon/1.2.0/shot3.png"
    ],
+   "demo": "apps/sysmon/1.2.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/sysmon/1.2.0/demo.png"
+   ]
   },
   {
    "id": "taipeibus",
@@ -13322,10 +17624,10 @@
     "apps/tally/1.0.0/shot2.png",
     "apps/tally/1.0.0/shot3.png"
    ],
+   "demo": "apps/tally/1.0.0/demo.png",
    "in_boards": [
     "carousel"
-   ],
-   "demo": "apps/tally/1.0.0/demo.png"
+   ]
   },
   {
    "id": "teamsstatus",
@@ -13495,10 +17797,153 @@
     "apps/tempgraph/1.0.0/shot2.png",
     "apps/tempgraph/1.0.0/shot3.png"
    ],
+   "demo": "apps/tempgraph/1.0.0/demo.png",
    "in_boards": [
     "carousel"
+   ]
+  },
+  {
+   "id": "tides",
+   "name": {
+    "zh": "潮汐與海浪",
+    "en": "Tides & Waves"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "海面漲落、浪高週期，一張會動的海岸剖面",
+    "en": "Sea level and waves as a moving slice of the coast"
+   },
+   "intro": {
+    "zh": "選一個海岸地點，螢幕畫出海岸剖面：水面停在模式推算的海平面高度，沿沙灘漲上退下，浪和小船依浪高、週期起伏，天色跟著當地時間。「潮位曲線」畫面列出過去 6 小時到未來一天的高潮、低潮時間；「湧浪」畫面看波浪從哪個方向來、浪高、週期和海水溫度。內建 18 個地點，也可自填經緯度。",
+    "en": "Pick a coast and watch a cross-section of it: the water stands at the modelled sea level and creeps up and down the beach, the waves and a small boat move with the wave height and period, and the sky follows the local hour. A curve view lists high and low water from 6 hours ago to a day ahead; a swell view shows where the waves come from, their height, period and the water temperature. 18 built-in places or your own coordinates."
+   },
+   "keys": [
+    [
+     "INS／INS＋1",
+     "切換畫面（海岸／潮位曲線／湧浪）"
+    ],
+    [
+     "INS＋→／INS＋←（INS＋2／INS＋3）",
+     "下一個／上一個地點"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
    ],
-   "demo": "apps/tempgraph/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：Open-Meteo Marine API（open-meteo.com，CC BY 4.0，非商業用途免費、免金鑰），每小時更新；只送出所選地點的經緯度。海面高度是解析度約數公里的數值模式結果，相對於平均海平面，含潮汐，但和官方潮汐表可能差很多（河口、港灣尤其明顯）。請勿用於航行、釣魚、戲水等安全判斷，請以氣象主管機關公告為準。時間為該地點的當地時間。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: Open-Meteo Marine API (open-meteo.com, CC BY 4.0, free for non-commercial use, no key), refreshed hourly; only the chosen coordinates are sent. Sea level is a numerical model on a grid of several kilometres, relative to mean sea level and including tides, and can differ a lot from official tide tables (most of all in estuaries and harbours). Do not use it for navigation, fishing or swimming safety; follow your weather authority. Times are local to the place. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/tides/1.0.0/app.py",
+   "sha256": "9508507717152bfd0c3ea3ed0d1579be96c4430977f0973b88ec3d45fc007cf8",
+   "size": 121562,
+   "shots": [
+    "apps/tides/1.0.0/shot1.png",
+    "apps/tides/1.0.0/shot2.png",
+    "apps/tides/1.0.0/shot3.png"
+   ],
+   "demo": "apps/tides/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "place",
+     "type": "choice",
+     "default": "tamsui",
+     "choices": [
+      [
+       "tamsui",
+       "淡水"
+      ],
+      [
+       "keelung",
+       "基隆"
+      ],
+      [
+       "taichung",
+       "台中港"
+      ],
+      [
+       "anping",
+       "安平"
+      ],
+      [
+       "kaohsiung",
+       "高雄"
+      ],
+      [
+       "kenting",
+       "墾丁"
+      ],
+      [
+       "hualien",
+       "花蓮"
+      ],
+      [
+       "toucheng",
+       "頭城"
+      ],
+      [
+       "penghu",
+       "澎湖"
+      ],
+      [
+       "kinmen",
+       "金門"
+      ],
+      [
+       "hongkong",
+       "香港"
+      ],
+      [
+       "tokyobay",
+       "東京灣"
+      ],
+      [
+       "naha",
+       "那霸"
+      ],
+      [
+       "singapore",
+       "新加坡"
+      ],
+      [
+       "sydney",
+       "雪梨"
+      ],
+      [
+       "honolulu",
+       "檀香山"
+      ],
+      [
+       "sanfrancisco",
+       "舊金山"
+      ],
+      [
+       "vancouver",
+       "溫哥華"
+      ]
+     ],
+     "label": {
+      "zh": "地點",
+      "en": "Place"
+     }
+    },
+    {
+     "key": "custom",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "自訂座標（緯度,經度）",
+      "en": "Own coordinates (lat,lon)"
+     },
+     "help": {
+      "zh": "例如 25.19,121.40。填了就以此為準；要在海上或海邊。",
+      "en": "For example 25.19,121.40. Overrides the place; must be on or by the sea."
+     }
+    }
+   ]
   },
   {
    "id": "timer",
@@ -13563,11 +18008,11 @@
     "apps/timer/1.2.0/shot2.png",
     "apps/timer/1.2.0/shot3.png"
    ],
+   "demo": "apps/timer/1.2.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
-   ],
-   "demo": "apps/timer/1.2.0/demo.png"
+   ]
   },
   {
    "id": "todo",
@@ -13697,11 +18142,11 @@
     "apps/topprocess/1.0.0/shot2.png",
     "apps/topprocess/1.0.0/shot3.png"
    ],
+   "demo": "apps/topprocess/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
-   ],
-   "demo": "apps/topprocess/1.0.0/demo.png"
+   ]
   },
   {
    "id": "traffic",
@@ -13960,6 +18405,118 @@
    "demo": "apps/traffic/1.0.1/demo.png"
   },
   {
+   "id": "trainlog",
+   "name": {
+    "zh": "訓練進度",
+    "en": "Training Progress"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "模型訓練的 loss 曲線變成一條滑雪道",
+    "en": "Your training run as a ski descent: live loss curve, step, epoch, ETA"
+   },
+   "intro": {
+    "zh": "選一個你自己的訓練記錄檔，鍵盤螢幕就把 loss 曲線畫成雪坡：小人滑到哪，訓練就到哪，右邊的旗子是終點。上方是目前 loss 與 epoch，下方是 step 與剩餘時間。按 INS 換到數字頁：纜車顯示整體進度，加上最佳 loss、驗證 loss、epoch 與 ETA。訓練完成、記錄檔停住或 loss 變成 NaN 時畫面會立刻看得出來。",
+    "en": "Pick a training log of yours and the keyboard screen draws the loss curve as a ski slope: the skier is where the run is, the flag on the right is the finish. Loss and epoch on top, step and time left below. INS switches to the numbers page: a cable car for overall progress, plus best loss, validation loss, epoch and ETA. A finished run, a log that stopped growing and a NaN loss are each plain to see."
+   },
+   "keys": [
+    [
+     "INS",
+     "滑雪道畫面／數字畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。記錄檔只在這台電腦上以唯讀方式開啟，不連網、不上傳。能辨認的格式：「step 10/100 loss 0.5」、Keras 進度列、tqdm（含 \\r 更新的進度列）、Hugging Face Trainer 印出的字典、JSON 行，以及常見的「Epoch [2/5], Step [100/600], Loss: 0.15」。這些格式依各工具的公開輸出樣式編寫，未逐一用實際訓練程式測試；若你的記錄用別的名稱（例如 box_loss），在選項填入名稱即可。ETA 直接取自記錄；記錄沒有印 ETA 時，會以看到的進度速度估算並標示 EST（僅供參考）。整體進度是由 step、epoch 推算，記錄格式特殊時可能不準。檔案很大時只讀最後約 2 MB，因此曲線與最佳值只代表讀到的部分。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. The log is opened read-only on this PC; nothing is sent anywhere. Understood: \"step 10/100 loss 0.5\", Keras progress lines, tqdm (also \\r updates), the dictionaries the Hugging Face Trainer prints, JSON lines and the common \"Epoch [2/5], Step [100/600], Loss: 0.15\". These follow each tool's usual output and were not tested against every trainer; if your log uses another name (such as box_loss), enter it in the options. ETA comes from the log; when the log prints none it is estimated from the progress seen and marked EST. Overall progress is worked out from step and epoch and can be off for unusual formats. Of a very large file only the last 2 MB are read, so the curve and best value cover that part."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/trainlog/1.0.0/app.py",
+   "sha256": "3930417b5570fbff1aa9424eeb2f11ec01abf2e6e2c6b5e7d4555febfe05a472",
+   "size": 126495,
+   "shots": [
+    "apps/trainlog/1.0.0/shot1.png",
+    "apps/trainlog/1.0.0/shot2.png",
+    "apps/trainlog/1.0.0/shot3.png"
+   ],
+   "demo": "apps/trainlog/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "path",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "記錄檔的完整路徑",
+      "en": "Full path of the log file"
+     },
+     "help": {
+      "zh": "例如 D:\\runs\\exp1\\train.log。可用檔案總管的「複製路徑」貼上。",
+      "en": "For example D:\\runs\\exp1\\train.log. Explorer's \"Copy as path\" works."
+     }
+    },
+    {
+     "key": "key",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "loss 的名稱（選填）",
+      "en": "Name of the loss (optional)"
+     },
+     "help": {
+      "zh": "記錄裡不是叫 loss 時才需要，例如 box_loss。",
+      "en": "Only when the log calls it something else, for example box_loss."
+     }
+    },
+    {
+     "key": "smooth",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不平滑"
+      ],
+      [
+       1,
+       "輕度平滑"
+      ],
+      [
+       2,
+       "高度平滑"
+      ]
+     ],
+     "default": 1,
+     "label": {
+      "zh": "曲線平滑",
+      "en": "Curve smoothing"
+     }
+    },
+    {
+     "key": "stall",
+     "type": "number",
+     "min": 1,
+     "max": 600,
+     "default": 5,
+     "label": {
+      "zh": "幾分鐘沒新內容算停住",
+      "en": "Minutes without new lines before it counts as stalled"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "完成或出現 NaN 時嗶一聲",
+      "en": "Beep when finished or on NaN"
+     }
+    }
+   ]
+  },
+  {
    "id": "twbiznews",
    "name": {
     "zh": "台灣經濟新聞",
@@ -14215,6 +18772,81 @@
    "demo": "apps/typingeyes/1.0.0/demo.png"
   },
   {
+   "id": "typingrpg",
+   "name": {
+    "zh": "打字打怪",
+    "en": "Typing Quest"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "你平常打的每一個字都在幫小勇者揮劍",
+    "en": "Every key you type anywhere is a swing of the little hero's sword"
+   },
+   "intro": {
+    "zh": "照常工作、打字就好：每按一個鍵，鍵盤螢幕上的小勇者就對怪物造成傷害。打倒怪物得到經驗值、升級、往下一關走；每十關一隻戴王冠的頭目，場景從草原、洞穴、雪原、沙丘到火山。打得快會出現暴擊，停手一分鐘就在營火旁休息。按 INS 看怪物圖鑑。怪物全部是原創像素圖，進度自動存檔。",
+    "en": "Just work and type: every key press hits the monster on the keyboard screen. Beat it for XP, level up and move on; every tenth stage has a crowned boss, through meadow, cave, snowfield, dunes and volcano. Fast typing lands critical hits, and after a quiet minute the hero rests by a campfire. INS opens the monster book. All monsters are original pixel art and progress is saved."
+   },
+   "keys": [
+    [
+     "INS",
+     "怪物圖鑑／回到戰鬥"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只「觀察」按鍵次數，不攔截也不改變任何輸入：除了排除 Shift、Ctrl、Alt、Windows 鍵、F 鍵與音量／多媒體鍵之外，不看是哪個鍵，也不保存打過的內容；存檔只有關卡、等級、經驗值、總按鍵數和擊倒數（azoth_typingrpg_save.json）。長按只算一次。只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。以系統管理員身分執行的視窗裡打的字，一般權限的程式看不到，不會計入。遊戲沒有失敗或扣分。部分遊戲的反作弊可能不喜歡任何鍵盤監聽程式，玩那類遊戲時請先停止本 App。",
+    "en": "It only observes how often keys are pressed and never blocks or changes input: apart from leaving out Shift, Ctrl, Alt, the Windows, F and volume / media keys it does not look at which key, and keeps nothing you typed; the save file holds stage, level, XP, total presses and defeat counts (azoth_typingrpg_save.json). Holding a key counts once. Keys after INS are taken only while INS is held; F8-F12 are never taken. Typing in windows run as administrator is not visible to a normal program and is not counted. There is no losing. Some games' anti-cheat may dislike any keyboard hook: stop this app before playing those."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/typingrpg/1.0.0/app.py",
+   "sha256": "d019200a4789d0ad5862562cfcf6c6c378e9390ea041387a415fbe3aab8aa320",
+   "size": 116262,
+   "shots": [
+    "apps/typingrpg/1.0.0/shot1.png",
+    "apps/typingrpg/1.0.0/shot2.png",
+    "apps/typingrpg/1.0.0/shot3.png"
+   ],
+   "demo": "apps/typingrpg/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "difficulty",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "輕鬆"
+      ],
+      [
+       1,
+       "標準"
+      ],
+      [
+       2,
+       "耐打"
+      ]
+     ],
+     "default": 1,
+     "label": {
+      "zh": "怪物血量",
+      "en": "Monster toughness"
+     }
+    },
+    {
+     "key": "sound",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "升級時提示音",
+      "en": "Jingle on level up"
+     }
+    }
+   ]
+  },
+  {
    "id": "typingstats",
    "name": {
     "zh": "打字統計",
@@ -14269,11 +18901,161 @@
     "apps/typingstats/1.0.0/shot2.png",
     "apps/typingstats/1.0.0/shot3.png"
    ],
+   "demo": "apps/typingstats/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "carousel"
+   ]
+  },
+  {
+   "id": "unreadmail",
+   "name": {
+    "zh": "未讀郵件數",
+    "en": "Unread Mail"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "一個航空信封告訴你有幾封信還沒看",
+    "en": "An airmail envelope that tells you how many messages are unread"
+   },
+   "intro": {
+    "zh": "用你自己的信箱伺服器（IMAP over TLS）、帳號與應用程式密碼，只詢問「有幾封未讀」。鍵盤螢幕是一個航空信封：大字是未讀數，郵戳是上次檢查時間；有新信時一封小信飛進來，沒有未讀時封口蓋上蠟印。可同時看最多 3 個資料夾，INS＋Enter 換到分信格畫面。不會打開、下載或標記任何郵件。",
+    "en": "Asks your own mail server (IMAP over TLS), with your account and app password, for one thing: how many messages are unread. The screen is an airmail envelope with the number in large print and the last check in the postmark; a letter flies in when new mail arrives and a wax seal closes it when nothing is unread. Up to 3 folders, with a pigeonhole view on INS+Enter. No message is opened, downloaded or marked."
+   },
+   "keys": [
+    [
+     "INS",
+     "立刻再檢查一次（最快一分鐘一次；從沒連上時 10 秒一次）"
+    ],
+    [
+     "INS＋Enter",
+     "信封畫面／分信格畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
    ],
-   "demo": "apps/typingstats/1.0.0/demo.png"
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。只執行 LOGIN、STATUS (UNSEEN)、LOGOUT：不選取資料夾、不讀取、不下載、不標記郵件。一律使用 TLS（預設 993 埠）並驗證憑證。帳號與密碼以純文字存在這台電腦的程式資料夾（config.json），只傳給你填的伺服器，畫面與記錄都不顯示密碼。請用「應用程式密碼」而不是主密碼，不用時可到信箱設定撤銷。常見伺服器：Gmail 是 imap.gmail.com（需先開啟兩步驟驗證才能建立應用程式密碼）、iCloud 是 imap.mail.me.com。只支援帳號加密碼登入：只接受 OAuth 的服務（例如多數 Microsoft／Outlook 帳號）無法使用。公司或學校信箱可能停用 IMAP。密碼只能是英數與一般符號。以上服務設定未在此實際連線測試。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Only LOGIN, STATUS (UNSEEN) and LOGOUT are sent: no folder is selected, no message read, downloaded or marked. Always TLS (port 993 by default) with certificate checking. The account and password are stored as plain text in the app's data folder (config.json) on this PC only, are sent only to the server you enter, and the password is never drawn or logged. Use an app password rather than your main one, so that you can revoke it. Common servers: Gmail imap.gmail.com (two-step verification is needed before an app password can be made), iCloud imap.mail.me.com. Only password sign-in is supported: services that accept OAuth only (most Microsoft / Outlook accounts) will not work, and work or school mailboxes may have IMAP off. The password must be plain ASCII. These provider settings were not tried against the live services."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/unreadmail/1.0.0/app.py",
+   "sha256": "ce14173bbf230cf716965415bf089c00ab2138957cc385e21027a9641511a24f",
+   "size": 120599,
+   "shots": [
+    "apps/unreadmail/1.0.0/shot1.png",
+    "apps/unreadmail/1.0.0/shot2.png",
+    "apps/unreadmail/1.0.0/shot3.png"
+   ],
+   "demo": "apps/unreadmail/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "host",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "IMAP 伺服器",
+      "en": "IMAP server"
+     },
+     "help": {
+      "zh": "例如 imap.gmail.com。",
+      "en": "For example imap.gmail.com."
+     }
+    },
+    {
+     "key": "port",
+     "type": "number",
+     "min": 1,
+     "max": 65535,
+     "default": 993,
+     "label": {
+      "zh": "連接埠（TLS）",
+      "en": "Port (TLS)"
+     }
+    },
+    {
+     "key": "user",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "帳號",
+      "en": "Account"
+     },
+     "help": {
+      "zh": "通常是完整的郵件位址。",
+      "en": "Usually your full mail address."
+     }
+    },
+    {
+     "key": "password",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "應用程式密碼",
+      "en": "App password"
+     },
+     "help": {
+      "zh": "以純文字存在這台電腦，只傳給上面的伺服器。",
+      "en": "Stored as plain text on this PC, sent only to the server above."
+     }
+    },
+    {
+     "key": "folders",
+     "type": "lines",
+     "max": 3,
+     "default": [
+      "INBOX"
+     ],
+     "label": {
+      "zh": "資料夾",
+      "en": "Folders"
+     },
+     "help": {
+      "zh": "一行一個，最多 3 個；收件匣是 INBOX。",
+      "en": "One per line, at most 3; the inbox is INBOX."
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       1,
+       "1 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       15,
+       "15 分鐘"
+      ],
+      [
+       30,
+       "30 分鐘"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "檢查頻率",
+      "en": "Check every"
+     }
+    },
+    {
+     "key": "sound",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "有新信時提示音",
+      "en": "Beep on new mail"
+     }
+    }
+   ]
   },
   {
    "id": "uptime",
@@ -14322,11 +19104,365 @@
     "apps/uptime/1.0.0/shot2.png",
     "apps/uptime/1.0.0/shot3.png"
    ],
+   "demo": "apps/uptime/1.0.0/demo.png",
    "in_boards": [
     "board_pc",
     "carousel"
+   ]
+  },
+  {
+   "id": "usalerts",
+   "name": {
+    "zh": "美國天氣警報",
+    "en": "US Weather Alerts"
+   },
+   "category": "weather",
+   "tagline": {
+    "zh": "美國國家氣象局的現行警報：一個州或一個座標點，斜紋警示帶版面",
+    "en": "Active National Weather Service alerts for one state or point, on a hazard-striped banner"
+   },
+   "intro": {
+    "zh": "顯示 api.weather.gov 目前生效的天氣警報：事件名稱、WARNING／WATCH／ADVISORY 與有效期限，依嚴重程度上色，嚴重警報的斜紋會流動。同一種警報合併計數，可翻看影響地區與清單。沒有警報時是一片安靜的天空。螢幕文字為英文。這不是警報系統，安全相關請以官方通知為準。",
+    "en": "Shows the weather alerts in force from api.weather.gov: the event, WARNING / WATCH / ADVISORY and until when, coloured by severity, with moving stripes for serious ones. Alerts of one kind are counted together, with their areas and a list view. With no alert it is a quiet sky. It is not a warning system: rely on official alerts for your safety."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "下一個警報"
+    ],
+    [
+     "INS＋←",
+     "上一個警報"
+    ],
+    [
+     "INS＋Enter",
+     "切換：大看板／影響地區／清單"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
    ],
-   "demo": "apps/uptime/1.0.0/demo.png"
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 api.weather.gov，資料格式依官方公開文件撰寫，只用自製範例測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤；請保留手機的緊急警報或氣象廣播。查不到資料時顯示 NO DATA，不代表沒有警報。座標在美國氣象局服務範圍外時，也可能顯示 NO ALERTS。設定了最低嚴重程度而有警報被隱藏時，畫面會顯示 NONE SEVERE／NONE MODERATE 與隱藏數量。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n資料來源：美國國家氣象局（National Weather Service，api.weather.gov，免金鑰），只送出州代碼或你填的座標。只涵蓋美國州與部分屬地；時間以警報所在地時區表示。事件名稱為官方英文原文。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach api.weather.gov, so the parser follows the public documentation and was only tested on made-up samples. SAFETY: this is not a warning system. It can be late, miss an alert or show it wrongly: keep your phone's emergency alerts or a weather radio. NO DATA does not mean there is no alert, and a point outside the area the service covers may show NO ALERTS. When the severity filter hides alerts the screen says NONE SEVERE / NONE MODERATE and how many are hidden.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button.\nSource: US National Weather Service (api.weather.gov, no key); only the state code or your point is sent. US states and some territories only; times are in the alert's own time zone. Never run against the live service: built from the published data format and not yet tested."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/usalerts/1.0.0/app.py",
+   "sha256": "4daf3da283cf882b8b9a03249f18bdc4d968802549eee6e8ec25549c81e289c4",
+   "size": 119971,
+   "shots": [
+    "apps/usalerts/1.0.0/shot1.png",
+    "apps/usalerts/1.0.0/shot2.png",
+    "apps/usalerts/1.0.0/shot3.png"
+   ],
+   "demo": "apps/usalerts/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "state",
+     "type": "choice",
+     "choices": [
+      [
+       "AL",
+       "阿拉巴馬 Alabama"
+      ],
+      [
+       "AK",
+       "阿拉斯加 Alaska"
+      ],
+      [
+       "AZ",
+       "亞利桑那 Arizona"
+      ],
+      [
+       "AR",
+       "阿肯色 Arkansas"
+      ],
+      [
+       "CA",
+       "加利福尼亞 California"
+      ],
+      [
+       "CO",
+       "科羅拉多 Colorado"
+      ],
+      [
+       "CT",
+       "康乃狄克 Connecticut"
+      ],
+      [
+       "DE",
+       "德拉瓦 Delaware"
+      ],
+      [
+       "DC",
+       "華盛頓特區 Washington DC"
+      ],
+      [
+       "FL",
+       "佛羅里達 Florida"
+      ],
+      [
+       "GA",
+       "喬治亞 Georgia"
+      ],
+      [
+       "HI",
+       "夏威夷 Hawaii"
+      ],
+      [
+       "ID",
+       "愛達荷 Idaho"
+      ],
+      [
+       "IL",
+       "伊利諾 Illinois"
+      ],
+      [
+       "IN",
+       "印第安納 Indiana"
+      ],
+      [
+       "IA",
+       "愛荷華 Iowa"
+      ],
+      [
+       "KS",
+       "堪薩斯 Kansas"
+      ],
+      [
+       "KY",
+       "肯塔基 Kentucky"
+      ],
+      [
+       "LA",
+       "路易斯安那 Louisiana"
+      ],
+      [
+       "ME",
+       "緬因 Maine"
+      ],
+      [
+       "MD",
+       "馬里蘭 Maryland"
+      ],
+      [
+       "MA",
+       "麻薩諸塞 Massachusetts"
+      ],
+      [
+       "MI",
+       "密西根 Michigan"
+      ],
+      [
+       "MN",
+       "明尼蘇達 Minnesota"
+      ],
+      [
+       "MS",
+       "密西西比 Mississippi"
+      ],
+      [
+       "MO",
+       "密蘇里 Missouri"
+      ],
+      [
+       "MT",
+       "蒙大拿 Montana"
+      ],
+      [
+       "NE",
+       "內布拉斯加 Nebraska"
+      ],
+      [
+       "NV",
+       "內華達 Nevada"
+      ],
+      [
+       "NH",
+       "新罕布夏 New Hampshire"
+      ],
+      [
+       "NJ",
+       "紐澤西 New Jersey"
+      ],
+      [
+       "NM",
+       "新墨西哥 New Mexico"
+      ],
+      [
+       "NY",
+       "紐約 New York"
+      ],
+      [
+       "NC",
+       "北卡羅來納 North Carolina"
+      ],
+      [
+       "ND",
+       "北達科他 North Dakota"
+      ],
+      [
+       "OH",
+       "俄亥俄 Ohio"
+      ],
+      [
+       "OK",
+       "奧克拉荷馬 Oklahoma"
+      ],
+      [
+       "OR",
+       "奧勒岡 Oregon"
+      ],
+      [
+       "PA",
+       "賓夕法尼亞 Pennsylvania"
+      ],
+      [
+       "RI",
+       "羅德島 Rhode Island"
+      ],
+      [
+       "SC",
+       "南卡羅來納 South Carolina"
+      ],
+      [
+       "SD",
+       "南達科他 South Dakota"
+      ],
+      [
+       "TN",
+       "田納西 Tennessee"
+      ],
+      [
+       "TX",
+       "德克薩斯 Texas"
+      ],
+      [
+       "UT",
+       "猶他 Utah"
+      ],
+      [
+       "VT",
+       "佛蒙特 Vermont"
+      ],
+      [
+       "VA",
+       "維吉尼亞 Virginia"
+      ],
+      [
+       "WA",
+       "華盛頓州 Washington"
+      ],
+      [
+       "WV",
+       "西維吉尼亞 West Virginia"
+      ],
+      [
+       "WI",
+       "威斯康辛 Wisconsin"
+      ],
+      [
+       "WY",
+       "懷俄明 Wyoming"
+      ],
+      [
+       "PR",
+       "波多黎各 Puerto Rico"
+      ],
+      [
+       "VI",
+       "美屬維京群島 Virgin Islands"
+      ],
+      [
+       "GU",
+       "關島 Guam"
+      ]
+     ],
+     "default": "DC",
+     "label": {
+      "zh": "州",
+      "en": "State"
+     },
+     "help": {
+      "zh": "下面的座標有填時，以座標為準",
+      "en": "Ignored when a point is filled in below"
+     }
+    },
+    {
+     "key": "point",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "座標點（選填）",
+      "en": "Point (optional)"
+     },
+     "help": {
+      "zh": "緯度,經度，例如 40.71,-74.01；只送給 api.weather.gov",
+      "en": "latitude,longitude such as 40.71,-74.01; sent only to api.weather.gov"
+     }
+    },
+    {
+     "key": "level",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "全部"
+      ],
+      [
+       2,
+       "中度（Moderate）以上"
+      ],
+      [
+       3,
+       "嚴重（Severe）以上"
+      ]
+     ],
+     "default": 0,
+     "label": {
+      "zh": "顯示哪些警報",
+      "en": "Which alerts"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       2,
+       "2 分鐘"
+      ],
+      [
+       5,
+       "5 分鐘"
+      ],
+      [
+       10,
+       "10 分鐘"
+      ]
+     ],
+     "default": 5,
+     "label": {
+      "zh": "更新頻率",
+      "en": "Refresh"
+     }
+    },
+    {
+     "key": "beep",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "出現新的嚴重警報時嗶一聲",
+      "en": "Beep on a new serious alert"
+     }
+    }
+   ]
   },
   {
    "id": "uv",
@@ -14379,10 +19515,51 @@
     "apps/uv/1.0.0/shot2.png",
     "apps/uv/1.0.0/shot3.png"
    ],
+   "demo": "apps/uv/1.0.0/demo.png",
    "in_boards": [
     "carousel"
+   ]
+  },
+  {
+   "id": "vinylclock",
+   "name": {
+    "zh": "黑膠唱盤時鐘",
+    "en": "Vinyl Clock"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "唱片轉啊轉，唱臂走到哪就是這一小時過了多少",
+    "en": "A spinning record whose tonearm shows how far into the hour you are"
+   },
+   "intro": {
+    "zh": "俯視的黑膠唱盤：唱片持續轉動，唱臂在一個小時內從外圈慢慢走向中央，盤面上三條分軌線就是 15、30、45 分，右側寫出時與分。按 INS 換唱片，共有胡桃木黑膠、紅寶石、海藍、薄荷四款。",
+    "en": "A turntable seen from above: the record keeps turning and the tonearm creeps from the rim to the label over one hour, with three track gaps marking the quarter hours and the time written beside it. INS puts on another of four records."
+   },
+   "keys": [
+    [
+     "INS",
+     "換唱片（胡桃木黑膠、紅寶石、海藍、薄荷）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
    ],
-   "demo": "apps/uv/1.0.0/demo.png"
+   "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。這是時鐘，不會播放任何聲音或控制媒體。鍵盤螢幕約每秒更新一兩次，唱片以較慢的速度轉動。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a clock: it plays no sound and controls no media. The screen updates only once or twice a second, so the record turns slowly."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/vinylclock/1.0.0/app.py",
+   "sha256": "e437ee179181744fe7d2d36b59599e2015601aaac1a5c349863b30dd5b436c21",
+   "size": 50768,
+   "shots": [
+    "apps/vinylclock/1.0.0/shot1.png",
+    "apps/vinylclock/1.0.0/shot2.png",
+    "apps/vinylclock/1.0.0/shot3.png"
+   ],
+   "demo": "apps/vinylclock/1.0.0/demo.png"
   },
   {
    "id": "water",
@@ -14447,11 +19624,11 @@
     "apps/water/1.0.0/shot2.png",
     "apps/water/1.0.0/shot3.png"
    ],
+   "demo": "apps/water/1.0.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
-   ],
-   "demo": "apps/water/1.0.0/demo.png"
+   ]
   },
   {
    "id": "weather",
@@ -14581,11 +19758,163 @@
     "apps/weathernow/1.2.0/shot2.png",
     "apps/weathernow/1.2.0/shot3.png"
    ],
+   "demo": "apps/weathernow/1.2.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
+   ]
+  },
+  {
+   "id": "wikitrend",
+   "name": {
+    "zh": "維基熱門條目",
+    "en": "Wikipedia Most Read"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "昨天大家在維基百科查什麼：小報版面，自動翻頁",
+    "en": "What Wikipedia readers looked up yesterday, as a little newspaper that turns its pages"
+   },
+   "intro": {
+    "zh": "以報紙版面顯示某一語言維基百科昨天閱讀量最高的條目：頭版大標題是第一名，內頁列出第 2 到第 13 名與閱讀次數。可選英文、中文、日文、韓文、德文、法文、西文等，並有紙色與夜間版。特殊頁面與明顯的成人標題會略過。",
+    "en": "The most read articles of one Wikipedia yesterday, laid out as a newspaper: the number one as the front page headline, places 2 to 13 with their view counts inside. English, Chinese, Japanese, Korean, German, French, Spanish and more, on day or night paper. Special pages and obviously adult titles are left out."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "翻下一頁"
+    ],
+    [
+     "INS＋←",
+     "翻上一頁"
+    ],
+    [
+     "INS＋Enter",
+     "回頭版"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
    ],
-   "demo": "apps/weathernow/1.2.0/demo.png"
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 wikimedia.org，資料格式依公開的 Wikimedia REST API 文件撰寫，只用自製範例測試；Windows 上的中日韓字型繪製沿用商店其他 App 的做法，本程式未在實機測試。資料：Wikimedia Pageviews（wikimedia.org/api/rest_v1，免金鑰、不送出任何個人資料），每 3 小時查一次；「昨天」以 UTC 計，尚未產出時改用前一天。條目內容由維基使用者撰寫，熱門榜也可能包含爭議事件、災害或逝世消息。成人標題的過濾只是關鍵字清單，無法保證完全濾除（例如僅看人名無法判斷）。中文條目名稱依原條目，可能是簡體或繁體。非英文語言的命名空間過濾可能有遺漏。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach wikimedia.org, so the parser follows the public Wikimedia REST API documentation and was only tested on made-up samples; the Windows drawing of Chinese, Japanese and Korean titles copies other apps of this store and was not tried on a PC. Data: Wikimedia Pageviews (wikimedia.org/api/rest_v1, no key, nothing personal sent), read every 3 hours; yesterday is the UTC day, the day before while it is not ready. The articles are written by Wikipedia users and the list can include disputes, disasters or deaths. The adult filter is only a word list and cannot catch everything (a person's name tells nothing). Chinese titles appear as stored, simplified or traditional. Non-article pages of other languages may slip through.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/wikitrend/1.0.0/app.py",
+   "sha256": "0794b070298d4e0ab667f3f97a6f02f20fee62f246590fc2ccd831b94f61c295",
+   "size": 123922,
+   "shots": [
+    "apps/wikitrend/1.0.0/shot1.png",
+    "apps/wikitrend/1.0.0/shot2.png",
+    "apps/wikitrend/1.0.0/shot3.png"
+   ],
+   "demo": "apps/wikitrend/1.0.0/demo.png",
+   "options": [
+    {
+     "key": "lang",
+     "type": "choice",
+     "choices": [
+      [
+       "en",
+       "英文 English"
+      ],
+      [
+       "zh",
+       "中文"
+      ],
+      [
+       "ja",
+       "日文 日本語"
+      ],
+      [
+       "ko",
+       "韓文 한국어"
+      ],
+      [
+       "de",
+       "德文 Deutsch"
+      ],
+      [
+       "fr",
+       "法文 Français"
+      ],
+      [
+       "es",
+       "西班牙文 Español"
+      ],
+      [
+       "pt",
+       "葡萄牙文 Português"
+      ],
+      [
+       "it",
+       "義大利文 Italiano"
+      ]
+     ],
+     "default": "en",
+     "label": {
+      "zh": "維基百科語言",
+      "en": "Wikipedia language"
+     }
+    },
+    {
+     "key": "rotate",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不自動翻頁"
+      ],
+      [
+       6,
+       "6 秒"
+      ],
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       15,
+       "15 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ]
+     ],
+     "default": 10,
+     "label": {
+      "zh": "自動翻頁",
+      "en": "Turn pages"
+     }
+    },
+    {
+     "key": "paper",
+     "type": "choice",
+     "choices": [
+      [
+       "day",
+       "紙色（日間版）"
+      ],
+      [
+       "night",
+       "深色（夜間版）"
+      ]
+     ],
+     "default": "day",
+     "label": {
+      "zh": "版面顏色",
+      "en": "Paper"
+     }
+    }
+   ]
   },
   {
    "id": "wordclock",
@@ -14642,11 +19971,11 @@
     "apps/wordclock/1.0.0/shot2.png",
     "apps/wordclock/1.0.0/shot3.png"
    ],
+   "demo": "apps/wordclock/1.0.0/demo.png",
    "in_boards": [
     "board_chill",
     "carousel"
-   ],
-   "demo": "apps/wordclock/1.0.0/demo.png"
+   ]
   },
   {
    "id": "wordlock",
@@ -14784,11 +20113,11 @@
     "apps/wordofday/1.0.0/shot2.png",
     "apps/wordofday/1.0.0/shot3.png"
    ],
+   "demo": "apps/wordofday/1.0.0/demo.png",
    "in_boards": [
     "board_desk",
     "carousel"
-   ],
-   "demo": "apps/wordofday/1.0.0/demo.png"
+   ]
   },
   {
    "id": "worktimer",
@@ -14853,11 +20182,11 @@
     "apps/worktimer/1.0.0/shot2.png",
     "apps/worktimer/1.0.0/shot3.png"
    ],
+   "demo": "apps/worktimer/1.0.0/demo.png",
    "in_boards": [
     "board_dev",
     "carousel"
-   ],
-   "demo": "apps/worktimer/1.0.0/demo.png"
+   ]
   },
   {
    "id": "worldcams",
@@ -15071,11 +20400,11 @@
     "apps/worldnews/1.0.0/shot2.png",
     "apps/worldnews/1.0.0/shot3.png"
    ],
+   "demo": "apps/worldnews/1.0.0/demo.png",
    "in_boards": [
     "board_news",
     "carousel"
-   ],
-   "demo": "apps/worldnews/1.0.0/demo.png"
+   ]
   },
   {
    "id": "ytsubs",
@@ -15264,6 +20593,51 @@
     }
    ],
    "demo": "apps/ytsubs/1.0.1/demo.png"
+  },
+  {
+   "id": "zengarden",
+   "name": {
+    "zh": "枯山水",
+    "en": "Zen Garden"
+   },
+   "category": "art",
+   "tagline": {
+    "zh": "俯瞰的禪意庭園：耙子慢慢走過，把白砂重新畫成另一種紋路",
+    "en": "A dry garden from above: a rake slowly redraws the sand into a new pattern"
+   },
+   "intro": {
+    "zh": "從正上方看的枯山水：帶苔的石頭、繞著石頭的水紋、木框白砂。一把木耙大約用一分半鐘橫越庭園，身後留下新的紋路（直線、波浪、斜紋、大弧、流紋輪流）。按住 INS 按左右鍵換庭園：白天（飄過一片花瓣）、月夜（螢火蟲）、秋天（落葉）。",
+    "en": "A dry landscape garden seen from straight above: mossy stones, ripples raked round them, pale sand in a wooden frame. A wooden rake takes about a minute and a half to cross, leaving a new pattern behind (lines, waves, diagonals, great arcs and flowing columns in turn). INS with left or right changes the garden: daylight with a drifting petal, moonlight with fireflies, or autumn with falling leaves."
+   },
+   "keys": [
+    [
+     "INS＋→",
+     "下一座庭園"
+    ],
+    [
+     "INS＋←",
+     "上一座庭園"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ]
+   ],
+   "notes": {
+    "zh": "按住 INS 按左右鍵換庭園。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式繪製，不使用圖檔；選的庭園會記住。紋路每兩分鐘換一次，從啟動時起算。",
+    "en": "Keys are taken only while INS is held (left and right change the garden); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is drawn by the program (no image files); the chosen garden is remembered. The pattern changes every two minutes, counted from the start."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/zengarden/1.0.0/app.py",
+   "sha256": "09bb3f5753947373a94a165e95f51f0aae393c64ff689c19dbf9cb2b4a10e388",
+   "size": 108233,
+   "shots": [
+    "apps/zengarden/1.0.0/shot1.png",
+    "apps/zengarden/1.0.0/shot2.png",
+    "apps/zengarden/1.0.0/shot3.png"
+   ],
+   "demo": "apps/zengarden/1.0.0/demo.png"
   }
  ]
 }

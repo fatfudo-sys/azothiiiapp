@@ -1,0 +1,45 @@
+{
+  "id": "deepsea",
+  "name": {
+    "zh": "深海水母",
+    "en": "Deep-Sea Jellyfish"
+  },
+  "category": "art",
+  "tagline": {
+    "zh": "漆黑深海裡發光的水母，一收一放慢慢上浮",
+    "en": "Glowing jellyfish pulsing slowly upward through the dark"
+  },
+  "intro": {
+    "zh": "半透明的水母在深藍黑暗中一收一放地漂浮，觸手在身後擺動，海雪緩緩飄落。按住 INS 按左右鍵換畫面：三隻水母漫遊、一隻佔滿畫面的巨大水母、或一整群小水母。純觀賞，不需要餵食或照顧。",
+    "en": "Translucent jellyfish pulse through deep blue darkness with their tentacles trailing, while marine snow sinks past. INS with left or right changes the view: three jellies wandering, one giant filling the screen, or a whole bloom of small ones. Purely to watch: nothing to feed or look after."
+  },
+  "keys": [
+    [
+      "INS＋→",
+      "下一個畫面"
+    ],
+    [
+      "INS＋←",
+      "上一個畫面"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 按左右鍵換畫面。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。水母是程式畫的想像圖，不代表特定物種；選的畫面會記住。螢幕約每秒更新一次。",
+    "en": "Keys are taken only while INS is held (left and right change the view); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). The jellyfish are drawn by the program from imagination, not from a particular species; the chosen view is remembered. The screen updates about once a second."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_drift.png",
+      "2_giant.png",
+      "3_bloom.png"
+    ]
+  }
+}

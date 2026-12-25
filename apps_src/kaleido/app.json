@@ -1,0 +1,45 @@
+{
+  "id": "kaleido",
+  "name": {
+    "zh": "萬花筒",
+    "en": "Kaleidoscope"
+  },
+  "category": "art",
+  "tagline": {
+    "zh": "對稱的彩色圖案慢慢翻轉：黃銅目鏡、彩繪玻璃、方磚鑲嵌",
+    "en": "Slowly turning mirrored colour: brass eyepiece, stained glass, mosaic tiles"
+  },
+  "intro": {
+    "zh": "鍵盤上的萬花筒。按住 INS 按左右鍵換三種畫面：黃銅圓筒裡翻滾的彩色玻璃片（六面對稱）、鋪滿螢幕的彩繪玻璃星花、以及鏡射的方磚鑲嵌。色系每分鐘平滑換一組，圖案持續變化，不閃爍。",
+    "en": "A kaleidoscope on your keyboard. INS with left or right switches between three views: glass shards tumbling in a brass tube (six-fold), a stained-glass star filling the screen, and mirrored mosaic tiles. The colour family glides to a new set every minute while the pattern keeps moving, without flashing."
+  },
+  "keys": [
+    [
+      "INS＋→",
+      "下一個畫面"
+    ],
+    [
+      "INS＋←",
+      "上一個畫面"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 按左右鍵換畫面。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式即時計算，不使用圖檔；選的畫面會記住。螢幕約每秒更新一次，所以圖案是一格一格轉動的。",
+    "en": "Keys are taken only while INS is held (left and right change the view); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is computed by the program as it runs (no image files); the chosen view is remembered. The screen updates about once a second, so the pattern moves in steps."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_eyepiece.png",
+      "2_glass.png",
+      "3_mosaic.png"
+    ]
+  }
+}

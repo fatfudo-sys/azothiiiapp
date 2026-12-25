@@ -1,0 +1,213 @@
+{
+ "id": "bundesliga",
+ "name": {
+  "zh": "德甲",
+  "en": "Bundesliga"
+ },
+ "category": "info",
+ "tagline": {
+  "zh": "你支持的德甲球隊與積分榜，畫在一座球場上",
+  "en": "Your Bundesliga club and the table, drawn on a football pitch"
+ },
+ "intro": {
+  "zh": "球場版面輪流顯示：你支持球隊的名次、積分與近五場戰績；上一場比分與下一場賽程（含開球倒數）；18 隊依積分站位的「積分競賽」；以及積分榜。球隊比賽進行中會顯示目前比分。螢幕文字為英文，不使用任何隊徽。",
+  "en": "Pages on a football pitch take turns: your club's place, points and last five results; the last score and the next fixture with a countdown; a points race with all 18 teams placed by points; and the table. While your club plays, the current score is shown. No club logos."
+ },
+ "keys": [
+  [
+   "INS 或 INS＋→",
+   "下一頁"
+  ],
+  [
+   "INS＋←",
+   "上一頁"
+  ],
+  [
+   "INS＋Enter",
+   "跳到積分榜／積分榜翻頁"
+  ],
+  [
+   "INS＋Esc",
+   "離開"
+  ],
+  [
+   "Ctrl+Alt+Q",
+   "離開（或按商店的停止鈕）"
+  ]
+ ],
+ "notes": {
+  "zh": "【尚未實際連線驗證】開發環境連不上 OpenLigaDB，資料格式依公開文件撰寫，只用自製範例測試。資料來自社群維護的 OpenLigaDB（api.openligadb.de，免金鑰），比分可能延遲或有誤，請以官方公布為準。每 15 分鐘更新，球隊比賽中每 3 分鐘；不送出任何個人資料。歐洲賽事名額的顏色依一般分配方式標示，實際名額可能不同。開球時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach OpenLigaDB, so the parser follows the public documentation and was only tested on made-up samples. Data comes from the community-run OpenLigaDB (api.openligadb.de, no key): scores can be late or wrong, check official sources. Refreshed every 15 minutes, every 3 minutes while your club plays; nothing personal is sent. The colours for European places follow the usual allocation, which can differ in a season. Kick-off times use this PC's time zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "club",
+   "type": "choice",
+   "choices": [
+    [
+     "bayern",
+     "拜仁慕尼黑 Bayern"
+    ],
+    [
+     "dortmund",
+     "多特蒙德 Dortmund"
+    ],
+    [
+     "leverkusen",
+     "勒沃庫森 Leverkusen"
+    ],
+    [
+     "leipzig",
+     "RB 萊比錫 Leipzig"
+    ],
+    [
+     "stuttgart",
+     "斯圖加特 Stuttgart"
+    ],
+    [
+     "frankfurt",
+     "法蘭克福 Frankfurt"
+    ],
+    [
+     "freiburg",
+     "弗萊堡 Freiburg"
+    ],
+    [
+     "hoffenheim",
+     "霍芬海姆 Hoffenheim"
+    ],
+    [
+     "wolfsburg",
+     "沃夫斯堡 Wolfsburg"
+    ],
+    [
+     "gladbach",
+     "門興格拉德巴赫 Gladbach"
+    ],
+    [
+     "mainz",
+     "美因茨 Mainz"
+    ],
+    [
+     "augsburg",
+     "奧格斯堡 Augsburg"
+    ],
+    [
+     "unionberlin",
+     "柏林聯合 Union Berlin"
+    ],
+    [
+     "bremen",
+     "雲達不萊梅 Bremen"
+    ],
+    [
+     "koeln",
+     "科隆 Köln"
+    ],
+    [
+     "hamburg",
+     "漢堡 Hamburg"
+    ],
+    [
+     "stpauli",
+     "聖保利 St. Pauli"
+    ],
+    [
+     "heidenheim",
+     "海登海姆 Heidenheim"
+    ],
+    [
+     "schalke",
+     "沙爾克 04 Schalke"
+    ],
+    [
+     "elversberg",
+     "埃爾費爾斯貝格 Elversberg"
+    ],
+    [
+     "paderborn",
+     "帕德博恩 Paderborn"
+    ],
+    [
+     "hertha",
+     "柏林赫塔 Hertha"
+    ],
+    [
+     "bochum",
+     "波鴻 Bochum"
+    ],
+    [
+     "kiel",
+     "基爾 Kiel"
+    ],
+    [
+     "darmstadt",
+     "達姆施塔特 Darmstadt"
+    ],
+    [
+     "hannover",
+     "漢諾威 Hannover"
+    ],
+    [
+     "nuernberg",
+     "紐倫堡 Nürnberg"
+    ],
+    [
+     "duesseldorf",
+     "杜塞道夫 Düsseldorf"
+    ],
+    [
+     "kaiserslautern",
+     "凱澤斯勞滕 Kaiserslautern"
+    ]
+   ],
+   "default": "bayern",
+   "label": {
+    "zh": "支持的球隊",
+    "en": "Your club"
+   },
+   "help": {
+    "zh": "本季不在德甲的球隊只會看到積分榜",
+    "en": "A club not in this season's league still shows the table"
+   }
+  },
+  {
+   "key": "rotate",
+   "type": "choice",
+   "choices": [
+    [
+     0,
+     "不自動換頁"
+    ],
+    [
+     8,
+     "8 秒"
+    ],
+    [
+     12,
+     "12 秒"
+    ],
+    [
+     20,
+     "20 秒"
+    ]
+   ],
+   "default": 12,
+   "label": {
+    "zh": "自動換頁",
+    "en": "Turn pages"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_club.png",
+   "2_race.png",
+   "3_last.png"
+  ]
+ }
+}

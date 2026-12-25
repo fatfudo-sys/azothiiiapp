@@ -1,0 +1,22 @@
+{
+  "id": "btbattery",
+  "name": {"zh": "藍牙裝置電量", "en": "Bluetooth Battery"},
+  "category": "system",
+  "tagline": {"zh": "耳機、滑鼠、手把還剩多少電，像試管裡的液體一樣看", "en": "How much charge your headset, mouse and pad have left, as liquid in glass vials"},
+  "intro": {"zh": "把和這台電腦配對的藍牙裝置畫成一支支試管：液面高度就是電量，五成以上是青綠色、不到五成變黃、低於警戒值變紅閃框。一頁三支，上方顯示目前選中裝置的完整名稱和狀態，按 INS 換下一個。裝置沒有回報電量時畫成空試管加問號，不猜數字。", "en": "The Bluetooth devices paired with this PC as glass vials: the liquid level is the battery, teal from half up, yellow below, red with a blinking rim under your warning level. Three per page, with the chosen device's full name and state on top; INS moves on. A device that reports no level is an empty vial with a question mark, never a guess."},
+  "keys": [
+    ["INS／INS＋→", "下一個裝置"],
+    ["INS＋←", "上一個裝置"],
+    ["INS＋Enter", "立刻重新讀取"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {"zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。用一個隱藏的 Windows PowerShell 小程式讀 Windows 自己的裝置屬性（Get-PnpDevice），只讀取：不連線、不配對、不改任何設定，也不連網路。這個小程式以 RemoteSigned 執行原則啟動，只影響它自己。顯示的是 Windows 回報的值：很多裝置根本不回報（會顯示問號）；有些只回報 20% 之類的粗略級距；沒連線時 Windows 保留的是上次的值（灰色、標 LAST）。電量屬性與「是否連線」屬性是 Windows 沒有正式文件說明的裝置屬性，日後可能改變。只列藍牙裝置，2.4 GHz 接收器、USB 裝置看不到。裝置名稱只顯示在鍵盤上，不寫入檔案。PowerShell 被公司政策擋掉時會顯示 CAN'T READ，並拉長重試間隔。尚未在實機 Windows 與藍牙裝置上測試。", "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. One hidden Windows PowerShell helper reads Windows' own device properties (Get-PnpDevice); it only reads: nothing is connected, paired or changed, and no network is used. It is started with the RemoteSigned execution policy, for that one process only. The numbers are what Windows reports: many devices report nothing (question mark), some only coarse steps, and for a disconnected device Windows keeps the last value (grey, marked LAST). The battery and \"connected\" properties are not formally documented by Microsoft and could change. Bluetooth only: 2.4 GHz dongles and USB devices are not seen. Device names are only drawn on the keyboard, never saved. If PowerShell is blocked by policy it shows CAN'T READ and retries more and more rarely. Not yet tested on real Windows with real Bluetooth devices."},
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "every", "type": "choice", "choices": [[60, "1 分鐘"], [180, "3 分鐘"], [600, "10 分鐘"]], "default": 180, "label": {"zh": "多久讀一次", "en": "Read every"}},
+    {"key": "low", "type": "number", "min": 5, "max": 50, "default": 20, "label": {"zh": "低電量警戒（%）", "en": "Low battery warning (%)"}},
+    {"key": "connected_only", "type": "bool", "default": false, "label": {"zh": "只顯示已連線的裝置", "en": "Connected devices only"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_devices.png", "2_low.png", "3_more.png"]}
+}

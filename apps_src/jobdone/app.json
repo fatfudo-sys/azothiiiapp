@@ -1,0 +1,30 @@
+{
+  "id": "jobdone",
+  "name": {"zh": "長任務完成提醒", "en": "Job Done"},
+  "category": "dev",
+  "tagline": {"zh": "小人跑步陪您等，程式結束就慶祝", "en": "A runner keeps you company, and celebrates when the job ends"},
+  "intro": {
+    "zh": "輸入要盯的程式名稱（算圖、編譯、轉檔、安裝程式等），鍵盤螢幕就變成跑道：程式還在跑，小人就一直跑，並顯示已經執行多久；程式一結束，全螢幕撒彩帶、顯示總時間並發出提示音。一次最多盯 6 個程式。",
+    "en": "Name the programs to watch (a render, a build, an encoder, an installer) and the screen becomes a running track: the runner keeps going while the program is alive, with how long it has been running. When it ends, confetti, the total time and a short tune. Up to 6 programs."
+  },
+  "keys": [
+    ["INS", "關閉慶祝畫面／下一頁"],
+    ["INS＋Backspace", "清除「已完成」標記"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只用隱藏視窗的 tasklist 查看程式清單（每 5 秒一次），並向 Windows 查詢被盯程式的啟動時間；不讀取程式記憶體，不會結束或修改任何程式。它只知道程式「結束了」，無法判斷工作成功或失敗。若程式在關掉後仍常駐（例如編輯器本身沒關），就不會視為完成；同名的多個程序要全部結束才算。查不到啟動時間時，時間前面會加「>」表示至少這麼久。Windows 上的部分尚未在實機測試。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "It only looks at the process list with a hidden tasklist every 5 seconds and asks Windows when a watched program started; it reads no process memory and never stops or changes a program. It knows that a program ended, not whether its work succeeded. A job inside a program that stays open is not detected, and several processes of one name must all end. A time starting with \">\" means at least that long (the start time could not be read). The Windows parts have not been tried on real hardware. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+  },
+  "options": [
+    {"key": "names", "type": "lines", "max": 6, "default": [],
+     "label": {"zh": "要盯的程式", "en": "Programs to watch"},
+     "help": {"zh": "一行一個執行檔名稱，例如 ffmpeg.exe、blender、msbuild（沒寫副檔名會補 .exe）", "en": "One program file name per line, e.g. ffmpeg.exe, blender, msbuild (.exe is added when missing)"}},
+    {"key": "min", "type": "choice", "choices": [[0, "不限"], [10, "10 秒"], [60, "1 分鐘"], [300, "5 分鐘"]], "default": 10,
+     "label": {"zh": "至少執行多久才慶祝", "en": "Celebrate only if it ran at least"}},
+    {"key": "beep", "type": "bool", "default": true, "label": {"zh": "完成提示音", "en": "Play a tune when done"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_track.png", "2_finished.png", "3_solo.png"]}
+}

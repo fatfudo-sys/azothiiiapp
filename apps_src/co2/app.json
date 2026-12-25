@@ -1,0 +1,62 @@
+{
+ "id": "co2",
+ "name": {
+  "zh": "大氣二氧化碳",
+  "en": "Atmospheric CO2"
+ },
+ "category": "info",
+ "tagline": {
+  "zh": "Mauna Loa 最新濃度，和 1958 年至今的條紋長趨勢",
+  "en": "The latest Mauna Loa reading over its record since 1958, in stripes"
+ },
+ "intro": {
+  "zh": "顯示美國 NOAA 在夏威夷 Mauna Loa 觀測站的最新月平均二氧化碳濃度（ppm）。「趨勢」畫面把 1958 年起的每一年畫成由冷到熱的條紋，游標逐年走過；「季節」畫面看最近五年每年的鋸齒起伏；「點陣」畫面用一點代表 1 ppm，灰色是工業化前約 280，橘色是之後增加的。免金鑰。",
+  "en": "The latest monthly mean CO2 (ppm) measured by NOAA at Mauna Loa, Hawaii. TREND paints every year since 1958 as a stripe from cool to hot while a cursor walks through them; SEASONS shows the yearly saw-tooth of the last five years; DOTS draws one dot per ppm, grey for the roughly 280 before industry and orange for what was added since. No key."
+ },
+ "keys": [
+  [
+   "INS／INS＋1",
+   "切換畫面（趨勢／季節／點陣）"
+  ],
+  [
+   "INS＋Enter",
+   "立即重新抓取（最多每分鐘一次）"
+  ],
+  [
+   "INS＋Esc",
+   "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+  ]
+ ],
+ "notes": {
+  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：NOAA Global Monitoring Laboratory 的 co2_mm_mlo.csv（Mauna Loa 月平均），每天抓兩次；近期幾個月的數值之後可能被 NOAA 修訂。2022 年底到 2023 年中因火山噴發，觀測暫時改在 Maunakea 進行。趨勢條紋與曲線使用去季節化數值。280 ppm 是常用的工業化前約略值。抓不到時顯示上次的資料並標 CACHED。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的平滑示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: co2_mm_mlo.csv (Mauna Loa monthly means) from NOAA's Global Monitoring Laboratory, fetched twice a day; recent months may still be revised by NOAA. From late 2022 to mid 2023 a volcanic eruption moved the measurements to Maunakea for a while. The stripes and trend use the deseasonalised values. 280 ppm is the usual round figure for the level before industry. When a fetch fails the last data is shown and marked CACHED. It only reads from NOAA and sends nothing personal. The store pictures use made-up smooth sample values. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "since",
+   "type": "number",
+   "default": 1990,
+   "min": 1959,
+   "max": 2025,
+   "label": {
+    "zh": "與哪一年比較",
+    "en": "Compare with the year"
+   },
+   "help": {
+    "zh": "「季節」畫面顯示從那一年到現在增加了多少 ppm（例如你的出生年）。",
+    "en": "SEASONS shows how much CO2 rose since that year (your birth year, say)."
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_trend.png",
+   "2_seasons.png",
+   "3_dots.png"
+  ]
+ }
+}

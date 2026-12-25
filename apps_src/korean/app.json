@@ -1,0 +1,29 @@
+{
+  "id": "korean",
+  "name": {"zh": "韓文字卡", "en": "Korean Flashcards"},
+  "category": "focus",
+  "tagline": {"zh": "一格一字的韓文字卡：字母、拼讀、單字，附羅馬拼音與中文", "en": "Hangul on paper tiles: letters, syllables and words with romanisation"},
+  "intro": {
+    "zh": "給想學韓文的中文使用者。每個音節放在一張紙色方塊上，翻面後方塊下面寫出實際唸法（韓國政府的羅馬字表記法）與繁體中文意思。牌組有 40 個字母、84 個基本拼讀音節、160 多個日常單字與 27 句常用語，用五個萊特納盒間隔複習。「拆解」畫面把音節分成初聲、中聲、終聲逐一標音；「拼布」畫面像韓國包袱布一樣，每學一張就多縫上一塊色布。",
+    "en": "For Chinese speakers learning Korean. Each syllable block sits on its own paper tile; turned over, the sound as spoken (Revised Romanization) appears under each block with the meaning in Traditional Chinese. Decks: the 40 letters, 84 basic syllables, about 160 everyday words and 27 phrases, reviewed with five Leitner boxes. The parts page splits a block into initial, vowel and final with their sounds, and the patchwork page sews in a coloured square for every card learned, like a Korean wrapping cloth."
+  },
+  "keys": [
+    ["INS", "顯示答案；拆解畫面：下一個音節"],
+    ["INS＋→", "我會了（拆解畫面：下一個音節）"],
+    ["INS＋←", "還不熟（拆解畫面：上一個音節）"],
+    ["INS＋↑ / INS＋↓", "切換畫面：字卡、拆解、拼布"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。單字、拼音與中文意思都內建，不連網。韓文由程式依字母筆畫自己組字繪製（不需要韓文字型），筆形是簡化的無襯線體，和書寫體略有差異。羅馬拼音採韓國的羅馬字表記法（2000），寫出連音、鼻音化、ㄹ 音化等變化，但依該標準不標示緊音化，所以實際唸起來有些音比拼音更緊。單字表為自行整理的入門詞彙，不是任何檢定的官方詞表；中文意思為簡要對照。中文用 Windows 的「微軟正黑體」繪製，找不到時改顯示英文。學習進度存在本機 azoth_korean_save.json。3 分鐘沒按鍵會回到字卡。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Words, romanisation and meanings are built in; no network. The hangul is composed and drawn by the app from the letters' strokes (no Korean font needed), in a simplified sans style that differs a little from handwriting. Romanisation follows the Revised Romanization of Korean (2000): linking, nasalisation and double l are written, tensed pronunciation is not, as the standard says, so some sounds are tenser than spelled. The word list is a small beginner selection, not an official test list, and the meanings are brief. Chinese is drawn with Microsoft JhengHei on Windows; without it the English meaning is shown. Progress is kept in azoth_korean_save.json on this PC. After 3 minutes without a key it returns to the card."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "deck", "type": "choice", "choices": [["letters", "字母（子音＋母音）"], ["syllables", "基本拼讀音節"], ["words", "日常單字"], ["phrases", "常用語"], ["all", "全部"]], "default": "letters", "label": {"zh": "牌組", "en": "Deck"}},
+    {"key": "direction", "type": "choice", "choices": [["ko2zh", "韓文 → 讀音與中文"], ["zh2ko", "中文（或拼音）→ 韓文"]], "default": "ko2zh", "label": {"zh": "題型", "en": "Direction"}},
+    {"key": "per_day", "type": "choice", "choices": [[5, "每天 5 張"], [10, "每天 10 張"], [20, "每天 20 張"]], "default": 5, "label": {"zh": "每天新卡片", "en": "New cards a day"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_card.png", "2_parts.png", "3_cloth.png"]}
+}

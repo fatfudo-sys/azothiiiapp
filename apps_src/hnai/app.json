@@ -1,0 +1,25 @@
+{
+  "id": "hnai",
+  "name": {"zh": "AI 新聞", "en": "AI Wire"},
+  "category": "info",
+  "tagline": {"zh": "Hacker News 上的 AI 話題，做成鍵盤上的小報紙", "en": "AI stories from Hacker News as a tiny newspaper"},
+  "intro": {"zh": "從 Hacker News 挑出最近兩天和 AI 有關的熱門文章，一頁一則：大標題、分數、留言數、多久前發的、連到哪個網站。頁面會自己翻，按 INS 換下一則，按 INS＋Enter 看前五名目錄。夜間（預設）或紙張兩種版面，也可以加自己的關鍵字。", "en": "The AI stories Hacker News has been reading over the last two days, one per page: the headline, points, comments, age and the site it links to. Pages turn by themselves; INS goes on and INS+Enter shows the top five. A night look (default) or a paper one, and you can add your own keywords."},
+  "keys": [
+    ["INS／INS＋→", "下一則"],
+    ["INS＋←", "上一則"],
+    ["INS＋Enter", "目錄／單則切換"],
+    ["INS＋Backspace", "立刻重新抓取"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {"zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自公開的 Hacker News Search API（hn.algolia.com），不需金鑰、不送任何個人資料，每 10／20／60 分鐘抓一次。挑選方式是在本機用標題關鍵字比對（AI、LLM、各家模型名稱等），可能漏掉或誤收；排序是分數隨時間遞減，不是 HN 首頁的排名。標題為英文原文，以大寫顯示、特殊符號省略；內容由發文者撰寫，本程式不查證。搜尋服務有時會拒絕分數條件，那時改在本機依分數過濾，只看最新的 1000 篇（可能不滿兩天）。不會開瀏覽器或連結。開發時無法連線到這個 API，是依公開文件的格式製作，未經實測。", "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: the public Hacker News Search API (hn.algolia.com), no key, nothing personal sent, fetched every 10, 20 or 60 minutes. Stories are picked here by keywords in the title (AI, LLM, model names and so on), so some are missed or wrongly included; the order is points fading with age, not HN's front page. Headlines are shown as written by their posters, in upper case without unsupported symbols, and are not checked. If the search service refuses the score filter, the score is checked here instead, over the newest 1000 stories only (possibly less than two days). No browser or link is ever opened. The API could not be reached while building: it follows the documented format and is untested live."},
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {"key": "words", "type": "lines", "label": {"zh": "額外的關鍵字（選填）", "en": "Extra keywords (optional)"}, "help": {"zh": "一行一個，標題含有就收錄，例如 robotics", "en": "One per line, e.g. robotics"}, "default": [], "max": 20},
+    {"key": "min_points", "type": "choice", "choices": [[10, "10 分以上"], [30, "30 分以上"], [100, "100 分以上"]], "default": 30, "label": {"zh": "最低分數", "en": "Minimum points"}},
+    {"key": "every", "type": "choice", "choices": [[10, "10 分鐘"], [20, "20 分鐘"], [60, "60 分鐘"]], "default": 20, "label": {"zh": "多久抓一次", "en": "Fetch every"}},
+    {"key": "flip", "type": "choice", "choices": [[0, "不自動翻頁"], [12, "12 秒"], [20, "20 秒"], [40, "40 秒"]], "default": 20, "label": {"zh": "自動翻頁", "en": "Turn pages every"}},
+    {"key": "theme", "type": "choice", "choices": [["night", "夜間"], ["paper", "紙張"]], "default": "night", "label": {"zh": "版面", "en": "Look"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_story.png", "2_contents.png", "3_paper.png"]}
+}

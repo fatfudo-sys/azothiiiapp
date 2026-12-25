@@ -1,0 +1,45 @@
+{
+  "id": "campfire",
+  "name": {
+    "zh": "營火",
+    "en": "Campfire"
+  },
+  "category": "art",
+  "tagline": {
+    "zh": "星空下的營火：火舌搖曳、火星上升，三個露營地",
+    "en": "A campfire under the stars: dancing flames, rising embers, three camps"
+  },
+  "intro": {
+    "zh": "鍵盤上的一堆營火：層層火舌、飄起的火星與薄煙，火光映在四周。按住 INS 按左右鍵換營地：松樹林（有人在烤棉花糖、銀河橫過夜空）、月下海灘（潮水與椰子樹）、極光雪地（亮著燈的帳篷）。沒有聲音，也沒有閃爍。",
+    "en": "A campfire on your keyboard: layered flames, floating embers and thin smoke, with firelight on everything near. INS with left or right moves camp: a pine forest (someone toasting a marshmallow under the Milky Way), a moonlit beach with surf and a palm, or snow under an aurora with a lit tent. No sound and no flashing."
+  },
+  "keys": [
+    [
+      "INS＋→",
+      "下一個營地"
+    ],
+    [
+      "INS＋←",
+      "上一個營地"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 按左右鍵換營地。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式繪製，不使用圖檔；選的營地會記住。螢幕約每秒更新一次，火焰是一格一格跳動的。",
+    "en": "Keys are taken only while INS is held (left and right change camp); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is drawn by the program (no image files); the chosen camp is remembered. The screen updates about once a second, so the flames move in steps."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_forest.png",
+      "2_beach.png",
+      "3_aurora.png"
+    ]
+  }
+}

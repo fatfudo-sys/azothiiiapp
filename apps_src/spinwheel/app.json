@@ -1,0 +1,92 @@
+{
+ "id": "spinwheel",
+ "name": {
+  "zh": "轉盤抽籤",
+  "en": "Spin the Wheel"
+ },
+ "category": "tools",
+ "tagline": {
+  "zh": "把名字放上轉盤，按 INS 一轉，決定誰先、誰主持、誰跑腿",
+  "en": "Put names on the wheel and spin: who goes first, who hosts, who fetches"
+ },
+ "intro": {
+  "zh": "在商店頁面一行填一個名字（人名、家事、獎項都行），鍵盤螢幕上就是一個大轉盤。按 INS 開始轉，轉盤慢慢停下，指針指到的那一格就是結果，用大字顯示並撒紙花。每一格機率相同。開啟「抽過的先拿掉」就能讓大家輪流抽到一次。沒填名字時轉盤上是 1–8。",
+  "en": "Type one name per line on the store page (people, chores, prizes) and the keyboard shows a big wheel. INS spins it; it slows down, and the slice under the pointer is the result, shown large with confetti. Every slice has the same chance. With \"leave picked names out\" everyone gets one turn each. Without names the wheel holds 1-8."
+ },
+ "keys": [
+  [
+   "INS／INS＋Space",
+   "轉一次"
+  ],
+  [
+   "INS＋Backspace",
+   "把拿掉的名字全部放回"
+  ],
+  [
+   "INS＋Esc",
+   "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+  ]
+ ],
+ "notes": {
+  "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。抽選用作業系統的亂數（SystemRandom），每個名字機率相同，轉動只是動畫。最多 30 個名字；扇形上只寫每個名字的第一個字，完整名字顯示在下方視窗。中文名字用 Windows 字型繪製。開啟「抽過的先拿掉」時，上一次抽中的名字在下次轉之前移除，大家都抽過後自動重來，移除名單存在本機。不連網路。螢幕每秒約 2 格，轉動看起來是一格一格跳。",
+  "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The pick comes from the system's random source (SystemRandom), every name has the same chance, and the spin is only its animation. Up to 30 names; slices show the first character, the window below the whole name. Chinese names are drawn with a Windows font. With \"leave picked names out\" the last pick is removed before the next spin and everyone returns after all had a turn; that list is kept on this PC. No network. The screen shows about 2 frames a second, so the spin moves in steps."
+ },
+ "version": "1.0.0",
+ "network": false,
+ "options": [
+  {
+   "key": "names",
+   "type": "lines",
+   "label": {
+    "zh": "轉盤上的名字",
+    "en": "Names on the wheel"
+   },
+   "help": {
+    "zh": "一行一個，最多 30 個。留空＝數字 1–8",
+    "en": "One per line, up to 30. Empty = the numbers 1-8"
+   },
+   "default": [],
+   "max": 30
+  },
+  {
+   "key": "title",
+   "type": "text",
+   "default": "",
+   "label": {
+    "zh": "上方標題（選填）",
+    "en": "Title (optional)"
+   }
+  },
+  {
+   "key": "remove",
+   "type": "bool",
+   "default": false,
+   "label": {
+    "zh": "抽過的先拿掉",
+    "en": "Leave picked names out"
+   },
+   "help": {
+    "zh": "全部抽過一輪後自動放回。",
+    "en": "Everyone returns after one full round."
+   }
+  },
+  {
+   "key": "beep",
+   "type": "bool",
+   "default": true,
+   "label": {
+    "zh": "停下時提示音",
+    "en": "Beep on the result"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_ready.png",
+   "2_spin.png",
+   "3_picked.png"
+  ]
+ }
+}

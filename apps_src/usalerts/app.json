@@ -1,0 +1,354 @@
+{
+ "id": "usalerts",
+ "name": {
+  "zh": "美國天氣警報",
+  "en": "US Weather Alerts"
+ },
+ "category": "weather",
+ "tagline": {
+  "zh": "美國國家氣象局的現行警報：一個州或一個座標點，斜紋警示帶版面",
+  "en": "Active National Weather Service alerts for one state or point, on a hazard-striped banner"
+ },
+ "intro": {
+  "zh": "顯示 api.weather.gov 目前生效的天氣警報：事件名稱、WARNING／WATCH／ADVISORY 與有效期限，依嚴重程度上色，嚴重警報的斜紋會流動。同一種警報合併計數，可翻看影響地區與清單。沒有警報時是一片安靜的天空。螢幕文字為英文。這不是警報系統，安全相關請以官方通知為準。",
+  "en": "Shows the weather alerts in force from api.weather.gov: the event, WARNING / WATCH / ADVISORY and until when, coloured by severity, with moving stripes for serious ones. Alerts of one kind are counted together, with their areas and a list view. With no alert it is a quiet sky. It is not a warning system: rely on official alerts for your safety."
+ },
+ "keys": [
+  [
+   "INS 或 INS＋→",
+   "下一個警報"
+  ],
+  [
+   "INS＋←",
+   "上一個警報"
+  ],
+  [
+   "INS＋Enter",
+   "切換：大看板／影響地區／清單"
+  ],
+  [
+   "INS＋Esc",
+   "離開"
+  ],
+  [
+   "Ctrl+Alt+Q",
+   "離開（或按商店的停止鈕）"
+  ]
+ ],
+ "notes": {
+  "zh": "【尚未實際連線驗證】開發環境連不上 api.weather.gov，資料格式依官方公開文件撰寫，只用自製範例測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤；請保留手機的緊急警報或氣象廣播。查不到資料時顯示 NO DATA，不代表沒有警報。座標在美國氣象局服務範圍外時，也可能顯示 NO ALERTS。設定了最低嚴重程度而有警報被隱藏時，畫面會顯示 NONE SEVERE／NONE MODERATE 與隱藏數量。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n資料來源：美國國家氣象局（National Weather Service，api.weather.gov，免金鑰），只送出州代碼或你填的座標。只涵蓋美國州與部分屬地；時間以警報所在地時區表示。事件名稱為官方英文原文。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach api.weather.gov, so the parser follows the public documentation and was only tested on made-up samples. SAFETY: this is not a warning system. It can be late, miss an alert or show it wrongly: keep your phone's emergency alerts or a weather radio. NO DATA does not mean there is no alert, and a point outside the area the service covers may show NO ALERTS. When the severity filter hides alerts the screen says NONE SEVERE / NONE MODERATE and how many are hidden.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button.\nSource: US National Weather Service (api.weather.gov, no key); only the state code or your point is sent. US states and some territories only; times are in the alert's own time zone. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "state",
+   "type": "choice",
+   "choices": [
+    [
+     "AL",
+     "阿拉巴馬 Alabama"
+    ],
+    [
+     "AK",
+     "阿拉斯加 Alaska"
+    ],
+    [
+     "AZ",
+     "亞利桑那 Arizona"
+    ],
+    [
+     "AR",
+     "阿肯色 Arkansas"
+    ],
+    [
+     "CA",
+     "加利福尼亞 California"
+    ],
+    [
+     "CO",
+     "科羅拉多 Colorado"
+    ],
+    [
+     "CT",
+     "康乃狄克 Connecticut"
+    ],
+    [
+     "DE",
+     "德拉瓦 Delaware"
+    ],
+    [
+     "DC",
+     "華盛頓特區 Washington DC"
+    ],
+    [
+     "FL",
+     "佛羅里達 Florida"
+    ],
+    [
+     "GA",
+     "喬治亞 Georgia"
+    ],
+    [
+     "HI",
+     "夏威夷 Hawaii"
+    ],
+    [
+     "ID",
+     "愛達荷 Idaho"
+    ],
+    [
+     "IL",
+     "伊利諾 Illinois"
+    ],
+    [
+     "IN",
+     "印第安納 Indiana"
+    ],
+    [
+     "IA",
+     "愛荷華 Iowa"
+    ],
+    [
+     "KS",
+     "堪薩斯 Kansas"
+    ],
+    [
+     "KY",
+     "肯塔基 Kentucky"
+    ],
+    [
+     "LA",
+     "路易斯安那 Louisiana"
+    ],
+    [
+     "ME",
+     "緬因 Maine"
+    ],
+    [
+     "MD",
+     "馬里蘭 Maryland"
+    ],
+    [
+     "MA",
+     "麻薩諸塞 Massachusetts"
+    ],
+    [
+     "MI",
+     "密西根 Michigan"
+    ],
+    [
+     "MN",
+     "明尼蘇達 Minnesota"
+    ],
+    [
+     "MS",
+     "密西西比 Mississippi"
+    ],
+    [
+     "MO",
+     "密蘇里 Missouri"
+    ],
+    [
+     "MT",
+     "蒙大拿 Montana"
+    ],
+    [
+     "NE",
+     "內布拉斯加 Nebraska"
+    ],
+    [
+     "NV",
+     "內華達 Nevada"
+    ],
+    [
+     "NH",
+     "新罕布夏 New Hampshire"
+    ],
+    [
+     "NJ",
+     "紐澤西 New Jersey"
+    ],
+    [
+     "NM",
+     "新墨西哥 New Mexico"
+    ],
+    [
+     "NY",
+     "紐約 New York"
+    ],
+    [
+     "NC",
+     "北卡羅來納 North Carolina"
+    ],
+    [
+     "ND",
+     "北達科他 North Dakota"
+    ],
+    [
+     "OH",
+     "俄亥俄 Ohio"
+    ],
+    [
+     "OK",
+     "奧克拉荷馬 Oklahoma"
+    ],
+    [
+     "OR",
+     "奧勒岡 Oregon"
+    ],
+    [
+     "PA",
+     "賓夕法尼亞 Pennsylvania"
+    ],
+    [
+     "RI",
+     "羅德島 Rhode Island"
+    ],
+    [
+     "SC",
+     "南卡羅來納 South Carolina"
+    ],
+    [
+     "SD",
+     "南達科他 South Dakota"
+    ],
+    [
+     "TN",
+     "田納西 Tennessee"
+    ],
+    [
+     "TX",
+     "德克薩斯 Texas"
+    ],
+    [
+     "UT",
+     "猶他 Utah"
+    ],
+    [
+     "VT",
+     "佛蒙特 Vermont"
+    ],
+    [
+     "VA",
+     "維吉尼亞 Virginia"
+    ],
+    [
+     "WA",
+     "華盛頓州 Washington"
+    ],
+    [
+     "WV",
+     "西維吉尼亞 West Virginia"
+    ],
+    [
+     "WI",
+     "威斯康辛 Wisconsin"
+    ],
+    [
+     "WY",
+     "懷俄明 Wyoming"
+    ],
+    [
+     "PR",
+     "波多黎各 Puerto Rico"
+    ],
+    [
+     "VI",
+     "美屬維京群島 Virgin Islands"
+    ],
+    [
+     "GU",
+     "關島 Guam"
+    ]
+   ],
+   "default": "DC",
+   "label": {
+    "zh": "州",
+    "en": "State"
+   },
+   "help": {
+    "zh": "下面的座標有填時，以座標為準",
+    "en": "Ignored when a point is filled in below"
+   }
+  },
+  {
+   "key": "point",
+   "type": "text",
+   "default": "",
+   "label": {
+    "zh": "座標點（選填）",
+    "en": "Point (optional)"
+   },
+   "help": {
+    "zh": "緯度,經度，例如 40.71,-74.01；只送給 api.weather.gov",
+    "en": "latitude,longitude such as 40.71,-74.01; sent only to api.weather.gov"
+   }
+  },
+  {
+   "key": "level",
+   "type": "choice",
+   "choices": [
+    [
+     0,
+     "全部"
+    ],
+    [
+     2,
+     "中度（Moderate）以上"
+    ],
+    [
+     3,
+     "嚴重（Severe）以上"
+    ]
+   ],
+   "default": 0,
+   "label": {
+    "zh": "顯示哪些警報",
+    "en": "Which alerts"
+   }
+  },
+  {
+   "key": "every",
+   "type": "choice",
+   "choices": [
+    [
+     2,
+     "2 分鐘"
+    ],
+    [
+     5,
+     "5 分鐘"
+    ],
+    [
+     10,
+     "10 分鐘"
+    ]
+   ],
+   "default": 5,
+   "label": {
+    "zh": "更新頻率",
+    "en": "Refresh"
+   }
+  },
+  {
+   "key": "beep",
+   "type": "bool",
+   "default": false,
+   "label": {
+    "zh": "出現新的嚴重警報時嗶一聲",
+    "en": "Beep on a new serious alert"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_warning.png",
+   "2_clear.png",
+   "3_list.png"
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "metroclock",
+  "name": {"zh": "路線圖時鐘", "en": "Metro Map Clock"},
+  "category": "time",
+  "tagline": {"zh": "把一天畫成一條虛構環狀線，小列車開到哪就是幾點", "en": "Your day as a made-up loop line with a little train on it"},
+  "intro": {
+    "zh": "起床、開工、午餐、下班……每個時間點都是一座車站。路線圖上的小列車顯示現在走到哪、下一站是什麼、還有多久；另一個畫面像車站站名牌，大大寫著下一站。站名與時間可以在商店頁面自己改。",
+    "en": "Wake up, start work, lunch, home time: each is a station. A little train on the loop shows where you are, what comes next and how long it takes; a second view is a station sign with the next stop in large letters. Set your own stations and times on the store page."
+  },
+  "keys": [
+    ["INS", "切換路線圖／站名牌（保持 45 秒，之後回到預設）"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。路線、車站都是虛構的，與任何真實的鐵路或捷運無關。站名中文以 Windows 的微軟正黑體繪製；畫不出中文時顯示你寫的英文名。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The line and its stations are made up and have nothing to do with any real railway. Chinese names are drawn with Microsoft JhengHei on Windows; where that is not possible the English name you wrote is shown."
+  },
+  "options": [
+    {"key": "stations", "type": "lines", "max": 12,
+     "label": {"zh": "車站（一行一站）", "en": "Stations (one per line)"},
+     "help": {"zh": "格式：時間 中文站名 英文名（英文可省略），例如 12:00 午餐 LUNCH。2 到 12 站。", "en": "Time, name, optional English name, e.g. 12:00 午餐 LUNCH. 2 to 12 stations."},
+     "default": ["07:00 起床 WAKE UP", "09:00 開工 START WORK", "12:00 午餐 LUNCH", "15:30 下午茶 TEA TIME", "18:00 下班 HOME TIME", "19:30 晚餐 DINNER", "23:00 晚安 GOOD NIGHT"]},
+    {"key": "line", "type": "text", "label": {"zh": "路線名稱", "en": "Line name"},
+     "help": {"zh": "最多 6 個字", "en": "Up to 6 characters"}, "default": "日常線"},
+    {"key": "color", "type": "choice", "label": {"zh": "路線顏色", "en": "Line colour"}, "default": "orange",
+     "choices": [["orange", "橘"], ["teal", "藍綠"], ["violet", "紫"], ["green", "綠"], ["rose", "玫瑰"]]},
+    {"key": "view", "type": "choice", "label": {"zh": "畫面", "en": "View"}, "default": "auto",
+     "choices": [["auto", "路線圖與站名牌輪流"], ["map", "只看路線圖"], ["sign", "只看站名牌"]]}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_map.png", "2_sign.png", "3_night.png"]}
+}

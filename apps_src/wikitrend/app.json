@@ -1,0 +1,50 @@
+{
+  "id": "wikitrend",
+  "name": {"zh": "維基熱門條目", "en": "Wikipedia Most Read"},
+  "category": "info",
+  "tagline": {
+    "zh": "昨天大家在維基百科查什麼：小報版面，自動翻頁",
+    "en": "What Wikipedia readers looked up yesterday, as a little newspaper that turns its pages"
+  },
+  "intro": {
+    "zh": "以報紙版面顯示某一語言維基百科昨天閱讀量最高的條目：頭版大標題是第一名，內頁列出第 2 到第 13 名與閱讀次數。可選英文、中文、日文、韓文、德文、法文、西文等，並有紙色與夜間版。特殊頁面與明顯的成人標題會略過。",
+    "en": "The most read articles of one Wikipedia yesterday, laid out as a newspaper: the number one as the front page headline, places 2 to 13 with their view counts inside. English, Chinese, Japanese, Korean, German, French, Spanish and more, on day or night paper. Special pages and obviously adult titles are left out."
+  },
+  "keys": [
+    ["INS 或 INS＋→", "翻下一頁"],
+    ["INS＋←", "翻上一頁"],
+    ["INS＋Enter", "回頭版"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl+Alt+Q", "離開（或按商店的停止鈕）"]
+  ],
+  "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 wikimedia.org，資料格式依公開的 Wikimedia REST API 文件撰寫，只用自製範例測試；Windows 上的中日韓字型繪製沿用商店其他 App 的做法，本程式未在實機測試。資料：Wikimedia Pageviews（wikimedia.org/api/rest_v1，免金鑰、不送出任何個人資料），每 3 小時查一次；「昨天」以 UTC 計，尚未產出時改用前一天。條目內容由維基使用者撰寫，熱門榜也可能包含爭議事件、災害或逝世消息。成人標題的過濾只是關鍵字清單，無法保證完全濾除（例如僅看人名無法判斷）。中文條目名稱依原條目，可能是簡體或繁體。非英文語言的命名空間過濾可能有遺漏。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach wikimedia.org, so the parser follows the public Wikimedia REST API documentation and was only tested on made-up samples; the Windows drawing of Chinese, Japanese and Korean titles copies other apps of this store and was not tried on a PC. Data: Wikimedia Pageviews (wikimedia.org/api/rest_v1, no key, nothing personal sent), read every 3 hours; yesterday is the UTC day, the day before while it is not ready. The articles are written by Wikipedia users and the list can include disputes, disasters or deaths. The adult filter is only a word list and cannot catch everything (a person's name tells nothing). Chinese titles appear as stored, simplified or traditional. Non-article pages of other languages may slip through.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {
+      "key": "lang",
+      "type": "choice",
+      "choices": [["en", "英文 English"], ["zh", "中文"], ["ja", "日文 日本語"], ["ko", "韓文 한국어"], ["de", "德文 Deutsch"], ["fr", "法文 Français"], ["es", "西班牙文 Español"], ["pt", "葡萄牙文 Português"], ["it", "義大利文 Italiano"]],
+      "default": "en",
+      "label": {"zh": "維基百科語言", "en": "Wikipedia language"}
+    },
+    {
+      "key": "rotate",
+      "type": "choice",
+      "choices": [[0, "不自動翻頁"], [6, "6 秒"], [10, "10 秒"], [15, "15 秒"], [30, "30 秒"]],
+      "default": 10,
+      "label": {"zh": "自動翻頁", "en": "Turn pages"}
+    },
+    {
+      "key": "paper",
+      "type": "choice",
+      "choices": [["day", "紙色（日間版）"], ["night", "深色（夜間版）"]],
+      "default": "day",
+      "label": {"zh": "版面顏色", "en": "Paper"}
+    }
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_front.png", "2_inside.png", "3_night.png"]}
+}

@@ -1,0 +1,21 @@
+{
+  "id": "vinylclock",
+  "name": {"zh": "黑膠唱盤時鐘", "en": "Vinyl Clock"},
+  "category": "time",
+  "tagline": {"zh": "唱片轉啊轉，唱臂走到哪就是這一小時過了多少", "en": "A spinning record whose tonearm shows how far into the hour you are"},
+  "intro": {
+    "zh": "俯視的黑膠唱盤：唱片持續轉動，唱臂在一個小時內從外圈慢慢走向中央，盤面上三條分軌線就是 15、30、45 分，右側寫出時與分。按 INS 換唱片，共有胡桃木黑膠、紅寶石、海藍、薄荷四款。",
+    "en": "A turntable seen from above: the record keeps turning and the tonearm creeps from the rim to the label over one hour, with three track gaps marking the quarter hours and the time written beside it. INS puts on another of four records."
+  },
+  "keys": [
+    ["INS", "換唱片（胡桃木黑膠、紅寶石、海藍、薄荷）"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。這是時鐘，不會播放任何聲音或控制媒體。鍵盤螢幕約每秒更新一兩次，唱片以較慢的速度轉動。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a clock: it plays no sound and controls no media. The screen updates only once or twice a second, so the record turns slowly."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_walnut.png", "2_ruby.png", "3_ocean.png"]}
+}

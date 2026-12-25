@@ -1,0 +1,91 @@
+{
+ "id": "gridmix",
+ "name": {
+  "zh": "德國發電組成",
+  "en": "German Power Mix"
+ },
+ "category": "info",
+ "tagline": {
+  "zh": "德國公共電網過去 24 小時的發電分層圖與再生能源占比",
+  "en": "Germany's public power over 24 hours in coloured layers, with the renewable share"
+ },
+ "intro": {
+  "zh": "以 Energy-Charts 的公開資料顯示德國公共電網發電：過去 24 小時的堆疊分層圖（游標走過一天）、目前組成的甜甜圈圖與進出口量，以及各來源的 GW 排行。白線以下是再生能源。螢幕文字為英文。",
+  "en": "Germany's public electricity generation from Energy-Charts: the last 24 hours as stacked layers with a cursor walking through the day, a donut of the latest mix with import or export, and the sources ranked in GW. Below the white line are the renewables."
+ },
+ "keys": [
+  [
+   "INS 或 INS＋→",
+   "下一頁"
+  ],
+  [
+   "INS＋←",
+   "上一頁"
+  ],
+  [
+   "INS＋Enter",
+   "游標暫停／繼續"
+  ],
+  [
+   "INS＋Esc",
+   "離開"
+  ],
+  [
+   "Ctrl+Alt+Q",
+   "離開（或按商店的停止鈕）"
+  ]
+ ],
+ "notes": {
+  "zh": "【尚未實際連線驗證】開發環境連不上 Energy-Charts，資料格式依公開 API 文件撰寫，只用自製範例測試；進出口的正負號（正值＝進口）也依文件假設。資料：Energy-Charts（energy-charts.info，Fraunhofer ISE），授權 CC BY 4.0，免金鑰、不送出任何個人資料，每 15 分鐘查一次。這是公共電網的發電（不含工廠自發自用），資料通常落後一小時以上，超過 4 小時標示 OLD；時間用這台電腦的時區。再生能源占比優先採用來源提供的數值，沒有時自行計算（水力、生質能與地熱、風力、太陽能 ÷ 總發電）。OTHER 含燃油、垃圾、抽蓄發電與其他。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach Energy-Charts, so the parser follows the public API documentation and was only tested on made-up samples; the sign of the trade figure (positive = import) is taken from the documentation too. Data: Energy-Charts (energy-charts.info, Fraunhofer ISE), licence CC BY 4.0, no key, nothing personal sent, one request every 15 minutes. This is public grid generation (not industry's own), usually an hour or more behind; after 4 hours it is marked OLD. Times use this PC's zone. The renewable share is the source's figure, else computed (hydro, biomass and geothermal, wind, solar over all generation). OTHER holds oil, waste, pumped storage and the rest.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "rotate",
+   "type": "choice",
+   "choices": [
+    [
+     0,
+     "不自動換頁"
+    ],
+    [
+     10,
+     "10 秒"
+    ],
+    [
+     20,
+     "20 秒"
+    ],
+    [
+     40,
+     "40 秒"
+    ]
+   ],
+   "default": 20,
+   "label": {
+    "zh": "自動換頁",
+    "en": "Turn pages"
+   }
+  },
+  {
+   "key": "sweep",
+   "type": "bool",
+   "default": true,
+   "label": {
+    "zh": "分層圖上的游標走動",
+    "en": "Cursor walks through the day"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_layers.png",
+   "2_donut.png",
+   "3_rank.png"
+  ]
+ }
+}

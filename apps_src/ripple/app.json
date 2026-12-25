@@ -1,0 +1,28 @@
+{
+  "id": "ripple",
+  "name": {"zh": "打字漣漪", "en": "Typing Ripples"},
+  "category": "art",
+  "tagline": {"zh": "每打一陣字，鍵盤上的池塘就盪開一圈圈漣漪", "en": "Every burst of typing sends rings across a tiny pond"},
+  "intro": {
+    "zh": "一方夜裡的小池塘：打字時水面落下水滴，漣漪擴散、互相交錯，把月影和水下的錦鯉晃得彎彎曲曲；停手後水面回歸平靜，錦鯉繼續悠游。有月夜、晨曦、翡翠、水墨四種場景。",
+    "en": "A little pond at night. Typing lets drops fall: rings spread and cross, bending the moon and the carp beneath them. Stop and the water calms while the carp swim on. Four scenes: moonlight, dawn, jade and ink."
+  },
+  "keys": [
+    ["INS＋→", "換場景"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl＋Alt＋Q", "離開（F12 不攔）"]
+  ],
+  "notes": {
+    "zh": "打字完全不受影響：本程式只數「有按鍵被按下」幾次來決定漣漪大小，不知道也不記錄按了哪個鍵，次數也不存檔、不上傳。只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。水滴落點是隨機的，與按鍵位置無關。不需要網路。",
+    "en": "Typing is not affected: the app only counts that keys went down to size the ripples. It does not know or record which key, and the count is neither saved nor sent anywhere. Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Where a drop lands is random and unrelated to the key. No network."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "scene", "type": "choice", "label": {"zh": "場景", "en": "Scene"},
+     "choices": [["moon", "月夜"], ["dawn", "晨曦"], ["jade", "翡翠"], ["ink", "水墨"]], "default": "moon"},
+    {"key": "carp", "type": "bool", "label": {"zh": "水裡有錦鯉", "en": "Carp in the pond"}, "default": true},
+    {"key": "drizzle", "type": "bool", "label": {"zh": "沒打字時偶爾飄一滴雨", "en": "An occasional raindrop when idle"}, "default": true}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_typing.png", "2_dawn.png", "3_ink.png"]}
+}

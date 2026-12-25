@@ -1,0 +1,24 @@
+{
+  "id": "retrolcd",
+  "name": {"zh": "液晶掌機時鐘", "en": "Handheld LCD Clock"},
+  "category": "time",
+  "tagline": {"zh": "八〇年代液晶掌機風，一隻青蛙在荷葉上追螢火蟲", "en": "A 1980s LCD handheld where a frog chases fireflies"},
+  "intro": {
+    "zh": "把鍵盤螢幕變成一台老式液晶掌機：灰綠色面板上，沒亮的圖案淡淡可見，亮起的就變黑。時間在上方走，下面的青蛙在四片荷葉間跳來跳去抓螢火蟲。按 INS 換機殼顏色。",
+    "en": "Turns the screen into an old LCD handheld: shapes that are off stay faintly visible on the grey-green glass and turn black when lit. The time runs on top while a frog hops across four lily pads after a firefly. INS changes the shell colour."
+  },
+  "keys": [
+    ["INS", "換機殼顏色（黃、紅、藍灰、薄荷）"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。純觀賞的時鐘，不是可以操作的遊戲；角色與畫面為原創，與任何掌機廠商無關。只使用電腦的時鐘。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a clock to watch, not a playable game; the character and artwork are original and not connected to any handheld maker. Uses only the PC's clock."
+  },
+  "options": [
+    {"key": "h24", "type": "bool", "label": {"zh": "24 小時制", "en": "24-hour clock"}, "default": false}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_hop.png", "2_catch.png", "3_slate.png"]}
+}

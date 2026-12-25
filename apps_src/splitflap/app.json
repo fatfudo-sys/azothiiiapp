@@ -1,0 +1,27 @@
+{
+  "id": "splitflap",
+  "name": {"zh": "機場翻牌時鐘", "en": "Departure Board Clock"},
+  "category": "time",
+  "tagline": {"zh": "像機場看板一樣，一片一片翻出時間與日期", "en": "Time and date flapping into place like an airport board"},
+  "intro": {
+    "zh": "機場出發看板風格的時鐘：大翻牌顯示時、分，旁邊是秒；第二排是星期與日期；第三排輪流顯示今年第幾天、第幾週、今天與今年過了多少、距離新年幾天。內容一變，那幾片翻牌就由左到右嘩啦啦翻過去。",
+    "en": "A clock styled as an airport departure board: large flaps for hours and minutes with seconds beside them, a row for weekday and date, and a row that takes turns showing day of the year, week, how much of the day and year is gone and days to New Year. Changed tiles clatter over from left to right."
+  },
+  "keys": [
+    ["INS＋→", "第三排換下一項"],
+    ["INS＋Esc", "離開"],
+    ["Ctrl＋Alt＋Q", "離開（F12 不攔）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；執行期間 Insert 鍵本身由本程式接管（不切換覆寫模式），Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F1–F12 都不攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。這只是看板風格的時鐘，沒有任何航班資料，不需要網路；時間取自這台電腦。畫面文字為英文。",
+    "en": "Keys after INS are taken only while INS is held; while it runs the Insert key itself belongs to the app (it no longer toggles overwrite mode), and Ctrl, Shift or Alt+INS are left alone. No F key is taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. It is a clock in the look of a departure board: there is no flight data and no network. The time comes from this PC."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "h24", "type": "bool", "label": {"zh": "24 小時制", "en": "24-hour clock"}, "default": true},
+    {"key": "seconds", "type": "bool", "label": {"zh": "顯示秒數", "en": "Show seconds"}, "default": true,
+     "help": {"zh": "關閉後畫面只在內容改變時更新", "en": "When off, the screen is only updated as the text changes"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_board.png", "2_flipping.png", "3_12h.png"]}
+}

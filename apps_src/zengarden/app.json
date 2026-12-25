@@ -1,0 +1,45 @@
+{
+  "id": "zengarden",
+  "name": {
+    "zh": "枯山水",
+    "en": "Zen Garden"
+  },
+  "category": "art",
+  "tagline": {
+    "zh": "俯瞰的禪意庭園：耙子慢慢走過，把白砂重新畫成另一種紋路",
+    "en": "A dry garden from above: a rake slowly redraws the sand into a new pattern"
+  },
+  "intro": {
+    "zh": "從正上方看的枯山水：帶苔的石頭、繞著石頭的水紋、木框白砂。一把木耙大約用一分半鐘橫越庭園，身後留下新的紋路（直線、波浪、斜紋、大弧、流紋輪流）。按住 INS 按左右鍵換庭園：白天（飄過一片花瓣）、月夜（螢火蟲）、秋天（落葉）。",
+    "en": "A dry landscape garden seen from straight above: mossy stones, ripples raked round them, pale sand in a wooden frame. A wooden rake takes about a minute and a half to cross, leaving a new pattern behind (lines, waves, diagonals, great arcs and flowing columns in turn). INS with left or right changes the garden: daylight with a drifting petal, moonlight with fireflies, or autumn with falling leaves."
+  },
+  "keys": [
+    [
+      "INS＋→",
+      "下一座庭園"
+    ],
+    [
+      "INS＋←",
+      "上一座庭園"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ]
+  ],
+  "notes": {
+    "zh": "按住 INS 按左右鍵換庭園。程式執行中 Insert 鍵本身歸這個程式使用（單按不再切換覆寫模式），按住 INS 時按的其他按鍵也不會傳給別的程式；放開 INS 後照常打字。Ctrl、Shift 或 Alt+INS（複製、貼上）不受影響，F9 到 F12 都不佔用。離開：INS+Esc、Ctrl+Alt+Q 或商店的停止鈕（F12 不攔截）。畫面全部由程式繪製，不使用圖檔；選的庭園會記住。紋路每兩分鐘換一次，從啟動時起算。",
+    "en": "Keys are taken only while INS is held (left and right change the garden); let go of INS and everything types as usual. While it runs the Insert key itself belongs to the app (a tap no longer toggles overwrite mode). Ctrl, Shift or Alt+INS (copy, paste) are left alone, and F9 to F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button (F12 is not taken). Everything is drawn by the program (no image files); the chosen garden is remembered. The pattern changes every two minutes, counted from the start."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_day.png",
+      "2_moon.png",
+      "3_autumn.png"
+    ]
+  }
+}

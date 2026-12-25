@@ -1,0 +1,105 @@
+{
+ "id": "debtclock",
+ "name": {
+  "zh": "美國國債時鐘",
+  "en": "US Debt Clock"
+ },
+ "category": "finance",
+ "tagline": {
+  "zh": "美國財政部公布的公共債務總額，用里程表滾輪顯示",
+  "en": "The US Treasury's published public debt figure on odometer wheels"
+ },
+ "intro": {
+  "zh": "把美國財政部「Debt to the Penny」最新一筆公共債務總額顯示在里程表滾輪上，滾輪會從前一筆紀錄轉到最新一筆；另有最近 30 筆紀錄的走勢重播，以及「民間持有／政府內部持有」的分配。只顯示官方公布的數字，不推估、不加評論。螢幕文字為英文。",
+  "en": "The latest total public debt from the US Treasury's Debt to the Penny on odometer wheels, rolling from the previous record to the latest; a replay of the last 30 records; and the split into debt held by the public and intragovernmental holdings. Published figures only: nothing is projected and there is no commentary."
+ },
+ "keys": [
+  [
+   "INS 或 INS＋→",
+   "下一頁"
+  ],
+  [
+   "INS＋←",
+   "上一頁"
+  ],
+  [
+   "INS＋Enter",
+   "滾輪再轉一次"
+  ],
+  [
+   "INS＋Esc",
+   "離開"
+  ],
+  [
+   "Ctrl+Alt+Q",
+   "離開（或按商店的停止鈕）"
+  ]
+ ],
+ "notes": {
+  "zh": "【尚未實際連線驗證】開發環境連不上 fiscaldata.treasury.gov，資料格式依官方 API 文件撰寫，只用自製範例測試（預覽圖的數字是虛構的）。資料：U.S. Treasury Fiscal Data「Debt to the Penny」（api.fiscaldata.treasury.gov，免金鑰、不送出任何個人資料），每 6 小時查一次。這是每個營業日公布一次的數字，通常落後一個營業日以上，不是即時跳動；滾動中的數字只是動畫，停下來才是官方數字。金額單位為美元，省略角分。超過兩天抓不到新資料會標示 OLD。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
+  "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach fiscaldata.treasury.gov, so the parser follows the official API documentation and was only tested on made-up samples (the figures in the preview pictures are invented). Data: U.S. Treasury Fiscal Data, Debt to the Penny (api.fiscaldata.treasury.gov, no key, nothing personal sent), read every 6 hours. The figure is published once per business day and is usually at least a business day behind; it does not tick in real time. Digits seen while the wheels roll are only animation; the figure at rest is the published one. US dollars, cents left out. Marked OLD after two days without a successful fetch.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+ },
+ "version": "1.0.0",
+ "network": true,
+ "options": [
+  {
+   "key": "rotate",
+   "type": "choice",
+   "choices": [
+    [
+     0,
+     "不自動換頁"
+    ],
+    [
+     15,
+     "15 秒"
+    ],
+    [
+     30,
+     "30 秒"
+    ],
+    [
+     60,
+     "60 秒"
+    ]
+   ],
+   "default": 30,
+   "label": {
+    "zh": "自動換頁",
+    "en": "Turn pages"
+   }
+  },
+  {
+   "key": "roll",
+   "type": "choice",
+   "choices": [
+    [
+     0,
+     "只在有新資料或換頁時"
+    ],
+    [
+     20,
+     "每 20 秒"
+    ],
+    [
+     60,
+     "每 60 秒"
+    ]
+   ],
+   "default": 20,
+   "label": {
+    "zh": "滾輪重播",
+    "en": "Roll the wheels again"
+   }
+  }
+ ],
+ "preview": {
+  "mode": "dir",
+  "ext": "png",
+  "shots": [
+   "1_wheels.png",
+   "2_history.png",
+   "3_split.png"
+  ]
+ }
+}

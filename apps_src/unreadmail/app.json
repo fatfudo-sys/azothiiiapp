@@ -1,0 +1,31 @@
+{
+  "id": "unreadmail",
+  "name": {"zh": "未讀郵件數", "en": "Unread Mail"},
+  "category": "info",
+  "tagline": {"zh": "一個航空信封告訴你有幾封信還沒看", "en": "An airmail envelope that tells you how many messages are unread"},
+  "intro": {
+    "zh": "用你自己的信箱伺服器（IMAP over TLS）、帳號與應用程式密碼，只詢問「有幾封未讀」。鍵盤螢幕是一個航空信封：大字是未讀數，郵戳是上次檢查時間；有新信時一封小信飛進來，沒有未讀時封口蓋上蠟印。可同時看最多 3 個資料夾，INS＋Enter 換到分信格畫面。不會打開、下載或標記任何郵件。",
+    "en": "Asks your own mail server (IMAP over TLS), with your account and app password, for one thing: how many messages are unread. The screen is an airmail envelope with the number in large print and the last check in the postmark; a letter flies in when new mail arrives and a wax seal closes it when nothing is unread. Up to 3 folders, with a pigeonhole view on INS+Enter. No message is opened, downloaded or marked."
+  },
+  "keys": [
+    ["INS", "立刻再檢查一次（最快一分鐘一次；從沒連上時 10 秒一次）"],
+    ["INS＋Enter", "信封畫面／分信格畫面"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。只執行 LOGIN、STATUS (UNSEEN)、LOGOUT：不選取資料夾、不讀取、不下載、不標記郵件。一律使用 TLS（預設 993 埠）並驗證憑證。帳號與密碼以純文字存在這台電腦的程式資料夾（config.json），只傳給你填的伺服器，畫面與記錄都不顯示密碼。請用「應用程式密碼」而不是主密碼，不用時可到信箱設定撤銷。常見伺服器：Gmail 是 imap.gmail.com（需先開啟兩步驟驗證才能建立應用程式密碼）、iCloud 是 imap.mail.me.com。只支援帳號加密碼登入：只接受 OAuth 的服務（例如多數 Microsoft／Outlook 帳號）無法使用。公司或學校信箱可能停用 IMAP。密碼只能是英數與一般符號。以上服務設定未在此實際連線測試。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Only LOGIN, STATUS (UNSEEN) and LOGOUT are sent: no folder is selected, no message read, downloaded or marked. Always TLS (port 993 by default) with certificate checking. The account and password are stored as plain text in the app's data folder (config.json) on this PC only, are sent only to the server you enter, and the password is never drawn or logged. Use an app password rather than your main one, so that you can revoke it. Common servers: Gmail imap.gmail.com (two-step verification is needed before an app password can be made), iCloud imap.mail.me.com. Only password sign-in is supported: services that accept OAuth only (most Microsoft / Outlook accounts) will not work, and work or school mailboxes may have IMAP off. The password must be plain ASCII. These provider settings were not tried against the live services."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {"key": "host", "type": "text", "default": "", "label": {"zh": "IMAP 伺服器", "en": "IMAP server"}, "help": {"zh": "例如 imap.gmail.com。", "en": "For example imap.gmail.com."}},
+    {"key": "port", "type": "number", "min": 1, "max": 65535, "default": 993, "label": {"zh": "連接埠（TLS）", "en": "Port (TLS)"}},
+    {"key": "user", "type": "text", "default": "", "label": {"zh": "帳號", "en": "Account"}, "help": {"zh": "通常是完整的郵件位址。", "en": "Usually your full mail address."}},
+    {"key": "password", "type": "text", "secret": true, "default": "", "label": {"zh": "應用程式密碼", "en": "App password"}, "help": {"zh": "以純文字存在這台電腦，只傳給上面的伺服器。", "en": "Stored as plain text on this PC, sent only to the server above."}},
+    {"key": "folders", "type": "lines", "max": 3, "default": ["INBOX"], "label": {"zh": "資料夾", "en": "Folders"}, "help": {"zh": "一行一個，最多 3 個；收件匣是 INBOX。", "en": "One per line, at most 3; the inbox is INBOX."}},
+    {"key": "every", "type": "choice", "choices": [[1, "1 分鐘"], [5, "5 分鐘"], [15, "15 分鐘"], [30, "30 分鐘"]], "default": 5, "label": {"zh": "檢查頻率", "en": "Check every"}},
+    {"key": "sound", "type": "bool", "default": false, "label": {"zh": "有新信時提示音", "en": "Beep on new mail"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_unread.png", "2_folders.png", "3_all_read.png"]}
+}

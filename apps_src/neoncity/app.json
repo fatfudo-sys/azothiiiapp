@@ -1,0 +1,15 @@
+{
+  "id": "neoncity",
+  "name": {"zh": "霓虹雨夜城市", "en": "Neon Rain City"},
+  "category": "art",
+  "tagline": {"zh": "下著雨的霓虹街道、屋頂看板與燈籠小巷，在鍵盤上慢慢流動", "en": "A rainy neon street, a rooftop billboard and a lantern alley, slowly moving on your keyboard"},
+  "intro": {"zh": "三個夜雨場景：霓虹招牌街道以視差慢慢捲過，撐傘的行人和車燈從濕漉漉的路面經過；屋頂上有冒熱氣的咖啡看板、月亮、飛船和一隻搖尾巴的貓；紅燈籠小巷裡有麵攤的熱氣和霓虹直招。INS＋左右切換場景，雨勢可在商店頁調整。", "en": "Three rainy night scenes. A street of neon signs scrolls by in parallax while a walker with an umbrella and passing headlights cross the wet road; a rooftop has a steaming coffee billboard, the moon, a blimp and a cat swinging its tail; a lantern alley has a steaming noodle stall and vertical neon. INS+left/right changes scene; the rain can be set on the store page."},
+  "keys": [["INS＋→", "下一個場景"], ["INS＋←", "上一個場景"], ["INS＋Esc", "離開（也可按 Ctrl+Alt+Q 或在商店按停止）"]],
+  "notes": {"zh": "只攔截 INS 鍵本身，以及按住 INS 期間按的鍵（操作只用左右鍵與 Esc）；放開 INS 後打字完全照常，Ctrl、Shift、Alt＋INS 不受影響；F12 不會被佔用。畫面每秒換一格（鍵盤螢幕本來就只能更新約 1.8 次），所以雨和招牌是一格一格地動。招牌上的字是虛構的通用招牌，不代表任何真實店家。場景選擇會存檔。全部在電腦上繪製，不連網。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止按鈕。", "en": "Only the INS key itself and the keys pressed while it is held are taken (the controls are left, right and Esc); with INS released everything types as usual, Ctrl, Shift or Alt+INS are left alone and F12 is not taken. The picture changes once a second (the keyboard screen can only refresh about 1.8 times a second), so rain and signs move in steps. The sign words are made-up generic shop signs, not real businesses. The chosen scene is saved. Everything is drawn on the PC; no network. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."},
+  "options": [
+    {"key": "rain", "type": "choice", "choices": [["off", "不下雨 Off"], ["drizzle", "毛毛雨 Drizzle"], ["rain", "下雨 Rain"], ["storm", "大雨 Downpour"]], "default": "rain", "label": {"zh": "雨勢", "en": "Rain"}, "help": {"zh": "幾秒內生效", "en": "Applies within a few seconds"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_street.png", "2_rooftop.png", "3_alley.png"]}
+}

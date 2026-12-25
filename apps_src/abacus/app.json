@@ -1,0 +1,22 @@
+{
+  "id": "abacus",
+  "name": {"zh": "算盤時鐘", "en": "Abacus Clock"},
+  "category": "time",
+  "tagline": {"zh": "用木算盤的珠子撥出現在幾點幾分幾秒", "en": "The time set in the beads of a wooden abacus"},
+  "intro": {
+    "zh": "六根算盤桿兩兩一組表示時、分、秒，靠到中樑的珠子才算數，每秒自己撥珠。剛開始可以看下方的數字對照，熟了就把數字收起來；也能換成日本式的一珠加四珠算盤。",
+    "en": "Six rods, in pairs for hours, minutes and seconds; only the beads pushed to the middle bar count, and they move every second. Read along with the digits underneath, hide them once you can read the beads, or switch to the Japanese 1+4 soroban."
+  },
+  "keys": [
+    ["INS", "珠子下方：數字 → 日期 → 不顯示"],
+    ["INS＋→", "中式算盤（上二下五）／日式算盤（上一下四）"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "只攔截 INS 組合鍵，一般打字與 F1–F12 完全不受影響；F12 沒有被佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。讀法：每根桿代表一位數，中樑上方的珠子靠樑算 5，下方每顆靠樑算 1；亮橘色的就是有算的珠子。只使用電腦的時鐘，不需網路。",
+    "en": "Only INS chords are swallowed; normal typing and F1-F12 are untouched and F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. To read it: each rod is one digit; a bead above the bar pushed against it counts 5, each bead below counts 1; the bright orange beads are the ones that count. Uses only the PC's clock, no network."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_digits.png", "2_beads.png", "3_soroban.png"]}
+}

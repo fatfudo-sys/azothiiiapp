@@ -1,0 +1,22 @@
+{
+  "id": "downloads",
+  "name": {"zh": "下載進度", "en": "Downloads Belt"},
+  "category": "system",
+  "tagline": {"zh": "下載資料夾裡正在長大的檔案：大小與速度，裝箱上輸送帶", "en": "Files growing in your Downloads folder: size and speed, boxed on a conveyor belt"},
+  "intro": {"zh": "下載資料夾裡有檔案正在變大時，鍵盤螢幕上的輸送帶就動起來：紙箱代表檔案，箱上是目前大小，上方是每秒增加多少，資料方塊一塊塊掉進箱子。下載完成時紙箱封好、打勾並顯示 DONE。同時有好幾個檔案時按 INS 切換，按 INS＋Enter 看最近的清單。只讀檔名、大小和時間，從不開啟檔案內容。", "en": "When a file in your Downloads folder grows, the conveyor belt on the keyboard starts moving: the cardboard box is the file, with its size on it, the speed above, and little blocks of data dropping in. When it finishes the box is taped up, ticked and marked DONE. INS switches between several files and INS+Enter shows the recent list. Only names, sizes and times are read; files are never opened."},
+  "keys": [
+    ["INS／INS＋→", "下一個檔案"],
+    ["INS＋←", "上一個檔案"],
+    ["INS＋Enter", "最近清單／輸送帶切換"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {"zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。每 1.5 秒列一次資料夾，只看檔名、大小、時間，不讀檔案內容，也不連網路。瀏覽器沒有告訴外部程式檔案總大小，所以沒有百分比和剩餘時間；速度是最近約 6 秒檔案長大的量，MB 以 1024 計。以暫存副檔名（.crdownload、.part、.partial、.download、.opdownload、.tmp）改名成正式檔案判定為完成；其他直接寫入的檔案停止變大只標為 STOPPED（可能是下載完，也可能是中斷）。複製進下載資料夾的大檔也會顯示。有些下載工具一開始就配置好完整大小，這種情況看不到速度。預設看 Windows 的「下載」資料夾（含搬移過的位置），可在設定改。檔名會顯示在鍵盤螢幕上，不想給旁人看到可開啟「隱藏檔名」。尚未在實機的 Windows 下載情境上測試。", "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The folder is listed every 1.5 s; only names, sizes and times are looked at, contents are never read, and nothing goes to the network. Browsers do not tell other programs the total size, so there is no percentage or time left; the speed is how much the file grew over about the last 6 s, and 1 MB counts 1024 KB. A file is DONE when its working name (.crdownload, .part, .partial, .download, .opdownload, .tmp) turns into the final one; a file written directly that stops growing is only marked STOPPED (finished or interrupted). Large files copied into the folder show too. Downloaders that reserve the full size at the start show no speed. It watches the Windows Downloads folder (also when moved), or the folder set in the settings. File names appear on the keyboard: switch on \"hide names\" if others can see it. Not yet tested against real downloads on Windows."},
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "folder", "type": "text", "default": "", "label": {"zh": "要看的資料夾（選填）", "en": "Folder to watch (optional)"}, "help": {"zh": "留空＝Windows 的「下載」資料夾。例如 D:\\Downloads", "en": "Empty = the Windows Downloads folder, e.g. D:\\Downloads"}},
+    {"key": "hide_names", "type": "bool", "default": false, "label": {"zh": "隱藏檔名", "en": "Hide file names"}, "help": {"zh": "只顯示副檔名（例如 MP4 FILE）。", "en": "Shows only the kind, e.g. MP4 FILE."}},
+    {"key": "beep", "type": "bool", "default": false, "label": {"zh": "完成時提示音", "en": "Beep when finished"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_downloading.png", "2_done.png", "3_recent.png"]}
+}

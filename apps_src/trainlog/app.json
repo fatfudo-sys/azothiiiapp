@@ -1,0 +1,28 @@
+{
+  "id": "trainlog",
+  "name": {"zh": "訓練進度", "en": "Training Progress"},
+  "category": "dev",
+  "tagline": {"zh": "模型訓練的 loss 曲線變成一條滑雪道", "en": "Your training run as a ski descent: live loss curve, step, epoch, ETA"},
+  "intro": {
+    "zh": "選一個你自己的訓練記錄檔，鍵盤螢幕就把 loss 曲線畫成雪坡：小人滑到哪，訓練就到哪，右邊的旗子是終點。上方是目前 loss 與 epoch，下方是 step 與剩餘時間。按 INS 換到數字頁：纜車顯示整體進度，加上最佳 loss、驗證 loss、epoch 與 ETA。訓練完成、記錄檔停住或 loss 變成 NaN 時畫面會立刻看得出來。",
+    "en": "Pick a training log of yours and the keyboard screen draws the loss curve as a ski slope: the skier is where the run is, the flag on the right is the finish. Loss and epoch on top, step and time left below. INS switches to the numbers page: a cable car for overall progress, plus best loss, validation loss, epoch and ETA. A finished run, a log that stopped growing and a NaN loss are each plain to see."
+  },
+  "keys": [
+    ["INS", "滑雪道畫面／數字畫面"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵；F8–F12 完全不佔用。記錄檔只在這台電腦上以唯讀方式開啟，不連網、不上傳。能辨認的格式：「step 10/100 loss 0.5」、Keras 進度列、tqdm（含 \\r 更新的進度列）、Hugging Face Trainer 印出的字典、JSON 行，以及常見的「Epoch [2/5], Step [100/600], Loss: 0.15」。這些格式依各工具的公開輸出樣式編寫，未逐一用實際訓練程式測試；若你的記錄用別的名稱（例如 box_loss），在選項填入名稱即可。ETA 直接取自記錄；記錄沒有印 ETA 時，會以看到的進度速度估算並標示 EST（僅供參考）。整體進度是由 step、epoch 推算，記錄格式特殊時可能不準。檔案很大時只讀最後約 2 MB，因此曲線與最佳值只代表讀到的部分。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. The log is opened read-only on this PC; nothing is sent anywhere. Understood: \"step 10/100 loss 0.5\", Keras progress lines, tqdm (also \\r updates), the dictionaries the Hugging Face Trainer prints, JSON lines and the common \"Epoch [2/5], Step [100/600], Loss: 0.15\". These follow each tool's usual output and were not tested against every trainer; if your log uses another name (such as box_loss), enter it in the options. ETA comes from the log; when the log prints none it is estimated from the progress seen and marked EST. Overall progress is worked out from step and epoch and can be off for unusual formats. Of a very large file only the last 2 MB are read, so the curve and best value cover that part."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "path", "type": "text", "default": "", "label": {"zh": "記錄檔的完整路徑", "en": "Full path of the log file"}, "help": {"zh": "例如 D:\\runs\\exp1\\train.log。可用檔案總管的「複製路徑」貼上。", "en": "For example D:\\runs\\exp1\\train.log. Explorer's \"Copy as path\" works."}},
+    {"key": "key", "type": "text", "default": "", "label": {"zh": "loss 的名稱（選填）", "en": "Name of the loss (optional)"}, "help": {"zh": "記錄裡不是叫 loss 時才需要，例如 box_loss。", "en": "Only when the log calls it something else, for example box_loss."}},
+    {"key": "smooth", "type": "choice", "choices": [[0, "不平滑"], [1, "輕度平滑"], [2, "高度平滑"]], "default": 1, "label": {"zh": "曲線平滑", "en": "Curve smoothing"}},
+    {"key": "stall", "type": "number", "min": 1, "max": 600, "default": 5, "label": {"zh": "幾分鐘沒新內容算停住", "en": "Minutes without new lines before it counts as stalled"}},
+    {"key": "beep", "type": "bool", "default": false, "label": {"zh": "完成或出現 NaN 時嗶一聲", "en": "Beep when finished or on NaN"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_slope.png", "2_numbers.png", "3_finish.png"]}
+}

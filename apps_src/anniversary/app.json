@@ -1,0 +1,24 @@
+{
+  "id": "anniversary",
+  "name": {"zh": "紀念日與推し活", "en": "Anniversary & Fan Days"},
+  "category": "time",
+  "tagline": {"zh": "用應援色數日子：跳動的愛心與螢光棒海", "en": "Count the days in your support colour: a beating heart and a penlight sea"},
+  "intro": {"zh": "在商店頁填上日期和名稱（交往、入坑、出道、演唱會都可以），過去的日子顯示「第幾天」，未來的顯示倒數。愛心畫面會跳動，裡面的水位跟著下一個里程碑（每 100 天、週年）漲高；LIVE 畫面是一排排揮動的應援色螢光棒和霓虹數字；清單畫面一次看全部。週年和整百天時撒彩帶。應援色有 10 種，不使用任何官方圖片或標誌。", "en": "Type dates and names on the store page (a couple, a fandom, a debut, a concert): past dates show the day number, future ones count down. The heart beats and fills up towards the next milestone (every 100 days, each year); the LIVE scene is rows of penlights swaying in your colour under a neon number; a list shows them all. Confetti on anniversaries and round hundreds. Ten support colours; no official art or logos."},
+  "keys": [
+    ["INS／INS＋1", "切換場景（愛心／螢光棒／清單）"],
+    ["INS＋→／INS＋←（INS＋2／INS＋3）", "下一個／上一個日期"],
+    ["INS＋Enter", "換應援色"],
+    ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]
+  ],
+  "notes": {"zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。日期依電腦的當地日期計算。「當天算第 1 天」可在設定關閉。2 月 29 日的紀念日，平年算在 2 月 28 日。遇到週年或整百天，開啟程式或換日時會自動切到那個日期。按鍵換的顏色會保留，直到你在商店頁改應援色。中文名稱使用 Windows 內建字型顯示。日期和名稱只存在這台電腦，不會傳出去。", "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Days follow this PC's local date. \"The first day counts as day 1\" can be switched off. A 29 February anniversary falls on 28 February in common years. On an anniversary or a round hundred the screen turns to that date when the app starts or the day changes. A colour picked with the keys stays until you change the colour on the store page. Chinese names are drawn with Windows fonts. Your dates and names stay on this PC."},
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "entries", "type": "lines", "default": [], "max": 12, "label": {"zh": "日期清單", "en": "Dates"}, "help": {"zh": "一行一個：YYYY-MM-DD 名稱。例如：2025-04-12 第一次演唱會", "en": "One per line: YYYY-MM-DD name. For example: 2025-04-12 First live"}},
+    {"key": "color", "type": "choice", "default": "pink", "choices": [["red", "紅"], ["orange", "橙"], ["yellow", "黃"], ["green", "綠"], ["mint", "薄荷綠"], ["aqua", "水藍"], ["blue", "藍"], ["purple", "紫"], ["pink", "粉紅"], ["white", "白"]], "label": {"zh": "應援色", "en": "Support colour"}},
+    {"key": "day1", "type": "bool", "default": true, "label": {"zh": "當天算第 1 天", "en": "The first day counts as day 1"}},
+    {"key": "hundred", "type": "bool", "default": true, "label": {"zh": "每 100 天也慶祝", "en": "Celebrate every 100 days too"}},
+    {"key": "beep", "type": "bool", "default": false, "label": {"zh": "紀念日當天提示音", "en": "Chime on anniversary days"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_heart.png", "2_live.png", "3_list.png"]}
+}

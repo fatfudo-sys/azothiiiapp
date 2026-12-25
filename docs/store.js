@@ -384,7 +384,8 @@ function shuffled(a) {
 }
 
 function makeHero() {
-  let ids = [...new Set(collections.flatMap((c) => c.apps.slice(0, 2)))].slice(0, 10);
+  const picks = collections.find((c) => c.id === "featured");          // the hand-picked list leads, when there is one
+  let ids = (picks ? picks.apps : [...new Set(collections.flatMap((c) => c.apps.slice(0, 2)))]).slice(0, 10);
   if (ids.length < 4) ids = ids.concat(shuffled(catalog).map((a) => a.id).filter((id) => !ids.includes(id))).slice(0, 8);
   hero.list = ids; hero.i = 0; hero.playing = motion();
   hero.deck = makeDeck();
