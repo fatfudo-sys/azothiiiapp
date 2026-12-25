@@ -28,10 +28,10 @@
   ]
  ],
  "notes": {
-  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。Kp 是全球單一指數，代表地磁擾動程度，不代表你所在地一定看得到極光（還要看緯度、天色和雲量）。資料：NOAA SWPC products/noaa-planetary-k-index-forecast.json；EST 表示目前時段仍是估計值，預報值可能改變。畫面的極光是示意動畫，不是實景。時間標籤用電腦當地時間。抓不到資料時保留舊資料並標 OLD。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Kp is one worldwide index of geomagnetic disturbance; it does not promise an aurora where you are (latitude, darkness and cloud matter). Data: NOAA SWPC products/noaa-planetary-k-index-forecast.json; EST means the current period is still an estimate, and forecasts change. The aurora is an illustration, not a picture of the sky. Hour labels use this PC's local time. When a fetch fails the old data stays and is marked OLD. It only reads from NOAA and sends nothing personal. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。Kp 是全球單一指數，代表地磁擾動程度，不代表你所在地一定看得到極光（還要看緯度、天色和雲量）。資料：NOAA SWPC products/noaa-planetary-k-index-forecast.json；EST 表示目前時段仍是估計值，預報值可能改變。畫面的極光是示意動畫，不是實景。時間標籤用電腦當地時間。抓不到資料時保留舊資料並標 OLD。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的示意數值。\n2026-12-25 已用 NOAA 的實際資料測過抓取、解析與兩個畫面（在 Linux 上輸出成圖片檢查）；尚未在實體鍵盤上實測。",
+  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Kp is one worldwide index of geomagnetic disturbance; it does not promise an aurora where you are (latitude, darkness and cloud matter). Data: NOAA SWPC products/noaa-planetary-k-index-forecast.json; EST means the current period is still an estimate, and forecasts change. The aurora is an illustration, not a picture of the sky. Hour labels use this PC's local time. When a fetch fails the old data stays and is marked OLD. It only reads from NOAA and sends nothing personal. The store pictures use made-up sample values. Checked on 2026-12-25 against the live NOAA answer: fetching, parsing and both views (rendered to images on Linux). Not tried on a physical keyboard."
  },
- "version": "1.0.0",
+ "version": "1.0.1",
  "network": true,
  "options": [
   {

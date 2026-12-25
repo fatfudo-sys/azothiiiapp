@@ -13,7 +13,7 @@ no key) for Chinese titles, or on its own as a list without air times. Each is a
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-# imports: base64, calendar, unicodedata, urllib.error
+# imports: base64, calendar, html, re, unicodedata, urllib.error
 # uses: net
 KEYS = {0x7C: "F13", 0x7D: "F14", 0x7E: "F15"}     # codes no keyboard has: reached through INS chords only
 REPEAT = ()
@@ -25,10 +25,10 @@ SOURCES = ("anilist", "bangumi")
 TITLES = ("native", "romaji", "english", "chinese")
 VIEWS = ("list", "big")
 AL_URL, BGM_URL = "https://graphql.anilist.co", "https://api.bgm.tv/calendar"
-UA = "azoth-animetoday/1.0.0 (ROG AZOTH II keyboard screen app)"      # names the app, nothing about the user
+UA = "azoth-animetoday/1.0.1 (ROG AZOTH II keyboard screen app)"      # names the app, nothing about the user
 AL_QUERY = ("query($from:Int,$to:Int,$page:Int){Page(page:$page,perPage:50){pageInfo{hasNextPage}"
             "airingSchedules(airingAt_greater:$from,airingAt_lesser:$to,sort:TIME){id episode airingAt "
-            "media{id isAdult genres title{romaji english native} synonyms}}}}")
+            "media{id isAdult countryOfOrigin genres title{romaji english native} synonyms}}}}")
 REFRESH_S = {"anilist": 1800, "bangumi": 6 * 3600}      # never more often than every 30 minutes
 SPACING_S, RETRY_S, RETRY_MAX_S = 60, 300, 1800         # between two tries; after a failure (doubling)
 MAX_PAGES, PAGE_GAP_S = 10, 2.5                         # 2.5 s between pages stays under 30 requests a minute
@@ -82,6 +82,7 @@ def parse_anilist(j):
         title = m.get("title") if isinstance(m.get("title"), dict) else {}
         syn = m.get("synonyms") if isinstance(m.get("synonyms"), list) else []
         e = dict(id=sid, t=t, ep=ep or 0, ecchi="Ecchi" in genres, syn=[text_of(x) for x in syn[:8] if text_of(x)],
+                 mid=whole(m.get("id")) or 0, zh=m.get("countryOfOrigin") == "CN",
                  **{k: text_of(title.get(k)) for k in ("native", "romaji", "english")})
         if e["native"] or e["romaji"] or e["english"]:
             out.append(e)
@@ -100,7 +101,8 @@ def parse_bangumi(j):
             if wd not in range(1, 8) or not isinstance(it, dict) or it.get("nsfw"):
                 continue
             col = it.get("collection") if isinstance(it.get("collection"), dict) else {}
-            e = dict(id=whole(it.get("id")) or 0, wd=wd, native=text_of(it.get("name")), cn=text_of(it.get("name_cn")),
+            native, cn = (text_of(html.unescape(x)) if isinstance(x, str) else "" for x in (it.get("name"), it.get("name_cn")))
+            e = dict(id=whole(it.get("id")) or 0, wd=wd, native=native, cn=cn,          # names come with "&amp;" and the like
                      doing=whole(col.get("doing")) or 0)
             if e["native"] or e["cn"]:
                 out.append(e)
@@ -219,6 +221,31 @@ DRAWABLE = set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 :-+./%,'!?$=<>()#&_")
 
 def norm(s):
     return "".join(c for c in unicodedata.normalize("NFKC", s or "").casefold() if c.isalnum())
+
+# "2nd Season", "Season 2", "第2期" and "第2季" name the same thing: AniList and Bangumi do not always agree on the form
+SEASON = re.compile(r"(\d+)\s*(?:st|nd|rd|th)\s+season|(?:season|シーズン)\s*(\d+)|第\s*(\d+)\s*(?:期|季|シーズン|シリーズ)", re.I)
+
+def match_key(s):
+    """A title reduced for finding it in the other source."""
+    s = unicodedata.normalize("NFKC", s or "")
+    return norm(SEASON.sub(lambda m: " s%s " % next(g for g in m.groups() if g), s))
+
+def one_per_drop(entries):
+    """A whole season put out at once is one row ("EP 1-7"), not seven."""
+    out, seen = [], {}
+    for e in sorted(entries, key=lambda e: (e["t"], e["ep"], e["id"])):
+        first = seen.get((e.get("mid"), e["t"])) if e.get("mid") else None
+        if first is None:
+            seen[(e.get("mid"), e["t"])] = e
+            out.append(e)
+        elif e["ep"] > first["ep"]:
+            first["ep_to"] = e["ep"]
+    return out
+
+def episodes(e):
+    if not e.get("ep"):
+        return ""
+    return "EP %d-%d" % (e["ep"], e["ep_to"]) if e.get("ep_to") else "EP %d" % e["ep"]
 
 def ascii_only(s):
     s = unicodedata.normalize("NFKD", (s or "").translate(QUOTES)).upper()
@@ -445,11 +472,15 @@ class App:
         show_cn = (lambda s: self.convert(s, LCMAP_TRADITIONAL) if s and o["traditional"] else s)
         out = []
         if o["source"] == "anilist":
-            names = {norm(e["native"]): e["cn"] for e in cache.get("bangumi", {}).get("items", []) if e["cn"]}
+            names = {match_key(e["native"]): e["cn"] for e in cache.get("bangumi", {}).get("items", []) if e["cn"]}
             names.pop("", None)
             for e in cache.get("anilist", {}).get("items", []):
                 if not (o["hide_ecchi"] and e["ecchi"]):
-                    out.append(dict(e, cn=names.get(norm(e["native"]), "") or names.get(norm(e["romaji"]), "")))
+                    cn = names.get(match_key(e["native"]), "") or names.get(match_key(e["romaji"]), "")
+                    if not cn and e.get("zh") and needs_font(e["native"]):     # a Chinese show: its own name is Chinese
+                        cn = e["native"]
+                    out.append(dict(e, cn=cn))
+            out = one_per_drop(out)
         else:
             out = [dict(e, romaji="", english="") for e in cache.get("bangumi", {}).get("items", [])]
         for e in out:
@@ -523,17 +554,23 @@ class App:
         return self.rasters[key]
     def items_for(self, e, width, maxlines):
         """The title as drawable items: ("R", width, rows, px) through the Windows font, else ("S", text, size).
-        maxlines 1 does not cut to `width` (the list scrolls the selected row)."""
+        With maxlines 1 and width 0 nothing is cut (the list scrolls the selected row)."""
         px, size = (11, 7) if maxlines == 1 else (12, 8)
         s = self.title_of(e, self.gdi(e) is not None)
         if needs_font(s) and self.text is not None:
             try:
+                measure = lambda t: self.text.width(t, px)
                 if maxlines == 1:
-                    while len(s) > 1 and self.text.width(s, px) > 250:
+                    while len(s) > 1 and measure(s) > 250:
                         s = s[:-1]
+                    lines = [s] if not width or measure(s) <= width else wrap_fit(measure, s, width, 1, False)
+                elif measure(s) <= width:
                     lines = [s]
-                else:
-                    lines = wrap_fit(lambda t: self.text.width(t, px), s, width, maxlines, False)
+                else:                                          # two lines: broken at a space when that fits, not "... / X"
+                    cuts = [(s[:i], s[i + 1:]) for i, c in enumerate(s) if c == " "]
+                    cuts = [c for c in cuts if measure(c[0]) <= width and measure(c[1]) <= width]
+                    lines = list(min(cuts, key=lambda c: max(map(measure, c)))) if cuts else \
+                        wrap_fit(measure, s, width, maxlines, False)
                 return [("R",) + self.raster(ln, px) + (px,) for ln in lines]
             except Exception:
                 self.text = None                               # GDI failed: the kit typeface from now on
@@ -551,7 +588,7 @@ class App:
         """(short column text, long text for the line below) of one row."""
         lt = self.localtime(e["t"])
         hm, wd = "%02d:%02d" % (lt[3], lt[4]), WEEKDAYS[lt[6]]
-        ep = "EP %d - " % e["ep"] if e["ep"] else ""
+        ep = episodes(e) + " - " if e["ep"] else ""
         if e["t"] >= d1:
             return wd, "%s%s %s" % (ep, wd, hm)
         return hm, ep + ("IN " + countdown(e["t"] - now) if e["t"] > now else aired(now - e["t"]))
@@ -594,7 +631,7 @@ class App:
             if e["t"] >= d1:
                 at = "%s %s" % (WEEKDAYS[lt[6]], at)
             soon = e["t"] > now
-            return dict(big, ep="EP %d" % e["ep"] if e["ep"] else "", at=at, soon=soon,
+            return dict(big, ep=episodes(e), at=at, soon=soon,
                         main="IN " + countdown(e["t"] - now) if soon else aired(now - e["t"]))
         top = max(0, min(sel - 1, len(items) - ROWS))
         nxt = next((i for i, x in enumerate(items) if x.get("t", 0) > now), -1) if src == "anilist" else -1
@@ -604,12 +641,13 @@ class App:
             col, long = self.when(x, now, d1) if src == "anilist" else ("", "")
             state = "next" if i == nxt else "past" if src == "anilist" and x["t"] <= now else "soon"
             off = 0
-            title = self.items_for(x, 0, 1)[0]
+            room = R - (L + (30 if col else 9)) + 1
+            title = self.items_for(x, 0 if i == sel else room, 1)[0]
             if i == sel:
                 info = long
                 if self.scroll[0] != x["id"] or now < self.scroll[1]:
                     self.scroll = (x["id"], now)
-                over = item_width(title) - (R - (L + (30 if col else 9)) + 1)
+                over = item_width(title) - room
                 if over > 0:                                   # starts at the beginning, rests 2 s, then scrolls
                     off = max(0, int(now - self.scroll[1]) - 2) * 8 % (item_width(title) + 24)
             rows.append((col, title, state, i == sel, off))
@@ -714,7 +752,10 @@ def render(s):
     elif s["info"]:
         footer_fit(cv, s["info"], LABEL2)
     else:
-        footer_fit(cv, "%d/%d - BANGUMI, NO TIMES" % (s["pos"], s["n"]) if s["src"] == "bangumi" else "", GRAY2)
+        foot = "%d/%d - BANGUMI, NO TIMES" % (s["pos"], s["n"]) if s["src"] == "bangumi" else ""
+        if smooth_width(foot, 7) > R - L + 1:
+            foot = "%d/%d - NO AIR TIMES" % (s["pos"], s["n"])
+        footer_fit(cv, foot, GRAY2)
     return cv
 
 # ---------------------------------------------------------------- sample screens and checks
@@ -858,6 +899,38 @@ def sim():
             parse_bangumi(bad); check("bad calendar refused", bad, "ValueError")
         except ValueError:
             pass
+    # shapes seen in the live answers: Bangumi escapes "&" in names; AniList tells the country and lists a season that
+    # comes out all at once as one entry per episode; the two write season numbers differently
+    cal = [{"weekday": {"en": "Fri", "cn": "星期五", "ja": "金耀日", "id": 5}, "items": [
+        {"id": 1, "type": 2, "name": "Tom &amp; Jerry", "name_cn": "猫&amp;鼠", "summary": "", "air_weekday": 5},
+        {"id": 2, "type": 2, "name": "黒い風車 2nd Season", "name_cn": "黑色风车 第二季", "collection": {"doing": 3}}]}]
+    got = parse_bangumi(cal)
+    check("escaped names", (got[0]["native"], got[0]["cn"]), ("Tom & Jerry", "猫&鼠"))
+    check("season forms", [match_key(x) for x in ("黒い風車 第2期", "Show 3rd Season", "Show シーズン3")],
+          [match_key("黒い風車 2nd Season"), "shows3", "shows3"])
+    drop = [dict(al_row(20 + n, T0 + 600, native="紙の輪"), episode=n) for n in (3, 1, 2)]
+    for r in drop:
+        r["media"].update(id=900, countryOfOrigin="JP")
+    home = al_row(30, T0 + 900, native="长风渡口")
+    home["media"]["countryOfOrigin"] = "CN"
+    old = al_row(31, T0 + 1200, native="黒い風車 第2期")
+    c = dict(sample_cache(), bangumi={"items": got, "at": T0})
+    c["anilist"]["items"] = parse_anilist(al_json(drop + [home, old]))[0]
+    a, _ = sample_app(cache=clean_cache(c), text=BoxText())
+    a.convert, a.feed.ver = (lambda t, flag: t.replace("长风", "長風") if flag == LCMAP_TRADITIONAL else t), a.feed.ver + 1
+    items = a.day_list(T0)[0]
+    check("one row for a season put out at once", [(e["id"], episodes(e)) for e in items],
+          [(21, "EP 1-3"), (30, "EP 2"), (31, "EP 2")])
+    check("Chinese names", [a.title_of(e, True) for e in items], ["紙の輪", "長風渡口", "黑色风车 第二季"])
+    a.s["view"] = "big"
+    check("episode range shown", (a.snapshot()["ep"], a.snapshot()["main"]), ("EP 1-3", "IN 10M"))
+    two = a.items_for(dict(id=1, shown_cn="一二三四五六 七八九十一"), R - L + 1, 2)
+    check("two lines break at the space", [it[1] for it in two], [72, 60])
+    c["anilist"]["items"] = parse_anilist(al_json([al_row(1, T0 + 600, native="长" * 30), al_row(2, T0 + 900, native="风" * 30)]))[0]
+    a, _ = sample_app({"title": "native"}, cache=c, text=BoxText())
+    a.feed.ver += 1
+    widths = [r[1][1] for r in a.snapshot()["rows"]]
+    check("only the selected row is left long to scroll", (widths[0] > 200, widths[1] <= R - L - 29), (True, True))
     # the feed: at most every 30 minutes, pages, failures keep the old data and back off
     asked, answers, slept = [], [], []
     def fetch(url, body=None):

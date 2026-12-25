@@ -1561,6 +1561,16 @@ def stamp(s):
 def number(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and -1e6 < v < 1e6 else None
 
+def tendency(points, at, value, unit, change):
+    """Which way the water is going now (-1, 0, 1). The service sends no trend: compare with the reading of about two
+    hours ago (a tidal gauge can be falling although it is higher than yesterday); without one, the 24 h change."""
+    before = [p[1] for p in points if at - 4 * 3600 <= p[0] <= at - 2 * 3600]
+    if before:
+        change = value - before[-1]
+    if change is None or abs(change) < (0.9 if unit == "cm" else 0.009):
+        return 0
+    return 1 if change > 0 else -1
+
 def parse(info, history):
     """The two answers of the API -> plain data. NoLevel when the station has no water level."""
     series = [t for t in info.get("timeseries") or [] if isinstance(t, dict) and t.get("shortname") == "W"]
@@ -1582,23 +1592,24 @@ def parse(info, history):
             raise NoLevel("no reading")
         at, value, text = points[-1]
     change = None
-    before = [p for p in points if p[0] <= at - 23.5 * 3600]
-    if before and at - before[-1][0] < 26 * 3600:
-        change = value - before[-1][1]
+    before = [p for p in points if at - 26 * 3600 < p[0] <= at - 23.5 * 3600]
+    if before:                  # the reading nearest to 24 h ago: in half an hour a tide moves tens of centimetres
+        change = value - min(before, key=lambda p: abs(at - 24 * 3600 - p[0]))[1]
     step = max(1, (len(points) + POINTS - 1) // POINTS)
     curve = [p[1] for p in points[::-1][::step]][::-1]
     marks = {}
     for c in w.get("characteristicValues") or []:
         if isinstance(c, dict) and c.get("shortname") in ("MNW", "MHW", "HSW") and number(c.get("value")) is not None:
             marks[c["shortname"]] = number(c["value"])
+    unit = str(w.get("unit", "cm"))[:8]
     trend = cur.get("trend")
     if trend not in (-1, 0, 1):
-        trend = 0 if change is None else (change > 0) - (change < 0)
+        trend = tendency(points, at, value, unit, change)
     water = info.get("water") or {}
     every = [p[1] for p in points] or [value]           # the range is of all readings, not only of those drawn
     return {"name": latin(str(info.get("shortname", ""))), "water": latin(str(water.get("shortname", ""))),
             "lo": min(every), "hi": max(every),
-            "value": value, "unit": str(w.get("unit", "cm"))[:8], "at": at, "hm": text[11:16], "trend": trend,
+            "value": value, "unit": unit, "at": at, "hm": text[11:16], "trend": trend,
             "change": change, "curve": curve, "mhw": marks.get("MHW"), "mnw": marks.get("MNW"), "hsw": marks.get("HSW")}
 
 def fetch_all(names, old, get):
@@ -1735,7 +1746,10 @@ def draw_staff(cv, lo, hi, step, cm=True):
         label = "%g" % (v / 100.0 if cm else v)
         # short numbers only (whole metres): longer ones would run into the figures beside the staff
         if (not cm or v % 100 == 0) and len(label.lstrip("-")) <= 2:
-            draw_text(cv, label, 38, max(0, min(H - 7, y - 3)), 1, (255, 120, 110))
+            if len(label) == 1:
+                draw_text(cv, label, 38, max(0, min(H - 7, y - 3)), 1, (255, 120, 110))
+            else:                                      # two characters: narrow digits, the value card starts at 46
+                draw_big(cv, label, 38, max(0, min(H - 5, y - 2)), 1, (255, 120, 110))
         v += step
 
 def arrow(cv, x, y, trend, c):
@@ -1750,7 +1764,8 @@ def fmt(v, unit):
     return "%d" % round(v) if unit == "cm" else "%.2f" % v
 
 def signed(v, unit):
-    return ("+" if v > 0 else "") + fmt(v, unit)
+    v = round(v, 0 if unit == "cm" else 2) + 0.0        # a tiny fall in metres is 0.00, not -0.00
+    return ("+" if v > 0 else "") + fmt(v or 0.0, unit)
 
 def cut(s, max_w, size, weight=0.17):
     while s and smooth_width(s, size, weight) > max_w:
@@ -1770,8 +1785,11 @@ def render_staff(cv, s):
     viz_poly(cv, [(37, level - 4), (37, level + 4), (43, level)], SYS_YELLOW)
     name = d["name"] or s["ask"]
     size = fit_size(name, 88, (9, 8, 7), 0.17)
-    cv.rrect(46, 2, 92, 15, 4, (0, 0, 0), 0.55)
-    draw_smooth(cv, cut(name, 88, size), 49, 5, size, LABEL, 0.17)
+    x, room, weight = 49, 88, 0.17
+    if smooth_width(name, size, weight) > room:          # "HAMBURG ST. PAULI": use the whole card
+        x, room, weight = 47, 91, 0.15
+    cv.rrect(46, 2, 92, 15, 4, (0, 0, 0), 0.82)          # dark enough that the dashed MHW line does not strike through
+    draw_smooth(cv, cut(name, room, size, weight), x, 5, size, LABEL, weight)
     cv.rrect(46, 20, 92, 34, 6, (0, 0, 0), 0.62)
     text = fmt(d["value"], d["unit"])
     unit = latin(d["unit"])[:5]
@@ -1790,11 +1808,25 @@ def render_staff(cv, s):
         note += "  %d/%d" % (s["i"] + 1, s["n"])
     csmooth(cv, note, 76, 7, SYS_ORANGE if s["msg"] or s["old"] else (190, 225, 255), 0.17, 90)
 
+def range_text(d):
+    """Lowest - highest of the three days; only their difference when both do not fit beside the value."""
+    lo, hi, unit = d["lo"], d["hi"], d["unit"]
+    text = "%s - %s" % (fmt(lo, unit), fmt(hi, unit))
+    room = R - L - smooth_width(fmt(d["value"], unit), 11, 0.17) - 4
+    return text if smooth_width(text, 7, 0.16) <= room else "RANGE " + fmt(hi - lo, unit)
+
 def render_curve(cv, s):
     d, unit = s["d"], s["d"]["unit"]
     name = d["name"] or s["ask"]
-    draw_smooth(cv, cut(name, 82, 8), L, 2, 8, SYS_CYAN, 0.17)
-    rsmooth(cv, "%d DAYS" % DAYS_BACK, R, 3, 7, LABEL2)
+    days = "%d DAYS" % DAYS_BACK
+    room = R - L - smooth_width(days, 7) - 3
+    size = fit_size(name, room, (8, 7), 0.17)
+    if smooth_width(name, size, 0.17) > room:            # a long name takes the whole line
+        room, days = R - L + 1, ""
+        size = fit_size(name, room, (8, 7), 0.17)
+    draw_smooth(cv, cut(name, room, size), L, 2, size, SYS_CYAN, 0.17)
+    if days:
+        rsmooth(cv, days, R, 3, 7, LABEL2)
     curve = d["curve"]
     if len(curve) < 2:
         csmooth(cv, "NO HISTORY", 38, 9, LABEL2)
@@ -1807,7 +1839,7 @@ def render_curve(cv, s):
         y = 26 + int(45 * (1 - (d["mhw"] - lo + pad) / (hi - lo + 2 * pad)))
         viz_dash(cv, L, y, R, y, SYS_RED, 4, 3)
     draw_smooth(cv, fmt(d["value"], unit), L, 13, 11, LABEL, 0.17)
-    rsmooth(cv, "%s - %s" % (fmt(lo, unit), fmt(hi, unit)), R, 15, 7, LABEL2, 0.16)
+    rsmooth(cv, range_text(d), R, 15, 7, LABEL2, 0.16)
     if d["mhw"] is not None:
         csmooth(cv, ("RED LINE: MHW " if near else "MEAN HIGH (MHW) ") + fmt(d["mhw"], unit), 77, 7, (255, 110, 100), 0.16)
     else:
@@ -1894,6 +1926,26 @@ def sim():
     check("24h change", d["change"] is not None and 25 < d["change"] < 60, True)
     check("curve", (len(d["curve"]) <= POINTS, d["curve"][-1]), (True, 318.0))
     check("time of day", len(d["hm"]), 5)
+    # what the service sent on 25.12.2026 (numbers invented): no "trend", states and marks of other kinds
+    def reading(ts, v):
+        return {"timestamp": "2026-12-25T%s:00+01:00" % ts, "value": v}
+    real_info = {"uuid": "0", "number": "1", "shortname": "HAMBURG ST. PAULI", "longname": "HAMBURG ST. PAULI",
+                 "water": {"shortname": "ELBE", "longname": "ELBE"}, "timeseries": [
+                     {"shortname": "Q", "unit": "m\u00b3/s", "currentMeasurement": reading("06:00", 1.0)},
+                     {"shortname": "W", "unit": "cm", "equidistance": 1,
+                      "currentMeasurement": dict(reading("06:20", 659.0), stateMnwMhw="unknown", stateNswHsw="unknown"),
+                      "characteristicValues": [{"shortname": "MThw", "value": 711.0}, {"shortname": "M_I", "value": 620.0}]}]}
+    real = parse(real_info, [reading("03:00", 700.0), reading("04:20", 744.0), reading("06:20", 659.0)])
+    check("real answer", (real["name"], real["value"], real["hm"], real["mhw"], real["water"]),
+          ("HAMBURG ST. PAULI", 659.0, "06:20", None, "ELBE"))
+    check("tendency is now, not since yesterday", (real["trend"], tendency([], 0, 5.0, "cm", 30.0),
+                                                   tendency([], 0, 5.0, "cm", None)), (-1, 1, 0))
+    tide = parse(real_info, [{"timestamp": "2026-12-24T%s:00+01:00" % t, "value": v}
+                             for t, v in (("05:50", 700.0), ("06:20", 672.0), ("06:50", 640.0))])
+    check("change is over 24 h, not 23.5", tide["change"], -13.0)
+    check("no minus zero",(signed(-0.001, "m+NN"), signed(-0.4, "cm"), signed(-0.01, "m+NN")), ("0.00", "0", "-0.01"))
+    high = dict(d, unit="m+PNP", value=232.96, lo=232.3, hi=232.96)
+    check("range beside a long value", (range_text(high), range_text(d).count(" - ")), ("RANGE 0.66", 1))
     bare = {"shortname": "X", "timeseries": [{"shortname": "W", "unit": "cm"}]}
     check("no current value: newest reading", parse(bare, hist)["value"], 318.0)
     for bad in ({}, {"timeseries": [{"shortname": "Q"}]}, bare):
@@ -1949,6 +2001,8 @@ def sim():
     shots.append(dict(shots[0], d=low, old=True, msg="NO CONNECTION"))
     shots.append(dict(shots[0], d=dict(nn, curve=[394.5, 394.52], lo=394.5, hi=394.52, mhw=396.0)))
     shots.append(dict(shots[-1], view=1))
+    for view in (0, 1):                                 # long names and two-figure marks stay inside
+        shots.append(dict(shots[0], d=dict(real, unit="m+NN", value=58.21, lo=58.17, hi=58.25), view=view))
     for s in shots:
         cv = render(s)
         side = any(cv.px[(y * W + x) * 3 + c] for y in range(H) for x in list(range(X0)) + list(range(X1 + 1, W))

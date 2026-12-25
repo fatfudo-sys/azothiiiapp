@@ -29,17 +29,30 @@ PAPERS = {"day": ((212, 204, 184), (30, 26, 22), (104, 94, 78), (158, 40, 30)),
 SPACES = set((
     "special wikipedia file portal help category template talk user draft module mediawiki timedtext book wp image "
     "spezial datei kategorie benutzer hilfe vorlage diskussion spécial wikipédia fichier catégorie aide modèle portail "
-    "utilisateur discussion especial anexo archivo categoría ayuda plantilla usuario wikipédia ficheiro predefinição "
-    "speciale categoria aiuto utente portale progetto 特殊 维基百科 維基百科 特別 利用者 ファイル 특수 위키백과 파일 분류 사용자").split())
+    "utilisateur discussion especial archivo categoría ayuda plantilla usuario usuário wikipédia ficheiro predefinição "
+    "speciale categoria aiuto utente portale progetto 特殊 维基百科 維基百科 用户 模板 分类 分類 特別 利用者 ファイル ノート "
+    "특수 위키백과 파일 분류 사용자 사용자토론").split())
+TALK = {"discussion", "discussioni", "discusión", "discussão", "diskussion", "talk"}      # "discussioni_wikipedia:..."
+ANNEX = "anexo:"                              # Spanish and Portuguese keep lists here: real articles, shown without it
 FRONT = {"main_page", "main", "首页", "首頁", "メインページ", "wikipedia:首页", "hauptseite", "portada", "-", "search",
          "página_principal", "pagina_principale", "accueil_principal", "대문", "wiki", "undefined"}
 # whole words, then parts of words. "Sexuality" and its kinds (homosexuality ...) are ordinary subjects and stay.
-ADULT_WORDS = re.compile(r"(^|[\W_])(sex|sexo|porn\w*|xxx+|nudes?|nudity|penis|vagina|anal|milf|bdsm)($|[\W_])", re.I)
+ADULT_WORDS = re.compile(r"(^|[\W_])(sex|sexo|sexe|porn\w*|xxx+|nudes?|nudity|penis|vagina|vulva|anal|milf|bdsm)($|[\W_])", re.I)
 ADULT_PARTS = ("porn", "hentai", "onlyfans", "xvideos", "xnxx", "xhamster", "erotic", "orgasm", "fetish", "kamasutra",
-               "masturbat", "prostitut", "fellatio", "cunnilingus", "intercourse", "sexual_position", "oralverkehr",
+               "masturba", "prostitut", "fellatio", "cunnilingus", "intercourse", "sexual_position", "oralverkehr",
                "analverkehr", "geschlechtsverkehr",
                "色情", "性交", "做爱", "做愛", "阴茎", "陰莖", "阴道", "陰道", "自慰", "口交", "肛交", "成人影片", "av女优",
-               "av女優", "性行為", "ポルノ", "セックス", "포르노", "섹스", "야동", "pornograph", "pénis")
+               "av女優", "性行為", "ポルノ", "セックス", "포르노", "섹스", "야동", "pornograph", "pénis",
+               "zoofili", "zoophil", "brazzers", "rule_34", "vaginalverkehr", "position_sexuelle", "rapport_sexuel",
+               "postura_sexual", "posición_sexual", "posição_sexual", "posições_sexuais", "relação_sexual",
+               "relación_sexual", "ejacula", "eyacula", "éjacul", "女陰", "女阴", "射精", "阴蒂", "陰蒂", "淫梦", "淫夢", "オナニー",
+               "フェラチオ", "クンニ", "陰核", "陰茎", "女性器", "男性器", "膣", "자위행위", "성행위", "음경", "음핵", "여성_사정",
+               "사정_(생리학)", "밴대질", "(체위)",
+               "av_여배우", "av_배우",
+               "커닐링", "펠라티오", "오르가슴", "시오후키", "대음순", "소음순", "pene_humano", "pênis", "felación", "felação",
+               "penetrazione_sessuale", "penetración_sexual", "penetração_sexual")
+ADULT_HANGUL = re.compile("\uc131\uad50(?![^\\W_])")      # intercourse where a word ends: not sex education or a women's prison
+ADULT_WHOLE = {"질", "성기", "음순", "음문", "보지", "자지"}   # too short to look for inside longer words (an actor is called 안성기)
 ADULT_KANA = re.compile("(?<![\u30a1-\u30fa\u30fc])\u30a8\u30ed")        # "ero" as a word, not the end of "piero" (clown)
 
 ELLIPSIS = chr(0x2026)
@@ -155,8 +168,8 @@ def cut(s, width, size, weight=0.15):
         s = s[:-1]
     return s.rstrip() + ".."
 
-def wrap_title(s, width, size, weight):
-    """At most two lines of kit text, or None when the title does not fit them at this size."""
+def wrap_title(s, width, size, weight, most=2):
+    """At most `most` lines of kit text, or None when the title does not fit them at this size."""
     lines, cur = [], ""
     for word in s.split():
         cand = (cur + " " + word).strip()
@@ -168,7 +181,7 @@ def wrap_title(s, width, size, weight):
             lines.append(cur)
             cur = word
     lines.append(cur)
-    return lines if len(lines) <= 2 else None
+    return lines if len(lines) <= most else None
 
 # ---------------------------------------------------------------- the ranking
 def wanted(article):
@@ -176,11 +189,13 @@ def wanted(article):
     low = article.lower()
     if low in FRONT or low.endswith((".php", ".ico", ".html", ".png", ".jpg")):
         return False
-    if ":" in low:
+    if ":" in low and not low.split(":", 1)[1].startswith("_"):      # "talk_to_me:_..." is a title with a subtitle
         space = low.split(":", 1)[0]
-        if space in SPACES or space.endswith(("_talk", "_discussion")):
+        words = space.split("_")
+        if space in SPACES or words[0] in TALK or words[-1] in TALK:
             return False
-    return not (ADULT_WORDS.search(low) or ADULT_KANA.search(low) or any(w in low for w in ADULT_PARTS))
+    return not (low in ADULT_WHOLE or ADULT_WORDS.search(low) or ADULT_KANA.search(low) or ADULT_HANGUL.search(low)
+                or any(w in low for w in ADULT_PARTS))
 
 def parse(doc):
     """{"date": (year, month, day), "items": [[title, views], ...]} of the 13 most read articles that may be shown."""
@@ -194,7 +209,8 @@ def parse(doc):
     for a in arts:
         if isinstance(a, dict) and isinstance(a.get("article"), str) and type(a.get("views")) is int \
                 and 0 <= a["views"] < 10 ** 12 and wanted(a["article"]):
-            items.append([a["article"][:120].replace("_", " "), a["views"]])    # a huge title takes seconds to lay out
+            title = a["article"][len(ANNEX):] if a["article"].lower().startswith(ANNEX) else a["article"]
+            items.append([title[:120].replace("_", " "), a["views"]])           # a huge title takes seconds to lay out
             if len(items) == 1 + PER_PAGE * (PAGES - 1):
                 break
     if not items or not (2000 <= date[0] <= 2100 and 1 <= date[1] <= 12 and 1 <= date[2] <= 31):
@@ -293,14 +309,20 @@ class App:
             for size in (18, 15):                              # one line
                 if smooth_width(a, size, 0.18) <= 113:
                     return [("S", a, size)]
-            for size in (14, 12, 10):
-                lines = wrap_title(a, 113, size, 0.18)
+            for size, most in ((14, 2), (12, 2), (10, 2), (8, 3), (7, 3)):
+                lines = wrap_title(a, 113, size, 0.18, most)
                 if lines:
                     return [("S", ln, size) for ln in lines]
         elif not self.text_ready or self.text is not None:
             first = self.line(s, 18, 11, 113)
             if first[0] == "R":
-                return [first]
+                try:
+                    if self.text.width(s, 18) <= 113:
+                        return [first]
+                    lines = wrap_chars(lambda t: self.text.width(t, 14), s, 113, 2)      # a long one: two smaller lines
+                    return [("R",) + self.text.raster(ln, 14) for ln in lines]
+                except Exception:
+                    self.text = None
         return [self.line(s, 14, 10, 113, 0.18)]
 
     def _page(self, data, page, lang):
@@ -313,8 +335,12 @@ class App:
         else:
             start = 1 + (page - 1) * PER_PAGE
             top = max(1, items[1][1] if len(items) > 1 else items[0][1])
-            p["rows"] = [(start + i + 1, self.line(t, 13, 8, 96, 0.17), views_words(v), int(66 * min(1.0, v / top)))
-                         for i, (t, v) in enumerate(items[start:start + PER_PAGE])]
+            p["rows"] = []
+            for i, (t, v) in enumerate(items[start:start + PER_PAGE]):
+                views = views_words(v)
+                # a Windows-font title reaches down beside its count: it has to end before the number begins
+                px, room = (11, 95 - text_width(views, 1)) if needs_font(t) else (13, 96)
+                p["rows"].append((start + i + 1, self.line(t, px, 8, room, 0.17), views, int(66 * min(1.0, v / top))))
         return p
 
     def snapshot(self):
@@ -376,18 +402,22 @@ def page_picture(p, paper, hint):
         draw_text(cv, "%s WIKIPEDIA" % p["lang"], 23, 17, 1, faint)
         rtext(cv, p["date"][:-5], 137, 17, 1, faint)
         rule(cv, 26, faint)
-        head = p["head"]
-        if len(head) == 1:
-            size = head[0][2] if head[0][0] == "S" else 14
-            put(cv, head[0], 23, 44 - size // 2, ink, 0.18, True)
+        head, rows = p["head"], p["rows"]
+        tall = any(title[0] == "R" for _, title, _ in rows)     # Windows-font rows are taller than the kit's
+        roomy = tall and len(head) == 1                         # short headline: the foot of the page moves up
+        if head[0][0] == "R":
+            for i, ln in enumerate(head):
+                put(cv, ln, 23, (35 if roomy else 37) if len(head) == 1 else 33 + i * 15, ink, 0.18, True)
+        elif len(head) == 1:
+            put(cv, head[0], 23, (40 if roomy else 44) - head[0][2] // 2, ink, 0.18, True)
         else:
             size = head[0][2]
             for i, ln in enumerate(head):
-                put(cv, ln, 23, 43 - size - 1 + i * (size + 3), ink, 0.18, True)
-        csmooth(cv, "NO.1  -  %s VIEWS" % p["views"], 61, 6, red, 0.18)
-        rule(cv, 68, ink)
-        for i, (rank, title, views) in enumerate(p["rows"]):
-            y = 70 + i * 8
+                put(cv, ln, 23, (42 - size if len(head) == 2 else 29) + i * (size + 3), ink, 0.18, True)
+        csmooth(cv, "NO.1  -  %s VIEWS" % p["views"], 51 if roomy else 61, 6, red, 0.18)
+        rule(cv, 58 if roomy else 68, ink)
+        places = (62, 75) if roomy else (73,) if tall else (70, 78)
+        for y, (rank, title, views) in zip(places, rows):
             draw_smooth(cv, str(rank), 23, y, 6, red, 0.19)
             put(cv, title, 30, y, ink, 0.17)
             rsmooth(cv, views, 137, y, 6, faint, 0.17)
@@ -399,7 +429,8 @@ def page_picture(p, paper, hint):
             y = 12 + i * 19
             csmooth(cv, str(rank), y + 2, 10, red, 0.19, 29)
             put(cv, title, 40, y + 1, ink, 0.17)
-            cv.rect(40, y + 12, wide, 3, viz_mix(PAPERS[paper][0], red, 0.55))
+            thick = 2 if title[0] == "R" else 3                  # a lower, thinner bar under Windows-font text
+            cv.rect(40, y + 15 - thick, wide, thick, viz_mix(PAPERS[paper][0], red, 0.55))
             rtext(cv, views, 137, y + 10, 1, faint)
             if i < 3:
                 rule(cv, y + 18, viz_mix(PAPERS[paper][0], faint, 0.5))
@@ -507,7 +538,40 @@ def sim():
     check("absurd values", ([len(t) for t, _ in parse(wild)["items"]], fed(1, doc=wild).snapshot()["new"]["rows"][0][3]),
           ([120, 1], 0))
     check("views", [views_words(v) for v in (9500, 48210, 1_240_000)], ["9,500", "48K", "1.2M"])
-    check("plain", plain("Straße – Café Ørsted"), "STRASSE - CAFE ORSTED")
+    # titles of the kinds found in the live rankings of 2026-12: talk pages, Spanish annexes, adult subjects
+    check("talk and user pages", [t for t in ("Discussioni_Wikipedia:2_milioni_di_voci", "Usuário_Discussão:X",
+                                              "Especial:Buscar", "특수:최근바뀜", "Datei:Map.svg") if wanted(t)], [])
+    check("adult titles", [t for t in ("Zoofilia", "Position_sexuelle", "Sexe", "Vulva", "Brazzers", "Rule_34", "성교_체위",
+                                       "여성_사정", "질", "69_(체위)", "オナニー", "女陰", "Masturbação") if wanted(t)], [])
+    check("more of them", [t for t in ("커닐링구스", "펠라티오", "오르가슴", "대음순", "음문", "보지", "Pene_humano", "Pênis", "Felação",
+                                       "Penetrazione_sessuale", "구강성교") if wanted(t)], [])
+    check("near misses stay", [t for t in ("안성기", "성교육", "대한성공회", "청주여성교도소", "표음문자", "Essex", "Jumanji_:_Bienvenue",
+                                           "Talk_to_Me:_Soundtrack") if not wanted(t)], [])
+    annex = {"items": [{"project": "es.wikipedia", "access": "all-access", "year": "2026", "month": "12", "day": "24",
+                        "articles": [{"article": "Wikipedia:Portada", "views": 90, "rank": 1},
+                                     {"article": "Anexo:Filmograf\u00eda_de_Nadie", "views": 80, "rank": 2},
+                                     {"article": "Anexo:Sexo", "views": 70, "rank": 3}]}]}
+    check("annex lists are articles", parse(annex)["items"], [["Filmograf\u00eda de Nadie", 80]])
+    title = "Mar\u00eda_Antonieta_Cayetana_\u00c1lvarez_de_Toledo_y_Peralta"
+    long_name = fed(doc=sample_doc((title, "B"))).snapshot()["new"]["head"]
+    check("a long name takes three lines, uncut", (len(long_name), " ".join(x[1] for x in long_name)),
+          (3, "MARIA ANTONIETA CAYETANA ALVAREZ DE TOLEDO Y PERALTA"))
+    two = fed(doc=sample_doc(("\u53f0" * 12, "\u96d9", "\u8b66")), lang="zh", text=BoxText()).snapshot()
+    check("a long headline in another script takes two lines", [x[0] for x in two["new"]["head"]], ["R", "R"])
+    class InkText(BoxText):                                    # ink where a CJK font has it: rows 1 to 11 of the box
+        def raster(self, s, px):
+            w = self.width(s, px)
+            return w, tuple(("f" if 1 <= y <= 11 else "0") * w for y in range(px + 4))
+    short = fed(doc=sample_doc(("\u53f0", "\u96d9", "\u8b66")), lang="zh", text=InkText()).snapshot()
+    ink = bytes(PAPERS["day"][1][::-1])
+    cv = render(short)
+    lit = [y for y in range(69 - 10, H) if cv.px[(y * W + 33) * 3:(y * W + 33) * 3 + 3] == ink]
+    check("two font rows under the headline, apart and on screen", (len(lit), sum(b - a > 1 for a, b in zip(lit, lit[1:]))),
+          (22, 1))
+    wide = fed(doc=sample_doc(("A",) + ("\u53f0" * 20,) * 4), lang="zh", text=BoxText())
+    wide.on_key("F13")
+    check("long font titles end before their counts",
+          [40 + t[1] <= 137 - text_width(v, 1) for _, t, v, _ in wide.snapshot()["new"]["rows"]], [True] * 4)
     asked = []
     class NotYet(OSError):
         code = 404

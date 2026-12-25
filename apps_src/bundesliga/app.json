@@ -36,10 +36,10 @@
   ]
  ],
  "notes": {
-  "zh": "【尚未實際連線驗證】開發環境連不上 OpenLigaDB，資料格式依公開文件撰寫，只用自製範例測試。資料來自社群維護的 OpenLigaDB（api.openligadb.de，免金鑰），比分可能延遲或有誤，請以官方公布為準。每 15 分鐘更新，球隊比賽中每 3 分鐘；不送出任何個人資料。歐洲賽事名額的顏色依一般分配方式標示，實際名額可能不同。開球時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-  "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach OpenLigaDB, so the parser follows the public documentation and was only tested on made-up samples. Data comes from the community-run OpenLigaDB (api.openligadb.de, no key): scores can be late or wrong, check official sources. Refreshed every 15 minutes, every 3 minutes while your club plays; nothing personal is sent. The colours for European places follow the usual allocation, which can differ in a season. Kick-off times use this PC's time zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+  "zh": "【驗證範圍】2026-12-25 已用程式本身的讀取與解析連線實測 OpenLigaDB 的 2026/27 球季積分榜與全季賽程（賽果、開球時間、輪次、18 隊名稱）。當天是冬歇期，沒有比賽進行中，所以「即時比分」只用範例模擬過、尚未實測；鍵盤實機顯示也未測試。資料來自社群維護的 OpenLigaDB（api.openligadb.de，免金鑰），比分可能延遲或有誤，請以官方公布為準。每 15 分鐘更新，球隊比賽中每 3 分鐘；不送出任何個人資料。歐洲賽事名額的顏色依一般分配方式標示，實際名額可能不同。開球時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+  "en": "CHECKED on 25 Dec 2026 against the live service with the app's own fetch and parse code: the 2026/27 table and the whole season's fixture list (results, kick-off times, rounds, the 18 team names). That was the winter break with no match running, so the live score is only simulated from sample data and not yet verified; the keyboard screen itself was not tried either. Data comes from the community-run OpenLigaDB (api.openligadb.de, no key): scores can be late or wrong, check official sources. Refreshed every 15 minutes, every 3 minutes while your club plays; nothing personal is sent. The colours for European places follow the usual allocation, which can differ in a season. Kick-off times use this PC's time zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
  },
- "version": "1.0.0",
+ "version": "1.0.1",
  "network": true,
  "options": [
   {

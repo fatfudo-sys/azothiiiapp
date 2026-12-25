@@ -5,11 +5,13 @@ minor incident or maintenance, red for a major outage, and dark with a question 
 Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
   INS next service   INS+LEFT previous   INS+ENTER details / board   INS+BACKSPACE check now   INS+ESC quit
   (F12 is not taken)
-Data: the public status pages of the services (the Statuspage "/api/v2/summary.json" format). No key or account.
+Data: the public status pages of the services (the Statuspage "/api/v2/summary.json" format; DeepSeek's page has no such
+address, so its Atom feed of incidents is read). No key or account.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
-import argparse, json, math, os, queue, re, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.request, zlib
+import argparse, json, math, os, queue, re, struct, subprocess, sys, tempfile, threading, time, unicodedata, urllib.request
+import xml.etree.ElementTree, zlib
 import ctypes, ctypes.wintypes as wt
 
 import glob as _glob, os as _os
@@ -522,13 +524,13 @@ SERVICES = {
     "CLAUDE": ("https://status.claude.com", ""),
     "COPILOT": ("https://www.githubstatus.com", "copilot"),
     "CURSOR": ("https://status.cursor.com", ""),
-    "DEEPSEEK": ("https://status.deepseek.com", ""),
+    "DEEPSEEK": ("https://status.deepseek.com/feed.atom?lang=en", ""),
     "GROQ": ("https://groqstatus.com", ""),
     "OPENAI": ("https://status.openai.com", ""),
     "COHERE": ("https://status.cohere.com", ""),
     "ELEVENLABS": ("https://status.elevenlabs.io", ""),
 }
-DEFAULT = ("CLAUDE", "COPILOT", "CURSOR", "DEEPSEEK", "GROQ", "OPENAI")
+DEFAULT = ("CLAUDE", "COHERE", "COPILOT", "DEEPSEEK", "GROQ", "OPENAI")
 MAX_SERVICES = 18
 PER_PAGE = 6
 MANUAL_S = 30
@@ -549,6 +551,10 @@ def plain(s, n=90):
     s = s.replace("[", "(").replace("]", ")").replace('"', "'").replace(";", ",").upper()
     return " ".join("".join(c if c in GLYPHS else " " for c in s).split())[:n]
 
+def page_url(base):
+    """The address asked for a page: its summary, unless the address already names a summary or a feed."""
+    return base if base.split("?")[0].endswith((".json", ".atom")) else base.rstrip("/") + "/api/v2/summary.json"
+
 def watch_list(lines):
     """The services chosen in the settings -> [(label, summary url, component)]. A line is a built-in name or
     "NAME|https://status.host" for another page in the same format. Nothing usable = the default six."""
@@ -567,11 +573,10 @@ def watch_list(lines):
             if not re.fullmatch(r"https://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?", base):
                 continue
             label = label or "SITE %d" % (no + 1)               # a name the screen font cannot write (Chinese ...)
-        full = base if base.endswith(".json") else base.rstrip("/") + "/api/v2/summary.json"
         if label not in [o[0] for o in out]:
-            out.append((label, full, comp))
+            out.append((label, page_url(base), comp))
     if not out:
-        out = [(n, SERVICES[n][0] + "/api/v2/summary.json", SERVICES[n][1]) for n in DEFAULT]
+        out = [(n, page_url(SERVICES[n][0]), SERVICES[n][1]) for n in DEFAULT]
     return out[:MAX_SERVICES]
 
 def dicts(v):
@@ -602,7 +607,42 @@ def parse_summary(j, component=""):
     note = next((plain(i.get("name")) for i in incidents if plain(i.get("name"))), "")
     return {"state": state, "note": note}
 
+def parse_feed(data):
+    """An Atom feed of incidents -> {"state", "note"}. Every entry states its status; only unfinished ones count, and an
+    entry without a status means the format is not the one known here (never "all is well" then)."""
+    if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+        raise ValueError("entities are not expected")
+    try:
+        root = xml.etree.ElementTree.fromstring(data)
+    except xml.etree.ElementTree.ParseError:
+        raise ValueError("not XML")
+    atom = "{http://www.w3.org/2005/Atom}"
+    if root.tag != atom + "feed":
+        raise ValueError("unexpected answer")
+    found = []
+    for e in root.findall(atom + "entry"):
+        m = re.search(r"Status:(?:</strong>)?\s*([A-Za-z]+)", e.findtext(atom + "summary") or "")
+        if not m:
+            raise ValueError("an incident without a status")
+        status = m.group(1).lower()
+        if status in ("resolved", "completed", "scheduled", "postmortem"):
+            continue
+        title = e.findtext(atom + "title") or ""
+        english = re.search(r"[(\uff08]([ -~]+)[)\uff09]\s*$", title)        # "Chinese (English)": keep the English
+        title = english.group(1) if english else title
+        down = re.search(r"(?<!partially )(not |un)available|full outage", title, re.I)
+        found.append(("maint" if status == "ongoing" else "major" if down else "minor", plain(title)))
+    state, note = min(found, key=lambda f: RANK[f[0]]) if found else ("ok", "")
+    return {"state": state, "note": note}
+
 def fetch_one(url, component):
+    if url.split("?")[0].endswith(".atom"):
+        req = urllib.request.Request(url, headers={"User-Agent": "azoth-aistatus", "Accept": "application/atom+xml"})
+        with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT) as r:
+            data = r.read(3_000_001)
+        if len(data) > 3_000_000:
+            raise ValueError("response too large")
+        return parse_feed(data)
     return parse_summary(http_json(url, FETCH_TIMEOUT, 3_000_000), component)
 
 class Board:
@@ -720,7 +760,7 @@ class App:
                 "issues": len(troubled), "worst": min(troubled, key=lambda s: RANK[s]) if troubled else "",
                 "unknown": unknown, "wait": waiting, "stamp": stamp,
                 "old": bool(have) and now - max(have) > self._every() * 2 + 60,
-                "t": int(now) if moving else int(now) // 4 % 2}
+                "t": int(now) if moving else int(now) // 4 % 2, "sample": getattr(self, "sample", False)}
 
 # ---------------------------------------------------------------- drawing
 def sky(cv):
@@ -807,7 +847,7 @@ def render_detail(cv, s):
     for n, line in enumerate(lines):
         draw_text(cv, line, left, 37 + n * 9, 1, (222, 214, 240))
     if s["stamp"]:
-        draw_smooth(cv, "AS OF " + s["stamp"], left, 79, 6, GRAY1, 0.17)
+        draw_smooth(cv, "SAMPLE DATA" if s.get("sample") else "AS OF " + s["stamp"], left, 79, 6, GRAY1, 0.17)
 
 def render(s):
     cv = Canvas()
@@ -820,7 +860,7 @@ def render(s):
     if s["pages"] > 1:
         rsmooth(cv, "%d/%d" % (s["page"] + 1, s["pages"]), R, 2, 7, LABEL2, 0.16)
     else:
-        rsmooth(cv, s["stamp"] or "AI", R, 2, 7, LABEL2, 0.16)
+        rsmooth(cv, "SAMPLE" if s.get("sample") else s["stamp"] or "AI", R, 2, 7, LABEL2, 0.16)
     steel = (92, 86, 116)
     cv.rect(X0 + 1, 13, 2, 63, steel)                            # two gantries over the road, three signals on each
     cv.rect(X1 - 2, 13, 2, 63, steel)
@@ -850,6 +890,14 @@ def summary(indicator, incident="", parts=()):
             "components": [{"id": "c%d" % i, "name": n, "status": st} for i, (n, st) in enumerate(parts)],
             "incidents": [{"name": incident, "status": "investigating", "components": []}] if incident else []}
 
+def sample_feed(*entries):
+    """The shape of DeepSeek's feed (checked 2026-12-25) with invented incidents: (title, status) pairs."""
+    body = "".join("<entry><title>%s</title><updated>2026-12-01T10:00:00+08:00</updated><id>urn:sample:%d</id><summary "
+                   "type=\"html\">&lt;p&gt;&lt;strong&gt;Status:&lt;/strong&gt; %s&lt;/p&gt;&lt;p&gt;sample&lt;/p&gt;"
+                   "</summary></entry>" % (title, i, status) for i, (title, status) in enumerate(entries))
+    return ('<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Sample</title>'
+            "%s</feed>" % body).encode("utf-8")
+
 def sample_app(states, t=1_800_000_000.0, **options):
     """An app whose status pages answer from `states`: {label: (indicator, incident)}; a missing label fails."""
     clock = [t]
@@ -866,6 +914,7 @@ def sample_app(states, t=1_800_000_000.0, **options):
                 return parse_summary(summary(ind, inc))
         raise OSError("unknown page")
     a = App(now=lambda: clock[0], fetch=fetch, options=options, persist=False)
+    a.sample = True                                            # the screen says so: the incidents here are invented
 
     def refresh():
         try:
@@ -875,7 +924,7 @@ def sample_app(states, t=1_800_000_000.0, **options):
     return a, clock, refresh
 
 ALL_GOOD = {n: ("none", "") for n in DEFAULT}
-ONE_DOWN = dict(ALL_GOOD, CURSOR=("minor", "Delayed responses for some requests"))
+ONE_DOWN = dict(ALL_GOOD, COHERE=("minor", "Delayed responses for some requests"))
 TWO_DOWN = dict(ONE_DOWN, GROQ=("major", "Elevated error rates on the API"))
 
 def previews():
@@ -919,13 +968,35 @@ def sim():
     check("component only", parse_summary(j, "copilot"), {"state": "ok", "note": ""})
     j = summary("minor", "Copilot is slow", [("Copilot", "partial_outage"), ("Copilot AI Model Providers", "operational")])
     check("worst component", parse_summary(j, "copilot"), {"state": "minor", "note": "COPILOT IS SLOW"})
+    # some live pages (checked 2026-12-25) send only these keys: no "incidents" at all
+    check("a short summary", parse_summary({"page": {"name": "sample"}, "status": {"description": "All Systems Operational",
+          "indicator": "none"}, "components": [{"id": "1", "name": "API", "status": "operational"}]}), {"state": "ok", "note": ""})
     for bad in ([], {"page": 1}, "x"):
         try:
             parse_summary(bad)
             check("rejects %r" % (bad,), "accepted", "ValueError")
         except ValueError:
             pass
+    half = "\u670d\u52a1\uff08Sample API Partially Unavailable\uff09"
+    check("feed: finished incidents", parse_feed(sample_feed((half, "Resolved"), ("Old work", "Completed"),
+          ("Next week", "Scheduled"))), {"state": "ok", "note": ""})
+    check("feed: an open incident", parse_feed(sample_feed((half, "Investigating"), ("Older", "Resolved"))),
+          {"state": "minor", "note": "SAMPLE API PARTIALLY UNAVAILABLE"})
+    check("feed: the worst counts", [parse_feed(sample_feed((half, "Monitoring"), (t, "Identified")))["state"]
+          for t in ("Web Service is not available", "API Unavailable", "API Degraded Performance")],
+          ["major", "major", "minor"])
+    check("feed: maintenance and empty", [parse_feed(sample_feed(("Work", "Ongoing")))["state"],
+          parse_feed(sample_feed())["state"]], ["maint", "ok"])
+    for bad in (b"<html></html>", b"oops", b'<!DOCTYPE x [<!ENTITY a "b">]><feed/>',
+                sample_feed(("x", "Resolved")).replace(b"Status:", b"State:")):
+        try:
+            parse_feed(bad)
+            check("feed rejects %r" % bad[:30], "accepted", "ValueError")
+        except ValueError:
+            pass
     check("default list", [w[0] for w in watch_list([])], list(DEFAULT))
+    check("DeepSeek is read from its feed", [w[1] for w in watch_list(["deepseek"])],
+          ["https://status.deepseek.com/feed.atom?lang=en"])
     got = watch_list(["claude", "Nope", "My API|https://status.example.com/", "Plain|http://x.example.com", "claude"])
     check("own list", [(w[0], w[1]) for w in got],
           [("CLAUDE", "https://status.claude.com/api/v2/summary.json"),
@@ -958,7 +1029,7 @@ def sim():
     again()
     s = dead.snapshot()
     check("never answered", (headline(s)[0], s["stamp"]), ("6 NO ANSWER", ""))
-    many, _, again = sample_app(dict(ALL_GOOD, COHERE=("none", "")), services=list(DEFAULT) + ["COHERE"])
+    many, _, again = sample_app(dict(ALL_GOOD, ELEVENLABS=("none", "")), services=list(DEFAULT) + ["ELEVENLABS"])
     again()
     check("second page", many.snapshot()["pages"], 2)
     many.on_key("F14")

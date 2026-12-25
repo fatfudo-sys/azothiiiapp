@@ -1106,6 +1106,8 @@ class App:
             return dict(v, msg=self.msg("Schlüssel fehlt", "im Store eintragen"))
         if not key:
             return dict(v, msg=self.msg("Schlüssel falsch", "8 bis 12 Ziffern"))
+        if src["ars"] == key and src["data"] is None and src["err"] == "HTTP 404":
+            return dict(v, msg=self.msg("Kreis unbekannt", "Schlüssel prüfen"))     # NINA's answer for no such district
         if src["ars"] != key or src["data"] is None:
             return dict(v, msg=self.wait_words(src) if src["ars"] == key else self.msg("Lade Daten"))
         old = now - src["at"] > WARN_OLD_S
@@ -1253,7 +1255,7 @@ def draw_pollen(cv, s):
             if fill:
                 cv.rect(x + k * 13, y + 10, int(12 * fill + 0.5), 3, level_colour(level))
         value = "--" if level is None else ("%d" % level if level == int(level) else "%d-%d" % (level, level + 1))
-        rsmooth(cv, value, x + 55, y + 7, 7, level_colour(level) if level else GRAY2)
+        draw_smooth(cv, value, x + 40, y + 8, 7, level_colour(level) if level else GRAY2)    # beside its own bar
 
 def sent_text(s):
     """Date and time of a warning; only the time when a long severity word leaves no room for both."""
@@ -1302,10 +1304,10 @@ def draw_price(cv, s):
     y0, h = 44, 22
     zero = y0 + int(h * top / span + 0.5)
     for i, (p, current, low, hour) in enumerate(s["bars"]):
-        x = L + i * (R - L + 1) // 24
+        x, nx = L + i * (R - L + 1) // 24, L + (i + 1) * (R - L + 1) // 24
         length = max(1, int(h * abs(p) / span + 0.5))
         c = LABEL if current else SYS_GREEN if low else SYS_YELLOW
-        cv.rect(x, zero - length if p >= 0 else zero, 4, length, c)
+        cv.rect(x, zero - length if p >= 0 else zero, nx - x - 1, length, c)     # always one dark column between bars
         if hour % 6 == 0:
             draw_smooth(cv, "%02d" % hour, min(x, R - 10), 68, 7, LABEL2)
 
@@ -1569,6 +1571,37 @@ def sim():
     check("next warning", draw("warn 2", a.snapshot())["tag"], "2/2")
     a.on_key("F13")
     check("only once", a.snapshot()["card"], "price")
+    # the shapes the services sent on 25.12.2026, cut down and reworded
+    real = {"name": "Pollenflug", "sender": "DWD", "legend": {"id1": "0"}, "next_update": "2026-12-25 11:00 Uhr",
+            "last_update": "2026-12-24 11:00 Uhr", "content": [
+                {"region_id": 10, "partregion_id": 11, "region_name": "A", "partregion_name": "B",
+                 "Pollen": {k: {"today": "0", "tomorrow": "0-1", "dayafter_to": "0"} for k, _ in POLLEN}},
+                {"region_id": 20, "partregion_id": -1, "region_name": "C", "partregion_name": "",
+                 "Pollen": {k: {"today": "0", "tomorrow": "0", "dayafter_to": "0"} for k, _ in POLLEN}}]}
+    a = sample_app(cet(2026, 12, 25, 6), "pollen", {"pollen_region": 11}, {"dwd": real})
+    s = draw("yesterday's issue", a.snapshot())
+    check("real pollen", (s["tag"], [r[1] for r in s["rows"]][:2]), ("HEUTE", [0.5, 0.5]))
+    a.on_key("F16")
+    a.on_key("F16")
+    check("no third day yet", draw("pollen +2", a.snapshot())["msg"][0][1], "NOCH KEINE")
+    check("region without parts", sorted(parse_pollen(real)["regions"]), ["11", "20"])
+    def dash(i, provider, sev, title, sent, expires):
+        return {"id": i, "payload": {"version": 23, "type": "ALERT", "id": i, "hash": "0", "data": {
+            "headline": title, "provider": provider, "severity": sev, "urgency": "Immediate", "msgType": "Alert",
+            "area": {"type": "ZGEM", "data": "1,2+3"}, "valid": True}}, "i18nTitle": {"de": title, "en": "x"},
+            "sent": sent, "onset": sent, "expires": expires, "effective": sent}
+    w = parse_warnings([dash("lhp.1", "LHP", "Unknown", "Vorwarnung", "2026-12-24T12:39:01+01:00",
+                             "2026-12-25T12:00:00+01:00"),
+                        dash("dwd.1", "DWD", "Moderate", "Dauerregen", "2026-12-23T13:59:00+01:00",
+                             "2026-12-26T00:00:00+01:00")], cet(2026, 12, 25, 6))
+    check("real dashboard", [(x["provider"], x["sev"], x["sent"]) for x in w],
+          [("DWD", "moderate", cet(2026, 12, 23, 13, 59)), ("LHP", "", cet(2026, 12, 24, 12, 39) + 1)])
+    gone = urllib.error.HTTPError("u", 404, "not found", None, None)
+    s = draw("no such district", sample_app(now, "warn", {"ars": "16999000"}, {"bund": gone}).snapshot())
+    check("404 is the key", [m[1] for m in s["msg"]], ["KREIS UNBEKANNT", "SCHLUESSEL PRUEFEN"])
+    j = {"object": "list", "url": "/de/v1/marketdata", "data": [
+        {"start_timestamp": 1798153200000, "end_timestamp": 1798156800000, "marketprice": 117.37, "unit": "Eur/MWh"}]}
+    check("real price", hourly(parse_price(j)), [(cet(2026, 12, 25), 11.737)])
     # price card
     day = cet(2026, 3, 18)
     a = sample_app(day + 13 * 3600 + 1200, "price")

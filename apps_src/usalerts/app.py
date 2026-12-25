@@ -1563,21 +1563,35 @@ def parse_time(s):
         return None
     return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
 
+def over(p):
+    """The "active" list still carries messages saying an alert was cancelled or replaced, with its old end time."""
+    codes = vtec(p)
+    return (p.get("messageType") == "Cancel" or p.get("urgency") == "Past" or p.get("response") == "AllClear"
+            or bool(codes) and all(c.split(".")[1:2] in (["CAN"], ["UPG"]) for c in codes))
+
+def vtec(p):
+    """The NWS event codes of a message, such as "/O.CON.KTAE.FL.W.0018.000000T0000Z-000000T0000Z/"."""
+    params = p.get("parameters")
+    codes = params.get("VTEC") if isinstance(params, dict) else None
+    return [str(c) for c in codes[:20]] if isinstance(codes, list) else []
+
 def parse(doc):
-    """The API's GeoJSON -> one plain record per alert. Test messages and cancellations are left out."""
+    """The API's GeoJSON -> one plain record per alert. Test messages and alerts no longer in force are left out."""
     feats = doc.get("features") if isinstance(doc, dict) else None
     if not isinstance(feats, list):
         raise ValueError("no features")
     out = []
     for f in feats:
         p = f.get("properties") if isinstance(f, dict) else None
-        if not isinstance(p, dict) or p.get("status", "Actual") != "Actual" or p.get("messageType") == "Cancel":
+        if not isinstance(p, dict) or p.get("status", "Actual") != "Actual" or over(p):
             continue
         event = clean(p.get("event"))
         if not event:
             continue
-        end = parse_time(p.get("ends") or p.get("expires") or "")
-        out.append({"event": event, "sev": SEV.get(str(p.get("severity")), SEV_UNKNOWN)[0], "end": end,
+        # without "ends", "expires" is only when this message lapses: a river flood "until further notice" runs on
+        forever = not p.get("ends") and any(c.rstrip("/").endswith("-000000T0000Z") for c in vtec(p))
+        end = None if forever else parse_time(p.get("ends") or p.get("expires") or "")
+        out.append({"event": event, "sev": SEV.get(str(p.get("severity")), SEV_UNKNOWN)[0], "end": end, "open": forever,
                     "areas": [a for a in (clean(x) for x in str(p.get("areaDesc") or "").split(";")[:500]) if a]})
     return out
 
@@ -1593,9 +1607,10 @@ def group(alerts, now, level):
     for a in alerts:
         if (a["end"] is not None and a["end"].timestamp() <= now) or a["sev"] < level:
             continue
-        g = groups.setdefault(a["event"], {"event": a["event"], "sev": 0, "end": None, "areas": {}, "n": 0})
+        g = groups.setdefault(a["event"], {"event": a["event"], "sev": 0, "end": None, "open": False, "areas": {}, "n": 0})
         g["sev"] = max(g["sev"], a["sev"])
         g["n"] += 1
+        g["open"] = g["open"] or a["open"]
         if a["end"] is not None and (g["end"] is None or a["end"] > g["end"]):
             g["end"] = a["end"]
         g["areas"].update(dict.fromkeys(a["areas"]))          # a dict keeps the order and drops repeats quickly
@@ -1616,10 +1631,18 @@ def until_words(end, now):
     left = "%dM" % mins if mins < 60 else "%dH %02dM" % (mins // 60, mins % 60) if mins < 1440 else "%dD" % (mins // 1440)
     return "UNTIL " + day + clock_words(end), left + " LEFT"
 
+class OutOfArea(ValueError):
+    """A point the Weather Service does not cover: it answers 400 "Parameter point is invalid: out of bounds"."""
+
 def fetch_alerts(query):
     req = urllib.request.Request(API + query, headers={"User-Agent": "azoth-usalerts", "Accept": "application/geo+json"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        data = r.read(LIMIT + 1)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            data = r.read(LIMIT + 1)
+    except urllib.error.HTTPError as e:
+        if e.code == 400 and query.startswith("point=") and b"out of bounds" in e.read(4000):
+            raise OutOfArea(query) from None
+        raise
     if len(data) > LIMIT:
         raise ValueError("response too large")
     return parse(json.loads(data.decode("utf-8")))
@@ -1657,6 +1680,7 @@ class App:
         self.poller.every = 60 * (every if every in (2, 5, 10) else 5)
         if area != self.area:
             self.area, self.sel, self.known = area, 0, None
+            self.poller.err = ""                               # the last error belongs to the area just left
             self.poller.poke()
 
     def _groups(self):
@@ -1711,7 +1735,7 @@ class App:
                 self.sel = (self.sel + 1) % len(groups)
         g = groups[self.sel]
         name, tag = split_event(g["event"])
-        until, left = until_words(g["end"], now)
+        until, left = ("UNTIL FURTHER NOTICE", "") if g["open"] else until_words(g["end"], now)
         first = max(0, min(self.sel - 2, len(groups) - 4))
         s.update(state="alerts", sel=self.sel, n=len(groups), sev=g["sev"], name=name, tag=tag, count=g["n"],
                  until=until, left=left, areas=g["areas"][:40], n_areas=len(g["areas"]), first=first,
@@ -1794,7 +1818,8 @@ def render(s):
             ctext(cv, "CHECKING", 72, 1, LABEL2)
         elif state == "error":
             csmooth(cv, "NO DATA", 24, 14, SYS_ORANGE, 0.17)
-            csmooth(cv, fit_text(clean(s["err"]), 112, 8), 46, 8, LABEL2)
+            why = "POINT NOT COVERED" if s["err"] == "OutOfArea" else clean(s["err"])
+            csmooth(cv, fit_text(why, 112, 8), 46, 8, LABEL2)
             ctext(cv, "NOT AN ALL CLEAR", 64, 1, LABEL)
         else:
             csmooth(cv, "CHECK SETTINGS", 27, 10, SYS_ORANGE, 0.17)
@@ -1811,7 +1836,7 @@ def render(s):
             on = s["first"] + i == s["sel"]
             cv.rrect(23, y, 115, 17, 4, viz_mix(BLACK, col, 0.34) if on else GRAY6)
             cv.rrect(23, y, 6, 17, 3, col)
-            short = name.replace("THUNDERSTORM", "T-STORM")
+            short = name.replace("THUNDERSTORM", "T-STORM").replace("FREEZING", "FRZ")
             draw_smooth(cv, fit_text(short, 102, 7), 33, y + 1, 7, LABEL, 0.16)
             draw_text(cv, tag, 33, y + 10, 1, col)
             if count > 1:
@@ -1819,7 +1844,7 @@ def render(s):
         return cv
     if s["view"] == "areas":
         cv.rrect(X0, 0, VIZ_W, 14, 0, color)
-        draw_smooth(cv, fit_text(s["name"], 113, 8), 24, 3, 8, BLACK, 0.18)
+        draw_smooth(cv, fit_text(s["name"].replace("FREEZING", "FRZ"), 113, 8), 24, 3, 8, BLACK, 0.18)
         areas = s["areas"] or ["AREA NOT GIVEN"]
         room = 5
         offset = 0 if len(areas) <= room else int(s["t"]) % len(areas)
@@ -1827,6 +1852,8 @@ def render(s):
             a = areas[(offset + i) % len(areas)]
             y = 18 + i * 12
             cv.dot(26, y + 4, 1.8, color)
+            if "WATERS FROM " in a:                           # sea zones all begin alike: show where each one is
+                a = a.split("WATERS FROM ", 1)[1]
             draw_smooth(cv, fit_text(a, 103, 7), 32, y, 7, LABEL, 0.16)
         cv.rect(X0, 77, VIZ_W, 9, BLACK)
         total = s.get("n_areas", len(areas))
@@ -1949,6 +1976,41 @@ def sim():
                               sample("WORD " * 5000, "Severe", 1, [])]})
     check("odd values", (odd[0]["sev"], odd[0]["areas"][0], len(odd[0]["areas"][1]), len(odd[1]["event"]) <= 60),
           (0, "BAYAMON", 60, True))
+    # the live answer's shape (checked 2026-12-25): "Update" messages that only say an alert was cancelled or replaced
+    # stay in the active list with the old end, and a river flood "until further notice" has no "ends" at all
+    def live(event, code, **extra):
+        props = dict(sample(event, "Severe", 8, ["Sample, XX"])["properties"], messageType="Update", urgency="Expected",
+                     response="Avoid", expires="2026-12-25T13:00:00-05:00", parameters={"VTEC": [code]} if code else {})
+        props.update(extra)
+        return {"type": "Feature", "properties": props}
+    got = parse({"type": "FeatureCollection", "title": "Current watches, warnings, and advisories", "features": [
+        live("Freeze Watch", "/O.CAN.KXXX.FZ.A.0004.261225T0900Z-261225T1400Z/", urgency="Past", response="AllClear"),
+        live("Storm Watch", "/O.UPG.KXXX.SR.A.0007.261224T1200Z-261225T0900Z/", urgency="Past", response="Monitor"),
+        live("Gale Watch", "/O.UPG.KXXX.GL.A.0015.261223T1100Z-261225T1100Z/"),
+        live("Flood Warning", "/O.CON.KXXX.FL.W.0018.000000T0000Z-000000T0000Z/", ends=None),
+        live("Special Weather Statement", None, ends=None)]})
+    check("ended messages dropped", [a["event"] for a in got], ["FLOOD WARNING", "SPECIAL WEATHER STATEMENT"])
+    check("no end given", [(a["open"], a["end"] is None) for a in got], [(True, True), (False, False)])
+    river = fed([live("Flood Warning", "/O.CON.KXXX.FL.W.0018.000000T0000Z-000000T0000Z/", ends=None),
+                 live("Flood Warning", "/O.EXT.KXXX.FL.W.0019.000000T0000Z-261226T0000Z/")]).snapshot()
+    check("until further notice", (river["count"], river["until"], river["left"]), (2, "UNTIL FURTHER NOTICE", ""))
+    check("further notice fits", smooth_width(river["until"], 7, 0.17) <= X1 - X0 - 3, True)
+    import io
+    def refuse(req, timeout=0):
+        body = io.BytesIO(b'{"title": "Invalid Parameter", "detail": "Parameter \\"point\\" is invalid: out of bounds"}')
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, body)
+    real, urllib.request.urlopen, outside = urllib.request.urlopen, refuse, ""
+    try:
+        fetch_alerts("point=25.03,121.56")
+    except OutOfArea as e:
+        outside = type(e).__name__
+    finally:
+        urllib.request.urlopen = real
+    check("point outside the service area", outside, "OutOfArea")
+    render(fed(None, err=outside).snapshot())
+    moved = fed(None, err=outside)
+    moved.options, moved.read_at = lambda: dict(OPTIONS, state="DC"), -1e9
+    check("a new area does not inherit the error", moved.snapshot()["state"], "wait")
     many = fed([sample("Flood Warning", "Severe", 1, ["COUNTY %d" % i for i in range(130)])], view=1).snapshot()
     check("all areas counted", (len(many["areas"]), many["n_areas"]), (40, 130))
     check("old clear is not green", fed([], at=SAMPLE_NOW - 4000).snapshot()["old"], True)

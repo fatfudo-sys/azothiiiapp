@@ -36,10 +36,10 @@
   ]
  ],
  "notes": {
-  "zh": "【尚未實際連線驗證】開發環境連不上 fiscaldata.treasury.gov，資料格式依官方 API 文件撰寫，只用自製範例測試（預覽圖的數字是虛構的）。資料：U.S. Treasury Fiscal Data「Debt to the Penny」（api.fiscaldata.treasury.gov，免金鑰、不送出任何個人資料），每 6 小時查一次。這是每個營業日公布一次的數字，通常落後一個營業日以上，不是即時跳動；滾動中的數字只是動畫，停下來才是官方數字。金額單位為美元，省略角分。超過兩天抓不到新資料會標示 OLD。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-  "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach fiscaldata.treasury.gov, so the parser follows the official API documentation and was only tested on made-up samples (the figures in the preview pictures are invented). Data: U.S. Treasury Fiscal Data, Debt to the Penny (api.fiscaldata.treasury.gov, no key, nothing personal sent), read every 6 hours. The figure is published once per business day and is usually at least a business day behind; it does not tick in real time. Digits seen while the wheels roll are only animation; the figure at rest is the published one. US dollars, cents left out. Marked OLD after two days without a successful fetch.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+  "zh": "2026-12-25 實際連線驗證過：程式用的查詢網址與欄位正確，最近 30 筆紀錄讀取與顯示正常（預覽圖的數字是虛構的）。資料：U.S. Treasury Fiscal Data「Debt to the Penny」（api.fiscaldata.treasury.gov，免金鑰、不送出任何個人資料），每 6 小時查一次。這是每個營業日公布一次的數字，通常落後一個營業日以上，不是即時跳動；滾動中的數字只是動畫，停下來才是官方數字。金額單位為美元，省略角分。超過兩天抓不到新資料會標示 OLD。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+  "en": "Checked against the live service on 2026-12-25: the query and field names are right and the last 30 records read and display correctly (the figures in the preview pictures are invented). Data: U.S. Treasury Fiscal Data, Debt to the Penny (api.fiscaldata.treasury.gov, no key, nothing personal sent), read every 6 hours. The figure is published once per business day and is usually at least a business day behind; it does not tick in real time. Digits seen while the wheels roll are only animation; the figure at rest is the published one. US dollars, cents left out. Marked OLD after two days without a successful fetch.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
  },
- "version": "1.0.0",
+ "version": "1.0.1",
  "network": true,
  "options": [
   {

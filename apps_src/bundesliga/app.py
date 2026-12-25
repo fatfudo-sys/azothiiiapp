@@ -1886,6 +1886,8 @@ def race_page(s):
     rtext(cv, "%d" % hi, 137, 79, 1, LABEL2)
     return cv
 
+GD_RIGHT = 121                                             # "LEVERKUSEN" and a goal difference of -25 both fit
+
 def table_page(s):
     cv = Canvas()
     cv.rect(X0, 0, VIZ_W, H, (9, 40, 24))
@@ -1902,7 +1904,7 @@ def table_page(s):
         cv.rect(22, y + 1, 2, 9, zone(pos) if zone(pos) != LABEL else (60, 100, 78))
         rtext(cv, str(pos), 37, y + 2, 1, ink)
         draw_text(cv, name[:10], 41, y + 2, 1, ink)
-        rtext(cv, signed(gd), 119, y + 2, 1, ink if mine else LABEL2)
+        rtext(cv, signed(gd), GD_RIGHT, y + 2, 1, ink if mine else LABEL2)
         rtext(cv, str(pts), 137, y + 2, 1, ink)
     for i in range(3):
         cv.dot(72.5 + i * 8, 81, 2.2, SYS_YELLOW if i + 1 == s["page"] else (60, 100, 78))
@@ -2010,6 +2012,28 @@ def sim():
     pascal = parse_table([{"TeamName": "RB Leipzig", "Points": 3, "Goals": 2, "OpponentGoals": 1}])
     check("other field spelling", (pascal[0]["code"], pascal[0]["pts"], pascal[0]["gd"]), ("RBL", 3, 1))
     check("empty and junk", (parse_table([]), parse_matches([{}, {"team1": None}])), ([], []))
+    # the fields the service sent on 25.12.2026, with invented numbers
+    real = parse_table([{"teamInfoId": 198, "teamName": "SV 07 Elversberg", "shortName": "Elversberg", "teamIconUrl": "x",
+                         "points": 20, "opponentGoals": 17, "goals": 16, "matches": 14, "won": 6, "lost": 6, "draw": 2,
+                         "goalDiff": -1, "teamId": 198, "tla": None, "wikidataId": "Q0"}])
+    check("real table row", [(r["name"], r["code"], r["pts"], r["played"], r["gd"]) for r in real],
+          [("ELVERSBERG", "SVE", 20, 14, -1)])
+    def team(i, name, short):
+        return {"teamId": i, "teamName": name, "shortName": short, "teamIconUrl": "x", "teamGroupName": None, "tla": None}
+    def result(kind, a, b):
+        return {"resultID": kind, "pointsTeam1": a, "pointsTeam2": b, "resultOrderID": kind, "resultTypeID": kind,
+                "resultTypeKind": ("HalfTime", "After90Minutes")[kind - 1]}
+    game = {"matchID": 1, "matchDateTime": "2026-12-18T20:30:00", "timeZoneID": None, "leagueSeason": 2026,
+            "matchDateTimeUTC": "2026-12-18T19:30:00Z", "group": {"groupName": "14. Spieltag", "groupOrderID": 14},
+            "team1": team(40, "FC Bayern München", "Bayern"), "team2": team(134, "SV Werder Bremen", "Bremen"),
+            "matchIsFinished": True, "matchResults": [result(1, 1, 0), result(2, 3, 1)],
+            "goals": [{"goalID": 1, "scoreTeam1": 1, "scoreTeam2": 0, "matchMinute": 21, "comment": None}]}
+    m = parse_matches([game])[0]
+    check("real match", (m["ko"], m["day"], m["score"], m["hn"][1], m["an"][1]),
+          (parse_time("2026-12-18T19:30:00+00:00"), 14, (3, 1), "FCB", "SVW"))
+    for name, _ in CLUBS.values():
+        check("table name clear of the goal difference: " + name,
+              41 + text_width(name[:10], 1) < GD_RIGHT - text_width("-25", 1), True)
     ms = parse_matches(sample_matches([sample_match(12, 1, -0.02, goals=((0, 1), (1, 1), (1, 0)))]))
     last, running, coming, form = club_games(ms, "dortmund", SAMPLE_NOW)
     check("form", form, "WDWLW")

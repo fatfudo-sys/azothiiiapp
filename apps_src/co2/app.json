@@ -28,10 +28,10 @@
   ]
  ],
  "notes": {
-  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：NOAA Global Monitoring Laboratory 的 co2_mm_mlo.csv（Mauna Loa 月平均），每天抓兩次；近期幾個月的數值之後可能被 NOAA 修訂。2022 年底到 2023 年中因火山噴發，觀測暫時改在 Maunakea 進行。趨勢條紋與曲線使用去季節化數值。280 ppm 是常用的工業化前約略值。抓不到時顯示上次的資料並標 CACHED。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的平滑示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: co2_mm_mlo.csv (Mauna Loa monthly means) from NOAA's Global Monitoring Laboratory, fetched twice a day; recent months may still be revised by NOAA. From late 2022 to mid 2023 a volcanic eruption moved the measurements to Maunakea for a while. The stripes and trend use the deseasonalised values. 280 ppm is the usual round figure for the level before industry. When a fetch fails the last data is shown and marked CACHED. It only reads from NOAA and sends nothing personal. The store pictures use made-up smooth sample values. Never run against the live service: built from the published data format and not yet tested."
+  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：NOAA Global Monitoring Laboratory 的 co2_mm_mlo.csv（Mauna Loa 月平均），每天抓兩次；近期幾個月的數值之後可能被 NOAA 修訂。2022 年底到 2023 年中因火山噴發，觀測暫時改在 Maunakea 進行。趨勢條紋與曲線使用去季節化數值。280 ppm 是常用的工業化前約略值。抓不到時顯示上次的資料並標 CACHED。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的平滑示意數值。\n2026-12-25 已用 NOAA 的實際檔案測過抓取、解析與三個畫面（在 Linux 上輸出成圖片檢查）；尚未在實體鍵盤上實測。",
+  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: co2_mm_mlo.csv (Mauna Loa monthly means) from NOAA's Global Monitoring Laboratory, fetched twice a day; recent months may still be revised by NOAA. From late 2022 to mid 2023 a volcanic eruption moved the measurements to Maunakea for a while. The stripes and trend use the deseasonalised values. 280 ppm is the usual round figure for the level before industry. When a fetch fails the last data is shown and marked CACHED. It only reads from NOAA and sends nothing personal. The store pictures use made-up smooth sample values. Checked on 2026-12-25 against the live NOAA file: fetching, parsing and all three views (rendered to images on Linux). Not tried on a physical keyboard."
  },
- "version": "1.0.0",
+ "version": "1.0.1",
  "network": true,
  "options": [
   {

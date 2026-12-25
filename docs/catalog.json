@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-25T05:00:51Z",
+ "updated": "2026-12-25T05:56:45Z",
  "launcher": {
   "version": "1.2.2",
   "file": "launcher/1.2.2/azoth_launcher.py",
@@ -488,8 +488,8 @@
     "en": "Are the AI services up? One row of traffic lights"
    },
    "intro": {
-    "zh": "每個服務一支紅綠燈：綠燈是官方狀態頁回報正常，黃燈是小問題或維護中，紅燈是重大故障，暗燈加問號表示狀態頁讀不到。有狀況時燈號閃爍並輪流顯示是哪一家；按 INS 選服務，INS＋Enter 看事件標題。預設 Claude、Copilot、Cursor、DeepSeek、Groq、OpenAI（依字母排列），可自行增減。",
-    "en": "One traffic light per service: green when its own status page reports all is well, amber for a minor issue or maintenance, red for a major outage, dark with a question mark when the page cannot be read. Troubled lights blink and take turns being named; INS picks a service and INS+Enter shows the incident's title. Defaults: Claude, Copilot, Cursor, DeepSeek, Groq, OpenAI (alphabetical); choose your own."
+    "zh": "每個服務一支紅綠燈：綠燈是官方狀態頁回報正常，黃燈是小問題或維護中，紅燈是重大故障，暗燈加問號表示狀態頁讀不到。有狀況時燈號閃爍並輪流顯示是哪一家；按 INS 選服務，INS＋Enter 看事件標題。預設 Claude、Cohere、Copilot、DeepSeek、Groq、OpenAI（依字母排列），可自行增減。",
+    "en": "One traffic light per service: green when its own status page reports all is well, amber for a minor issue or maintenance, red for a major outage, dark with a question mark when the page cannot be read. Troubled lights blink and take turns being named; INS picks a service and INS+Enter shows the incident's title. Defaults: Claude, Cohere, Copilot, DeepSeek, Groq, OpenAI (alphabetical); choose your own."
    },
    "keys": [
     [
@@ -514,20 +514,20 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來源是各服務自己的公開狀態頁（Statuspage 格式的 /api/v2/summary.json），不需金鑰、不登入、不送任何個人資料，每 3／5／10 分鐘查一次。燈號只反映狀態頁寫的內容：你那邊實際連不連得上可能不同，狀態頁也可能更新得慢。COPILOT 只看 GitHub 狀態頁裡名稱含 Copilot 的元件。本程式與這些公司無關，不使用任何標誌，也不做排名或評比。事件標題是英文原文（大寫顯示）。開發時這些網址無法連線，是依公開的格式製作：各網站是否提供這個格式、網址是否仍然相同未經實測；讀不到就顯示問號。",
-    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: each service's own public status page (Statuspage format, /api/v2/summary.json); no key, no sign-in, nothing personal sent; asked every 3, 5 or 10 minutes. A light only says what that page says: your own connection may differ and pages can lag. COPILOT looks only at the components named Copilot on GitHub's page. Not affiliated with any of these companies; no logos, no ranking. Incident titles are shown as written (English, upper case). These hosts could not be reached while building: it follows the published format, and whether each site serves it at that address is untested; a page that cannot be read shows a question mark."
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來源是各服務自己的公開狀態頁（Statuspage 格式的 /api/v2/summary.json；DeepSeek 的狀態頁沒有這個網址，改讀它的事件 Atom 摘要），不需金鑰、不登入、不送任何個人資料，每 3／5／10 分鐘查一次。燈號只反映狀態頁寫的內容：你那邊實際連不連得上可能不同，狀態頁也可能更新得慢。COPILOT 只看 GitHub 狀態頁裡名稱含 Copilot 的元件。本程式與這些公司無關，不使用任何標誌，也不做排名或評比。事件標題是英文原文（大寫顯示）。2026-12-25 實際連線驗證：CLAUDE、COPILOT、GROQ、OPENAI、COHERE、ELEVENLABS、DEEPSEEK 讀得到。當時全部正常，故障中的樣子只用自製範例測試（DeepSeek 只看過已解決的事件）。OpenAI、Groq、Cohere、ElevenLabs 當時沒有送出事件清單，出狀況時可能看不到事件標題。CURSOR 未驗證：它的狀態頁已轉址到 status.x.ai，開發環境連不上，燈號可能是問號，也可能反映整個 xAI 狀態頁。讀不到就顯示問號。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: each service's own public status page (Statuspage format, /api/v2/summary.json; DeepSeek's page has no such address, so its Atom feed of incidents is read); no key, no sign-in, nothing personal sent; asked every 3, 5 or 10 minutes. A light only says what that page says: your own connection may differ and pages can lag. COPILOT looks only at the components named Copilot on GitHub's page. Not affiliated with any of these companies; no logos, no ranking. Incident titles are shown as written (English, upper case). Checked against the live pages on 2026-12-25: CLAUDE, COPILOT, GROQ, OPENAI, COHERE, ELEVENLABS and DEEPSEEK can be read. All were healthy then, so how trouble looks was tested only on made-up samples (only finished DeepSeek incidents have been seen). The OpenAI, Groq, Cohere and ElevenLabs pages sent no incident list then, so a title may be missing when they have trouble. CURSOR is not verified: its status page now redirects to status.x.ai, which could not be reached while checking, so its light may show a question mark or reflect xAI's page as a whole. A page that cannot be read shows a question mark."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/aistatus/1.0.0/app.py",
-   "sha256": "4092f67f21186d19d6eb6e93525ed2894796bd1a008860b3b9acd5a0a8162de3",
-   "size": 66215,
+   "file": "apps/aistatus/1.0.1/app.py",
+   "sha256": "f9a50409b5b9827a543904fdf5bc794548e2125a40e166ea58b50273151862ae",
+   "size": 70929,
    "shots": [
-    "apps/aistatus/1.0.0/shot1.png",
-    "apps/aistatus/1.0.0/shot2.png",
-    "apps/aistatus/1.0.0/shot3.png"
+    "apps/aistatus/1.0.1/shot1.png",
+    "apps/aistatus/1.0.1/shot2.png",
+    "apps/aistatus/1.0.1/shot3.png"
    ],
-   "demo": "apps/aistatus/1.0.0/demo.png",
+   "demo": "apps/aistatus/1.0.1/demo.png",
    "options": [
     {
      "key": "services",
@@ -537,8 +537,8 @@
       "en": "Services"
      },
      "help": {
-      "zh": "一行一個：CLAUDE、COPILOT、CURSOR、DEEPSEEK、GROQ、OPENAI、COHERE、ELEVENLABS，或「名稱|https://狀態頁網址」（Statuspage 格式）。留空＝前六個",
-      "en": "One per line: CLAUDE, COPILOT, CURSOR, DEEPSEEK, GROQ, OPENAI, COHERE, ELEVENLABS, or NAME|https://status.page (Statuspage format). Empty = the first six"
+      "zh": "一行一個：CLAUDE、COHERE、COPILOT、DEEPSEEK、GROQ、OPENAI、ELEVENLABS、CURSOR，或「名稱|https://狀態頁網址」（Statuspage 格式）。留空＝前六個",
+      "en": "One per line: CLAUDE, COHERE, COPILOT, DEEPSEEK, GROQ, OPENAI, ELEVENLABS, CURSOR, or NAME|https://status.page (Statuspage format). Empty = the first six"
      },
      "default": [],
      "max": 18
@@ -687,19 +687,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 AniList 與 Bangumi，資料格式是依公開文件與常見回應寫的，只用自製範例測試過。不攔截任何一般按鍵（F8–F12 照常給其他程式）；只用 INS 組合鍵，執行時單按 INS 不會再傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。資料來源：AniList（graphql.anilist.co，公開、免金鑰、不需登入，非商業使用）提供播出時間；Bangumi 番組計畫（api.bgm.tv/calendar，公開、免金鑰）提供中文名。時間是 AniList 登錄的首播時間，串流上架時間可能不同，臨時停播或延期也可能還沒更新。選 Bangumi 來源時只有「今天星期幾有哪些作品」，沒有播出時間與集數，星期以日本的放送表為準。中文名靠日文原名比對，對不上的作品顯示原文；Bangumi 是簡體中文，勾選「轉成繁體字」時用 Windows 內建的逐字轉換，個別字可能不準。成人作品：AniList 標為成人或 Hentai 的一律排除，Ecchi 類預設隱藏；Bangumi 行事曆沒有可靠的分級欄位（只能排除有標 nsfw 的項目），依我們理解未登入查詢本來就看不到限制級條目，但未能驗證。每個來源最多 30 分鐘查一次（Bangumi 6 小時；剛加上追番清單、需要更長天數時會提早查一次），失敗時 5 分鐘起逐次延長再試；只送出日期範圍，不送任何個人資料。查到的節目表暫存在 App 資料夾。中日文標題在 Windows 上用系統字型繪製。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICES: the build environment could not reach AniList or Bangumi, so the parsers follow their public formats and were only tested on made-up samples. No ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken. Data: AniList (graphql.anilist.co, public, no key or account, non-commercial use) for air times; Bangumi (api.bgm.tv/calendar, public, no key) for Chinese titles. The time is the broadcast premiere AniList lists: streaming services may differ, and a late cancellation or delay may not be in yet. With Bangumi as the source there is only a list of the shows of this weekday (as on the Japanese broadcast calendar), without times or episode numbers. Chinese titles are matched by the original name; a show without a match keeps its original title. Bangumi writes simplified Chinese; the traditional option uses Windows' character-by-character conversion, which can get single characters wrong. Adult content: entries AniList marks as adult or Hentai are always left out and Ecchi is hidden by default; Bangumi's calendar has no reliable rating field (only entries flagged nsfw can be dropped), and although anonymous requests are understood not to include restricted entries, that is unverified. Each source is asked at most every 30 minutes (Bangumi every 6 hours; once sooner when a follow list is first added and more days are needed); after a failure it retries from 5 minutes, waiting longer each time. Only the date range is sent, nothing personal. The fetched schedule is cached in the app's data folder. Chinese and Japanese titles are drawn with a Windows font."
+    "zh": "2026-12-25 以程式本身的查詢與解析實際連線 AniList 與 Bangumi 測試過（八天份節目表與一週行事曆，各種來源與標題語言）；畫面是在開發電腦上用替代字型產生檢查的，Windows 上的字型繪製、繁體轉換與鍵盤實機尚未測試。不攔截任何一般按鍵（F8–F12 照常給其他程式）；只用 INS 組合鍵，執行時單按 INS 不會再傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。資料來源：AniList（graphql.anilist.co，公開、免金鑰、不需登入，非商業使用）提供播出時間；Bangumi 番組計畫（api.bgm.tv/calendar，公開、免金鑰）提供中文名。時間是 AniList 登錄的首播時間，串流上架時間可能不同，臨時停播或延期也可能還沒更新。選 Bangumi 來源時只有「今天星期幾有哪些作品」，沒有播出時間與集數，星期以日本的放送表為準。中文名靠日文原名比對，對不上的作品顯示原文；Bangumi 是簡體中文，勾選「轉成繁體字」時用 Windows 內建的逐字轉換，個別字可能不準。同一部作品一次放出多集時合併成一列（例如 EP 1-7）。中國動畫沒有對到 Bangumi 中文名時用它的原名（中文）。成人作品：AniList 標為成人或 Hentai 的一律排除，Ecchi 類預設隱藏；實測的 Bangumi 行事曆完全沒有分級欄位（程式仍會排除有標 nsfw 的項目），依我們理解未登入查詢本來就看不到限制級條目，但未能驗證。每個來源最多 30 分鐘查一次（Bangumi 6 小時；剛加上追番清單、需要更長天數時會提早查一次），失敗時 5 分鐘起逐次延長再試；只送出日期範圍，不送任何個人資料。查到的節目表暫存在 App 資料夾。中日文標題在 Windows 上用系統字型繪製。",
+    "en": "Tried against the live AniList and Bangumi services on 2026-12-25 with the app's own queries and parsers (eight days of schedule, the weekly calendar, the sources and title languages); the screens were rendered on a development machine with a stand-in font: the Windows font drawing, the traditional-character conversion and the keyboard itself are not tested. No ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken. Data: AniList (graphql.anilist.co, public, no key or account, non-commercial use) for air times; Bangumi (api.bgm.tv/calendar, public, no key) for Chinese titles. The time is the broadcast premiere AniList lists: streaming services may differ, and a late cancellation or delay may not be in yet. With Bangumi as the source there is only a list of the shows of this weekday (as on the Japanese broadcast calendar), without times or episode numbers. Chinese titles are matched by the original name; a show without a match keeps its original title. Bangumi writes simplified Chinese; the traditional option uses Windows' character-by-character conversion, which can get single characters wrong. Several episodes of one show released at the same moment are one row (EP 1-7). A Chinese show without a Bangumi match keeps its own (Chinese) name. Adult content: entries AniList marks as adult or Hentai are always left out and Ecchi is hidden by default; the Bangumi calendar as received carries no age-rating field at all (entries flagged nsfw would still be dropped), and although anonymous requests are understood not to include restricted entries, that is unverified. Each source is asked at most every 30 minutes (Bangumi every 6 hours; once sooner when a follow list is first added and more days are needed); after a failure it retries from 5 minutes, waiting longer each time. Only the date range is sent, nothing personal. The fetched schedule is cached in the app's data folder. Chinese and Japanese titles are drawn with a Windows font."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/animetoday/1.0.0/app.py",
-   "sha256": "c2ad9c2f10d83474882d8ab475ef2033e88b0f6549c30f027f1ae8441cc72c26",
-   "size": 102741,
+   "file": "apps/animetoday/1.0.1/app.py",
+   "sha256": "2a64901fc598fb4c4b7bc7d6da8e93c50e0924bba8c95fd712b0cfdd4704d1ee",
+   "size": 107527,
    "shots": [
-    "apps/animetoday/1.0.0/shot1.png",
-    "apps/animetoday/1.0.0/shot2.png",
-    "apps/animetoday/1.0.0/shot3.png"
+    "apps/animetoday/1.0.1/shot1.png",
+    "apps/animetoday/1.0.1/shot2.png",
+    "apps/animetoday/1.0.1/shot3.png"
    ],
+   "demo": "apps/animetoday/1.0.1/demo.png",
    "options": [
     {
      "key": "source",
@@ -818,8 +819,7 @@
       "en": "INS+Enter switches while running"
      }
     }
-   ],
-   "demo": "apps/animetoday/1.0.0/demo.png"
+   ]
   },
   {
    "id": "anniversary",
@@ -1185,20 +1185,20 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。Kp 是全球單一指數，代表地磁擾動程度，不代表你所在地一定看得到極光（還要看緯度、天色和雲量）。資料：NOAA SWPC products/noaa-planetary-k-index-forecast.json；EST 表示目前時段仍是估計值，預報值可能改變。畫面的極光是示意動畫，不是實景。時間標籤用電腦當地時間。抓不到資料時保留舊資料並標 OLD。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Kp is one worldwide index of geomagnetic disturbance; it does not promise an aurora where you are (latitude, darkness and cloud matter). Data: NOAA SWPC products/noaa-planetary-k-index-forecast.json; EST means the current period is still an estimate, and forecasts change. The aurora is an illustration, not a picture of the sky. Hour labels use this PC's local time. When a fetch fails the old data stays and is marked OLD. It only reads from NOAA and sends nothing personal. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。Kp 是全球單一指數，代表地磁擾動程度，不代表你所在地一定看得到極光（還要看緯度、天色和雲量）。資料：NOAA SWPC products/noaa-planetary-k-index-forecast.json；EST 表示目前時段仍是估計值，預報值可能改變。畫面的極光是示意動畫，不是實景。時間標籤用電腦當地時間。抓不到資料時保留舊資料並標 OLD。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的示意數值。\n2026-12-25 已用 NOAA 的實際資料測過抓取、解析與兩個畫面（在 Linux 上輸出成圖片檢查）；尚未在實體鍵盤上實測。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Kp is one worldwide index of geomagnetic disturbance; it does not promise an aurora where you are (latitude, darkness and cloud matter). Data: NOAA SWPC products/noaa-planetary-k-index-forecast.json; EST means the current period is still an estimate, and forecasts change. The aurora is an illustration, not a picture of the sky. Hour labels use this PC's local time. When a fetch fails the old data stays and is marked OLD. It only reads from NOAA and sends nothing personal. The store pictures use made-up sample values. Checked on 2026-12-25 against the live NOAA answer: fetching, parsing and both views (rendered to images on Linux). Not tried on a physical keyboard."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/aurora/1.0.0/app.py",
-   "sha256": "1a570cc48ba8bc388b1dfe7bb25dbf1eec66fb734b4e7457aacafa3afb6c8b06",
-   "size": 112021,
+   "file": "apps/aurora/1.0.1/app.py",
+   "sha256": "ee97717e33588672b3c8f0889b59e7728189ecedfeb3020ef6115c10ff6b017e",
+   "size": 113294,
    "shots": [
-    "apps/aurora/1.0.0/shot1.png",
-    "apps/aurora/1.0.0/shot2.png",
-    "apps/aurora/1.0.0/shot3.png"
+    "apps/aurora/1.0.1/shot1.png",
+    "apps/aurora/1.0.1/shot2.png",
+    "apps/aurora/1.0.1/shot3.png"
    ],
-   "demo": "apps/aurora/1.0.0/demo.png",
+   "demo": "apps/aurora/1.0.1/demo.png",
    "options": [
     {
      "key": "every",
@@ -2678,20 +2678,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 OpenLigaDB，資料格式依公開文件撰寫，只用自製範例測試。資料來自社群維護的 OpenLigaDB（api.openligadb.de，免金鑰），比分可能延遲或有誤，請以官方公布為準。每 15 分鐘更新，球隊比賽中每 3 分鐘；不送出任何個人資料。歐洲賽事名額的顏色依一般分配方式標示，實際名額可能不同。開球時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach OpenLigaDB, so the parser follows the public documentation and was only tested on made-up samples. Data comes from the community-run OpenLigaDB (api.openligadb.de, no key): scores can be late or wrong, check official sources. Refreshed every 15 minutes, every 3 minutes while your club plays; nothing personal is sent. The colours for European places follow the usual allocation, which can differ in a season. Kick-off times use this PC's time zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+    "zh": "【驗證範圍】2026-12-25 已用程式本身的讀取與解析連線實測 OpenLigaDB 的 2026/27 球季積分榜與全季賽程（賽果、開球時間、輪次、18 隊名稱）。當天是冬歇期，沒有比賽進行中，所以「即時比分」只用範例模擬過、尚未實測；鍵盤實機顯示也未測試。資料來自社群維護的 OpenLigaDB（api.openligadb.de，免金鑰），比分可能延遲或有誤，請以官方公布為準。每 15 分鐘更新，球隊比賽中每 3 分鐘；不送出任何個人資料。歐洲賽事名額的顏色依一般分配方式標示，實際名額可能不同。開球時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "CHECKED on 25 Dec 2026 against the live service with the app's own fetch and parse code: the 2026/27 table and the whole season's fixture list (results, kick-off times, rounds, the 18 team names). That was the winter break with no match running, so the live score is only simulated from sample data and not yet verified; the keyboard screen itself was not tried either. Data comes from the community-run OpenLigaDB (api.openligadb.de, no key): scores can be late or wrong, check official sources. Refreshed every 15 minutes, every 3 minutes while your club plays; nothing personal is sent. The colours for European places follow the usual allocation, which can differ in a season. Kick-off times use this PC's time zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/bundesliga/1.0.0/app.py",
-   "sha256": "7343f722abf3fdc6288f47507e88317238b3bad91779c9a6ff3deef1ec8dd3d5",
-   "size": 123189,
+   "file": "apps/bundesliga/1.0.1/app.py",
+   "sha256": "f2e363c2e07cb4525426ab72e2311511b25b32cdd38ce335b443682685a96d5e",
+   "size": 125144,
    "shots": [
-    "apps/bundesliga/1.0.0/shot1.png",
-    "apps/bundesliga/1.0.0/shot2.png",
-    "apps/bundesliga/1.0.0/shot3.png"
+    "apps/bundesliga/1.0.1/shot1.png",
+    "apps/bundesliga/1.0.1/shot2.png",
+    "apps/bundesliga/1.0.1/shot3.png"
    ],
-   "demo": "apps/bundesliga/1.0.0/demo.png",
+   "demo": "apps/bundesliga/1.0.1/demo.png",
    "options": [
     {
      "key": "club",
@@ -5144,20 +5144,20 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：NOAA Global Monitoring Laboratory 的 co2_mm_mlo.csv（Mauna Loa 月平均），每天抓兩次；近期幾個月的數值之後可能被 NOAA 修訂。2022 年底到 2023 年中因火山噴發，觀測暫時改在 Maunakea 進行。趨勢條紋與曲線使用去季節化數值。280 ppm 是常用的工業化前約略值。抓不到時顯示上次的資料並標 CACHED。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的平滑示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: co2_mm_mlo.csv (Mauna Loa monthly means) from NOAA's Global Monitoring Laboratory, fetched twice a day; recent months may still be revised by NOAA. From late 2022 to mid 2023 a volcanic eruption moved the measurements to Maunakea for a while. The stripes and trend use the deseasonalised values. 280 ppm is the usual round figure for the level before industry. When a fetch fails the last data is shown and marked CACHED. It only reads from NOAA and sends nothing personal. The store pictures use made-up smooth sample values. Never run against the live service: built from the published data format and not yet tested."
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：NOAA Global Monitoring Laboratory 的 co2_mm_mlo.csv（Mauna Loa 月平均），每天抓兩次；近期幾個月的數值之後可能被 NOAA 修訂。2022 年底到 2023 年中因火山噴發，觀測暫時改在 Maunakea 進行。趨勢條紋與曲線使用去季節化數值。280 ppm 是常用的工業化前約略值。抓不到時顯示上次的資料並標 CACHED。只向 NOAA 發出讀取請求，不傳任何個人資料。商店的示範圖用的是編造的平滑示意數值。\n2026-12-25 已用 NOAA 的實際檔案測過抓取、解析與三個畫面（在 Linux 上輸出成圖片檢查）；尚未在實體鍵盤上實測。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: co2_mm_mlo.csv (Mauna Loa monthly means) from NOAA's Global Monitoring Laboratory, fetched twice a day; recent months may still be revised by NOAA. From late 2022 to mid 2023 a volcanic eruption moved the measurements to Maunakea for a while. The stripes and trend use the deseasonalised values. 280 ppm is the usual round figure for the level before industry. When a fetch fails the last data is shown and marked CACHED. It only reads from NOAA and sends nothing personal. The store pictures use made-up smooth sample values. Checked on 2026-12-25 against the live NOAA file: fetching, parsing and all three views (rendered to images on Linux). Not tried on a physical keyboard."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/co2/1.0.0/app.py",
-   "sha256": "db0766ea54ce1e31b422dc50e03ac177afb13b04e6f840f0303c217eb3172db8",
-   "size": 110974,
+   "file": "apps/co2/1.0.1/app.py",
+   "sha256": "6ee39adf2bff96f4b93d2d89de19758d1ce6325e18fc2ec4059a26e37fb83fe9",
+   "size": 112013,
    "shots": [
-    "apps/co2/1.0.0/shot1.png",
-    "apps/co2/1.0.0/shot2.png",
-    "apps/co2/1.0.0/shot3.png"
+    "apps/co2/1.0.1/shot1.png",
+    "apps/co2/1.0.1/shot2.png",
+    "apps/co2/1.0.1/shot3.png"
    ],
-   "demo": "apps/co2/1.0.0/demo.png",
+   "demo": "apps/co2/1.0.1/demo.png",
    "options": [
     {
      "key": "since",
@@ -5851,20 +5851,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 fiscaldata.treasury.gov，資料格式依官方 API 文件撰寫，只用自製範例測試（預覽圖的數字是虛構的）。資料：U.S. Treasury Fiscal Data「Debt to the Penny」（api.fiscaldata.treasury.gov，免金鑰、不送出任何個人資料），每 6 小時查一次。這是每個營業日公布一次的數字，通常落後一個營業日以上，不是即時跳動；滾動中的數字只是動畫，停下來才是官方數字。金額單位為美元，省略角分。超過兩天抓不到新資料會標示 OLD。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach fiscaldata.treasury.gov, so the parser follows the official API documentation and was only tested on made-up samples (the figures in the preview pictures are invented). Data: U.S. Treasury Fiscal Data, Debt to the Penny (api.fiscaldata.treasury.gov, no key, nothing personal sent), read every 6 hours. The figure is published once per business day and is usually at least a business day behind; it does not tick in real time. Digits seen while the wheels roll are only animation; the figure at rest is the published one. US dollars, cents left out. Marked OLD after two days without a successful fetch.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Never run against the live service: built from the published data format and not yet tested."
+    "zh": "2026-12-25 實際連線驗證過：程式用的查詢網址與欄位正確，最近 30 筆紀錄讀取與顯示正常（預覽圖的數字是虛構的）。資料：U.S. Treasury Fiscal Data「Debt to the Penny」（api.fiscaldata.treasury.gov，免金鑰、不送出任何個人資料），每 6 小時查一次。這是每個營業日公布一次的數字，通常落後一個營業日以上，不是即時跳動；滾動中的數字只是動畫，停下來才是官方數字。金額單位為美元，省略角分。超過兩天抓不到新資料會標示 OLD。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "Checked against the live service on 2026-12-25: the query and field names are right and the last 30 records read and display correctly (the figures in the preview pictures are invented). Data: U.S. Treasury Fiscal Data, Debt to the Penny (api.fiscaldata.treasury.gov, no key, nothing personal sent), read every 6 hours. The figure is published once per business day and is usually at least a business day behind; it does not tick in real time. Digits seen while the wheels roll are only animation; the figure at rest is the published one. US dollars, cents left out. Marked OLD after two days without a successful fetch.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/debtclock/1.0.0/app.py",
-   "sha256": "71bd4f5ea0e6d2e037e50032a8dca2292d5cec1ac17d4b083a358ea124b65280",
-   "size": 113341,
+   "file": "apps/debtclock/1.0.1/app.py",
+   "sha256": "6d98ec33e1a9cee8ba8923fdbf588b31fcd18880ec63659543083db9f4e1f3d7",
+   "size": 114624,
    "shots": [
-    "apps/debtclock/1.0.0/shot1.png",
-    "apps/debtclock/1.0.0/shot2.png",
-    "apps/debtclock/1.0.0/shot3.png"
+    "apps/debtclock/1.0.1/shot1.png",
+    "apps/debtclock/1.0.1/shot2.png",
+    "apps/debtclock/1.0.1/shot3.png"
    ],
-   "demo": "apps/debtclock/1.0.0/demo.png",
+   "demo": "apps/debtclock/1.0.1/demo.png",
    "options": [
     {
      "key": "rotate",
@@ -6740,20 +6740,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 nasstatus.faa.gov，XML 格式依公開的 FAA NAS Status 介面撰寫，只用自製範例測試。資料：FAA（nasstatus.faa.gov，免金鑰、不送出任何個人資料），每 5 分鐘查一次。「NO DELAY」表示 FAA 沒有通報該機場的事件，不保證你的班機準點。部分關閉公告只限特定航機，依公告文字標示為 LIMITED（判斷可能有誤）。只涵蓋美國機場。時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach nasstatus.faa.gov, so the XML parser follows the public FAA NAS Status format and was only tested on made-up samples. Data: FAA (nasstatus.faa.gov, no key, nothing personal sent), one request every 5 minutes. NO DELAY means the FAA lists nothing for that airport, not that your flight is on time. Some closure notices apply only to certain aircraft and are marked LIMITED from their wording (which can be wrong). US airports only. Times use this PC's zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+    "zh": "2026-12-25 實際連線驗證過一次：地面延誤（Ground Delay）與關閉公告的格式正確；當時 Ground Stop 與起降延誤清單沒有任何事件，這兩種格式仍是依公開介面製作、尚未實測。資料：FAA（nasstatus.faa.gov，免金鑰、不送出任何個人資料），每 5 分鐘查一次。「NO DELAY」表示 FAA 沒有通報該機場的事件，不保證你的班機準點。部分關閉公告只限特定航機，依公告文字標示為 LIMITED（判斷可能有誤）。只涵蓋美國機場。更新時間用這台電腦的時區；關閉公告的截止時間是 UTC（標 Z），Ground Stop 的結束時間照 FAA 原文。關閉公告的文字是 FAA 的航空公告縮寫原文（略去編號與時間碼）。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "Checked against the live service once, on 2026-12-25: ground delay programs and closure notices read correctly. The ground stop and arrival/departure delay lists were empty then, so those two still follow the public FAA format and are untested live. Data: FAA (nasstatus.faa.gov, no key, nothing personal sent), one request every 5 minutes. NO DELAY means the FAA lists nothing for that airport, not that your flight is on time. Some closure notices apply only to certain aircraft and are marked LIMITED from their wording (which can be wrong). US airports only. The update time uses this PC's zone; a closure's end is in UTC (marked Z) and a ground stop's end is shown as the FAA words it. Closure text is the FAA's abbreviated notice, without its number and time codes.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/faadelay/1.0.0/app.py",
-   "sha256": "6799f65aa5dda4642e0ef172d5f137fbda606ac017ede9db3b39b289ec975b8f",
-   "size": 117991,
+   "file": "apps/faadelay/1.0.1/app.py",
+   "sha256": "316bd6dd8397030ee0e29816fff57724fbf13238d563f34b9912f1913a092ba7",
+   "size": 119270,
    "shots": [
-    "apps/faadelay/1.0.0/shot1.png",
-    "apps/faadelay/1.0.0/shot2.png",
-    "apps/faadelay/1.0.0/shot3.png"
+    "apps/faadelay/1.0.1/shot1.png",
+    "apps/faadelay/1.0.1/shot2.png",
+    "apps/faadelay/1.0.1/shot3.png"
    ],
-   "demo": "apps/faadelay/1.0.0/demo.png",
+   "demo": "apps/faadelay/1.0.1/demo.png",
    "options": [
     {
      "key": "airports",
@@ -7903,19 +7903,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 DWD、NINA 與 aWATTar，資料格式依公開文件與社群規格撰寫，只用自製範例測試過；Windows 上的德文字型繪製也未在實機測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤，請以官方 NINA App 與主管機關公告為準。沒有收到訊息不代表沒有危險。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。\n資料來源：花粉＝Quelle: Deutscher Wetterdienst（DWD 開放資料 opendata.dwd.de，Pollenflug-Gefahrenindex，每 3 小時查一次；DWD 通常每天上午更新，顯示的「今天」依發布日期換算；Windows 上德文變音字母用系統字型繪製）。警報＝Bundesamt für Bevölkerungsschutz und Katastrophenhilfe（BBK，warnung.bund.de 的 NINA 資料，每 5 分鐘查一次；只提供到縣市（Kreis）層級，只顯示標題與嚴重程度；這個介面是 NINA 使用的公開網址，沒有正式的第三方保證）。電價＝aWATTar（api.awattar.de，EPEX Spot 日前市場價格，德國），換算成 ct/kWh，是交易所價格，不含稅金、電網費與供應商加價，不是你帳單上的價格；15 分鐘資料會平均成每小時；每天最多查 6 次，通常 1–2 次，明天價格約下午 2 點後才有。週數（ISO 8601）與假日由程式在電腦上計算：依各邦法定假日規則，日後修法不會自動更新；巴伐利亞的聖母升天節只在部分鄉鎮適用（標示 teils），奧格斯堡和平節、部分薩克森／圖林根鄉鎮的聖體節未列入。\n螢幕上的時間與日期用這台電腦的時區。花粉、警報、電價查詢只送出固定網址、行政區代碼與日期範圍，不送任何個人資料。電價與當天查詢次數暫存在 App 資料夾。非 Windows 或字型繪製失敗時，變音字母寫成 AE／OE／UE／SS（預覽圖即是如此）。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICES: the build environment could not reach DWD, NINA or aWATTar, so the parsers follow public documentation and community specifications and were only tested on made-up samples; the Windows drawing of German letters was not tried on a PC either. SAFETY: this is not a warning system. It can be late, miss a warning or show it wrongly: rely on the official NINA app and the authorities. No message here does not mean there is no danger.\nKeys: no ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken.\nSources: pollen - Quelle: Deutscher Wetterdienst (DWD open data, opendata.dwd.de, Pollenflug-Gefahrenindex, read every 3 hours; DWD updates it once a day, and 'today' is counted from the issue date). Warnings - Bundesamt fuer Bevoelkerungsschutz und Katastrophenhilfe (BBK; NINA data from warnung.bund.de, every 5 minutes; district (Kreis) level only; headline and severity only; this is the public address the NINA app uses, with no promise to third parties). Electricity - aWATTar (api.awattar.de, EPEX Spot day-ahead prices for Germany), shown in ct/kWh: an exchange price without taxes, grid fees or supplier margin, not what you pay; 15-minute values are averaged per hour; at most 6 requests a day, usually 1-2; tomorrow's prices appear after about 14:00. Calendar week (ISO 8601) and holidays are computed on this PC from each state's rules; later changes of law are not picked up. Assumption Day in Bavaria holds only in some municipalities (marked 'teils'); the Augsburg Peace Festival and Corpus Christi in parts of Saxony and Thuringia are not listed.\nTimes and dates use this PC's time zone. Requests carry only fixed addresses, the district key and a date range, nothing personal. The prices and the day's request count are kept in the app's data folder. Away from Windows, or if the font drawing fails, umlauts are written AE / OE / UE / SS (as in the preview pictures)."
+    "zh": "【驗證範圍】2026-12-25 已用程式本身的讀取與解析連線實測 DWD 花粉（27 個分區代號都對得上）、NINA 行政區警報（有 DWD 與洪水中心的訊息，也有空清單）與 aWATTar 電價（每小時資料）。當天花粉指數全部是 0（冬季），沒看到非 0 的實際數值；也沒遇到嚴重／極端或解除的警報訊息。Windows 上的德文字型繪製與鍵盤實機顯示仍未測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤，請以官方 NINA App 與主管機關公告為準。沒有收到訊息不代表沒有危險。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。\n資料來源：花粉＝Quelle: Deutscher Wetterdienst（DWD 開放資料 opendata.dwd.de，Pollenflug-Gefahrenindex，每 3 小時查一次；DWD 通常每天上午更新，顯示的「今天」依發布日期換算；Windows 上德文變音字母用系統字型繪製）。警報＝Bundesamt für Bevölkerungsschutz und Katastrophenhilfe（BBK，warnung.bund.de 的 NINA 資料，每 5 分鐘查一次；只提供到縣市（Kreis）層級，只顯示標題與嚴重程度；這個介面是 NINA 使用的公開網址，沒有正式的第三方保證）。電價＝aWATTar（api.awattar.de，EPEX Spot 日前市場價格，德國），換算成 ct/kWh，是交易所價格，不含稅金、電網費與供應商加價，不是你帳單上的價格；15 分鐘資料會平均成每小時；每天最多查 6 次，通常 1–2 次，明天價格約下午 2 點後才有。週數（ISO 8601）與假日由程式在電腦上計算：依各邦法定假日規則，日後修法不會自動更新；巴伐利亞的聖母升天節只在部分鄉鎮適用（標示 teils），奧格斯堡和平節、部分薩克森／圖林根鄉鎮的聖體節未列入。\n螢幕上的時間與日期用這台電腦的時區。花粉、警報、電價查詢只送出固定網址、行政區代碼與日期範圍，不送任何個人資料。電價與當天查詢次數暫存在 App 資料夾。非 Windows 或字型繪製失敗時，變音字母寫成 AE／OE／UE／SS（預覽圖即是如此）。",
+    "en": "CHECKED on 25 Dec 2026 against the live services with the app's own fetch and parse code: DWD pollen (all 27 region codes match), NINA district warnings (messages from DWD and the flood centre, and empty lists) and aWATTar prices (hourly values). Every pollen value was 0 that day (winter), so no real non-zero level was seen, and no severe, extreme or cancelled warning came up. The Windows drawing of German letters and the keyboard screen itself were not tried. SAFETY: this is not a warning system. It can be late, miss a warning or show it wrongly: rely on the official NINA app and the authorities. No message here does not mean there is no danger.\nKeys: no ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken.\nSources: pollen - Quelle: Deutscher Wetterdienst (DWD open data, opendata.dwd.de, Pollenflug-Gefahrenindex, read every 3 hours; DWD updates it once a day, and 'today' is counted from the issue date). Warnings - Bundesamt fuer Bevoelkerungsschutz und Katastrophenhilfe (BBK; NINA data from warnung.bund.de, every 5 minutes; district (Kreis) level only; headline and severity only; this is the public address the NINA app uses, with no promise to third parties). Electricity - aWATTar (api.awattar.de, EPEX Spot day-ahead prices for Germany), shown in ct/kWh: an exchange price without taxes, grid fees or supplier margin, not what you pay; 15-minute values are averaged per hour; at most 6 requests a day, usually 1-2; tomorrow's prices appear after about 14:00. Calendar week (ISO 8601) and holidays are computed on this PC from each state's rules; later changes of law are not picked up. Assumption Day in Bavaria holds only in some municipalities (marked 'teils'); the Augsburg Peace Festival and Corpus Christi in parts of Saxony and Thuringia are not listed.\nTimes and dates use this PC's time zone. Requests carry only fixed addresses, the district key and a date range, nothing personal. The prices and the day's request count are kept in the app's data folder. Away from Windows, or if the font drawing fails, umlauts are written AE / OE / UE / SS (as in the preview pictures)."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/germanyboard/1.0.0/app.py",
-   "sha256": "8f3a1645dff329bc60052093035ecad53875d21e3fd3fd5d208538a682d16ed6",
-   "size": 106039,
+   "file": "apps/germanyboard/1.0.1/app.py",
+   "sha256": "94906f6028d6cb7e044e8441f524d0a216b914fe6144e3d8effe64ef3683253e",
+   "size": 108984,
    "shots": [
-    "apps/germanyboard/1.0.0/shot1.png",
-    "apps/germanyboard/1.0.0/shot2.png",
-    "apps/germanyboard/1.0.0/shot3.png"
+    "apps/germanyboard/1.0.1/shot1.png",
+    "apps/germanyboard/1.0.1/shot2.png",
+    "apps/germanyboard/1.0.1/shot3.png"
    ],
+   "demo": "apps/germanyboard/1.0.1/demo.png",
    "options": [
     {
      "key": "pollen_region",
@@ -8207,8 +8208,7 @@
       "en": "Week and holiday card"
      }
     }
-   ],
-   "demo": "apps/germanyboard/1.0.0/demo.png"
+   ]
   },
   {
    "id": "github",
@@ -8835,20 +8835,20 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自公開的 Hacker News Search API（hn.algolia.com），不需金鑰、不送任何個人資料，每 10／20／60 分鐘抓一次。挑選方式是在本機用標題關鍵字比對（AI、LLM、各家模型名稱等），可能漏掉或誤收；排序是分數隨時間遞減，不是 HN 首頁的排名。標題為英文原文，以大寫顯示、特殊符號省略；內容由發文者撰寫，本程式不查證。搜尋服務有時會拒絕分數條件，那時改在本機依分數過濾，只看最新的 1000 篇（可能不滿兩天）。不會開瀏覽器或連結。開發時無法連線到這個 API，是依公開文件的格式製作，未經實測。",
-    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: the public Hacker News Search API (hn.algolia.com), no key, nothing personal sent, fetched every 10, 20 or 60 minutes. Stories are picked here by keywords in the title (AI, LLM, model names and so on), so some are missed or wrongly included; the order is points fading with age, not HN's front page. Headlines are shown as written by their posters, in upper case without unsupported symbols, and are not checked. If the search service refuses the score filter, the score is checked here instead, over the newest 1000 stories only (possibly less than two days). No browser or link is ever opened. The API could not be reached while building: it follows the documented format and is untested live."
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自公開的 Hacker News Search API（hn.algolia.com），不需金鑰、不送任何個人資料，每 10／20／60 分鐘抓一次。挑選方式是在本機用標題關鍵字比對（AI、LLM、各家模型名稱等），可能漏掉或誤收；排序是分數隨時間遞減，不是 HN 首頁的排名。標題為英文原文，以大寫顯示、特殊符號省略；內容由發文者撰寫，本程式不查證。搜尋服務有時會拒絕分數條件，那時改在本機依分數過濾，只看最新的 1000 篇（可能不滿兩天）。不會開瀏覽器或連結。2026-12-25 以程式本身的查詢與解析實際連線測試過（三種最低分數，以及不帶分數條件的備用查詢）；畫面是在開發電腦上產生檢查的，尚未在 Windows 與鍵盤實機上執行。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: the public Hacker News Search API (hn.algolia.com), no key, nothing personal sent, fetched every 10, 20 or 60 minutes. Stories are picked here by keywords in the title (AI, LLM, model names and so on), so some are missed or wrongly included; the order is points fading with age, not HN's front page. Headlines are shown as written by their posters, in upper case without unsupported symbols, and are not checked. If the search service refuses the score filter, the score is checked here instead, over the newest 1000 stories only (possibly less than two days). No browser or link is ever opened. Tried against the live API on 2026-12-25 with the app's own query and parser (all three minimum scores and the fallback without a score filter); the screens were rendered and checked on a development machine, not yet run on Windows with the keyboard."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/hnai/1.0.0/app.py",
-   "sha256": "e04d06c6698501b79110229725b68375797d415d77bff3ae6ebea0f31ec6ed0c",
-   "size": 64167,
+   "file": "apps/hnai/1.0.1/app.py",
+   "sha256": "9512f76626ae2e2515a7de3ba035eacf591f9da6bca2c4967b66c1b7333ef80e",
+   "size": 65737,
    "shots": [
-    "apps/hnai/1.0.0/shot1.png",
-    "apps/hnai/1.0.0/shot2.png",
-    "apps/hnai/1.0.0/shot3.png"
+    "apps/hnai/1.0.1/shot1.png",
+    "apps/hnai/1.0.1/shot2.png",
+    "apps/hnai/1.0.1/shot3.png"
    ],
-   "demo": "apps/hnai/1.0.0/demo.png",
+   "demo": "apps/hnai/1.0.1/demo.png",
    "options": [
     {
      "key": "words",
@@ -11676,20 +11676,20 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自 OpenRouter 公開的模型清單（openrouter.ai/api/v1/models），不需金鑰、不送任何個人資料，每 1／6／24 小時抓一次。顯示的是 OpenRouter 的標價（美元／每百萬 token），各家官方直接使用的價格、快取或批次折扣、稅金可能不同，不含圖片或請求次數等其他費用；下決定前請看官方價目表。沒有指定模型時，列出 Anthropic、DeepSeek、Google、Meta、Mistral、OpenAI（依字母排列）各自最新上架的付費文字模型，僅為範例，不是推薦。「價格變動」是和本機上次看到的值比較。開發時無法連線到這個網址，是依公開文件的格式製作，未經實測。",
-    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: OpenRouter's public model list (openrouter.ai/api/v1/models), no key, nothing personal sent, fetched every 1, 6 or 24 hours. The numbers are OpenRouter's list prices in US dollars per million tokens: a provider's direct price, cache or batch discounts and taxes may differ, and image or per-request fees are not included; check the official price list before deciding. With no models chosen it shows the newest paid text model of Anthropic, DeepSeek, Google, Meta, Mistral and OpenAI (alphabetical), as examples, not a recommendation. A price change means different from what this PC saw before. The address could not be reached while building: it follows the documented format and is untested live."
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來自 OpenRouter 公開的模型清單（openrouter.ai/api/v1/models），不需金鑰、不送任何個人資料，每 1／6／24 小時抓一次。顯示的是 OpenRouter 的標價（美元／每百萬 token），各家官方直接使用的價格、快取或批次折扣、稅金可能不同，不含圖片或請求次數等其他費用；有些模型在提示很長時或某些時段另有價格，這裡只顯示清單上的基本價。只按次數收費的模型顯示 PER REQUEST，價格不固定的路由器顯示 PRICE VARIES。下決定前請看官方價目表。沒有指定模型時，列出 Anthropic、DeepSeek、Google、Meta（meta 與 meta-llama）、Mistral、OpenAI（依字母排列）各自最新上架的付費文字模型，僅為範例，不是推薦。「價格變動」是和本機上次看到的值比較。2026-12-25 實際連線驗證過清單的讀取與顯示。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Data: OpenRouter's public model list (openrouter.ai/api/v1/models), no key, nothing personal sent, fetched every 1, 6 or 24 hours. The numbers are OpenRouter's list prices in US dollars per million tokens: a provider's direct price, cache or batch discounts and taxes may differ, and image or per-request fees are not included; some models also charge differently for very long prompts or at certain hours, and only the basic list price is shown. A model charged only per request reads PER REQUEST, a router with no fixed price PRICE VARIES. Check the official price list before deciding. With no models chosen it shows the newest paid text model of Anthropic, DeepSeek, Google, Meta (meta and meta-llama), Mistral and OpenAI (alphabetical), as examples, not a recommendation. A price change means different from what this PC saw before. Checked against the live list on 2026-12-25."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/modelprice/1.0.0/app.py",
-   "sha256": "6e62e12ebf011d02398a1d35c6b464d811d4097a11954c4863a7abe7d89a9484",
-   "size": 66673,
+   "file": "apps/modelprice/1.0.1/app.py",
+   "sha256": "5faac8a02674266072cbf49eb624bd430be5fc8f3c71e43057b1af7b7dfc8558",
+   "size": 70056,
    "shots": [
-    "apps/modelprice/1.0.0/shot1.png",
-    "apps/modelprice/1.0.0/shot2.png",
-    "apps/modelprice/1.0.0/shot3.png"
+    "apps/modelprice/1.0.1/shot1.png",
+    "apps/modelprice/1.0.1/shot2.png",
+    "apps/modelprice/1.0.1/shot3.png"
    ],
-   "demo": "apps/modelprice/1.0.0/demo.png",
+   "demo": "apps/modelprice/1.0.1/demo.png",
    "options": [
     {
      "key": "models",
@@ -13397,20 +13397,20 @@
     ]
    ],
    "notes": {
-    "zh": "資料來源：PEGELONLINE（WSV），是未經檢核的原始量測值，不是洪水警報；需要警報請看德國官方的洪水預警網站。水位（cm）是相對於各測站水尺零點的數字，不是水深，不同測站之間不能直接比較。畫面上的時間是德國當地時間。此 App 依 REST API v2 的公開文件格式撰寫，開發環境連不到該網站，尚未用真實回應實測。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
-    "en": "Source: PEGELONLINE (WSV). These are unchecked raw readings, not a flood warning: for warnings use the official German flood portals. A level in cm is relative to that station's gauge zero, not the depth of the river, so stations cannot be compared directly. The time shown is German local time. Written from the documented format of the REST API v2; the site could not be reached where it was built, so it has not been tried against a real answer. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+    "zh": "資料來源：PEGELONLINE（WSV），是未經檢核的原始量測值，不是洪水警報；需要警報請看德國官方的洪水預警網站。水位（cm）是相對於各測站水尺零點的數字，不是水深，不同測站之間不能直接比較。畫面上的時間是德國當地時間。2026-12-25 已用程式本身的讀取與解析連線實測 REST API v2（含 KÖLN、DRESDEN、漢堡 St. Pauli 潮位站，以及以公尺表示的測站）；鍵盤實機顯示未測試。實際回應沒有漲跌趨勢欄位，箭頭是和大約兩小時前的讀數比較（和「24 小時變化」的正負可能相反）。潮位站與部分測站沒有 MHW，就不畫紅線。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Source: PEGELONLINE (WSV). These are unchecked raw readings, not a flood warning: for warnings use the official German flood portals. A level in cm is relative to that station's gauge zero, not the depth of the river, so stations cannot be compared directly. The time shown is German local time. Checked on 25 Dec 2026 against the live REST API v2 with the app's own fetch and parse code (among others KOELN, DRESDEN, the tidal gauge Hamburg St. Pauli and stations that report metres); the keyboard screen itself was not tried. The answers carry no trend, so the arrow compares with the reading about two hours earlier (it can point the other way than the 24-hour change). Tidal and some other gauges publish no MHW and get no red line. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/pegel/1.0.0/app.py",
-   "sha256": "b61f18a75e8dd0a2f3021d2890710fa4658e22a5f19030086b81fba0c5362555",
-   "size": 117243,
+   "file": "apps/pegel/1.0.1/app.py",
+   "sha256": "62327096f3cd5373ab79d38d14ea3dbac340c3aefdef012a71cff204eb7c230a",
+   "size": 121219,
    "shots": [
-    "apps/pegel/1.0.0/shot1.png",
-    "apps/pegel/1.0.0/shot2.png",
-    "apps/pegel/1.0.0/shot3.png"
+    "apps/pegel/1.0.1/shot1.png",
+    "apps/pegel/1.0.1/shot2.png",
+    "apps/pegel/1.0.1/shot3.png"
    ],
-   "demo": "apps/pegel/1.0.0/demo.png",
+   "demo": "apps/pegel/1.0.1/demo.png",
    "options": [
     {
      "key": "stations",
@@ -16485,19 +16485,20 @@
     ]
    ],
    "notes": {
-    "zh": "【非官方、未經實際連線驗證】價格來自 store.steampowered.com/api/appdetails：這是 Steam 商店網站公開可讀、但沒有官方文件的介面，不需要金鑰或帳號，隨時可能改版、限流或停用；開發環境連不上 Steam，解析只用依已知格式寫成的範例測試過。本程式與 Valve 無關。\n「LOWEST SEEN／看過的最低價」只是這台電腦上的程式自開始記錄以來讀到過的最低價，不是史上最低價；程式沒開著時的特價不會記到。每個國家分開記錄。價格以商店回傳的幣別顯示（畫面字型沒有各國貨幣符號，所以寫幣別代碼），實際金額以結帳頁面為準。\n讀取頻率：預設每 6 小時一次（可選 3／6／12 小時），所有遊戲合併成一個請求（若商店拒絕合併請求，改為一款一個、間隔至少 5 秒）；每款遊戲的名稱只讀一次（沒有標價、查不到名稱或尚未推出的遊戲每天重讀一次；查不到名稱的，換國家時也會重讀）。連線失敗時 5 分鐘後重試，逐次拉長到 1 小時。遇到 HTTP 429／403 會暫停至少 15 分鐘並逐次加長，最長 6 小時。請求只送出 App ID、國家代碼與名稱語言，不含任何個人資料。\n只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；F12 不會被攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。中文／日文名稱在 Windows 上用系統字型繪製（未在實機驗證），其他系統只顯示英數字。",
-    "en": "UNOFFICIAL, NOT TESTED AGAINST THE LIVE STORE. Prices come from store.steampowered.com/api/appdetails: a public but UNDOCUMENTED interface of the Steam store, no key or account needed, which may change, limit or refuse requests at any time. The build environment could not reach Steam, so the parsers were only tested on samples written from the known answer format. Not affiliated with Valve.\n\"LOWEST SEEN\" is only the lowest price this app on this PC has read since it started recording, NOT the all-time low; sales that happen while the app is not running are missed. Each country has its own record. Prices are shown in the currency the store returns, by its code (the screen font has no other currency signs); the checkout page is what counts.\nHow often: every 6 hours by default (3 / 6 / 12), all games in one request (if the store refuses that, one game per request, at least 5 seconds apart); each name is read once (a game without a price, without a name or not out yet is re-read once a day, and one without a name also after a country change). A failed request is retried after 5 minutes, growing to an hour. On HTTP 429 / 403 the app waits at least 15 minutes, longer each time, up to 6 hours. A request carries only the app IDs, the country code and the name language: nothing personal.\nKeys after INS are taken only while INS is held; let go and everything types as usual. F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Chinese and Japanese names are drawn with a Windows font on Windows (not tried on real hardware) and as Latin letters only elsewhere."
+    "zh": "【非官方】價格來自 store.steampowered.com/api/appdetails：這是 Steam 商店網站公開可讀、但沒有官方文件的介面，不需要金鑰或帳號，隨時可能改版、限流或停用。2026-12-25 以程式本身的查詢與解析實際連線測試過（合併查價、各語言名稱、tw／us／jp／de／kr／hk 價格、免費、未推出與不存在的項目）；畫面是在開發電腦上用替代字型產生檢查的。限流（429／403）與合併請求被拒的情況沒有實際遇到，只用範例測試。不存在的國家代碼（例如 zz）商店不會回錯誤，而是給美元價格，請看畫面上的幣別。本程式與 Valve 無關。\n「LOWEST SEEN／看過的最低價」只是這台電腦上的程式自開始記錄以來讀到過的最低價，不是史上最低價；程式沒開著時的特價不會記到。每個國家分開記錄。價格以商店回傳的幣別顯示（畫面字型沒有各國貨幣符號，所以寫幣別代碼），實際金額以結帳頁面為準。\n讀取頻率：預設每 6 小時一次（可選 3／6／12 小時），所有遊戲合併成一個請求（若商店拒絕合併請求，改為一款一個、間隔至少 5 秒）；每款遊戲的名稱只讀一次（沒有標價、查不到名稱或尚未推出的遊戲每天重讀一次；查不到名稱的，換國家時也會重讀）。連線失敗時 5 分鐘後重試，逐次拉長到 1 小時。遇到 HTTP 429／403 會暫停至少 15 分鐘並逐次加長，最長 6 小時。請求只送出 App ID、國家代碼與名稱語言，不含任何個人資料。\n只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；F12 不會被攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。中文／日文名稱在 Windows 上用系統字型繪製（未在實機驗證），其他系統只顯示英數字。",
+    "en": "UNOFFICIAL. Prices come from store.steampowered.com/api/appdetails: a public but UNDOCUMENTED interface of the Steam store, no key or account needed, which may change, limit or refuse requests at any time. Tried against the live store on 2026-12-25 with the app's own requests and parsers (one request for all prices, names in the languages offered, tw / us / jp / de / kr / hk prices, a free game, an unreleased one and an unknown ID); the screens were rendered on a development machine with a stand-in font. Rate limiting (429 / 403) and a refused combined request were not met and are only tested on samples. A country code that does not exist (such as zz) is not an error to the store, which answers with US dollar prices: check the currency on screen. Not affiliated with Valve.\n\"LOWEST SEEN\" is only the lowest price this app on this PC has read since it started recording, NOT the all-time low; sales that happen while the app is not running are missed. Each country has its own record. Prices are shown in the currency the store returns, by its code (the screen font has no other currency signs); the checkout page is what counts.\nHow often: every 6 hours by default (3 / 6 / 12), all games in one request (if the store refuses that, one game per request, at least 5 seconds apart); each name is read once (a game without a price, without a name or not out yet is re-read once a day, and one without a name also after a country change). A failed request is retried after 5 minutes, growing to an hour. On HTTP 429 / 403 the app waits at least 15 minutes, longer each time, up to 6 hours. A request carries only the app IDs, the country code and the name language: nothing personal.\nKeys after INS are taken only while INS is held; let go and everything types as usual. F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Chinese and Japanese names are drawn with a Windows font on Windows (not tried on real hardware) and as Latin letters only elsewhere."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/steamprice/1.0.0/app.py",
-   "sha256": "916850405daaddab88189b70c3c77fd6a714931f2da11d11237af575c672c83a",
-   "size": 107224,
+   "file": "apps/steamprice/1.0.1/app.py",
+   "sha256": "353ce17b3f7dfe03dcb1b24de9ec1dfab74331be44fcd5d0c3620d5d259da80c",
+   "size": 108401,
    "shots": [
-    "apps/steamprice/1.0.0/shot1.png",
-    "apps/steamprice/1.0.0/shot2.png",
-    "apps/steamprice/1.0.0/shot3.png"
+    "apps/steamprice/1.0.1/shot1.png",
+    "apps/steamprice/1.0.1/shot2.png",
+    "apps/steamprice/1.0.1/shot3.png"
    ],
+   "demo": "apps/steamprice/1.0.1/demo.png",
    "options": [
     {
      "key": "apps",
@@ -16624,8 +16625,7 @@
       "en": "The PC plays two short tones when a sale starts"
      }
     }
-   ],
-   "demo": "apps/steamprice/1.0.0/demo.png"
+   ]
   },
   {
    "id": "stock",
@@ -17832,20 +17832,20 @@
     ]
    ],
    "notes": {
-    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：Open-Meteo Marine API（open-meteo.com，CC BY 4.0，非商業用途免費、免金鑰），每小時更新；只送出所選地點的經緯度。海面高度是解析度約數公里的數值模式結果，相對於平均海平面，含潮汐，但和官方潮汐表可能差很多（河口、港灣尤其明顯）。請勿用於航行、釣魚、戲水等安全判斷，請以氣象主管機關公告為準。時間為該地點的當地時間。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: Open-Meteo Marine API (open-meteo.com, CC BY 4.0, free for non-commercial use, no key), refreshed hourly; only the chosen coordinates are sent. Sea level is a numerical model on a grid of several kilometres, relative to mean sea level and including tides, and can differ a lot from official tide tables (most of all in estuaries and harbours). Do not use it for navigation, fishing or swimming safety; follow your weather authority. Times are local to the place. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：Open-Meteo Marine API（open-meteo.com，CC BY 4.0，非商業用途免費、免金鑰），每小時更新；只送出所選地點的經緯度。海面高度是解析度約數公里的數值模式結果，相對於平均海平面，含潮汐，但和官方潮汐表可能差很多（河口、港灣尤其明顯）。請勿用於航行、釣魚、戲水等安全判斷，請以氣象主管機關公告為準。時間為該地點的當地時間。相差不到 5 公分的高低起伏不列為高潮／低潮。內陸座標會顯示 NO SEA DATA HERE。商店的示範圖用的是編造的示意數值。\n2026-12-25 已用實際服務測過全部 18 個內建地點、自訂座標（海邊與內陸）與三個畫面（在 Linux 上輸出成圖片檢查）；沒有拿官方潮汐表比對準確度，也尚未在實體鍵盤上實測。",
+    "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: Open-Meteo Marine API (open-meteo.com, CC BY 4.0, free for non-commercial use, no key), refreshed hourly; only the chosen coordinates are sent. Sea level is a numerical model on a grid of several kilometres, relative to mean sea level and including tides, and can differ a lot from official tide tables (most of all in estuaries and harbours). Do not use it for navigation, fishing or swimming safety; follow your weather authority. Times are local to the place. A rise and fall of less than 5 cm is not listed as a high and low water. Inland coordinates show NO SEA DATA HERE. The store pictures use made-up sample values. Checked on 2026-12-25 against the live service: all 18 built-in places, own coordinates (coast and inland) and the three views (rendered to images on Linux). Accuracy was not compared with official tide tables, and it was not tried on a physical keyboard."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/tides/1.0.0/app.py",
-   "sha256": "9508507717152bfd0c3ea3ed0d1579be96c4430977f0973b88ec3d45fc007cf8",
-   "size": 121562,
+   "file": "apps/tides/1.0.1/app.py",
+   "sha256": "f6d84d9f03abeef22e284cd5c2307ad98351cb104f5457dcbdcd732b6e2d4f29",
+   "size": 124545,
    "shots": [
-    "apps/tides/1.0.0/shot1.png",
-    "apps/tides/1.0.0/shot2.png",
-    "apps/tides/1.0.0/shot3.png"
+    "apps/tides/1.0.1/shot1.png",
+    "apps/tides/1.0.1/shot2.png",
+    "apps/tides/1.0.1/shot3.png"
    ],
-   "demo": "apps/tides/1.0.0/demo.png",
+   "demo": "apps/tides/1.0.1/demo.png",
    "options": [
     {
      "key": "place",
@@ -19148,20 +19148,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 api.weather.gov，資料格式依官方公開文件撰寫，只用自製範例測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤；請保留手機的緊急警報或氣象廣播。查不到資料時顯示 NO DATA，不代表沒有警報。座標在美國氣象局服務範圍外時，也可能顯示 NO ALERTS。設定了最低嚴重程度而有警報被隱藏時，畫面會顯示 NONE SEVERE／NONE MODERATE 與隱藏數量。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n資料來源：美國國家氣象局（National Weather Service，api.weather.gov，免金鑰），只送出州代碼或你填的座標。只涵蓋美國州與部分屬地；時間以警報所在地時區表示。事件名稱為官方英文原文。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach api.weather.gov, so the parser follows the public documentation and was only tested on made-up samples. SAFETY: this is not a warning system. It can be late, miss an alert or show it wrongly: keep your phone's emergency alerts or a weather radio. NO DATA does not mean there is no alert, and a point outside the area the service covers may show NO ALERTS. When the severity filter hides alerts the screen says NONE SEVERE / NONE MODERATE and how many are hidden.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button.\nSource: US National Weather Service (api.weather.gov, no key); only the state code or your point is sent. US states and some territories only; times are in the alert's own time zone. Never run against the live service: built from the published data format and not yet tested."
+    "zh": "【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤；請保留手機的緊急警報或氣象廣播。查不到資料時顯示 NO DATA，不代表沒有警報。實測的服務範圍外座標都是回傳錯誤而不是空清單：畫面顯示 NO DATA，多半附 POINT NOT COVERED。嚴重程度為 Unknown 的訊息（例如部分 Civil Emergency Message、Air Quality Alert）標為 NOTICE、排在最後，設定最低嚴重程度時會被隱藏。已取消或被取代的警報不顯示；沒有結束時間的河川洪水警報顯示 UNTIL FURTHER NOTICE。設定了最低嚴重程度而有警報被隱藏時，畫面會顯示 NONE SEVERE／NONE MODERATE 與隱藏數量。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。\n資料來源：美國國家氣象局（National Weather Service，api.weather.gov，免金鑰），只送出州代碼或你填的座標。只涵蓋美國州與部分屬地；時間以警報所在地時區表示。事件名稱為官方英文原文。\n2026-12-25 已用實際服務測過全國現行警報、DC／CA／AK／PR／GU／VI 與座標查詢（含服務範圍外），畫面在 Linux 上輸出成圖片檢查；其他州只確認州代碼在服務接受的清單內。提示音與實體鍵盤尚未實測。",
+    "en": "SAFETY: this is not a warning system. It can be late, miss an alert or show it wrongly: keep your phone's emergency alerts or a weather radio. NO DATA does not mean there is no alert, Points tried outside the covered area got an error, not an empty list: the screen shows NO DATA, mostly with POINT NOT COVERED. Messages of Unknown severity (some Civil Emergency Messages and Air Quality Alerts, for instance) are marked NOTICE, come last and are hidden when a minimum severity is set. Cancelled or replaced alerts are not shown; a river flood warning with no end reads UNTIL FURTHER NOTICE. When the severity filter hides alerts the screen says NONE SEVERE / NONE MODERATE and how many are hidden.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button.\nSource: US National Weather Service (api.weather.gov, no key); only the state code or your point is sent. US states and some territories only; times are in the alert's own time zone. Checked on 2026-12-25 against the live service: the nationwide active alerts, DC, CA, AK, PR, GU, VI and point queries (one outside the covered area), with screens rendered to images on Linux; for the other states only that the code is on the list the service accepts. The beep and a physical keyboard were not tried."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/usalerts/1.0.0/app.py",
-   "sha256": "4daf3da283cf882b8b9a03249f18bdc4d968802549eee6e8ec25549c81e289c4",
-   "size": 119971,
+   "file": "apps/usalerts/1.0.1/app.py",
+   "sha256": "0fb4755c06e2b053d397fa70489d2e1b331b2305e9dbc157e0be693df305d787",
+   "size": 124331,
    "shots": [
-    "apps/usalerts/1.0.0/shot1.png",
-    "apps/usalerts/1.0.0/shot2.png",
-    "apps/usalerts/1.0.0/shot3.png"
+    "apps/usalerts/1.0.1/shot1.png",
+    "apps/usalerts/1.0.1/shot2.png",
+    "apps/usalerts/1.0.1/shot3.png"
    ],
-   "demo": "apps/usalerts/1.0.0/demo.png",
+   "demo": "apps/usalerts/1.0.1/demo.png",
    "options": [
     {
      "key": "state",
@@ -19802,20 +19802,20 @@
     ]
    ],
    "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 wikimedia.org，資料格式依公開的 Wikimedia REST API 文件撰寫，只用自製範例測試；Windows 上的中日韓字型繪製沿用商店其他 App 的做法，本程式未在實機測試。資料：Wikimedia Pageviews（wikimedia.org/api/rest_v1，免金鑰、不送出任何個人資料），每 3 小時查一次；「昨天」以 UTC 計，尚未產出時改用前一天。條目內容由維基使用者撰寫，熱門榜也可能包含爭議事件、災害或逝世消息。成人標題的過濾只是關鍵字清單，無法保證完全濾除（例如僅看人名無法判斷）。中文條目名稱依原條目，可能是簡體或繁體。非英文語言的命名空間過濾可能有遺漏。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach wikimedia.org, so the parser follows the public Wikimedia REST API documentation and was only tested on made-up samples; the Windows drawing of Chinese, Japanese and Korean titles copies other apps of this store and was not tried on a PC. Data: Wikimedia Pageviews (wikimedia.org/api/rest_v1, no key, nothing personal sent), read every 3 hours; yesterday is the UTC day, the day before while it is not ready. The articles are written by Wikipedia users and the list can include disputes, disasters or deaths. The adult filter is only a word list and cannot catch everything (a person's name tells nothing). Chinese titles appear as stored, simplified or traditional. Non-article pages of other languages may slip through.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+    "zh": "2026-12-25 以程式本身的查詢與解析實際連線測試過（九種語言，以及尚未產出時改用前一天）；畫面是在開發電腦上用替代字型產生檢查的，Windows 上的中日韓字型繪製與鍵盤實機尚未測試。Wikimedia 會限制匿名請求的頻率（測試時短時間查多種語言就被擋），被擋時顯示 NO EDITION，稍後自動再試。資料：Wikimedia Pageviews（wikimedia.org/api/rest_v1，免金鑰、不送出任何個人資料），每 3 小時查一次；「昨天」以 UTC 計，尚未產出時改用前一天。條目內容由維基使用者撰寫，熱門榜也可能包含爭議事件、災害或逝世消息。成人標題的過濾只是關鍵字清單，無法保證完全濾除（例如僅看人名無法判斷）。中文條目名稱依原條目，可能是簡體或繁體。非英文語言的命名空間過濾可能有遺漏。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "Tried against the live service on 2026-12-25 with the app's own requests and parser (all nine languages, and the fall-back to the day before when a day is not ready); the screens were rendered on a development machine with a stand-in font: the Windows drawing of Chinese, Japanese and Korean titles and the keyboard itself are not tested. Wikimedia limits anonymous requests (asking for several languages in a row was refused while testing); the app then shows NO EDITION and tries again later. Data: Wikimedia Pageviews (wikimedia.org/api/rest_v1, no key, nothing personal sent), read every 3 hours; yesterday is the UTC day, the day before while it is not ready. The articles are written by Wikipedia users and the list can include disputes, disasters or deaths. The adult filter is only a word list and cannot catch everything (a person's name tells nothing). Chinese titles appear as stored, simplified or traditional. Non-article pages of other languages may slip through.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/wikitrend/1.0.0/app.py",
-   "sha256": "0794b070298d4e0ab667f3f97a6f02f20fee62f246590fc2ccd831b94f61c295",
-   "size": 123922,
+   "file": "apps/wikitrend/1.0.1/app.py",
+   "sha256": "b4f7d087e1a0048f6339e082f6bfd582bc43036dee82dfb43c76019abd2c9a1c",
+   "size": 130040,
    "shots": [
-    "apps/wikitrend/1.0.0/shot1.png",
-    "apps/wikitrend/1.0.0/shot2.png",
-    "apps/wikitrend/1.0.0/shot3.png"
+    "apps/wikitrend/1.0.1/shot1.png",
+    "apps/wikitrend/1.0.1/shot2.png",
+    "apps/wikitrend/1.0.1/shot3.png"
    ],
-   "demo": "apps/wikitrend/1.0.0/demo.png",
+   "demo": "apps/wikitrend/1.0.1/demo.png",
    "options": [
     {
      "key": "lang",

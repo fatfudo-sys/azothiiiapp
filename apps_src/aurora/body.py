@@ -29,7 +29,7 @@ def parse_time(text):
     return calendar.timegm(time.strptime(s, "%Y-%m-%d %H:%M:%S"))
 
 def parse(data):
-    """SWPC's table (a list of rows under a header row, or a list of objects) -> [(start, kp, kind, scale)] by time."""
+    """SWPC's list of objects (or the older table: rows under a header row) -> [(start, kp, kind, scale)] by time."""
     if not isinstance(data, list) or not data:
         raise ValueError("not a list")
     if isinstance(data[0], list):
@@ -201,19 +201,19 @@ def render_forecast(cv, s):
     draw_text(cv, "G1", 126, gy - 9, 1, (255, 160, 80))
     bars = s["bars"][:11]
     for i, (hour, kp, future) in enumerate(bars):
-        x = 24 + i * 10
+        x = 23 + i * 9                                # eleven bars end left of the G1 label, however high they get
         h = max(2, int(kp * scale + 0.5))
         col = level_color(kp)
         here = i == s["now_bar"]
         if not future and not here:
             col = viz_mix(BLACK, col, 0.45)
-        cv.rrect(x, bottom - h, 8, h, 2, col)
+        cv.rrect(x, bottom - h, 7, h, 2, col)
         if here:                                      # the frame of the current period pulses
-            cv.rframe(x - 1, bottom - h - 1, 10, h + 2, 3, LABEL if s["t"] % 2 else GRAY1, 1.0)
+            cv.rframe(x - 1, bottom - h - 1, 9, h + 2, 3, LABEL if s["t"] % 2 else GRAY1, 1.0)
         if i % 3 == s["now_bar"] % 3:
-            ctext(cv, "%02d" % hour, 77, 1, LABEL if here else LABEL3, x + 4)
+            ctext(cv, "%02d" % hour, 77, 1, LABEL if here else LABEL3, x + 3)
     peak = max(range(s["now_bar"], len(bars)), key=lambda i: bars[i][1])
-    px = max(32, min(128, 28 + peak * 10))
+    px = max(32, 26 + peak * 9)
     csmooth(cv, "%.1f" % bars[peak][1], bottom - int(bars[peak][1] * scale + 0.5) - 10, 7, LABEL, 0.18, px)
 
 def trimmed(text, size, weight=0.17):
@@ -287,6 +287,18 @@ def sim():
     check("table form", [(r[1], r[2]) for r in rows], [(4.67, "observed"), (5.33, "predicted")])
     check("object form", [r[1] for r in parse(objs)], [4.67])
     check("utc", rows[0][0], 1798189200)
+    # the live answer's shape (checked 2026-12-25): objects, a "T" time without zone, noaa_scale null below G1
+    live = parse([{"time_tag": "2026-12-25T00:00:00", "kp": 3.33, "observed": "observed", "noaa_scale": None},
+                  {"time_tag": "2026-12-25T03:00:00", "kp": 5.67, "observed": "estimated", "noaa_scale": "G2"},
+                  {"time_tag": "2026-12-26T00:00:00", "kp": 2.00, "observed": "predicted", "noaa_scale": None}])
+    check("live shape", [r[1:] for r in live], [(3.33, "observed", ""), (5.67, "estimated", "G2"), (2.0, "predicted", "")])
+    check("live time and scale", (live[0][0], storm(live[1][1])), (1798156800, 2))
+    def label_dots(values):                           # pixels of the orange "G1" left after the bars are drawn
+        cv = render(dict(_at(App(persist=False, opts={}, tz=0), values, "FORECAST"), hint=False))
+        return sum(bytes(cv.px[(y * W + x) * 3:(y * W + x) * 3 + 3]) == bytes((80, 160, 255))
+                   for y in range(38, 46) for x in range(125, X1 + 1))
+    check("G1 label not under a storm bar", label_dots([1.0] * 9 + [9.0, 9.0]), label_dots([1.0] * 11))
+    check("G1 label drawn", label_dots([1.0] * 11) > 8, True)
     for bad in ([], {}, [["time_tag", "kp"]], [{"time_tag": "2026-12-25 00:00:00", "kp": 12}]):
         try:
             parse(bad); check("bad data " + str(bad), "accepted", "error")

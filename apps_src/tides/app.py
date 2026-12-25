@@ -1530,10 +1530,14 @@ PLACES = (("tamsui", "TAMSUI", 25.19, 121.40), ("keelung", "KEELUNG", 25.17, 121
           ("sanfrancisco", "SF BAY", 37.81, -122.50), ("vancouver", "VANCOUVER", 49.29, -123.27))
 PLACE_IDS = tuple(p[0] for p in PLACES)
 DEFAULTS = {"place": "tamsui", "custom": ""}
+WIGGLE = 0.05                                         # metres
 FIELDS = (("level", "sea_level_height_msl"), ("wave", "wave_height"), ("period", "wave_period"),
           ("dir", "wave_direction"), ("temp", "sea_surface_temperature"))
 # what each value can sensibly be; anything else (NaN and infinity included) counts as missing
 BOUNDS = {"level": (-30, 30), "wave": (0, 40), "period": (0, 60), "dir": (0, 360), "temp": (-5, 45)}
+
+class NoSea(ValueError):
+    """An inland point: the service answers it normally, with every value null."""
 
 def parse_custom(text):
     """"lat,lon" -> (lat, lon) or None."""
@@ -1563,7 +1567,7 @@ def parse(d):
         out[name] = [float(col[i]) if i < len(col) and isinstance(col[i], (int, float)) and lo <= col[i] <= hi else None
                      for i in range(len(times))]
     if sum(v is not None for v in out["level"]) < 12:
-        raise ValueError("no sea data here")          # an inland point answers with nulls
+        raise NoSea("no sea data here")
     return out
 
 def interp(times, values, at):
@@ -1592,6 +1596,12 @@ def turns(times, level):
             bend = a - 2 * b + c
             dx = 0.5 * (a - c) / bend if bend else 0.0
             out.append((int(times[i] + dx * (times[i + 1] - times[i])), b - 0.25 * (a - c) * dx, high))
+    # a high and a low within a few centimetres of each other are a flat stretch of the model, not a tide: drop both
+    while len(out) > 1:
+        i = min(range(len(out) - 1), key=lambda i: abs(out[i][1] - out[i + 1][1]))
+        if abs(out[i][1] - out[i + 1][1]) >= WIGGLE:
+            break
+        del out[i:i + 2]
     return out
 
 class App:
@@ -1621,7 +1631,10 @@ class App:
             old = self.spot() if self.read_at else None
             self.opts, self.read_at = load_options(DEFAULTS), time.monotonic()
             if old and old != self.spot() and self.poller:
-                self.poller.poke()
+                self._moved()
+    def _moved(self):
+        self.poller.err = ""                          # the last error belongs to the place just left
+        self.poller.poke()
     def _setting(self):
         return "%s|%s" % (self.opts["place"], self.opts["custom"])
     def spot(self):
@@ -1643,7 +1656,7 @@ class App:
             self.picked = PLACE_IDS[(i + (1 if key == "F14" else -1)) % len(PLACES)]
             self.base = self._setting()
             if self.poller:
-                self.poller.poke()
+                self._moved()
         if self.persist:
             save_settings({"view": self.view, "place": self.picked, "base": self.base})
         self.hint_until = time.monotonic() + 3
@@ -1700,6 +1713,7 @@ def sky(cv, hour, t):
     colors = (((2, 4, 16), (16, 28, 62)) if night else
               ((46, 34, 90), (160, 70, 90), (240, 140, 80)) if dusk else ((14, 66, 140), (80, 150, 215)))
     viz_vgrad(cv, colors, h=64)
+    cv.rect(X0, 64, VIZ_W, H - 64, colors[-1])        # a deep wave trough at low water reaches below the gradient
     if night:
         viz_stars(cv, t * 0.5, 30, seed=8, area=(X0, 0, VIZ_W, 40))
         cv.dot(92, 26, 4.5, (235, 235, 210))
@@ -1862,8 +1876,10 @@ def render(s):
             y = int(52 + 3 * math.sin(x * 0.16 - s["t"] * 2.0))
             cv.rect(x, y, 1, H - y, (10, 80, 140))
             cv.pset(x, y, (210, 245, 255))
-        csmooth(cv, s["name"], 14, 11, LABEL, 0.17)
+        csmooth(cv, s["name"], 8, 11, LABEL, 0.17)
         note = "NO DATA: " + s["err"].upper() if s["state"] == "error" else "LOADING THE SEA.."
+        if s["err"] == "NoSea":
+            note = "NO SEA DATA HERE"
         while smooth_width(note, 7) > X1 - X0 - 3:    # a long error name is cut, not clipped
             note = note[:-1]
         csmooth(cv, note, 68, 7, LABEL)
@@ -1945,10 +1961,41 @@ def sim():
     check("first high near pi hours", (t[0][2], abs(t[0][0] - peak) < 600, abs(t[0][1] - 1) < 0.02), (True, True, True))
     check("alternate", [x[2] for x in t[:3]], [True, False, True])
     check("url", "latitude=25.190&longitude=121.400" in url_for(25.19, 121.4), True)
+    # the live answer's shape (checked 2026-12-25): extra top-level keys, local "YYYY-MM-DDTHH:MM" hours from
+    # yesterday on, whole degrees for the direction; an inland point is the same answer with every value null
+    def live(column):
+        return {"latitude": 25.29, "longitude": 121.29, "generationtime_ms": 0.1, "utc_offset_seconds": -36000,
+                "timezone": "Pacific/Honolulu", "timezone_abbreviation": "GMT-10", "elevation": 0.0,
+                "hourly_units": {"time": "iso8601", "sea_level_height_msl": "m", "wave_direction": "\u00b0"},
+                "hourly": dict({"time": ["2026-12-%dT%02d:00" % (24 + h // 24, h % 24) for h in range(96)]},
+                               **{api: column(name) for name, api in FIELDS})}
+    sample_of = {"level": lambda h: round(math.cos(h * math.pi / 6.2), 2), "wave": lambda h: 1.06,
+                 "period": lambda h: 5.75, "dir": lambda h: 46, "temp": lambda h: 22.9}
+    got = parse(live(lambda name: [sample_of[name](h) for h in range(96)]))
+    check("live shape", (len(got["times"]), got["times"][0], got["dir"][0], got["temp"][0], got["offset"]),
+          (96, 1798106400, 46.0, 22.9, -36000))
+    try:
+        parse(live(lambda name: [None] * 96)); check("inland", "accepted", "error")
+    except NoSea:
+        pass
+    flat = [0.2, 0.3, 0.47, 0.46, 0.45, 0.46, 0.9, 1.38, 0.9, 0.3, -0.05, 0.3]
+    hourly = [3600 * i for i in range(len(flat))]
+    check("a two centimetre wiggle is no tide", [(x[2], round(x[1], 1)) for x in turns(hourly, flat)],
+          [(True, 1.4), (False, -0.1)])
     a = App(now=lambda: T0, persist=False, opts={})
     s = a.snapshot(); check("waiting", s["state"], "wait"); render(s)
     a.err = "URLError"
     s = a.snapshot(); check("error", s["state"], "error"); render(s)
+    render(dict(s, err="NoSea"))
+    inland = App(now=lambda: T0, persist=False, opts={"custom": "23.7,120.9"})
+    inland.poller = Poller(None, 3600)                # never started: it only holds the last answer
+    inland.poller.err = "NoSea"
+    inland.on_key("F14")
+    check("no sea note stays with its place", inland.snapshot()["err"], "")
+    cv = render(dict(_at(a, "SHORE", T0, wave=9.0), level=0, lo=0, hi=100, hint=False))
+    check("no black gap in a deep trough", all(any(cv.px[(y * W + x) * 3:(y * W + x) * 3 + 3])
+                                                for y in range(56, 72) for x in range(X0, 70)), True)
+    a.data = None
     s = _at(a, "SHORE", T0)
     check("ok", (s["state"], s["name"], s["high"] is not None, s["low"] is not None), ("ok", "TAMSUI", True, True))
     check("local clock", s["hour"], 12.0)

@@ -1432,6 +1432,17 @@ def sim():
             parse_price({"success": True, "data": {"price_overview": p}}); check(name, "accepted", "ValueError")
         except ValueError:
             pass
+    # the live answers' shape: hundredths even where no decimals are shown ("¥ 9,240" is 924000), a free or unpriced
+    # game as "data": [], an unknown id as success false, and many more keys beside the name ("required_age" as text)
+    real = {"11": {"success": True, "data": {"price_overview": {"currency": "JPY", "initial": 924000, "final": 600600,
+                   "discount_percent": 35, "initial_formatted": "\u00a5 9,240", "final_formatted": "\u00a5 6,006"}}},
+            "12": {"success": True, "data": []}, "13": {"success": False}}
+    got = parse_prices(real, [11, 12, 13])
+    check("live price shape", (money(got[11]["final"], got[11]["cur"]), money(got[11]["init"], got[11]["cur"]),
+                               got[12], got[13]), ("6,006", "9,240", dict(st="none"), dict(st="gone")))
+    soon = {"11": {"success": True, "data": {"type": "game", "name": "Paper Kite", "steam_appid": 11, "required_age": "18",
+                   "is_free": False, "dlc": [1], "release_date": {"coming_soon": True, "date": "\u5f85\u516c\u544a"}}}}
+    check("live name shape", parse_info(soon, 11), dict(name="Paper Kite", free=False, soon=True, date="\u5f85\u516c\u544a"))
     check("info", parse_info(_basic(7, "A  Game", True), 7), dict(name="A Game", free=True, soon=False, date=""))
     check("info soon", parse_info(_basic(7, "A", False, True, "Q1 2027"), 7)["date"], "Q1 2027")
     check("info unknown", parse_info({"7": {"success": False}}, 7)["name"], "")

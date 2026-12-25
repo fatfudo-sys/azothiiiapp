@@ -272,6 +272,18 @@ def sim():
                                                           369 + i * 0.2) for i in range(36))
     rows = parse(head + body + "2003,1,2003.04,-99.99,-99.99,0,-9.99,-0.99\nnot,a,row\n")
     check("parsed", (len(rows), rows[0], rows[-1][:2]), (36, [2000, 1, 370.0, 369.0], [2002, 12]))
+    # the live file's shape (checked 2026-12-25): a long "#" preamble, this header, then rows from March 1958 on;
+    # the early Scripps rows carry -1 / -9.99 / -0.99 for the day count and errors, which are not the CO2 value
+    live = ("# --------------------------------------------------------------------\n# USE OF NOAA GML DATA\n#\n"
+            "# NOTE: measurements were suspended, see the text\n#\n"
+            "year,month,decimal date,average,deseasonalized,ndays,sdev,unc\n")
+    live += "".join("1958,%d,1958.%04d,315.71,314.44,-1,-9.99,-0.99\n" % (m, m * 800) for m in range(3, 13))
+    live += "".join("%d,%d,%d.5000,%.2f,%.2f,25,0.55,0.21\n" % (y, m, y, 420 + m / 10.0, 421 + m / 10.0)
+                    for y in (2025, 2026) for m in range(1, 13))
+    got = parse(live)
+    check("live shape", (len(got), got[0], got[-1]), (34, [1958, 3, 315.71, 314.44], [2026, 12, 421.2, 422.2]))
+    s = summary(got, 1958)
+    check("live shape pages", (s["latest"], s["month"], s["yoy"], s["rise"]), (421.2, "DEC 2026", 0.0, 107.8))
     for bad in ("", "<html>nope</html>", head):
         try:
             parse(bad); check("bad text", "accepted", "error")

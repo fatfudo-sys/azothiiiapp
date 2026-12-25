@@ -18,10 +18,10 @@
     ["Ctrl+Alt+Q", "離開（或按商店的停止鈕）"]
   ],
   "notes": {
-    "zh": "【尚未實際連線驗證】開發環境連不上 nasstatus.faa.gov，XML 格式依公開的 FAA NAS Status 介面撰寫，只用自製範例測試。資料：FAA（nasstatus.faa.gov，免金鑰、不送出任何個人資料），每 5 分鐘查一次。「NO DELAY」表示 FAA 沒有通報該機場的事件，不保證你的班機準點。部分關閉公告只限特定航機，依公告文字標示為 LIMITED（判斷可能有誤）。只涵蓋美國機場。時間用這台電腦的時區。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
-    "en": "NOT YET TESTED AGAINST THE LIVE SERVICE: the build environment could not reach nasstatus.faa.gov, so the XML parser follows the public FAA NAS Status format and was only tested on made-up samples. Data: FAA (nasstatus.faa.gov, no key, nothing personal sent), one request every 5 minutes. NO DELAY means the FAA lists nothing for that airport, not that your flight is on time. Some closure notices apply only to certain aircraft and are marked LIMITED from their wording (which can be wrong). US airports only. Times use this PC's zone.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+    "zh": "2026-12-25 實際連線驗證過一次：地面延誤（Ground Delay）與關閉公告的格式正確；當時 Ground Stop 與起降延誤清單沒有任何事件，這兩種格式仍是依公開介面製作、尚未實測。資料：FAA（nasstatus.faa.gov，免金鑰、不送出任何個人資料），每 5 分鐘查一次。「NO DELAY」表示 FAA 沒有通報該機場的事件，不保證你的班機準點。部分關閉公告只限特定航機，依公告文字標示為 LIMITED（判斷可能有誤）。只涵蓋美國機場。更新時間用這台電腦的時區；關閉公告的截止時間是 UTC（標 Z），Ground Stop 的結束時間照 FAA 原文。關閉公告的文字是 FAA 的航空公告縮寫原文（略去編號與時間碼）。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式。離開：INS＋Esc、Ctrl+Alt+Q 或商店停止鈕。",
+    "en": "Checked against the live service once, on 2026-12-25: ground delay programs and closure notices read correctly. The ground stop and arrival/departure delay lists were empty then, so those two still follow the public FAA format and are untested live. Data: FAA (nasstatus.faa.gov, no key, nothing personal sent), one request every 5 minutes. NO DELAY means the FAA lists nothing for that airport, not that your flight is on time. Some closure notices apply only to certain aircraft and are marked LIMITED from their wording (which can be wrong). US airports only. The update time uses this PC's zone; a closure's end is in UTC (marked Z) and a ground stop's end is shown as the FAA words it. Closure text is the FAA's abbreviated notice, without its number and time codes.\nKeys: no ordinary key is taken (F8-F12 stay with other programs), only INS chords; while it runs a tap of INS alone no longer reaches other programs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": true,
   "options": [
     {

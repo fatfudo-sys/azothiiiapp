@@ -523,12 +523,13 @@ API = "https://hn.algolia.com/api/v1/search_by_date"
 LOOK_BACK_S = 48 * 3600
 KEEP = 15
 # acronyms are matched as written ("AI" but not "ai" inside a word); names and phrases in any case
-ACRONYMS = ("AI", "A.I.", "LLM", "LLMs", "AGI", "RAG", "GPT", "GPUs")
+ACRONYMS = ("AI", "A.I.", "LLM", "LLMs", "AGI", "RAG", "GPT", "GPUs", "GLM")
 PHRASES = ("openai", "anthropic", "claude", "chatgpt", "gemini", "deepmind", "deepseek", "mistral", "llama", "qwen",
            "copilot", "hugging face", "ollama", "gguf", "language model", "language models", "machine learning",
            "deep learning", "neural net", "neural network", "neural networks", "diffusion model",
            "artificial intelligence", "ai agent", "ai agents", "coding agent", "coding agents", "agentic",
-           "inference", "transformer model", "fine-tuning")
+           "inference", "transformer model", "fine-tuning", "chatbot", "chatbots", "frontier model", "frontier models",
+           "frontier lab", "frontier labs", "prompt injection", "kimi", "grok", "opus 4", "opus 5")
 THEMES = {"paper": {"page": (190, 180, 154), "ink": (24, 18, 12), "soft": (96, 82, 62), "mark": (168, 56, 20),
                     "rule": (60, 48, 34)},
           "night": {"page": (16, 13, 10), "ink": (232, 220, 194), "soft": (150, 134, 108), "mark": (255, 138, 36),
@@ -575,7 +576,7 @@ def parse(j, now, about, min_points=None):
         if not isinstance(h, dict) or not isinstance(h.get("title"), str) or not about(h["title"]):
             continue
         title, at = plain(h["title"]), time_of(h.get("created_at_i"), now)
-        if not title or title in seen or min_points is not None and count_of(h.get("points")) <= min_points:
+        if not title or title in seen or min_points is not None and count_of(h.get("points")) < min_points:
             continue
         seen.add(title)
         out.append({"title": title, "points": count_of(h.get("points")), "comments": count_of(h.get("num_comments")),
@@ -589,9 +590,9 @@ def time_of(v, now):
 def search_url(now, min_points):
     """min_points None leaves the score filter out (the search service has refused it at times)."""
     keep = "created_at_i>%d" % (now - LOOK_BACK_S)
-    q = {"tags": "story", "numericFilters": keep if min_points is None else keep + ",points>%d" % min_points,
+    q = {"tags": "story", "numericFilters": keep if min_points is None else keep + ",points>=%d" % min_points,
          "hitsPerPage": 1000, "attributesToRetrieve": "title,url,points,num_comments,created_at_i",
-         "attributesToHighlight": ""}
+         "attributesToHighlight": "[]"}         # an empty value is ignored and every hit comes back twice over
     return API + "?" + urllib.parse.urlencode(q)
 
 def age_text(s):
@@ -940,6 +941,21 @@ def sim():
     again()
     check("error", bad.snapshot()["state"], "error")
     check("keys are chords only", (all(0x7C <= k <= 0x7F for k in KEYS), QUIT_KEY), (True, False))
+    # the shape the service really answers in: counts beside the hits, an id per hit, null (or no) url on text posts
+    real = {"hits": [{"created_at_i": int(T0) - 7300, "num_comments": 25, "objectID": "1", "points": 46,
+                      "title": "Ask HN: Which LLM do you run at home?", "url": None},
+                     {"created_at_i": int(T0) - 600, "num_comments": 0, "objectID": "2", "points": 41,
+                      "title": "A note on prompt injection [pdf]"}],
+            "hitsPerPage": 1000, "nbHits": 2, "nbPages": 1, "page": 0}
+    check("real shape", [(s["site"], s["points"], s["comments"], s["title"]) for s in parse(real, T0, about, 30)],
+          [("NEWS.YCOMBINATOR.COM", 41, 0, "A NOTE ON PROMPT INJECTION (PDF)"),
+           ("NEWS.YCOMBINATOR.COM", 46, 25, "ASK HN: WHICH LLM DO YOU RUN AT HOME?")])
+    check("the lowest score itself counts", (len(parse(real, T0, about, 41)), "points%3E%3D30" in search_url(T0, 30)),
+          (2, True))
+    check("model names", [about(t) for t in ("GLM-9 weights released", "Kimi Flash", "Opus 5.6 is terse",
+                                             "Are we talking like chatbots?", "Opus 1.6 audio codec released")],
+          [True] * 4 + [False])
+    check("no highlighted copies asked for", "attributesToHighlight=%5B%5D" in search_url(T0, 30), True)
     long_title = "X" * 140
     w, _, again = sample_app({"hits": [{"title": "AI " + long_title, "points": 9999999, "created_at_i": T0}]},
                              theme="paper")

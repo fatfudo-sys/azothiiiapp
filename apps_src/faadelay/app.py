@@ -1564,6 +1564,11 @@ def short_when(s):
         words.pop()
     return " ".join(words)
 
+def notice_words(s):
+    """A closure's reason is the raw notice, "!LAS 10/160 LAS AD AP CLSD ... 2610281926-2701272300": keep the words."""
+    s = re.sub(r"^![A-Z0-9]{3,4} +\d{1,2}/\d{1,4} +[A-Z0-9]{3,4} +", "", s)
+    return re.sub(r" +\d{10}-(\d{10}(EST)?|PERM)$", "", s)
+
 def event_of(kind, el):
     text = lambda tag: (el.findtext(tag) or "").strip()
     reason = text("Reason")
@@ -1589,8 +1594,9 @@ def event_of(kind, el):
     else:
         if re.search(r"\b(CLSD TO|NON ?SKED|TRANSIENT|PPR|EXC|EXCEPT)\b", reason.upper()):
             e["kind"] = "limited"                             # a notice for some flights, not a closed airport
+        e["reason"] = clean(notice_words(reason))
         if text("Reopen"):
-            e["rows"] = [["REOPEN", short_when(text("Reopen"))]]
+            e["rows"] = [["UNTIL", short_when(text("Reopen"))]]      # "REOPEN" would touch the date
     return e
 
 def parse(data):
@@ -1841,12 +1847,13 @@ def sample_xml(stamp="Fri Dec 25 17:56:00 2026 GMT"):
                  for r in (("JFK", "heavy traffic volume", "Departure", "16 minutes", "30 minutes", "Increasing"),
                            ("DEN", "deicing", "Departure", "31 minutes", "45 minutes", "Decreasing"),
                            ("ORD", "snow", "Arrival", "46 minutes", "1 hour", "Increasing")))
-    cl = ("<Airport><ARPT>LAS</ARPT><Reason>AD AP CLSD TO NON SKED TRANSIENT ACFT EXC PPR</Reason>"
-          "<Start>Dec 20 at 12:00 UTC.</Start><Reopen>Jan 05 at 23:59 UTC.</Reopen></Airport>")
+    cl = ("<Airport><ARPT>LAS</ARPT><Reason>!LAS 12/001 LAS AD AP CLSD TO NON SKED TRANSIENT ACFT EXC PPR "
+          "2612201200-2701052359</Reason><Start>Dec 20 at 12:00 UTC.</Start><Reopen>Jan 05 at 23:59 UTC.</Reopen></Airport>")
     lists = (("Ground Delay Programs", "Ground_Delay_List", gd), ("Ground Stop Programs", "Ground_Stop_List", gs),
-             ("Arrival/Departure", "Arrival_Departure_Delay_List", ad), ("Closures", "Airport_Closure_List", cl))
+             ("Arrival/Departure", "Arrival_Departure_Delay_List", ad), ("Airport Closures", "Airport_Closure_List", cl))
     body = "".join("<Delay_type><Name>%s</Name><%s>%s</%s></Delay_type>" % (n, t, b, t) for n, t, b in lists)
-    return ("<AIRPORT_STATUS_INFORMATION><Update_Time>%s</Update_Time>%s</AIRPORT_STATUS_INFORMATION>" % (stamp, body))
+    return ("<AIRPORT_STATUS_INFORMATION><Update_Time>%s</Update_Time><Dtd_File>http://www.fly.faa.gov/AirportStatus.dtd"
+            "</Dtd_File>%s</AIRPORT_STATUS_INFORMATION>" % (stamp, body))
 
 EMPTY_XML = "<AIRPORT_STATUS_INFORMATION><Update_Time>Fri Dec 25 17:56:00 2026 GMT</Update_Time></AIRPORT_STATUS_INFORMATION>"
 
@@ -1888,7 +1895,15 @@ def sim():
     closed = sample_xml().replace("AD AP CLSD TO NON SKED TRANSIENT ACFT EXC PPR", "AD AP CLSD")
     check("closed", parse(closed)["airports"]["LAS"][0]["kind"], "closed")
     check("reopen fits", (d["airports"]["LAS"][0]["rows"], short_when("until further notice from the tower")),
-          ([["REOPEN", "JAN 5 23:59Z"]], "UNTIL FURTHER"))
+          ([["UNTIL", "JAN 5 23:59Z"]], "UNTIL FURTHER"))
+    check("notice words only", (d["airports"]["LAS"][0]["reason"], parse(closed)["airports"]["LAS"][0]["reason"]),
+          ("AD AP CLSD TO NON SKED TRANSIENT ACFT EXC PPR", "AD AP CLSD"))
+    check("plain reason kept", notice_words("low ceilings"), "low ceilings")
+    again = sample_xml().replace("</AIRPORT_STATUS_INFORMATION>", "<Delay_type><Name>Airport Closures</Name><Airport_Closure_List>"
+                                 "<Airport><ARPT>CDW</ARPT><Reason>!CDW 12/002 CDW AD AP CLSD 2612241500-2612251700</Reason>"
+                                 "</Airport></Airport_Closure_List></Delay_type></AIRPORT_STATUS_INFORMATION>")
+    check("a second closure block", [(e["kind"], e["reason"], e["rows"]) for e in parse(again)["airports"]["CDW"]],
+          [("closed", "AD AP CLSD", [])])
     check("delay rows", d["airports"]["JFK"][0]["rows"], [["DEP", "16M-30M \u25b2"]])
     check("update time", d["at"], int(SAMPLE_NOW) - 240)
     check("nothing reported", parse(EMPTY_XML)["airports"], {})

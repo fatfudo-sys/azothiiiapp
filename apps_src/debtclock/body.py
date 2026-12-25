@@ -307,6 +307,18 @@ def demo():
     frames += [fed("split", since=-k).snapshot() for k in (0, 1, 2, 4, 4)]
     return frames
 
+def live_shape():
+    """The answer as the service sends it (checked 2026-12-25), trimmed, with invented figures: newest first, amounts as
+    strings with cents, plus "meta" and "links"."""
+    fields = ("record_date", "tot_pub_debt_out_amt", "debt_held_public_amt", "intragov_hold_amt")
+    records = (("2026-12-23", "40100000000000.87", "32600000000000.55", "7500000000000.32"),
+               ("2026-12-22", "40131000000000.99", "32605000000000.14", "7526000000000.85"))
+    page = "&page%%5Bnumber%%5D=%d&page%%5Bsize%%5D=30"          # only the newest page is asked for: there are many more
+    return {"data": [dict(zip(fields, r)) for r in records],
+            "meta": {"count": 2, "dataTypes": dict(zip(fields, ("DATE",) + ("CURRENCY",) * 3)), "total-count": 8461,
+                     "total-pages": 283},
+            "links": {"self": page % 1, "prev": None, "next": page % 2}}
+
 def sim():
     ok = True
     def check(name, got, want):
@@ -329,6 +341,11 @@ def sim():
                     {"record_date": "2026-12-01", "tot_pub_debt_out_amt": "1" + "0" * 400},
                     {"record_date": "2026-12-02", "tot_pub_debt_out_amt": "7"}]}
     check("odd records left out", parse(odd), [["2026-12-02", 7, None, None]])
+    live = fed(rows=parse(live_shape())).snapshot()
+    check("the service's answer", (live["new"], live["prev"], live["change"], live["date"], live["since"]),
+          ("40100000000000", "40131000000000", "-$31.0B", "23 DEC", "22 DEC"))
+    split = fed("split", rows=parse(live_shape())).snapshot()
+    check("its split", (split["public"], split["intra"]), (32600000000000, 7500000000000))
     check("money", [change_words(*v) for v in ((5_210_000_000, 1_000_000_000), (0, 25_500_000), (7, 7))],
           ["+$4.2B", "-$25.5M", "$0"])
     check("date", day_words("2026-12-03"), "3 DEC")

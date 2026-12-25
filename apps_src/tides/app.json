@@ -28,10 +28,10 @@
   ]
  ],
  "notes": {
-  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：Open-Meteo Marine API（open-meteo.com，CC BY 4.0，非商業用途免費、免金鑰），每小時更新；只送出所選地點的經緯度。海面高度是解析度約數公里的數值模式結果，相對於平均海平面，含潮汐，但和官方潮汐表可能差很多（河口、港灣尤其明顯）。請勿用於航行、釣魚、戲水等安全判斷，請以氣象主管機關公告為準。時間為該地點的當地時間。商店的示範圖用的是編造的示意數值。\n開發時沒有連過實際服務，是依公開的資料格式製作，尚未實測。",
-  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: Open-Meteo Marine API (open-meteo.com, CC BY 4.0, free for non-commercial use, no key), refreshed hourly; only the chosen coordinates are sent. Sea level is a numerical model on a grid of several kilometres, relative to mean sea level and including tides, and can differ a lot from official tide tables (most of all in estuaries and harbours). Do not use it for navigation, fishing or swimming safety; follow your weather authority. Times are local to the place. The store pictures use made-up sample values. Never run against the live service: built from the published data format and not yet tested."
+  "zh": "只有按住 INS 時才會攔截後面的按鍵，一般打字完全不受影響，F8–F12 不佔用。資料：Open-Meteo Marine API（open-meteo.com，CC BY 4.0，非商業用途免費、免金鑰），每小時更新；只送出所選地點的經緯度。海面高度是解析度約數公里的數值模式結果，相對於平均海平面，含潮汐，但和官方潮汐表可能差很多（河口、港灣尤其明顯）。請勿用於航行、釣魚、戲水等安全判斷，請以氣象主管機關公告為準。時間為該地點的當地時間。相差不到 5 公分的高低起伏不列為高潮／低潮。內陸座標會顯示 NO SEA DATA HERE。商店的示範圖用的是編造的示意數值。\n2026-12-25 已用實際服務測過全部 18 個內建地點、自訂座標（海邊與內陸）與三個畫面（在 Linux 上輸出成圖片檢查）；沒有拿官方潮汐表比對準確度，也尚未在實體鍵盤上實測。",
+  "en": "Keys are taken only while INS is held; typing is untouched and F8-F12 are not taken. Data: Open-Meteo Marine API (open-meteo.com, CC BY 4.0, free for non-commercial use, no key), refreshed hourly; only the chosen coordinates are sent. Sea level is a numerical model on a grid of several kilometres, relative to mean sea level and including tides, and can differ a lot from official tide tables (most of all in estuaries and harbours). Do not use it for navigation, fishing or swimming safety; follow your weather authority. Times are local to the place. A rise and fall of less than 5 cm is not listed as a high and low water. Inland coordinates show NO SEA DATA HERE. The store pictures use made-up sample values. Checked on 2026-12-25 against the live service: all 18 built-in places, own coordinates (coast and inland) and the three views (rendered to images on Linux). Accuracy was not compared with official tide tables, and it was not tried on a physical keyboard."
  },
- "version": "1.0.0",
+ "version": "1.0.1",
  "network": true,
  "options": [
   {

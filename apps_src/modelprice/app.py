@@ -519,7 +519,8 @@ REPEAT = ("F13", "F14")
 QUIT_KEY = False
 INS_KEYS = {"INS": "F13", "INS+RIGHT": "F13", "INS+LEFT": "F14", "INS+ENTER": "F15", "INS+BACKSPACE": "F16"}
 API = "https://openrouter.ai/api/v1/models"
-VENDORS = ("anthropic", "deepseek", "google", "meta-llama", "mistralai", "openai")     # alphabetical
+# the id prefixes of six providers, alphabetical; Meta publishes under two
+VENDORS = (("anthropic",), ("deepseek",), ("google",), ("meta", "meta-llama"), ("mistralai",), ("openai",))
 PER_PAGE = 2
 STEP_S = 6                      # the highlighted model moves on by itself ...
 MANUAL_S = 30                   # ... unless a key was used this recently
@@ -543,8 +544,18 @@ def per_million(v):
         return None
     return round(x, 9) if 0 <= x < 1e6 else None            # or 0.10 comes out as 0.09999999999999999
 
+def unpriced(pricing, pin, pout):
+    """Why a listed model has no price per token, or "". Routers are marked -1; music generators have zero token prices
+    and a fee per request, which must not read as FREE."""
+    try:
+        if float(pricing.get("prompt")) < 0 or float(pricing.get("completion")) < 0:
+            return "PRICE VARIES"
+        return "PER REQUEST" if pin == 0 and pout == 0 and float(pricing.get("request") or 0) > 0 else ""
+    except (TypeError, ValueError, OverflowError):
+        return ""
+
 def parse(j):
-    """The model list -> [{"id", "name", "in", "out", "ctx", "created", "text"}]."""
+    """The model list -> [{"id", "name", "in", "out", "why", "ctx", "created", "text"}]."""
     data = j.get("data") if isinstance(j, dict) else None
     if not isinstance(data, list):
         raise ValueError("unexpected answer")
@@ -553,13 +564,17 @@ def parse(j):
         if not isinstance(m, dict) or not isinstance(m.get("id"), str) or not isinstance(m.get("pricing"), dict):
             continue
         pin, pout = per_million(m["pricing"].get("prompt")), per_million(m["pricing"].get("completion"))
-        if pin is None or pout is None:
+        why = unpriced(m["pricing"], pin, pout)
+        if why:
+            pin = pout = None
+        elif pin is None or pout is None:
             continue
         name = m.get("name") if isinstance(m.get("name"), str) else m["id"]
         arch = m.get("architecture") if isinstance(m.get("architecture"), dict) else {}
         makes = arch.get("output_modalities")
         ctx, created = m.get("context_length"), m.get("created")
         out.append({"id": m["id"].lower(), "name": plain(name.split(": ", 1)[-1]) or plain(m["id"]), "in": pin, "out": pout,
+                    "why": why,
                     "ctx": ctx if isinstance(ctx, int) and 0 < ctx < 10 ** 9 else 0,
                     "created": created if isinstance(created, (int, float)) else 0,
                     "text": makes == ["text"] if isinstance(makes, list) else True})
@@ -583,8 +598,8 @@ def pick(models, wanted):
             rows.append({"id": want, "name": plain(want), "in": None, "out": None, "ctx": 0})
     if not wanted:
         for vendor in VENDORS:
-            found = [m for m in models if m["id"].startswith(vendor + "/") and ":" not in m["id"] and m["text"]
-                     and m["out"] > 0]
+            found = [m for m in models if m["id"].split("/")[0] in vendor and ":" not in m["id"] and m["text"]
+                     and (m["out"] or 0) > 0]
             if found:
                 rows.append(max(found, key=lambda m: m["created"]))
     return rows
@@ -718,7 +733,8 @@ class App:
         if page != self.page:
             self.page, self.shown_at = page, now
         lo, hi = span(rows)
-        show = [{"name": r["name"], "in": r["in"], "out": r["out"], "ctx": r["ctx"], "was": self.memory.was(r)}
+        show = [{"name": r["name"], "in": r["in"], "out": r["out"], "why": r.get("why") or "NOT LISTED", "ctx": r["ctx"],
+                 "was": self.memory.was(r)}
                 for r in rows[page * PER_PAGE:(page + 1) * PER_PAGE]]
         return {"state": "ok", "view": self.view, "rows": show, "sel": sel % PER_PAGE, "page": page,
                 "pages": (len(rows) + PER_PAGE - 1) // PER_PAGE, "no": sel + 1, "of": len(rows), "lo": lo, "hi": hi,
@@ -778,7 +794,7 @@ def render_chart(cv, s):
         mid = y + 24
         draw_text(cv, cut(r["name"], 19), L + 1, y + 1, 1, LABEL if i == s["sel"] else (196, 192, 232))
         if r["in"] is None:
-            draw_smooth(cv, "NOT LISTED", L + 1, y + 13, 8, SYS_ORANGE, 0.19)
+            draw_smooth(cv, r["why"], L + 1, y + 13, 8, SYS_ORANGE, 0.19)
             continue
         draw_smooth(cv, money(r["in"]), L + 1, y + 11, 8, IN_C, 0.19)
         rsmooth(cv, money(r["out"]), R - 1, y + 11, 8, OUT_C, 0.19)
@@ -826,7 +842,7 @@ def render_tag(cv, s):
         draw_text(cv, line, left, 14 + i * 9, 1, TAG_INK)
     cv.rect(left, 33, right - left, 1, TAG_SOFT)
     if r["in"] is None:
-        csmooth(cv, "NOT LISTED", 44, 9, (176, 66, 20), 0.2, (left + right) // 2)
+        csmooth(cv, r["why"], 44, fit_size(r["why"], right - left, (9, 8, 7), 0.2), (176, 66, 20), 0.2, (left + right) // 2)
     else:
         for y, label, value, key in ((37, "IN", r["in"], 0), (52, "OUT", r["out"], 1)):
             draw_smooth(cv, label, left, y + 4, 7, TAG_SOFT, 0.19)
@@ -875,7 +891,8 @@ def sample_list(change=1.0):
     return {"data": [model("anthropic/sample-large", "Anthropic: Sample Large", 3, 15, 200000),
                      model("deepseek/sample-chat", "DeepSeek: Sample Chat", 0.27, 1.1),
                      model("google/sample-flash", "Google: Sample Flash", 0.075, 0.3, 1048576),
-                     model("meta-llama/sample-70b", "Meta: Sample 70B", 0.6 * change, 0.8 * change),
+                     model("meta/sample-70b", "Meta: Sample 70B", 0.6 * change, 0.8 * change),
+                    model("meta-llama/sample-guard", "Meta: Sample Guard", 0.2, 0.2, created=0),
                      model("mistralai/sample-small", "Mistral: Sample Small", 0.1, 0.3, 32000),
                      model("openai/sample-pro", "OpenAI: Sample Pro", 15, 60, 400000),
                      model("openai/sample-old", "OpenAI: Sample Old", 1, 2, created=0),
@@ -943,7 +960,10 @@ def sim():
     check("context", [context_text(v) for v in (8000, 200000, 1048576, 2000000)], ["8K", "200K", "1M", "2M"])
     models = parse(sample_list())
     check("vendor prefix dropped", models[0]["name"], "SAMPLE LARGE")
-    check("defaults", [r["id"].split("/")[0] for r in pick(models, [])], list(VENDORS))
+    check("defaults", [r["id"].split("/")[0] for r in pick(models, [])],
+          ["anthropic", "deepseek", "google", "meta", "mistralai", "openai"])
+    old_only = [m for m in models if not m["id"].startswith("meta/")]
+    check("either Meta prefix", pick(old_only, [])[3]["id"], "meta-llama/sample-guard")
     check("newest wins", pick(models, [])[-1]["id"], "openai/sample-pro")
     got = pick(models, ["openai/sample-old", "sample", "nothing-here", "open-mini"])
     check("own list", [(r["id"], r["in"]) for r in got],
@@ -954,6 +974,26 @@ def sim():
             check("rejects %r" % (bad,), "accepted", "ValueError")
         except ValueError:
             pass
+    # the shape of the live answer (checked 2026-12-25), trimmed, with invented models
+    tiers = [{"min_prompt_tokens": 272000, "prompt": "0.000008", "completion": "0.00003"}]
+    live = {"data": [{"id": "lab/sample-pro", "name": "Lab: Sample Pro", "created": 1797000000, "context_length": 1050000,
+                      "architecture": {"modality": "text->text", "output_modalities": ["text"]},
+                      "pricing": {"prompt": "0.000004", "completion": "0.00002", "web_search": "0.01",
+                                  "input_cache_read": "0.0000002", "overrides": tiers}, "expiration_date": None},
+                     {"id": "~lab/sample-latest", "name": "Lab: Sample Latest", "created": 1777000000,
+                      "pricing": {"prompt": "0.000004", "completion": "0.00002"}},
+                     {"id": "openrouter/auto", "name": "Auto Router", "created": 1,
+                      "pricing": {"prompt": "-1", "completion": "-1"}}], "total_count": 3, "links": {"next": None}}
+    got = parse(live)
+    check("base price of a tiered model", [(m["id"], m["in"], m["out"]) for m in got],
+          [("lab/sample-pro", 4.0, 20.0), ("~lab/sample-latest", 4.0, 20.0), ("openrouter/auto", None, None)])
+    check("an older moving alias loses to the newer model", pick(got, ["sample"])[0]["id"], "lab/sample-pro")
+    odd = parse({"data": [{"id": "lab/song", "pricing": {"prompt": "0", "completion": "0", "request": "0.1"}},
+                          {"id": "openrouter/auto", "pricing": {"prompt": "-1", "completion": "-1"}},
+                          {"id": "lab/gift:free", "pricing": {"prompt": "0", "completion": "0"}}]})
+    check("no price per token is not free", [(r["in"], r.get("why")) for r in pick(odd, ["song", "auto", "gift"])],
+          [(None, "PER REQUEST"), (None, "PRICE VARIES"), (0.0, "")])
+    check("and is no default", pick(odd, []), [])
     check("scale", [span(pick(models, [])), span([{"in": 1.0, "out": 1.0}]), span([])],
           [(-1.225, 1.878), (-0.75, 0.75), (-1.0, 2.0)])
     check("positions", (scale_x(0, -1, 2), scale_x(100, -1, 2), decade_text(-2), decade_text(1), decade_text(3)),
@@ -990,7 +1030,13 @@ def sim():
     check("keys are chords only", (all(0x7C <= k <= 0x7F for k in KEYS), QUIT_KEY), (True, False))
     w, _, again, _ = sample_app(models=["open-mini", "missing-model-with-a-very-long-name", "sample-pro"])
     again()
-    snaps = [b.snapshot(), w.snapshot()] + [p[1] for p in previews()] + demo()
+    y, _, again, _ = sample_app(models=["song", "auto"])
+    y.fetch = lambda: {"data": [{"id": "lab/song", "pricing": {"prompt": "0", "completion": "0", "request": "0.1"}},
+                                {"id": "openrouter/auto", "pricing": {"prompt": "-1", "completion": "-1"}}]}
+    again()
+    snaps = [b.snapshot(), w.snapshot(), y.snapshot()] + [p[1] for p in previews()] + demo()
+    y.view = "tag"
+    snaps.append(y.snapshot())
     w.view = "tag"
     for i in range(3):
         w.sel, w.touched = i, w.now()

@@ -14,8 +14,8 @@
     ["INS＋Esc", "離開"]
   ],
   "notes": {
-    "zh": "資料來源：PEGELONLINE（WSV），是未經檢核的原始量測值，不是洪水警報；需要警報請看德國官方的洪水預警網站。水位（cm）是相對於各測站水尺零點的數字，不是水深，不同測站之間不能直接比較。畫面上的時間是德國當地時間。此 App 依 REST API v2 的公開文件格式撰寫，開發環境連不到該網站，尚未用真實回應實測。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
-    "en": "Source: PEGELONLINE (WSV). These are unchecked raw readings, not a flood warning: for warnings use the official German flood portals. A level in cm is relative to that station's gauge zero, not the depth of the river, so stations cannot be compared directly. The time shown is German local time. Written from the documented format of the REST API v2; the site could not be reached where it was built, so it has not been tried against a real answer. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
+    "zh": "資料來源：PEGELONLINE（WSV），是未經檢核的原始量測值，不是洪水警報；需要警報請看德國官方的洪水預警網站。水位（cm）是相對於各測站水尺零點的數字，不是水深，不同測站之間不能直接比較。畫面上的時間是德國當地時間。2026-12-25 已用程式本身的讀取與解析連線實測 REST API v2（含 KÖLN、DRESDEN、漢堡 St. Pauli 潮位站，以及以公尺表示的測站）；鍵盤實機顯示未測試。實際回應沒有漲跌趨勢欄位，箭頭是和大約兩小時前的讀數比較（和「24 小時變化」的正負可能相反）。潮位站與部分測站沒有 MHW，就不畫紅線。只有 INS 組合鍵會被攔截，F12 不佔用；用 INS+Esc、Ctrl+Alt+Q 或商店的停止鈕離開。",
+    "en": "Source: PEGELONLINE (WSV). These are unchecked raw readings, not a flood warning: for warnings use the official German flood portals. A level in cm is relative to that station's gauge zero, not the depth of the river, so stations cannot be compared directly. The time shown is German local time. Checked on 25 Dec 2026 against the live REST API v2 with the app's own fetch and parse code (among others KOELN, DRESDEN, the tidal gauge Hamburg St. Pauli and stations that report metres); the keyboard screen itself was not tried. The answers carry no trend, so the arrow compares with the reading about two hours earlier (it can point the other way than the 24-hour change). Tidal and some other gauges publish no MHW and get no red line. Only INS chords are taken and F12 is not; quit with INS+Esc, Ctrl+Alt+Q or the store's stop button."
   },
   "options": [
     {"key": "stations", "type": "lines", "max": 4, "default": ["KÖLN"],
@@ -24,7 +24,7 @@
     {"key": "every", "type": "choice", "choices": [[5, "5 分鐘"], [15, "15 分鐘"], [30, "30 分鐘"]], "default": 15,
      "label": {"zh": "更新頻率", "en": "Refresh"}}
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": true,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_staff.png", "2_high.png", "3_curve.png"]}
 }
