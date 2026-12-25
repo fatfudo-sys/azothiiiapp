@@ -1,0 +1,39 @@
+{
+  "id": "stamina",
+  "name": {"zh": "遊戲體力", "en": "Game Stamina"},
+  "category": "games",
+  "tagline": {"zh": "離線記錄遊戲體力，算出還要多久回滿", "en": "Offline stamina timers: how long until full"},
+  "intro": {
+    "zh": "手動記錄遊戲裡會隨時間回復的體力：顯示目前數值、還要多久回滿、幾點回滿，快滿時進度條變琥珀色，回滿時閃爍（可選提示音一次）。內建原神、崩壞：星穹鐵道、絕區零、鳴潮的預設值，也可以自訂；關掉程式期間照樣累計。",
+    "en": "Keep track by hand of game stamina that refills over time: the value now, how long until full and at what time; the bar turns amber near full and flashes when full (optionally one beep). Presets for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Wuthering Waves, or your own; it keeps counting while the app is closed."
+  },
+  "keys": [
+    ["INS", "下一個計時器"],
+    ["INS＋↓", "扣除設定的數量"],
+    ["INS＋↑", "加 10"],
+    ["INS＋→／INS＋←", "加 1／減 1"],
+    ["INS＋Enter", "設為全滿；已經全滿時歸零"],
+    ["INS＋Backspace", "復原上一步"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "完全離線：不連網路、不需帳號，也不讀取或操作任何遊戲，數值要自己輸入。不攔截任何一般按鍵（F8–F12 照常給其他程式）；只用 INS 組合鍵，執行時單按 INS 不會再傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。預設值（上限／幾分鐘回 1 點／INS＋↓ 扣除量）：原神樹脂 200／8／20，星穹鐵道開拓力 300／6／40，絕區零電量 240／6／60，鳴潮結晶波片 240／6／40。這些是整理自第三方遊戲攻略資料的數字，非官方，遊戲改版可能調整；可在商店頁用「名稱=上限,分鐘」覆寫（例如 genshin=160,8）。扣除量只是方便用的預設，不代表任何副本的實際消耗。只計算自然回復，不含超過上限的儲備或道具。回復時間以你按下按鍵的時刻起算，和遊戲內可能差幾分鐘。遊戲名稱僅以文字標示，各為其權利人之商標，本程式與各公司無關。中文自訂名稱在 Windows 上用系統字型繪製。",
+    "en": "Fully offline: no network, no account, and no game is read or touched; you enter the values yourself. No ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken. Presets (maximum / minutes per point / amount INS+Down takes off): Genshin resin 200/8/20, Star Rail Trailblaze Power 300/6/40, ZZZ battery 240/6/60, Wuthering Waves waveplates 240/6/40. These numbers come from third-party game guides, not from the publishers, and may change with game patches; override them on the store page with \"name=max,minutes\" (e.g. genshin=160,8). The amounts taken off are only convenient defaults, not the cost of any particular stage. Only natural refilling is counted, not reserves or items above the maximum. Refilling is timed from your key press, so it may differ from the game by a few minutes. Game names are used as plain text only; they belong to their owners and this app is not connected with them. Chinese custom names are drawn with a Windows font."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "timers", "type": "lines", "label": {"zh": "計時器", "en": "Timers"},
+     "help": {"zh": "一行一個：genshin／starrail／zzz／wuwa（可加扣除量，如 genshin,40），或自訂「名稱=上限,幾分鐘回1點」（可再加扣除量）。遊戲改版時數值可能改變", "en": "One per line: genshin, starrail, zzz or wuwa (optionally an amount: genshin,40), or your own name=max,minutes-per-point[,amount]. Presets may change with game patches"},
+     "default": ["genshin", "starrail", "zzz", "wuwa"], "max": 12},
+    {"key": "use", "type": "choice", "choices": [[0, "各遊戲預設"], [10, "10"], [20, "20"], [30, "30"], [40, "40"], [60, "60"], [80, "80"]], "default": 0,
+     "label": {"zh": "INS＋↓ 扣除量", "en": "Amount INS+Down takes off"},
+     "help": {"zh": "某一行自己寫了扣除量時，以那一行為準", "en": "An amount written on a timer's own line wins"}},
+    {"key": "warn", "type": "choice", "choices": [[80, "80%"], [90, "90%"], [95, "95%"]], "default": 90,
+     "label": {"zh": "快滿時變琥珀色", "en": "Amber from"},
+     "help": {"zh": "達到上限的這個比例時", "en": "Share of the maximum"}},
+    {"key": "beep", "type": "bool", "default": false, "label": {"zh": "回滿時嗶一聲", "en": "Beep once when full"},
+     "help": {"zh": "只在程式執行中回滿的那一刻響一次", "en": "Once, at the moment a timer fills while the app runs"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_running.png", "2_near_full.png", "3_full.png"]}
+}

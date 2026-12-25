@@ -1,0 +1,42 @@
+{
+  "id": "animetoday",
+  "name": {"zh": "今日番劇", "en": "Anime Today"},
+  "category": "info",
+  "tagline": {"zh": "今天播哪些番、當地幾點播、下一集還要等多久", "en": "What airs today, at what local time, and how long until the next episode"},
+  "intro": {
+    "zh": "列出今天播出的動畫：換算成這台電腦的當地時間，標出下一部並倒數；今天都播完時會接著列出明天最早的幾部。可切換清單與大字畫面，標題可選原文、羅馬字、英文或中文，也可以只看自己追的作品。AniList 標為成人的作品一律不顯示；Bangumi 來源沒有可靠的分級欄位，只能排除有標 nsfw 的項目。",
+    "en": "Today's anime episodes in this PC's local time, with the next one marked and counted down; once today's are over, the first of tomorrow's are added. List or large view, titles in the original language, romaji, English or Chinese, and an optional filter to the shows you follow. Entries AniList marks as adult are never shown; with Bangumi as the source there is no reliable rating field, so only entries flagged nsfw can be dropped."
+  },
+  "keys": [
+    ["INS", "下一部"],
+    ["INS＋→", "下一部"],
+    ["INS＋←", "上一部"],
+    ["INS＋Enter", "切換畫面：清單／大字"],
+    ["INS＋Esc", "離開"]
+  ],
+  "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 AniList 與 Bangumi，資料格式是依公開文件與常見回應寫的，只用自製範例測試過。不攔截任何一般按鍵（F8–F12 照常給其他程式）；只用 INS 組合鍵，執行時單按 INS 不會再傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。資料來源：AniList（graphql.anilist.co，公開、免金鑰、不需登入，非商業使用）提供播出時間；Bangumi 番組計畫（api.bgm.tv/calendar，公開、免金鑰）提供中文名。時間是 AniList 登錄的首播時間，串流上架時間可能不同，臨時停播或延期也可能還沒更新。選 Bangumi 來源時只有「今天星期幾有哪些作品」，沒有播出時間與集數，星期以日本的放送表為準。中文名靠日文原名比對，對不上的作品顯示原文；Bangumi 是簡體中文，勾選「轉成繁體字」時用 Windows 內建的逐字轉換，個別字可能不準。成人作品：AniList 標為成人或 Hentai 的一律排除，Ecchi 類預設隱藏；Bangumi 行事曆沒有可靠的分級欄位（只能排除有標 nsfw 的項目），依我們理解未登入查詢本來就看不到限制級條目，但未能驗證。每個來源最多 30 分鐘查一次（Bangumi 6 小時；剛加上追番清單、需要更長天數時會提早查一次），失敗時 5 分鐘起逐次延長再試；只送出日期範圍，不送任何個人資料。查到的節目表暫存在 App 資料夾。中日文標題在 Windows 上用系統字型繪製。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICES: the build environment could not reach AniList or Bangumi, so the parsers follow their public formats and were only tested on made-up samples. No ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken. Data: AniList (graphql.anilist.co, public, no key or account, non-commercial use) for air times; Bangumi (api.bgm.tv/calendar, public, no key) for Chinese titles. The time is the broadcast premiere AniList lists: streaming services may differ, and a late cancellation or delay may not be in yet. With Bangumi as the source there is only a list of the shows of this weekday (as on the Japanese broadcast calendar), without times or episode numbers. Chinese titles are matched by the original name; a show without a match keeps its original title. Bangumi writes simplified Chinese; the traditional option uses Windows' character-by-character conversion, which can get single characters wrong. Adult content: entries AniList marks as adult or Hentai are always left out and Ecchi is hidden by default; Bangumi's calendar has no reliable rating field (only entries flagged nsfw can be dropped), and although anonymous requests are understood not to include restricted entries, that is unverified. Each source is asked at most every 30 minutes (Bangumi every 6 hours; once sooner when a follow list is first added and more days are needed); after a failure it retries from 5 minutes, waiting longer each time. Only the date range is sent, nothing personal. The fetched schedule is cached in the app's data folder. Chinese and Japanese titles are drawn with a Windows font."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {"key": "source", "type": "choice", "choices": [["anilist", "AniList（有播出時間與倒數）"], ["bangumi", "Bangumi（中文清單，沒有時間）"]], "default": "anilist",
+     "label": {"zh": "資料來源", "en": "Source"},
+     "help": {"zh": "兩者都是公開資料，不需要帳號或金鑰", "en": "Both are public: no account or key"}},
+    {"key": "title", "type": "choice", "choices": [["chinese", "中文（來自 Bangumi）"], ["native", "原文"], ["romaji", "羅馬字"], ["english", "英文"]], "default": "chinese",
+     "label": {"zh": "標題語言", "en": "Title language"},
+     "help": {"zh": "沒有該語言的作品會改用其他語言", "en": "A show without that language uses another one"}},
+    {"key": "traditional", "type": "bool", "default": true, "label": {"zh": "中文名轉成繁體字", "en": "Chinese titles in traditional characters"},
+     "help": {"zh": "使用 Windows 內建的逐字轉換", "en": "Windows' character-by-character conversion"}},
+    {"key": "follow", "type": "lines", "label": {"zh": "只看追番清單", "en": "Followed shows only"},
+     "help": {"zh": "一行一個作品名或其中一部分（任何語言，至少 2 個字）；留空顯示全部", "en": "One title or part of a title per line (any language, at least 2 characters); empty shows all"},
+     "default": [], "max": 50},
+    {"key": "hide_ecchi", "type": "bool", "default": true, "label": {"zh": "隱藏 Ecchi 類作品", "en": "Hide Ecchi shows"},
+     "help": {"zh": "AniList 標為成人的作品一律不顯示（Bangumi 沒有可靠的分級欄位）；這個選項只管 Ecchi 分類（僅 AniList 有此資訊）", "en": "Entries AniList marks as adult are always left out (Bangumi has no reliable rating field); this option is only about the Ecchi genre (known from AniList only)"}},
+    {"key": "view", "type": "choice", "choices": [["list", "清單"], ["big", "大字（一部）"]], "default": "list",
+     "label": {"zh": "開啟時的畫面", "en": "View"},
+     "help": {"zh": "執行中可用 INS＋Enter 切換", "en": "INS+Enter switches while running"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_list.png", "2_big.png", "3_bangumi.png"]}
+}
