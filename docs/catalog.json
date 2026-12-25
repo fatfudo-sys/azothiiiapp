@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-25T10:31:29Z",
+ "updated": "2026-12-25T10:41:44Z",
  "launcher": {
   "version": "1.2.2",
   "file": "launcher/1.2.2/azoth_launcher.py",
@@ -17379,17 +17379,17 @@
     "zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數，不記錄按了哪個鍵，也不讀視窗標題。只在本機存好感度、日期、今日按鍵次數、認識天數與抱抱親親摸頭次數（最多每 60 秒寫一次，結束時再寫一次）。不連網。問候語依電腦時間而定。10 分鐘沒有打字她會打瞌睡並調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。角色與圖像皆為原創，圖片由附在原始碼旁的 3D 渲染程式預先算好。",
     "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, never which key; no window titles are read. Affection, the date, today's key count, days together and the numbers of hugs, kisses and pats are saved on this PC (at most every 60 seconds, and on exit). No network. Greetings follow the PC's clock. After 10 minutes without typing she dozes off and the picture dims. Chinese text uses a Windows font, with English labels where that is not possible. Character and art are original; the pictures were pre-rendered by the 3D render script kept with the source."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/sweetgf/1.0.0/app.py",
-   "sha256": "891c4c6262be3260df9aca5b8c6d144240e5fec43f8f06ea238727d0b9c01d75",
-   "size": 278327,
+   "file": "apps/sweetgf/1.0.1/app.py",
+   "sha256": "896b9bf0699791dd22b6b6b1db419ed8002cbcb1e6f8fb4e8e3d105fa87265e7",
+   "size": 273399,
    "shots": [
-    "apps/sweetgf/1.0.0/shot1.png",
-    "apps/sweetgf/1.0.0/shot2.png",
-    "apps/sweetgf/1.0.0/shot3.png"
+    "apps/sweetgf/1.0.1/shot1.png",
+    "apps/sweetgf/1.0.1/shot2.png",
+    "apps/sweetgf/1.0.1/shot3.png"
    ],
-   "demo": "apps/sweetgf/1.0.0/demo.png"
+   "demo": "apps/sweetgf/1.0.1/demo.png"
   },
   {
    "id": "synthwave",

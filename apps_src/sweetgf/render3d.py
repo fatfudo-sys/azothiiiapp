@@ -1,12 +1,23 @@
 """Pre-render the 3D half body of the "sweetgf" app (build time only; needs numpy and Pillow, the app does not).
 
 A small toon renderer of our own: the character is built from triangle meshes (lofted head and torso, tapered tubes
-for hair, arms and fingers), rasterised into a G-buffer, shaded in two tones with rim light, hair shine, cast shadows
-and outlines, then supersampled down to the 119x86 picture. Eyes, mouth and blush are vector drawings projected onto
-the face from the front, so they turn with the head.
+for hair, swept solids for sleeves and hands), rasterised into a G-buffer, shaded in two tones with rim light, hair
+shine, cast shadows and outlines, then supersampled down to the 119x86 picture. Eyes, mouth and blush are vector
+drawings projected onto the face from the front, so they turn with the head.
 
     python3 apps_src/sweetgf/render3d.py --sheet out.png [name ...]    # look at frames, enlarged
     python3 apps_src/sweetgf/render3d.py --write                        # render everything into body.py (PICS block)
+
+Reusing her in another app (build time):
+
+    import render3d as r                                            # with this folder on sys.path
+    r.render_image(r.poses()["wave_1"])                             # PIL RGBA, transparent background, 119x86
+    r.render_image(r.P(eyes="happy", mouth="big", yaw=8, arm=r.arms(right=r.PEACE)), size=(80, 86), scale=18,
+                   centre=(40, 30))
+
+P() takes eyes "open" "closed" "happy" "half" "up" "sparkle" "wink"; mouth "smile" "cat" "open" "big" "small" "kiss";
+blush 0..1; brow "soft" "up" "worry"; look (x, y); yaw / pitch / roll in degrees; sway (hair); move (x, y, z).
+arms(left, right) are screen sides, each an arm dict (see add_arm; None: hanging down).
 
 Frames share one RGBA palette; each is stored as its XOR difference from a base frame, all of it LZMA + base85.
 """
@@ -44,7 +55,7 @@ def rot(yaw=0.0, pitch=0.0, roll=0.0):
 
 
 # ---------------------------------------------------------------- materials: base, shade, line, shade threshold
-SKIN, HAIR, SWEAT, APRON, CLIP, HAND2, SLEEVE2, INNER = range(8)
+SKIN, HAIR, SWEAT, APRON, CLIP, HAND2, SLEEVE2, INNER, CUFF = range(9)
 MAT = {
     SKIN: ((255, 229, 209), (240, 176, 164), (150, 72, 66), -0.02),
     HAIR: ((176, 103, 66), (118, 58, 52), (66, 26, 30), 0.14),
@@ -54,7 +65,11 @@ MAT = {
     HAND2: ((244, 198, 168), (208, 140, 122), (118, 60, 52), 0.0),
     SLEEVE2: ((88, 128, 216), (56, 82, 160), (30, 42, 92), 0.05),
     INNER: ((150, 82, 58), (100, 48, 46), (66, 26, 30), 0.30),
+    CUFF: ((244, 224, 201), (210, 176, 166), (128, 88, 92), 0.04),
 }
+# object numbers (outlines are drawn where objects meet): hands are HANDS + 10 * hand + part (0 palm, 1-4 fingers,
+# 5 thumb); the torso is TORSO and the sleeves SLEEVES + arm, which merge with it at the shoulder
+TORSO, HANDS, SLEEVES = 1002, 2000, 3000
 
 
 class Scene:
@@ -311,7 +326,7 @@ def add_body(sc, rig):
     d = smooth_table(ys, [(-1.27, 0.28), (-1.45, 0.42), (-1.8, 0.55), (-2.2, 0.66), (-2.6, 0.54), (-3.2, 0.52), (-4.0, 0.6)])
     p = loft(ys, w, d, d * 0.8, cols=120, power=2.4, z0=-0.10)
     n = grid_normals(p)
-    sc.add(rig.body(p), rig.bodyn(n), grid_faces(len(ys), 120), SWEAT, local=p, obj=1002)
+    sc.add(rig.body(p), rig.bodyn(n), grid_faces(len(ys), 120), SWEAT, local=p, obj=TORSO)
     # the rolled collar
     th = np.linspace(-math.pi, math.pi, 25)
     ring = [(0.37 * math.sin(a), -1.28 - 0.085 * math.cos(a), -0.09 + 0.36 * math.cos(a)) for a in th]
@@ -319,69 +334,120 @@ def add_body(sc, rig):
     sc.add(rig.body(p), rig.bodyn(n), f, SWEAT, local=p, obj=1003)
 
 
-def hand(sc, tf, tfn, wrist, fingers, palm, kind, size, mat, side):
-    """A hand: `fingers` points from the wrist to the middle finger's tip, `palm` out of the palm.
-    side +1: the thumb is toward +across, -1: the other way."""
+def fillet(points, radius, n):
+    """The polyline with its corners rounded, resampled to n points evenly spaced along it -> (points, distances)."""
+    p = [np.asarray(q, float) for q in points]
+    dense = [p[0]]
+    for a, b, c in zip(p, p[1:], p[2:]):
+        start = b + unit(a - b) * min(radius, np.linalg.norm(a - b) * 0.5)
+        stop = b + unit(c - b) * min(radius, np.linalg.norm(c - b) * 0.5)
+        dense += [(1 - t) ** 2 * start + 2 * (1 - t) * t * b + t * t * stop for t in np.linspace(0, 1, 16)]
+    dense = np.array(dense + [p[-1]])
+    run = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(dense, axis=0), axis=1))]
+    at = np.linspace(0, run[-1], n)
+    return np.stack([np.interp(at, run, dense[:, k]) for k in range(3)], axis=1), at
+
+
+def sweep(c, wide, thick, side, cols=24):
+    """A closed, smooth solid along the points c: half sizes `wide` and `thick` per point, the thin axis starting toward
+    `side`. The frame is carried along the curve (no twist, whichever way it turns) and both ends are rounded."""
+    c, wide, thick = np.asarray(c, float), np.asarray(wide, float), np.asarray(thick, float)
+    tan = unit(np.gradient(c, axis=0))
+    angle = np.linspace(1.0, 0.2, 5) * math.pi / 2                    # the rounded ends: a quarter circle of rings
+    c = np.vstack([c[0] - tan[0] * thick[0] * 0.8 * np.sin(angle)[:, None], c,
+                   c[-1] + tan[-1] * thick[-1] * 0.8 * np.sin(angle[::-1])[:, None]])
+    wide = np.r_[wide[0] * np.cos(angle) + 1e-3, wide, wide[-1] * np.cos(angle[::-1]) + 1e-3]
+    thick = np.r_[thick[0] * np.cos(angle) + 1e-3, thick, thick[-1] * np.cos(angle[::-1]) + 1e-3]
+    tan = np.vstack([np.repeat(tan[:1], 5, axis=0), tan, np.repeat(tan[-1:], 5, axis=0)])
+    frame = unit(side)
+    nrm = []
+    for t in tan:
+        frame = unit(frame - t * np.dot(frame, t))
+        nrm.append(frame)
+    nrm = np.array(nrm)
+    bi = unit(np.cross(tan, nrm))
+    th = np.linspace(0, 2 * math.pi, cols, endpoint=False)
+    co, si = np.cos(th)[None, :, None], np.sin(th)[None, :, None]
+    w, h = wide[:, None, None], thick[:, None, None]
+    p = c[:, None, :] + nrm[:, None, :] * co * h + bi[:, None, :] * si * w
+    return p, grid_normals(p), grid_faces(len(c), cols)
+
+
+def hand(sc, tf, tfn, wrist, fingers, palm, kind, size, mat, side, ident=0):
+    """A hand: `fingers` points from the wrist to the middle finger's tip, `palm` out of the palm; kind is "open",
+    "soft" (relaxed), "v" or "fist". side +1: the thumb is toward fingers x palm, -1: the other way. ident: 0, 1, ...
+    for each hand in a scene."""
     f = unit(fingers)
     n = unit(np.asarray(palm, float) - f * np.dot(palm, f))
     a = unit(np.cross(f, n)) * side
     w = np.asarray(wrist, float)
-    s = size
-    obj = None
 
-    def put(mesh):
-        nonlocal obj
-        p, nn, faces = mesh
-        obj = sc.add(tf(p), tfn(nn), faces, mat, local=p * 0 + (0, 9, -9), obj=obj)
+    def at(along, across=0.0, out=0.0):
+        return w + (f * along + a * across + n * out) * size
 
-    centre = w + f * 0.20 * s
-    put(ellipsoid(centre, (0.19 * s, 0.23 * s, 0.10 * s), np.stack([a, f, n])))
-    spread = {"open": 0.16, "soft": 0.06, "fist": 0.02, "v": 0.05, "heart": 0.0}[kind]
-    lengths = (0.24, 0.28, 0.27, 0.21)
-    for i, ln in enumerate(lengths):
-        off = (1.5 - i) * 0.092                                # index first (nearest the thumb)
-        base = w + f * 0.34 * s + a * off * s
+    def put(part, points, wide, thick, samples=14):
+        c, run = fillet(points, 0.09 * size, samples)
+        u = run / run[-1]
+        p, nn, faces = sweep(c, np.interp(u, *zip(*wide)) * size, np.interp(u, *zip(*thick)) * size, n, cols=14)
+        sc.add(tf(p), tfn(nn), faces, mat, local=p * 0 + (0, 9, -9), obj=HANDS + 10 * ident + part)
+
+    # the palm: narrow at the wrist, widest just under the knuckles, thinning toward the fingers
+    fist = kind == "fist"
+    put(0, [at(-0.02), at(0.29 if not fist else 0.26)], [(0, 0.098), (0.55, 0.165), (1, 0.155)],
+        [(0, 0.092), (0.6, 0.085 if not fist else 0.11), (1, 0.055 if not fist else 0.10)])
+    spread = {"open": 0.085, "soft": 0.02, "v": 0.02, "fist": 0.0}[kind]
+    for i, length in enumerate((0.25, 0.29, 0.27, 0.21)):
+        off = (1.5 - i) * 0.088                                    # index first (nearest the thumb)
+        base = at(0.27, off)
         d = unit(f + a * (1.5 - i) * spread)
-        length = ln * s
-        curl = kind == "fist" or (kind == "v" and i >= 2)
-        if kind == "v" and i < 2:
-            d = unit(f + a * (0.5 - i) * 0.42)
-            length *= 1.15
-        if curl:
-            tip = base + d * 0.07 * s + n * 0.13 * s
-            pts = [base, base + d * 0.13 * s + n * 0.03 * s, tip]
-        elif kind == "soft":
-            pts = [base, base + d * length * 0.6, base + d * length * 0.95 + n * 0.07 * s]
+        thin = [(0, 0.052), (0.5, 0.047), (1, 0.036)]
+        if fist or (kind == "v" and i >= 2):                       # rolled into the palm
+            pts = [at(0.24, off), at(0.37, off, 0.035), at(0.33, off * 0.95, 0.14), at(0.23, off * 0.9, 0.12)]
+            thin = [(0, 0.056), (1, 0.046)]
+        elif kind == "v":
+            d = unit(f + a * (0.5 - i) * 0.46)
+            pts = [base, base + d * length * 1.22 * size]
         else:
-            pts = [base, base + d * length]
-        put(tube(pts, [(0, 0.056 * s), (1, 0.043 * s)], None, up=n, samples=10, cols=10, caps=True))
-    t0 = w + f * 0.12 * s + a * 0.14 * s
-    if kind in ("fist", "v"):
-        pts = [t0, t0 + (a * 0.05 + f * 0.13) * s + n * 0.09 * s, t0 + (f * 0.17 - a * 0.10) * s + n * 0.13 * s]
+            curl = 0.085 if kind == "soft" else 0.02
+            pts = [base, base + (d * length * 0.58 + n * curl * 0.2) * size, base + (d * length + n * curl) * size]
+        put(i + 1, pts, thin, thin)
+    if kind == "open":
+        pts = [at(0.07, 0.09), at(0.16, 0.205, 0.02), at(0.28, 0.272, 0.03)]
+    elif kind == "soft":
+        pts = [at(0.07, 0.09), at(0.18, 0.175, 0.04), at(0.30, 0.165, 0.075)]
     else:
-        opening = 0.20 if kind == "open" else 0.12
-        pts = [t0, t0 + (a * opening * 0.7 + f * 0.10) * s, t0 + (a * opening + f * 0.21) * s]
-    put(tube(pts, [(0, 0.078 * s), (1, 0.048 * s)], None, up=n, samples=10, cols=10, caps=True))
+        pts = [at(0.08, 0.10, 0.02), at(0.22, 0.15, 0.11), at(0.29, 0.03, 0.17)]
+    thin = [(0, 0.075), (0.45, 0.062), (1, 0.040)]
+    put(5, pts, thin, thin)
 
 
 def add_arm(sc, rig, side, arm):
     """arm: dict(elbow, wrist, fingers, palm, kind[, size]); points are for the screen-right arm and mirrored for the
-    other."""
+    other. One knit sleeve runs from the shoulder over a rounded elbow to a short cuff, then the hand."""
     m = np.array((side, 1.0, 1.0))
-    shoulder = np.array((0.86, -1.66, -0.12)) * m
+    root = np.array((0.58, -1.66, -0.16)) * m                      # inside the torso
+    shoulder = np.array((0.95, -1.80, -0.12)) * m
     elbow = np.asarray(arm["elbow"], float) * m
     wrist = np.asarray(arm["wrist"], float) * m
     d = unit(wrist - elbow)
-    end = wrist - d * 0.05
-    # one sleeve from shoulder to wrist, the elbow rounded off
-    pts = [shoulder, shoulder * 0.45 + elbow * 0.55, shoulder * 0.08 + elbow * 0.92, elbow * 0.88 + end * 0.12,
-           (elbow + end) / 2, end]
-    p, n, f = tube(pts, [(0, 0.33), (0.3, 0.27), (0.55, 0.23), (0.88, 0.215), (1, 0.19)], None, samples=56, cols=24, caps=True)
-    obj = sc.add(rig.body(p), rig.bodyn(n), f, SWEAT, local=p * 0 + (0, 9, -9))
-    p, n, f = tube([wrist - d * 0.14, wrist + d * 0.01], [(0, 0.20), (1, 0.185)], None, samples=8, cols=24, caps=True)
-    sc.add(rig.body(p), rig.bodyn(n), f, SWEAT, local=p * 0 + (0, 9, -9))
-    hand(sc, rig.body, rig.bodyn, wrist - d * 0.02, np.asarray(arm["fingers"], float) * m,
-         np.asarray(arm["palm"], float) * m, arm.get("kind", "open"), arm.get("size", 1.3), SKIN, -side)
+    end = wrist - d * 0.10
+    ident = 0 if side < 0 else 1
+    c, run = fillet([root, shoulder, elbow, end], 0.36, 64)
+    bend = np.linalg.norm(shoulder - root) + np.linalg.norm(elbow - shoulder)
+    total = run[-1]
+    fore = total - bend
+    # tapering: full at the shoulder, slimmer at the elbow, a little soft cloth over the forearm, gathered at the cuff
+    knots = [0.0, bend * 0.45, bend, bend + fore * 0.35, bend + fore * 0.72, total - 0.09, total]
+    radii = np.interp(run, knots, [0.20, 0.265, 0.205, 0.195, 0.175, 0.185, 0.150])
+    p, n, f = sweep(c, radii, radii, (0, 0, 1))
+    sc.add(rig.body(p), rig.bodyn(n), f, SWEAT, local=p, obj=SLEEVES + ident)
+    p, n, f = sweep([end - d * 0.04, end + d * 0.04, wrist + d * 0.015], [0.148, 0.134, 0.126], [0.148, 0.132, 0.122],
+                    (0, 0, 1))
+    around = np.broadcast_to(np.arange(p.shape[1])[None, :, None] / p.shape[1], p.shape[:2] + (1,))
+    ribs = np.concatenate([around, np.zeros(p.shape[:2] + (2,))], axis=2)             # for the knit ribbing
+    sc.add(rig.body(p), rig.bodyn(n), f, CUFF, local=ribs, obj=SLEEVES + 10 + ident)
+    hand(sc, rig.body, rig.bodyn, wrist + d * 0.01, np.asarray(arm["fingers"], float) * m,
+         np.asarray(arm["palm"], float) * m, arm.get("kind", "open"), arm.get("size", 1.1), SKIN, -side, ident)
 
 
 DOWN = dict(elbow=(1.30, -2.55, -0.10), wrist=(1.28, -3.50, 0.20), fingers=(0, -1, 0.1), palm=(-1, 0, 0), kind="soft")
@@ -632,6 +698,12 @@ LIGHT = unit((-0.42, 0.55, 0.72))
 RIM = unit((0.85, 0.25, -0.35))
 
 
+def shoulder_seam(loc, obj, other, step):
+    """Where a sleeve leaves the sweater at the shoulder: one piece of knit, so no line and no cast shadow there."""
+    pair = ((obj == TORSO) & (other // 10 == SLEEVES // 10)) | ((other == TORSO) & (obj // 10 == SLEEVES // 10))
+    return pair & (loc[..., 1] > -2.15) & (np.abs(step) < 0.20)
+
+
 def shade(g, tex, px_unit):
     mat, obj, z, n, loc = g["mat"], g["obj"], g["z"], g["n"], g["l"]
     h, w = mat.shape
@@ -645,7 +717,7 @@ def shade(g, tex, px_unit):
         q = mat == m
         base[q], dark[q], line[q], thr[q] = b, s, ln, t
     # the apron is painted on the torso
-    torso = obj == 1002
+    torso = obj == TORSO
     x, y = loc[..., 0], loc[..., 1]
     front = loc[..., 2] > -0.1
     strap_x = np.interp(y, [-4, -1.98, -1.30], [0.56, 0.56, 0.40])
@@ -673,11 +745,13 @@ def shade(g, tex, px_unit):
         near = (om >= 0) & (oz > z + 0.05) & (oo != obj)
         cast |= near & (mat == SKIN) & ((om == HAIR) | (om == CLIP))
         cast |= near & (mat == SKIN) & (obj == 1001)
-        cast |= near & (mat == SWEAT) & (oz > z + 0.18)
+        cast |= near & (mat == SWEAT) & (oz > z + 0.18) & ~shoulder_seam(loc, obj, oo, oz - z)
     neck = (obj == 1001) & (y > -1.0)
     lit = np.where(cast, 0.0, lit)
     col = dark + (base - dark) * lit[..., None]
     col[neck] = np.array(MAT[SKIN][1])
+    rib = (mat == CUFF) & ((loc[..., 0] * 8) % 1.0 < 0.34)
+    col[rib] = col[rib] * 0.45 + np.array(MAT[CUFF][1]) * 0.55
     # soft top light and a warmer lower half of the hair
     hair = (mat == HAIR) | (mat == INNER)
     grad = np.clip((-y - 0.4) / 2.0, 0, 1)
@@ -708,6 +782,7 @@ def shade(g, tex, px_unit):
     # lines: on the farther side of an edge between two things, or of a step in depth
     r = max(1, int(round(SS * 0.62)))
     inner = np.zeros((h, w), bool)
+    crease = np.zeros((h, w), bool)
     lcol = np.zeros((h, w, 3))
     dirs = [(r, 0), (-r, 0), (0, r), (0, -r), (r - 1, r - 1), (1 - r, r - 1), (r - 1, 1 - r), (1 - r, 1 - r)]
     halo = np.zeros((h, w), bool)
@@ -720,13 +795,20 @@ def shade(g, tex, px_unit):
         other &= ~(((om == HAIR) & (mat == HAIR)) & (step < 0.055))
         other &= ~(((om == INNER) | (mat == INNER)) & (om >= 0) & (mat >= 0) & (step < 0.16))
         same = (oo == obj) & (step > limit * 2.4)
-        q = hit & (om >= 0) & (other | same)
+        q = hit & (om >= 0) & (other | same) & ~shoulder_seam(loc, obj, oo, step)
+        # parts of one hand: only a light crease between fingers, so the hand reads as one shape
+        hand_pair = (obj >= HANDS) & (obj < SLEEVES) & (obj // 10 == oo // 10)
+        q &= ~(hand_pair & (step < 0.09))
+        soft = hit & hand_pair & (oo > obj) & (obj % 10 > 0) & (step > -0.02) & (step < 0.09)
         inner |= q
-        lcol[q] = ol[q]
+        crease |= soft
+        lcol[q | soft] = ol[q | soft]
         q = (~hit) & (om >= 0)
         halo |= q
         lcol[q] = ol[q]
     # the edge of the chin against the neck is a soft line, not a black one
+    crease &= ~inner
+    col[crease] = col[crease] * 0.55 + lcol[crease] * 0.45
     col[inner] = col[inner] * 0.12 + lcol[inner] * 0.88
     col[halo] = lcol[halo] * 0.55
     alpha = (hit | halo).astype(float)
@@ -754,26 +836,26 @@ def arms(left=None, right=None):
     return (left or DOWN, right or DOWN)
 
 
-WAVE_A = dict(elbow=(1.75, -1.82, 0.20), wrist=(1.78, -0.76, 0.70), fingers=(0.10, 1, 0), palm=(0, 0, 1), kind="open")
-WAVE_B = dict(elbow=(1.75, -1.82, 0.20), wrist=(2.02, -0.82, 0.70), fingers=(0.55, 1, 0), palm=(0, 0, 1), kind="open")
-HUG_A = dict(elbow=(1.65, -2.15, 0.45), wrist=(1.83, -1.33, 1.55), fingers=(0.55, 0.85, 0.15), palm=(-0.35, 0, 1),
-             kind="open", size=1.45)
-HUG_B = dict(elbow=(1.72, -2.10, 0.50), wrist=(1.98, -1.25, 1.65), fingers=(0.75, 0.70, 0.15), palm=(-0.45, 0, 1),
-             kind="open", size=1.45)
-WRAP = dict(elbow=(1.80, -1.80, 0.60), wrist=(1.78, -1.12, 2.30), fingers=(-0.65, 0.55, 0.55), palm=(-0.55, 0, -0.8),
-            kind="soft", size=1.38)
-WRAP_B = dict(WRAP, wrist=(1.60, -1.06, 2.45), fingers=(-0.85, 0.40, 0.40))
-CLASP = dict(elbow=(1.05, -2.55, 0.70), wrist=(0.27, -1.74, 1.12), fingers=(-0.35, 1, 0.05), palm=(-1, 0, 0.25),
-             kind="soft", size=1.2)
-CLASP_B = dict(CLASP, wrist=(0.25, -1.68, 1.14))
-CHEEK = dict(elbow=(1.25, -2.30, 0.75), wrist=(0.83, -1.23, 1.05), fingers=(-0.05, 1, -0.05), palm=(-0.6, 0, -0.8),
-             kind="soft", size=1.2)
-FIST = dict(elbow=(1.60, -2.05, 0.50), wrist=(1.58, -0.98, 1.05), fingers=(-0.05, 1, 0), palm=(-0.5, 0, 0.87),
-            kind="fist", size=1.35)
-FIST_B = dict(FIST, elbow=(1.72, -1.75, 0.45), wrist=(1.68, -0.66, 0.95))
-NOTE = dict(elbow=(1.45, -2.20, 0.55), wrist=(1.42, -0.98, 1.00), fingers=(-0.10, 1, 0), palm=(-0.25, 0, 1), kind="soft",
-            size=1.3)
-PEACE = dict(elbow=(1.40, -2.35, 0.65), wrist=(1.28, -1.05, 1.15), fingers=(0.12, 1, 0), palm=(0, 0, 1), kind="v", size=1.3)
+WAVE_A = dict(elbow=(1.62, -2.00, 0.30), wrist=(1.78, -0.72, 0.70), fingers=(0.10, 1, 0), palm=(0, 0, 1), kind="open")
+WAVE_B = dict(elbow=(1.62, -2.00, 0.30), wrist=(2.02, -0.80, 0.70), fingers=(0.55, 1, 0), palm=(0, 0, 1), kind="open")
+HUG_A = dict(elbow=(1.48, -2.24, 0.55), wrist=(1.62, -1.30, 1.45), fingers=(0.45, 0.88, 0.15), palm=(-0.35, 0, 1),
+             kind="open", size=1.08)
+HUG_B = dict(elbow=(1.52, -2.20, 0.60), wrist=(1.68, -1.24, 1.55), fingers=(0.62, 0.78, 0.15), palm=(-0.45, 0, 1),
+             kind="open", size=1.08)
+WRAP = dict(elbow=(1.62, -2.05, 0.70), wrist=(1.56, -1.22, 2.20), fingers=(-0.65, 0.55, 0.55), palm=(-0.55, 0, -0.8),
+            kind="soft", size=1.0)
+WRAP_B = dict(WRAP, wrist=(1.40, -1.14, 2.34), fingers=(-0.85, 0.40, 0.40))
+CLASP = dict(elbow=(1.12, -2.60, 0.70), wrist=(0.22, -1.78, 1.12), fingers=(-0.30, 1, 0.05), palm=(-1, 0, 0.25),
+             kind="soft", size=1.05)
+CLASP_B = dict(CLASP, wrist=(0.21, -1.72, 1.14))
+CHEEK = dict(elbow=(1.20, -2.36, 0.75), wrist=(0.83, -1.21, 1.05), fingers=(-0.05, 1, -0.05), palm=(-0.6, 0, -0.8),
+             kind="soft", size=1.02)
+FIST = dict(elbow=(1.52, -2.12, 0.50), wrist=(1.52, -0.90, 1.05), fingers=(-0.05, 1, 0), palm=(-0.5, 0, 0.87),
+            kind="fist", size=1.1)
+FIST_B = dict(FIST, elbow=(1.68, -1.76, 0.45), wrist=(1.66, -0.60, 0.95))
+NOTE = dict(elbow=(1.40, -2.16, 0.55), wrist=(1.42, -0.90, 1.00), fingers=(-0.10, 1, 0), palm=(-0.25, 0, 1), kind="soft",
+            size=1.1)
+PEACE = dict(elbow=(1.36, -2.30, 0.65), wrist=(1.29, -0.98, 1.15), fingers=(0.12, 1, 0), palm=(0, 0, 1), kind="v", size=1.1)
 
 
 def P(eyes="open", mouth="smile", blush=0.45, brow="soft", arm=None, sway=0.0, look=(0.0, 0.0), **kw):
@@ -822,7 +904,9 @@ def poses():
     return out
 
 
-def render(pose):
+def render(pose, size=(FW, FH), scale=SCALE, centre=CENTRE):
+    """One pose as premultiplied RGBA floats (h, w, 4), 0..255, on nothing."""
+    w, h = size
     rig = Rig(pose)
     sc = Scene()
     add_head(sc, rig)
@@ -830,9 +914,18 @@ def render(pose):
     add_body(sc, rig)
     for side, arm in zip((-1, 1), pose["arm"]):
         add_arm(sc, rig, side, arm)
-    g = rasterise(sc, FW * SS, FH * SS, SCALE * SS, (CENTRE[0] * SS, CENTRE[1] * SS))
+    g = rasterise(sc, w * SS, h * SS, scale * SS, (centre[0] * SS, centre[1] * SS))
     tex = make_face(**pose["face"])
-    return sharpen(downsample(shade(g, tex, SCALE * SS), SS))
+    return sharpen(downsample(shade(g, tex, scale * SS), SS))
+
+
+def render_image(pose, size=(FW, FH), scale=SCALE, centre=CENTRE):
+    """One pose as a PIL RGBA image with a transparent background (straight alpha), for other apps and tools.
+    pose: poses()[name], or P(eyes=..., mouth=..., arm=arms(left, right), yaw=..., ...). size in pixels, scale in pixels
+    per model unit, centre: where the middle of her head lands."""
+    a = render(pose, size, scale, centre)
+    rgb = np.clip(a[..., :3] * 255.0 / np.maximum(a[..., 3:4], 1e-6), 0, 255)
+    return Image.fromarray(np.round(np.dstack([rgb, a[..., 3]])).astype(np.uint8), "RGBA")
 
 
 def render_hand():
@@ -848,7 +941,7 @@ def render_hand():
     sc.add(p, n, f, SLEEVE2, local=p * 0 + (0, 9, -9))
     p, n, f = tube([wrist - d * 0.16, wrist + d * 0.06], [(0, 0.255), (1, 0.245)], None, samples=8, cols=24, caps=True)
     sc.add(p, n, f, SWEAT, local=p * 0 + (0, 9, -9))
-    hand(sc, same, same, wrist, d, (-0.2, -0.45, 0.87), "soft", 2.0, HAND2, -1)
+    hand(sc, same, same, wrist, d, (-0.2, -0.45, 0.87), "soft", 1.85, HAND2, -1)
     w, h = 58, 40
     g = rasterise(sc, w * SS, h * SS, SCALE * SS, (w * SS * 0.50, h * SS * 0.54))
     return sharpen(downsample(shade(g, make_face(), SCALE * SS), SS))
