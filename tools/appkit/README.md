@@ -121,6 +121,8 @@ Rules that keep an app checkable and safe:
 ### Keys
 
 - F9, F10, F11 are the app's keys; **F12 quits** and Ctrl+Alt+Q quits too (both handled by the kit).
+- `QUIT_KEY = False` leaves F12 to other programs (Steam screenshot, browser dev tools). Quit is then INS+Esc,
+  Ctrl+Alt+Q or the store's stop button. Use it with chord-only key names (`F13`...) so F9-F11 pass through too.
   Use fewer keys when the app needs fewer. Typical: F9 = next view/page, F10/F11 = next/previous or +/-.
 - Only keys listed in `KEYS` are swallowed; everything else still reaches other programs. While Ctrl or Alt is
   held nothing is swallowed.

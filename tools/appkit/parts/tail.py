@@ -111,7 +111,7 @@ def ins_check(keys, own):
             want(OL.key_down(vk)[:2], (True, own_t[fk]), "this app's " + fk)
     return ok
 
-def start_hook(swallow, repeat=(), watch=None, ins=None):
+def start_hook(swallow, repeat=(), watch=None, ins=None, quit_key=True):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
     F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
     `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once.
@@ -160,10 +160,10 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
                         watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
-                    elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
+                    elif ((vk == 0x7B and quit_key) or vk in swallow) and not ctrl and not alt and \
                             (0x70 <= vk <= 0x87 or not typing_paused.is_set()):
                         if vk not in held or vk in repeat:
-                            if vk == 0x7B:
+                            if vk == 0x7B and quit_key:
                                 quit_flag.set()                        # F12
                             else:
                                 keys_q.put(swallow[vk])                # the main loop handles it: keep the hook fast
@@ -243,8 +243,11 @@ def main():
     app.start()
     if not a.selftest:
         keyless = not KEYS and not globals().get("INS_KEYS")          # no keys: no INS layer, F12 / Ctrl+Alt+Q only
-        start_hook(KEYS, REPEAT, globals().get("watch_key"), None if keyless else ins_table(KEYS, globals().get("INS_KEYS")))
-        print("Running. F12 or Ctrl+Alt+Q quits." if keyless else "Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
+        quit_key = globals().get("QUIT_KEY", True)                    # False: F12 stays with the other programs
+        start_hook(KEYS, REPEAT, globals().get("watch_key"),
+                   None if keyless else ins_table(KEYS, globals().get("INS_KEYS")), quit_key)
+        how = ["F12"] * quit_key + ["INS+Esc"] * (not keyless) + ["Ctrl+Alt+Q"]
+        print("Running. %s quits." % (", ".join(how[:-1]) + " or " + how[-1] if how[1:] else how[0]))
     last, frames = None, 0
     try:
         while not quit_flag.is_set():
