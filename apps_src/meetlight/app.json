@@ -1,0 +1,21 @@
+{
+  "id": "meetlight",
+  "name": {"zh": "開會指示燈", "en": "Meeting Light"},
+  "category": "system",
+  "tagline": {"zh": "麥克風或鏡頭使用中亮紅燈；Caps／Num／中英切換一眼看到", "en": "Red light while mic or camera is in use; Caps, Num and input mode at a glance"},
+  "intro": {"zh": "麥克風或鏡頭正在使用時，鍵盤螢幕顯示紅色 ON AIR、是哪個程式、用了多久；其他時候顯示 Caps Lock、Num Lock 和輸入法中／英狀態。Caps Lock 或中英切換時放大顯示 1.5 秒。只讀取狀態：不靜音、不切換、不送任何按鍵，全部在本機完成。按 INS 切換「自動／只看狀態板」。", "en": "While the microphone or camera is in use the keyboard screen shows a red ON AIR, which program it is and for how long; otherwise it shows Caps Lock, Num Lock and the input method's Chinese / English mode. A change of Caps Lock or of the input mode is shown large for 1.5 seconds. It only reads state: it mutes and switches nothing and sends no key; everything stays on this PC. INS switches between the automatic view and the board only."},
+  "keys": [["INS", "自動／只看狀態板"], ["INS＋Esc", "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"]],
+  "notes": {"zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。Num Lock 關閉時，數字鍵盤的 0 就是 INS，執行中同樣會被當成 INS。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。螢幕每秒約更新 1.8 張，指示最多慢約 1 秒，很快連按兩次可能看不到。麥克風／鏡頭讀自 Windows 的隱私使用紀錄（登錄檔 ConsentStore），只代表 Windows 有記到的使用；有些驅動、服務或虛擬裝置可能不會出現，因此不能當作隱私保證，重要場合請以實體開關和鏡頭指示燈為準。有些背景軟體會長期佔用麥克風，可在「忽略的程式」填它的名稱。中／英是向目前視窗的輸入法查詢的盡力判斷（非官方保證）：不是每一種輸入法、遊戲、終端機或系統管理員視窗都會回答，查不到時顯示 ?，個別輸入法可能顯示不正確；切換到中英狀態不同的視窗時也會放大顯示。不連網路，不記錄任何按鍵。", "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. With Num Lock off, the number pad 0 is INS and counts as INS while this runs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The screen updates about 1.8 times a second, so an indicator can be up to about 1 s late and a quick double press may not show. Microphone and camera use comes from Windows' privacy record (the ConsentStore registry keys): it only covers what Windows records, and some drivers, services or virtual devices may not appear, so it is not a privacy guarantee; when it matters rely on a hardware switch and the camera's own light. Some background software holds the microphone all the time: put its name in \"Ignored programs\". The Chinese / English mode is a best effort asked from the current window's input method (not a documented guarantee): not every input method, game, terminal or administrator window answers, \"?\" is shown when unknown and some input methods may be reported wrongly; switching to a window in the other mode flashes too. No network, and no key press is recorded."},
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {"key": "mic", "type": "bool", "default": true, "label": {"zh": "麥克風指示", "en": "Microphone indicator"}},
+    {"key": "cam", "type": "bool", "default": true, "label": {"zh": "鏡頭指示", "en": "Camera indicator"}},
+    {"key": "caps", "type": "bool", "default": true, "label": {"zh": "Caps Lock 指示", "en": "Caps Lock indicator"}},
+    {"key": "num", "type": "bool", "default": true, "label": {"zh": "Num Lock 指示", "en": "Num Lock indicator"}},
+    {"key": "ime", "type": "bool", "default": true, "label": {"zh": "輸入法中／英指示", "en": "Input method (Chinese / English) indicator"}},
+    {"key": "flash", "type": "bool", "default": true, "label": {"zh": "切換時放大顯示", "en": "Flash a large sign on change"}},
+    {"key": "ignore", "type": "lines", "default": [], "max": 10, "label": {"zh": "忽略的程式", "en": "Ignored programs"}, "help": {"zh": "一行一個程式名稱（部分名稱即可，例如 obs），這些程式使用麥克風或鏡頭時不亮燈。", "en": "One program name per line (part of it is enough, e.g. obs); their microphone or camera use does not light up."}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_onair.png", "2_board.png", "3_caps.png"]}
+}

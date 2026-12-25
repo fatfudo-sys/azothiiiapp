@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-25T04:06:33Z",
+ "updated": "2026-12-25T04:07:27Z",
  "launcher": {
   "version": "1.2.1",
   "file": "launcher/1.2.1/azoth_launcher.py",
@@ -8051,6 +8051,116 @@
    ]
   },
   {
+   "id": "meetlight",
+   "name": {
+    "zh": "開會指示燈",
+    "en": "Meeting Light"
+   },
+   "category": "system",
+   "tagline": {
+    "zh": "麥克風或鏡頭使用中亮紅燈；Caps／Num／中英切換一眼看到",
+    "en": "Red light while mic or camera is in use; Caps, Num and input mode at a glance"
+   },
+   "intro": {
+    "zh": "麥克風或鏡頭正在使用時，鍵盤螢幕顯示紅色 ON AIR、是哪個程式、用了多久；其他時候顯示 Caps Lock、Num Lock 和輸入法中／英狀態。Caps Lock 或中英切換時放大顯示 1.5 秒。只讀取狀態：不靜音、不切換、不送任何按鍵，全部在本機完成。按 INS 切換「自動／只看狀態板」。",
+    "en": "While the microphone or camera is in use the keyboard screen shows a red ON AIR, which program it is and for how long; otherwise it shows Caps Lock, Num Lock and the input method's Chinese / English mode. A change of Caps Lock or of the input mode is shown large for 1.5 seconds. It only reads state: it mutes and switches nothing and sends no key; everything stays on this PC. INS switches between the automatic view and the board only."
+   },
+   "keys": [
+    [
+     "INS",
+     "自動／只看狀態板"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用。Num Lock 關閉時，數字鍵盤的 0 就是 INS，執行中同樣會被當成 INS。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。螢幕每秒約更新 1.8 張，指示最多慢約 1 秒，很快連按兩次可能看不到。麥克風／鏡頭讀自 Windows 的隱私使用紀錄（登錄檔 ConsentStore），只代表 Windows 有記到的使用；有些驅動、服務或虛擬裝置可能不會出現，因此不能當作隱私保證，重要場合請以實體開關和鏡頭指示燈為準。有些背景軟體會長期佔用麥克風，可在「忽略的程式」填它的名稱。中／英是向目前視窗的輸入法查詢的盡力判斷（非官方保證）：不是每一種輸入法、遊戲、終端機或系統管理員視窗都會回答，查不到時顯示 ?，個別輸入法可能顯示不正確；切換到中英狀態不同的視窗時也會放大顯示。不連網路，不記錄任何按鍵。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. With Num Lock off, the number pad 0 is INS and counts as INS while this runs. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. The screen updates about 1.8 times a second, so an indicator can be up to about 1 s late and a quick double press may not show. Microphone and camera use comes from Windows' privacy record (the ConsentStore registry keys): it only covers what Windows records, and some drivers, services or virtual devices may not appear, so it is not a privacy guarantee; when it matters rely on a hardware switch and the camera's own light. Some background software holds the microphone all the time: put its name in \"Ignored programs\". The Chinese / English mode is a best effort asked from the current window's input method (not a documented guarantee): not every input method, game, terminal or administrator window answers, \"?\" is shown when unknown and some input methods may be reported wrongly; switching to a window in the other mode flashes too. No network, and no key press is recorded."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/meetlight/1.0.0/app.py",
+   "sha256": "8974980f09666ae3598b3cde6c913d070245486eec251dc49345aa9a2217c11a",
+   "size": 78391,
+   "shots": [
+    "apps/meetlight/1.0.0/shot1.png",
+    "apps/meetlight/1.0.0/shot2.png",
+    "apps/meetlight/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "mic",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "麥克風指示",
+      "en": "Microphone indicator"
+     }
+    },
+    {
+     "key": "cam",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "鏡頭指示",
+      "en": "Camera indicator"
+     }
+    },
+    {
+     "key": "caps",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "Caps Lock 指示",
+      "en": "Caps Lock indicator"
+     }
+    },
+    {
+     "key": "num",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "Num Lock 指示",
+      "en": "Num Lock indicator"
+     }
+    },
+    {
+     "key": "ime",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "輸入法中／英指示",
+      "en": "Input method (Chinese / English) indicator"
+     }
+    },
+    {
+     "key": "flash",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "切換時放大顯示",
+      "en": "Flash a large sign on change"
+     }
+    },
+    {
+     "key": "ignore",
+     "type": "lines",
+     "default": [],
+     "max": 10,
+     "label": {
+      "zh": "忽略的程式",
+      "en": "Ignored programs"
+     },
+     "help": {
+      "zh": "一行一個程式名稱（部分名稱即可，例如 obs），這些程式使用麥克風或鏡頭時不亮燈。",
+      "en": "One program name per line (part of it is enough, e.g. obs); their microphone or camera use does not light up."
+     }
+    }
+   ]
+  },
+  {
    "id": "memory",
    "name": {
     "zh": "記憶翻牌",
@@ -8856,6 +8966,107 @@
     "apps/news/2.0.0/shot1.png",
     "apps/news/2.0.0/shot2.png",
     "apps/news/2.0.0/shot3.png"
+   ]
+  },
+  {
+   "id": "nextmeeting",
+   "name": {
+    "zh": "下一個會議",
+    "en": "Next Meeting"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "你的行事曆下一場會議：倒數、地點、進行中剩多久",
+    "en": "Your next meeting: countdown, place, and time left while it runs"
+   },
+   "intro": {
+    "zh": "讀取你自己輸入的行事曆（Google 行事曆的 iCal 私人網址、Outlook 發佈的 ICS 連結，或本機 .ics 檔，最多 3 個），顯示下一場會議的名稱、開始時間、倒數和地點（或「線上」）。會議進行中顯示 NOW 和剩餘時間，開始前最後 2 分鐘閃爍。按 INS＋Enter 看今天的行程清單，INS＋↓ 隱藏名稱與地點。",
+    "en": "Reads the calendars you enter yourself (Google Calendar's secret iCal address, a published Outlook ICS link, or a local .ics file, up to 3) and shows the next meeting's title, start, countdown and place (or ONLINE). While a meeting runs it shows NOW and the time left; it blinks in the last 2 minutes before a start. INS+Enter lists today's events, INS+Down hides titles and places."
+   },
+   "keys": [
+    [
+     "INS",
+     "往後看下一場／清單往下移"
+    ],
+    [
+     "INS＋Enter",
+     "今天清單／主畫面"
+    ],
+    [
+     "INS＋↓",
+     "隱藏／顯示名稱與地點"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS 時才會攔截後面的按鍵，放開就照常打字；F8–F12 完全不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。行事曆網址等同密碼：請只填你自己的，它以純文字存在這台電腦的程式資料夾（config.json），只會傳給該行事曆服務本身，畫面和記錄都不顯示。只用 https 下載，每 5 分鐘一次，每個檔案上限 8 MB；行事曆內容只放在記憶體，不寫到磁碟。各家服務更新 ICS 可能延遲數分鐘到數小時，剛改的會議不一定立刻出現；只發佈「忙碌」狀態的 Outlook 連結看不到名稱；你已婉拒的邀請仍可能列出。時區優先用 Python 的 zoneinfo，Windows 常沒有時區資料，改用檔案內的 VTIMEZONE；兩者都沒有時以電腦時區計算並顯示 TIME ZONE UNKNOWN。少數特殊的重複規則（按週次、按年中第幾天、按小時）只顯示第一次。中文名稱用 Windows 字型顯示。",
+    "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. A calendar address works like a password: enter only your own. It is stored as plain text in the app's data folder (config.json) on this PC only, is sent only to that calendar service, and is never drawn or logged. Downloads are https only, every 5 minutes, at most 8 MB each; calendar contents stay in memory and are not written to disk. Services may refresh their ICS feeds minutes to hours late, so a just-changed meeting may not show at once; an Outlook link that publishes only availability has no titles; invitations you declined may still be listed. Time zones use Python's zoneinfo; Windows often lacks the data, then the VTIMEZONE blocks in the file are used, and without either the PC's zone is used and TIME ZONE UNKNOWN is shown. A few unusual repeat rules (by week number, day of year or hour) show the first instance only. Chinese titles are drawn with a Windows font."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/nextmeeting/1.0.0/app.py",
+   "sha256": "99d562805b62d91a049936dd0203b82d3a10a75e39fdfe3c0a2ce7c21fb2b302",
+   "size": 140273,
+   "shots": [
+    "apps/nextmeeting/1.0.0/shot1.png",
+    "apps/nextmeeting/1.0.0/shot2.png",
+    "apps/nextmeeting/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "url1",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "行事曆 1（私人 ICS 網址或 .ics 檔路徑）",
+      "en": "Calendar 1 (private ICS address or .ics path)"
+     },
+     "help": {
+      "zh": "Google 行事曆：設定 → 你的行事曆 → 整合行事曆 →「iCal 格式的私人網址」。Outlook 網頁版：設定 → 行事曆 → 共用行事曆 → 發佈行事曆 → ICS 連結。也可填本機 .ics 檔的完整路徑。只以純文字存在這台電腦。",
+      "en": "Google Calendar: Settings, your calendar, Integrate calendar, \"Secret address in iCal format\". Outlook on the web: Settings, Calendar, Shared calendars, Publish a calendar, ICS link. Or the full path of a local .ics file. Stored as plain text on this PC only."
+     }
+    },
+    {
+     "key": "url2",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "行事曆 2（選填）",
+      "en": "Calendar 2 (optional)"
+     },
+     "help": {
+      "zh": "格式同上。只以純文字存在這台電腦。",
+      "en": "Same as above. Stored as plain text on this PC only."
+     }
+    },
+    {
+     "key": "url3",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "行事曆 3（選填）",
+      "en": "Calendar 3 (optional)"
+     },
+     "help": {
+      "zh": "格式同上。只以純文字存在這台電腦。",
+      "en": "Same as above. Stored as plain text on this PC only."
+     }
+    },
+    {
+     "key": "allday",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "今天清單列出全天行程",
+      "en": "List all-day events in today's list"
+     }
+    }
    ]
   },
   {
