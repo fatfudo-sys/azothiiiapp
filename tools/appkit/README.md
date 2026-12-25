@@ -234,6 +234,13 @@ With `# uses: image` (`parts/image.py`):
 - Decoding is slow-ish pure Python away from Windows: call it from a background thread and keep the scaled frame,
   not the file. Parts have no `sim()`: test pictures (PNG/BMP built in code, a small JPEG as base64) in the app's.
 
+### Chinese text (`# uses: cjk`, `# imports: base64`)
+
+`parts/cjk.py`: `words = Words(text)` then `words(zh, en, px)` gives an item that `cjk_draw(cv, item, x, y, color, align)`
+draws; `cjk_wrap(s, cols)` splits a line. Running on Windows the text comes from the system font (`text=None`). For
+previews and demo the body keeps an empty `CJK_GLYPHS = (\n)` block, returns `cjk_table(CJK_GLYPHS)` as `text`, lists
+every sample string in `glyph_texts()` -> `[(px, text), ...]`, and `python3 tools/appkit/glyphs.py ID` fills the block.
+
 ### Omni's face (`# uses: omniface`)
 
 `parts/omniface.py` holds OMNI's pixel faces and his drawing, shared by `apps_src/omni` and `apps_src/omnimood`:
