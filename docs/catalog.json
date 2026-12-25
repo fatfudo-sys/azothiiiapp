@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "updated": "2026-12-25T04:07:27Z",
+ "updated": "2026-12-25T04:11:13Z",
  "launcher": {
-  "version": "1.2.1",
-  "file": "launcher/1.2.1/azoth_launcher.py",
-  "sha256": "53804c6fb31f39cb71586b18c029f7b9de33786772d56719d9831b0c69978cea",
-  "size": 25333
+  "version": "1.2.2",
+  "file": "launcher/1.2.2/azoth_launcher.py",
+  "sha256": "8ed03c1220e7a2948cc24e35798a979f697378ca1f8d62d4ee0afbd2dc3ecfab",
+  "size": 25876
  },
  "apps": [
   {
@@ -374,15 +374,15 @@
     "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F8 到 F12。新聞來自 Google 新聞 RSS 搜尋「華碩 OR ASUS OR ROG」（近 7 天，繁體中文），可加入英文搜尋，依設定每 10、15 或 30 分鐘更新，重複的新聞只顯示一次，版權屬各新聞來源。重大訊息來自證交所 OpenAPI「上市公司每日重大訊息」（openapi.twse.com.tw，免金鑰），只取華碩 2357，該資料只有當天，所以看過的會保留最近 10 則；公開資訊觀測站網頁需要表單查詢，不直接抓取。華碩官方新聞室沒有可用的 RSS，所以沒有收錄。股價來自證交所公開即時資訊（mis.twse.com.tw），證交所沒有回應時改用 Yahoo 財經（非官方）；開盤時每 60 秒、收盤後每 10 分鐘更新，國定假日不另判斷。本程式只顯示標題與數據，立場中立，不構成任何投資建議。中文字需要 Windows 的字型；沒有時只會顯示英文與數字。商店截圖中的標題、公告與數字都是範例，使用文泉驛正黑字型繪製。",
     "en": "A key is only taken while INS is held, so normal typing is never affected; F8 to F12 are also swallowed. Headlines from a Google News RSS search for 華碩 OR ASUS OR ROG (last 7 days, Traditional Chinese), optionally also in English, refreshed every 10, 15 or 30 minutes; the same story is shown once, and headlines belong to their sources. Filings from the TWSE OpenAPI list of the day's material information of listed companies (openapi.twse.com.tw, no key), filtered to ASUS 2357; the list only covers the current day, so the last 10 seen are kept. The MOPS website needs form queries and is not scraped; the ASUS press room has no usable RSS, so it is not included. Quote from the TWSE public real-time feed (mis.twse.com.tw), or Yahoo Finance (unofficial) when TWSE does not answer: every 60 s while the market is open, every 10 minutes when shut (holidays are not known). The app only shows headlines and data, neutrally; it is not investment advice. Chinese needs the Windows font; without it only Latin letters and digits are shown. The store screenshots use sample headlines, filings and numbers drawn with WenQuanYi Zen Hei."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/asusnews/1.0.0/app.py",
-   "sha256": "df691463758aefdaaf6c003864fefc2f1809a08cf752e46563be1115f6e13fc6",
-   "size": 97236,
+   "file": "apps/asusnews/1.0.1/app.py",
+   "sha256": "154979e61d0bd2b83d00be9e4ff6c722b83d4169743e1ebedeb30d235b08613c",
+   "size": 98294,
    "shots": [
-    "apps/asusnews/1.0.0/shot1.png",
-    "apps/asusnews/1.0.0/shot2.png",
-    "apps/asusnews/1.0.0/shot3.png"
+    "apps/asusnews/1.0.1/shot1.png",
+    "apps/asusnews/1.0.1/shot2.png",
+    "apps/asusnews/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -487,15 +487,15 @@
     "zh": "只有按住 INS 時才會攔截 F11、F12、Enter（放開 INS 一切照常打字）；單獨按 F12 仍是離開。部分鍵盤的 F11／F12 預設是媒體功能（需要 Fn），可能收不到，所以另備有 INS 與 INS＋Enter。切換順序依裝置名稱排序，只有一個裝置時顯示 ONLY ONE DEVICE。顯示的是裝置設定的格式，不是即時 kbps（Windows 沒有這個數字）。資料來自一個隱藏的 PowerShell 程式（Windows PowerShell 5.1，Core Audio），每 2 秒讀一次；切換預設裝置用 Windows 未公開的 IPolicyConfig 介面（nircmd 等工具也用），三種角色（主控台、多媒體、通訊）一併設定。不連網、不傳送任何資料。注意：Windows 相關部分（Core Audio、IPolicyConfig、INS＋F11／F12 的實際鍵碼）尚未在真實 Windows 上驗證；PowerShell 被擋時會顯示錯誤畫面。",
     "en": "F11, F12 and Enter are taken only while INS is held (release INS and everything types as usual); F12 on its own still quits. Some keyboards send F11 / F12 as media functions (behind Fn) and the PC may never see them, so INS and INS+Enter are spares. The cycle order is by device name; with a single device the card says ONLY ONE DEVICE. The format shown is what the device is configured for, not a live kbps (Windows has no such number). Data comes from one hidden PowerShell helper (Windows PowerShell 5.1, Core Audio) read every 2 seconds; switching uses Windows' undocumented IPolicyConfig interface (the one nircmd and similar tools use) and sets all three roles (console, multimedia, communications). Nothing goes online. Note: the Windows parts (Core Audio, IPolicyConfig, the real key codes of INS+F11 / F12) are unverified on real Windows; if PowerShell is blocked an error screen is shown."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/audiodev/1.0.0/app.py",
-   "sha256": "8ad99cd18deceea92739a1b6c5df772dbe9a6940f91794ae36c49e5ace5504f9",
-   "size": 96307,
+   "file": "apps/audiodev/1.0.1/app.py",
+   "sha256": "51ae15870ba0a4c89508f714f0081dcb39e6431dd16f7a430f709c5a2c7b4f96",
+   "size": 97365,
    "shots": [
-    "apps/audiodev/1.0.0/shot1.png",
-    "apps/audiodev/1.0.0/shot2.png",
-    "apps/audiodev/1.0.0/shot3.png"
+    "apps/audiodev/1.0.1/shot1.png",
+    "apps/audiodev/1.0.1/shot2.png",
+    "apps/audiodev/1.0.1/shot3.png"
    ]
   },
   {
@@ -3688,18 +3688,18 @@
     ]
    ],
    "notes": {
-    "zh": "【讀取什麼】只讀 Claude Code 的紀錄檔（預設 ~/.claude/projects/*/*.jsonl，可用環境變數 CLAUDE_CONFIG_DIR 或選項「Claude 設定資料夾」改變）裡的用量欄位：輸入、輸出、快取寫入、快取讀取的 token 數，模型名稱、時間、工作階段 ID 與專案資料夾名稱。對話內容、提示與回覆文字絕不讀取、不儲存、不傳送；本程式不連網。為了加快下次啟動，會在程式的資料夾存一份只含上述數字的快取。\n【用量的限制】Claude 方案真正的使用上限（/usage 顯示的百分比）無法從本機得知，所以長條只和你在選項設定的「5 小時區段額度」比較；沒設定額度時畫面寫 TOKENS 而不是 %。總 token＝輸入＋輸出＋快取寫入，快取讀取另外列出。5 小時區段的算法與社群工具 ccusage 相同（從第一則訊息所在的整點起算，滿 5 小時為一段）。EST. 估算費用是以 API 公開牌價（內建 opus、sonnet、haiku 價格表，日後可能過時）換算，不是訂閱帳單。\n【工作狀態：設定 hooks（只需一次）】程式啟動時會把 claude_hook.py 與 hooks_snippet.json 寫進它的資料夾（SETUP 畫面會顯示路徑）。請把 hooks_snippet.json 的內容加進你自己的 ~/.claude/settings.json（本程式絕不會修改該檔），然後重新啟動 Claude Code。內容如下，路徑請以資料夾中的 hooks_snippet.json 為準：\n{\n  \"hooks\": {\n    \"UserPromptSubmit\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PreToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PostToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Notification\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Stop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SubagentStop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionEnd\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}]\n  }\n}\n事件對應：UserPromptSubmit、PreToolUse、PostToolUse＝工作中；Notification＝等你處理（權限、閒置提示、詢問）；Stop、SubagentStop＝已完成；SessionStart＝閒置；SessionEnd＝結束。輔助程式只把 t、event、session、cwd、kind 五個欄位寫進 status.jsonl（保留最後 500 行），絕不寫入提示、工具輸入或訊息內容。沒有 hooks 時改用紀錄檔的修改時間推測（6 秒內有寫入＝工作中，否則閒置，無法得知「等你處理」），畫面顯示 NO HOOKS。工作中超過 5 分鐘沒有新事件會變成 IDLE?，已完成 15 分鐘後轉為閒置，6 小時沒有動靜的工作階段會移除。\n【其他】只攔截按住 INS 時的按鍵與 F8 到 F12，其餘照常打字。本程式與 Anthropic 無關，亦未獲其授權或背書。",
-    "en": "WHAT IS READ: only the usage fields of Claude Code's own log files (by default ~/.claude/projects/*/*.jsonl; change the folder with the CLAUDE_CONFIG_DIR environment variable or the Claude config folder option): input, output, cache-write and cache-read token counts, model name, time, session id and project folder name. Conversation text, prompts and replies are never read into the app, stored or sent, and the app uses no network. To start faster next time it keeps a cache in its own data folder that holds only those numbers.\nTOKENS VS PLAN LIMITS: your plan's real usage limit (the percentages shown by Claude's /usage) is NOT available locally. The bar therefore only compares the 5-hour block with the 5-hour block budget you set in the options; without a budget the screen says TOKENS, not %. Total tokens = input + output + cache creation; cache reads are shown separately. The 5-hour block follows the community tool ccusage (it starts at the hour of the first message and lasts five hours). EST. costs are API-equivalent list prices (a small built-in opus, sonnet and haiku table that may go out of date), not your subscription bill.\nSTATUS, SET UP THE HOOKS ONCE: on start the app writes claude_hook.py and hooks_snippet.json into its data folder (the SETUP screen shows where). Add the content of hooks_snippet.json to your own ~/.claude/settings.json (the app never edits that file) and restart Claude Code. It looks like this; use the path written in hooks_snippet.json:\n{\n  \"hooks\": {\n    \"UserPromptSubmit\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PreToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"PostToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Notification\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"Stop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SubagentStop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}],\n    \"SessionEnd\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"python \\\"C:\\\\...\\\\claude_hook.py\\\"\"}]}]\n  }\n}\nEvents: UserPromptSubmit, PreToolUse, PostToolUse = working; Notification = waiting for you (permission, idle prompt, question); Stop, SubagentStop = done; SessionStart = idle; SessionEnd = gone. The helper writes only t, event, session, cwd and kind to status.jsonl (last 500 lines) and never a prompt, tool input or message text. Without hooks the state is guessed from the log files' modification times (written in the last 6 s = working, otherwise idle; waiting cannot be known) and the screen says NO HOOKS. Working for over 5 minutes without a new event turns into IDLE?, done turns idle after 15 minutes, and a session silent for 6 hours is dropped.\nOTHER: only keys pressed while INS is held, and F8 to F12, are swallowed; everything else types as usual. Not affiliated with, authorized or endorsed by Anthropic."
+    "zh": "【讀取什麼】只讀 Claude Code 的紀錄檔（預設 ~/.claude/projects/*/*.jsonl，可用環境變數 CLAUDE_CONFIG_DIR 或選項「Claude 設定資料夾」改變）裡的用量欄位：輸入、輸出、快取寫入、快取讀取的 token 數，模型名稱、時間、工作階段 ID 與專案資料夾名稱。對話內容、提示與回覆文字絕不讀取、不儲存、不傳送；本程式不連網。為了加快下次啟動，會在程式的資料夾存一份只含上述數字的快取。\n【用量的限制】Claude 方案真正的使用上限（/usage 顯示的百分比）無法從本機得知，所以長條只和你在選項設定的「5 小時區段額度」比較；沒設定額度時畫面寫 TOKENS 而不是 %。總 token＝輸入＋輸出＋快取寫入，快取讀取另外列出。5 小時區段的算法與社群工具 ccusage 相同（從第一則訊息所在的整點起算，滿 5 小時為一段）。EST. 估算費用是以 API 公開牌價（內建 opus、sonnet、haiku 價格表，日後可能過時）換算，不是訂閱帳單。\n【工作狀態：設定 hooks（只需一次）】程式啟動時會把 claude_hook.py 與 hooks_snippet.json 寫進它的資料夾（SETUP 畫面會顯示路徑）。請把 hooks_snippet.json 的內容加進你自己的 ~/.claude/settings.json（本程式絕不會修改該檔），然後重新啟動 Claude Code。內容如下，路徑請以資料夾中的 hooks_snippet.json 為準：\n{\n  \"hooks\": {\n    \"UserPromptSubmit\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"PreToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"PostToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"Notification\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"Stop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"SubagentStop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"SessionEnd\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}]\n  }\n}\n事件對應：UserPromptSubmit、PreToolUse、PostToolUse＝工作中；Notification＝等你處理（權限、閒置提示、詢問）；Stop、SubagentStop＝已完成；SessionStart＝閒置；SessionEnd＝結束。輔助程式只把 t、event、session、cwd、kind 五個欄位寫進 status.jsonl（保留最後 500 行），絕不寫入提示、工具輸入或訊息內容。沒有 hooks 時改用紀錄檔的修改時間推測（6 秒內有寫入＝工作中，否則閒置，無法得知「等你處理」），畫面顯示 NO HOOKS。工作中超過 5 分鐘沒有新事件會變成 IDLE?，已完成 15 分鐘後轉為閒置，6 小時沒有動靜的工作階段會移除。\n【其他】只攔截按住 INS 時的按鍵與 F8 到 F12，其餘照常打字。本程式與 Anthropic 無關，亦未獲其授權或背書。",
+    "en": "WHAT IS READ: only the usage fields of Claude Code's own log files (by default ~/.claude/projects/*/*.jsonl; change the folder with the CLAUDE_CONFIG_DIR environment variable or the Claude config folder option): input, output, cache-write and cache-read token counts, model name, time, session id and project folder name. Conversation text, prompts and replies are never read into the app, stored or sent, and the app uses no network. To start faster next time it keeps a cache in its own data folder that holds only those numbers.\nTOKENS VS PLAN LIMITS: your plan's real usage limit (the percentages shown by Claude's /usage) is NOT available locally. The bar therefore only compares the 5-hour block with the 5-hour block budget you set in the options; without a budget the screen says TOKENS, not %. Total tokens = input + output + cache creation; cache reads are shown separately. The 5-hour block follows the community tool ccusage (it starts at the hour of the first message and lasts five hours). EST. costs are API-equivalent list prices (a small built-in opus, sonnet and haiku table that may go out of date), not your subscription bill.\nSTATUS, SET UP THE HOOKS ONCE: on start the app writes claude_hook.py and hooks_snippet.json into its data folder (the SETUP screen shows where). Add the content of hooks_snippet.json to your own ~/.claude/settings.json (the app never edits that file) and restart Claude Code. It looks like this; use the path written in hooks_snippet.json:\n{\n  \"hooks\": {\n    \"UserPromptSubmit\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"PreToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"PostToolUse\": [{\"matcher\": \"*\", \"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"Notification\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"Stop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"SubagentStop\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"SessionStart\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}],\n    \"SessionEnd\": [{\"hooks\": [{\"type\": \"command\", \"command\": \"C:/.../python.exe \\\"C:/.../claude_hook.py\\\"\"}]}]\n  }\n}\nEvents: UserPromptSubmit, PreToolUse, PostToolUse = working; Notification = waiting for you (permission, idle prompt, question); Stop, SubagentStop = done; SessionStart = idle; SessionEnd = gone. The helper writes only t, event, session, cwd and kind to status.jsonl (last 500 lines) and never a prompt, tool input or message text. Without hooks the state is guessed from the log files' modification times (written in the last 6 s = working, otherwise idle; waiting cannot be known) and the screen says NO HOOKS. Working for over 5 minutes without a new event turns into IDLE?, done turns idle after 15 minutes, and a session silent for 6 hours is dropped.\nOTHER: only keys pressed while INS is held, and F8 to F12, are swallowed; everything else types as usual. Not affiliated with, authorized or endorsed by Anthropic."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/claudemon/1.0.0/app.py",
-   "sha256": "66b7a59a012f02a8a96102c1d152923dc4f536560ce7170aeb40c40d1dea3c0e",
-   "size": 112365,
+   "file": "apps/claudemon/1.0.1/app.py",
+   "sha256": "7fbf5f2052870b1b21cce29a4e6fabbd8d4a6aa30ffed7cd536293b404eeacc8",
+   "size": 114074,
    "shots": [
-    "apps/claudemon/1.0.0/shot1.png",
-    "apps/claudemon/1.0.0/shot2.png",
-    "apps/claudemon/1.0.0/shot3.png"
+    "apps/claudemon/1.0.1/shot1.png",
+    "apps/claudemon/1.0.1/shot2.png",
+    "apps/claudemon/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -4530,15 +4530,15 @@
     "zh": "單字、中文意思與例句都內建在 App 裡（例句為原創），不連網。中文用 Windows 的「微軟正黑體」繪製。學習進度存在本機 azoth_dailyword_save.json；沒開電腦的日子不會補發新單字，到期的複習會累積到下次。在商店頁可選程度、測驗方向（英→中或中→英）與每天幾個新字，改變後隔天起生效。只有按住 INS 時才會攔截後面的按鍵；F9–F12 執行時會被攔截。3 分鐘沒按鍵會回到今天的單字。",
     "en": "Words, meanings and the (original) example sentences are built in; no network. Chinese is drawn with the Windows font Microsoft JhengHei. Progress is kept on this PC in azoth_dailyword_save.json; days the PC was off add no new words, and reviews that fall due simply wait. The level, the quiz direction (English to Chinese or Chinese to English) and the new words per day are set on the store page and apply from the next day. Keys after INS are taken only while INS is held; F9-F12 are swallowed while it runs. After 3 minutes without a key it returns to today's word."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/dailyword/1.0.0/app.py",
-   "sha256": "8babd0792d033293e472349bc3e9015802fffb08f6b784c2147ffd7b8b22a8cd",
-   "size": 94397,
+   "file": "apps/dailyword/1.0.1/app.py",
+   "sha256": "532132de02edbc66acbe6816ba9a2bf0840b9fe035b33460a2a552c70888b47c",
+   "size": 95455,
    "shots": [
-    "apps/dailyword/1.0.0/shot1.png",
-    "apps/dailyword/1.0.0/shot2.png",
-    "apps/dailyword/1.0.0/shot3.png"
+    "apps/dailyword/1.0.1/shot1.png",
+    "apps/dailyword/1.0.1/shot2.png",
+    "apps/dailyword/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -5596,15 +5596,15 @@
     "zh": "僅供娛樂。60 首籤詩與解籤文字都是為這個程式原創撰寫，並非任何廟宇的籤詩，也不代表任何宗教或預測。中文用 Windows 內建的「微軟正黑體」繪製；選英文時（或找不到中文字型時）顯示英文的籤等、籤意與解籤。結果由 Python 的亂數產生。只存今天第一支籤的日期與號碼，不連網。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9–F12。",
     "en": "For entertainment only. All 60 poems and readings are original text written for this app, not any temple's verses, and they are not religious advice or a prediction. Chinese is drawn with the Windows font Microsoft JhengHei; with English chosen (or without that font) the grade, an English gist of the poem and the readings are shown in English. Results come from Python's random numbers. Only the date and number of today's first stick are saved; no network. Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9-F12 are swallowed while it runs."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/fortune/1.0.0/app.py",
-   "sha256": "ff5187e775d3f90873d3a0112e71f4c51967fa3e2724ec17fd81c553ddcd7d24",
-   "size": 83869,
+   "file": "apps/fortune/1.0.1/app.py",
+   "sha256": "c16369785c1f1cd0d25626c6f1d7356a4904b9c84112f2999a54a1bc4651ce13",
+   "size": 84927,
    "shots": [
-    "apps/fortune/1.0.0/shot1.png",
-    "apps/fortune/1.0.0/shot2.png",
-    "apps/fortune/1.0.0/shot3.png"
+    "apps/fortune/1.0.1/shot1.png",
+    "apps/fortune/1.0.1/shot2.png",
+    "apps/fortune/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -6864,15 +6864,15 @@
     "zh": "純屬娛樂，請勿當真。運勢在這台電腦上依日期與星座組合而成，文字都是為這個 App 原創撰寫的，同一天看到的內容都一樣，不連網、不蒐集任何資料。中文用 Windows 的「微軟正黑體」繪製，找不到字型時改顯示英文。只有按住 INS 時才會攔截後面的按鍵；F9–F12 執行時會被攔截。看其他星座或其他畫面時，90 秒沒按鍵會回到自己的星座。",
     "en": "For entertainment only. Readings are put together on this PC from the date and the sign, out of text written for this app, so everyone with the same sign sees the same reading that day. No network, nothing collected. Chinese is drawn with the Windows font Microsoft JhengHei; without it the app shows English. Keys after INS are taken only while INS is held; F9-F12 are swallowed while it runs. After 90 seconds without a key it returns to your sign and today."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/horoscope/1.0.0/app.py",
-   "sha256": "03a4855ac6aef650f9b0bc17c8b5d86851c57506e8de86a895181a7129fd685e",
-   "size": 79939,
+   "file": "apps/horoscope/1.0.1/app.py",
+   "sha256": "c7f38395ba60f988c24dac99a987fea7d2d28aba1eafb87d5f8add61521b73b8",
+   "size": 80997,
    "shots": [
-    "apps/horoscope/1.0.0/shot1.png",
-    "apps/horoscope/1.0.0/shot2.png",
-    "apps/horoscope/1.0.0/shot3.png"
+    "apps/horoscope/1.0.1/shot1.png",
+    "apps/horoscope/1.0.1/shot2.png",
+    "apps/horoscope/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -7128,15 +7128,15 @@
     "zh": "所有假名、單字、羅馬拼音、中文意思與例句都內建在 App 裡（例句為原創），不連網。單字程度為概略分組，並非官方詞表；羅馬拼音採赫本式，長音直接寫出（例如 ou、oo），を 顯示為 wo、ぢ／づ 顯示為 di／du。日文用 Windows 內建字型繪製（優先使用「Yu Gothic UI」，其次 Meiryo、MS Gothic），中文意思用「微軟正黑體」；若找不到字型，字卡只顯示羅馬拼音。學習進度存在本機 azoth_japanese_save.json；沒開電腦的日子不會補發新卡片，到期的複習會累積到下次。在商店頁可選牌組、題型與每天新卡片數，改變後立即生效：「日文→中文」看日文想讀音與意思，「中文→日文」看中文想日文（假名牌組則是羅馬拼音→假名），「讀音」看漢字想讀音。只有按住 INS 時才會攔截後面的按鍵；F7–F11 執行時會被攔截。3 分鐘沒按鍵會回到字卡。",
     "en": "All kana, words, romaji, Chinese meanings and the (original) example sentences are built in; no network. The levels are an approximate grouping, not an official list. Romaji is Hepburn with long vowels written out (ou, oo); wo, di and du are shown for を, ぢ and づ. Japanese is drawn with a Windows font (Yu Gothic UI first, then Meiryo, MS Gothic), Chinese meanings with Microsoft JhengHei; without a font the cards show romaji only. Progress is kept on this PC in azoth_japanese_save.json; days the PC was off add no new cards, and reviews that fall due simply wait. The deck, the quiz direction and the new cards per day are set on the store page and apply at once: Japanese to Chinese shows the word and asks for reading and meaning, Chinese to Japanese shows the meaning and asks for the word (romaji to kana for the kana decks), Reading shows a kanji word and asks for its reading. Keys after INS are taken only while INS is held; F7-F11 are swallowed while it runs. After 3 minutes without a key it returns to the card."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/japanese/1.0.0/app.py",
-   "sha256": "ec5748347f0b021b783c7220b7a4195ea77fa58cbdf821d5833fcdcc3c885328",
-   "size": 153536,
+   "file": "apps/japanese/1.0.1/app.py",
+   "sha256": "13aa6a1628a4bb2c3b38b4624975a019a63aaab5acd8cec3accf933652d55832",
+   "size": 154594,
    "shots": [
-    "apps/japanese/1.0.0/shot1.png",
-    "apps/japanese/1.0.0/shot2.png",
-    "apps/japanese/1.0.0/shot3.png"
+    "apps/japanese/1.0.1/shot1.png",
+    "apps/japanese/1.0.1/shot2.png",
+    "apps/japanese/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -7875,15 +7875,15 @@
     "zh": "僅供娛樂，答案由 Python 的亂數決定，同一句不會連續出現兩次。所有答案都是為這個程式原創撰寫。中文用 Windows 內建的「微軟正黑體」繪製，找不到中文字型時改顯示同一句的英文。不存檔、不連網，最近 5 次的答案只放在記憶體裡。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。執行時會攔截 F9、F10、F12。",
     "en": "For entertainment only: the answer is picked by Python's random numbers, never the same one twice in a row. All answers are original text written for this app. Chinese is drawn with the Windows font Microsoft JhengHei; without it the same answer is shown in English. Nothing is saved and there is no network; the last five answers live in memory only. Keys after INS are taken only while INS is held; let go and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F9, F10 and F12 are swallowed while it runs."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/luckyball/1.0.0/app.py",
-   "sha256": "01418cfcfd6a1e710f4e4c5fb113a4370efb2a5a23f6aa40409ef3ce20c64d88",
-   "size": 63453,
+   "file": "apps/luckyball/1.0.1/app.py",
+   "sha256": "68ad2b72c525d309794836d40b61e0a778e4d1d526a9c964edf2c8ad54ac771e",
+   "size": 64511,
    "shots": [
-    "apps/luckyball/1.0.0/shot1.png",
-    "apps/luckyball/1.0.0/shot2.png",
-    "apps/luckyball/1.0.0/shot3.png"
+    "apps/luckyball/1.0.1/shot1.png",
+    "apps/luckyball/1.0.1/shot2.png",
+    "apps/luckyball/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -8345,15 +8345,15 @@
     "zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數，不記錄按了哪個鍵；長按連發只算一次，Shift、Ctrl 等也算一次，螢幕鍵盤或巨集軟體送出的模擬按鍵不算。只在本機存日期、今日次數、累積次數三項（最多每 5 秒寫一次，若程式被強制結束可能少記最後幾秒）。今日次數在電腦日期改變時歸零。不連網。聲音為程式合成，由 Windows 播放，打字很快時不會每鍵一聲。3 分鐘沒有動作會調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。",
     "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, never which key. A held key counts once, Shift, Ctrl and the like count too, and keystrokes injected by software (on-screen keyboards, macros) do not. Only the date, today's count and the total are saved, on this PC (at most every 5 seconds, so a forced stop may lose the last few seconds). Today's count starts again when the PC's date changes. No network. The sound is synthesized and played by Windows; fast typing does not get one knock per key. The picture dims after 3 idle minutes. Chinese text uses a Windows font, with English labels where that is not possible."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/merit/1.0.0/app.py",
-   "sha256": "db52e9f85ddb3e2403822bfc02fc66fa7af593d7e6d6659b85d6a0c6c2373699",
-   "size": 74949,
+   "file": "apps/merit/1.0.1/app.py",
+   "sha256": "8dd2d2af58ebc966b3f62a5ea85ad695aef85b774c4437039b277f7450c7f024",
+   "size": 75101,
    "shots": [
-    "apps/merit/1.0.0/shot1.png",
-    "apps/merit/1.0.0/shot2.png",
-    "apps/merit/1.0.0/shot3.png"
+    "apps/merit/1.0.1/shot1.png",
+    "apps/merit/1.0.1/shot2.png",
+    "apps/merit/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -8628,15 +8628,15 @@
     "zh": "內建假期表是中國大陸國務院辦公廳公布的 2026、2027 年安排（含調休與補班日），整理時未能直接開啟政府網站逐字核對，且官方可能臨時調整；每年請以官方通知為準，2028 年起要自行在商店頁填寫（一行一段，例如 2028-01-01..2028-01-03 元旦；補班日寫成 +2028-02-20）。在商店頁儲存過設定後，程式更新不會覆蓋你的假期表。畫面出現「未含調休」表示那一年還沒有任何補班日資料。假期表裡有讀不懂的行時，假期卡下方會顯示有幾行無法讀取。「今日已賺」是估算：月薪 ÷ 21.75 天，再按今天上班時間已過的比例計算，不扣午休、稅與社保，休息日顯示 0。發薪日遇休息日預設提前到前一個工作日，各公司做法可能不同。月薪只存在這台電腦的應用資料夾（純文字），不會傳送到任何地方；隱私模式只是把畫面換成時鐘，重新開啟程式後仍會保持。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。只攔截 INS 組合鍵，F12 與其他按鍵照常使用。",
     "en": "The built-in table is the 2026 and 2027 arrangement announced by the General Office of the State Council of mainland China, make-up workdays included; it was not compared word for word on the government site, and arrangements can change, so follow the official notice. From 2028 on, fill in the list on the store page (one line per period, a date range followed by the name; a make-up workday starts with +). Once you have saved the options, an app update does not overwrite your list. The card warns while a year has no make-up days, and says how many lines of your list could not be read. Today's earnings are an estimate: monthly salary / 21.75 days, times the share of today's working hours that has passed; lunch breaks, tax and insurance are not taken out, and a rest day shows 0. A payday on a rest day is moved to the workday before by default; employers differ. The salary stays in the app's data folder on this PC as plain text and is sent nowhere; privacy mode only swaps the picture for a clock and is remembered across restarts. No network. Chinese text uses a Windows font, with English labels where that is not possible. Only INS chords are swallowed; F12 and every other key work as usual."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/moyu/1.0.0/app.py",
-   "sha256": "16b0d2b0b2bc51d41df99a8abd7007c0e4c44c02b9e5593c64a337005d34824b",
-   "size": 91479,
+   "file": "apps/moyu/1.0.1/app.py",
+   "sha256": "0360f9816acecda146bc0cf4badf97500f52fe7e0dc3b756fc305cbc54cdc5f5",
+   "size": 91631,
    "shots": [
-    "apps/moyu/1.0.0/shot1.png",
-    "apps/moyu/1.0.0/shot2.png",
-    "apps/moyu/1.0.0/shot3.png"
+    "apps/moyu/1.0.1/shot1.png",
+    "apps/moyu/1.0.1/shot2.png",
+    "apps/moyu/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -8957,15 +8957,15 @@
     "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。標題來自 Google 新聞台灣版 RSS（news.google.com，免金鑰），版權屬各新聞來源。中文字需要 Windows 的字型；沒有時只會顯示標題中的英文與數字。商店截圖中的標題是範例，使用文泉驛正黑字型繪製。",
     "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. Headlines from the Google News Taiwan RSS feed (news.google.com, no key); they belong to their sources. Chinese needs the Windows font; without it only the Latin letters and digits of a headline are shown. The store screenshots use sample headlines drawn with WenQuanYi Zen Hei."
    },
-   "version": "2.0.0",
+   "version": "2.0.1",
    "network": true,
-   "file": "apps/news/2.0.0/app.py",
-   "sha256": "2d2022c59dfe538df55e2d49d1930a7c9bef02ad3b324102b83aa4117b6634d5",
-   "size": 69059,
+   "file": "apps/news/2.0.1/app.py",
+   "sha256": "5a19212873fe32957bd46a44e1776564b235f4675340d8fc0eb780ce1559e943",
+   "size": 70117,
    "shots": [
-    "apps/news/2.0.0/shot1.png",
-    "apps/news/2.0.0/shot2.png",
-    "apps/news/2.0.0/shot3.png"
+    "apps/news/2.0.1/shot1.png",
+    "apps/news/2.0.1/shot2.png",
+    "apps/news/2.0.1/shot3.png"
    ]
   },
   {
@@ -9005,15 +9005,15 @@
     "zh": "只有按住 INS 時才會攔截後面的按鍵，放開就照常打字；F8–F12 完全不佔用。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。行事曆網址等同密碼：請只填你自己的，它以純文字存在這台電腦的程式資料夾（config.json），只會傳給該行事曆服務本身，畫面和記錄都不顯示。只用 https 下載，每 5 分鐘一次，每個檔案上限 8 MB；行事曆內容只放在記憶體，不寫到磁碟。各家服務更新 ICS 可能延遲數分鐘到數小時，剛改的會議不一定立刻出現；只發佈「忙碌」狀態的 Outlook 連結看不到名稱；你已婉拒的邀請仍可能列出。時區優先用 Python 的 zoneinfo，Windows 常沒有時區資料，改用檔案內的 VTIMEZONE；兩者都沒有時以電腦時區計算並顯示 TIME ZONE UNKNOWN。少數特殊的重複規則（按週次、按年中第幾天、按小時）只顯示第一次。中文名稱用 Windows 字型顯示。",
     "en": "Keys after INS are taken only while INS is held; F8-F12 are never taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. A calendar address works like a password: enter only your own. It is stored as plain text in the app's data folder (config.json) on this PC only, is sent only to that calendar service, and is never drawn or logged. Downloads are https only, every 5 minutes, at most 8 MB each; calendar contents stay in memory and are not written to disk. Services may refresh their ICS feeds minutes to hours late, so a just-changed meeting may not show at once; an Outlook link that publishes only availability has no titles; invitations you declined may still be listed. Time zones use Python's zoneinfo; Windows often lacks the data, then the VTIMEZONE blocks in the file are used, and without either the PC's zone is used and TIME ZONE UNKNOWN is shown. A few unusual repeat rules (by week number, day of year or hour) show the first instance only. Chinese titles are drawn with a Windows font."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/nextmeeting/1.0.0/app.py",
-   "sha256": "99d562805b62d91a049936dd0203b82d3a10a75e39fdfe3c0a2ce7c21fb2b302",
-   "size": 140273,
+   "file": "apps/nextmeeting/1.0.1/app.py",
+   "sha256": "468297e99f2c3a6bd9cf4394749239dfccc6300ef722ee4f8b7d27ea6575a984",
+   "size": 140421,
    "shots": [
-    "apps/nextmeeting/1.0.0/shot1.png",
-    "apps/nextmeeting/1.0.0/shot2.png",
-    "apps/nextmeeting/1.0.0/shot3.png"
+    "apps/nextmeeting/1.0.1/shot1.png",
+    "apps/nextmeeting/1.0.1/shot2.png",
+    "apps/nextmeeting/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -9134,15 +9134,15 @@
     "zh": "只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；Ctrl、Shift、Alt＋INS（複製、貼上）不受影響。F8–F12 執行時會被攔截。歌曲資訊讀自 Windows 的媒體控制（Global System Media Transport Controls），需要 Windows 10 或更新版本：程式在背景開一個隱藏的 PowerShell（Windows 內建的 5.1 版），每 2 秒回報一次，換歌時把封面存成暫存檔（%TEMP% 裡的 azoth_nowplaying_*.img）。如果 PowerShell 被封鎖或失敗，改讀 Spotify 視窗標題（「歌手 - 歌名」，沒有封面與進度）。播放／暫停、上一首、下一首送出的是一般的 Windows 媒體鍵。所有資料只在這台電腦上，不會傳到任何地方，也不連網路。部分播放器回報的進度更新較慢，進度條可能偶爾跳一下。",
     "en": "Keys after INS are taken only while INS is held; let go of INS and everything types as usual. Ctrl, Shift or Alt+INS (copy, paste) are left alone. F8-F12 are swallowed while it runs. The track comes from what Windows' media controls report (Global System Media Transport Controls), so it needs Windows 10 or later: a hidden Windows PowerShell (the built-in 5.1) runs in the background, reports every 2 seconds and, when the track changes, saves the album art to a temporary file (azoth_nowplaying_*.img in %TEMP%). When PowerShell is blocked or fails, Spotify's window title is read instead (\"Artist - Title\", without cover or progress). Play/pause, previous and next send the ordinary Windows media keys. Nothing is sent anywhere and nothing goes to the internet. Some players update their position rarely, so the progress bar may jump now and then."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/nowplaying/1.0.0/app.py",
-   "sha256": "a77934ca48453f01476acdd8bf22be88c08afc1ed95e975fcaa3c06026323edf",
-   "size": 128563,
+   "file": "apps/nowplaying/1.0.1/app.py",
+   "sha256": "ae726f6cf70f9ec3b4a9e7ab248ef0de8090b990510c7a97233c05ea734f2b02",
+   "size": 132107,
    "shots": [
-    "apps/nowplaying/1.0.0/shot1.png",
-    "apps/nowplaying/1.0.0/shot2.png",
-    "apps/nowplaying/1.0.0/shot3.png"
+    "apps/nowplaying/1.0.1/shot1.png",
+    "apps/nowplaying/1.0.1/shot2.png",
+    "apps/nowplaying/1.0.1/shot3.png"
    ]
   },
   {
@@ -10392,15 +10392,15 @@
     "zh": "打字只會被「計數」（按了幾下、其中幾下是 Backspace），從來不記錄按了哪些鍵、打了什麼字，也不會存檔或傳出去；不連網。只有按住 INS 時才會攔截後面的按鍵，F9–F11 執行時會被攔截。中文用 Windows 的「微軟正黑體」繪製。暱稱會放進部分句子裡（例如「小美，你真的很厲害」），沒填就自然略過。收藏與最近看過的句子存在這台電腦上這個程式的資料夾裡。",
     "en": "Typing is only counted (how many presses, how many of them Backspace); which keys you press and what you type is never recorded, saved or sent. No network. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs. Chinese is drawn with the Windows font Microsoft JhengHei. Your nickname goes into some lines (\"Amy, you are amazing\"); left empty, it is simply left out. Favourites and the recently shown lines are kept in this app's folder on this PC."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/praise/1.0.0/app.py",
-   "sha256": "2655099310002791747b74294fba8b68e28f5b2b1f67ea32cdf436b795642cba",
-   "size": 92967,
+   "file": "apps/praise/1.0.1/app.py",
+   "sha256": "f583cd6f0a4d271343c30ed6544a6150c23226cec37be4345535e34b003cb285",
+   "size": 94025,
    "shots": [
-    "apps/praise/1.0.0/shot1.png",
-    "apps/praise/1.0.0/shot2.png",
-    "apps/praise/1.0.0/shot3.png"
+    "apps/praise/1.0.1/shot1.png",
+    "apps/praise/1.0.1/shot2.png",
+    "apps/praise/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -12727,15 +12727,15 @@
     "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來源：臺北市政府資料開放平臺的公車動態資料（tcgbusfs.blob.core.windows.net，免金鑰），涵蓋臺北市聯營公車，含許多行駛到新北市的路線；只由新北市營運的路線可能查不到。預估到站時間依設定每 30 或 60 秒下載一次，兩次下載之間畫面會自己倒數；路線與站牌名單每天下載一次並存在 App 的資料夾，查站名不必每次連網。站牌格式：一行一個「路線@站牌」（例如 307@臺北車站），兩個方向都會列出；只要一個方向就加上終點，例如 307@臺北車站@撫遠街。台／臺、全形／半形、英文站名都認得。中文用 Windows 的「微軟正黑體」顯示，沒有時改用英文站名。全國的 TDX 平臺需要申請金鑰，這一版尚未支援。",
     "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: Taipei City open data bus feeds (tcgbusfs.blob.core.windows.net, no key), covering the Taipei joint bus network including many routes into New Taipei; routes run only by New Taipei may be missing. Estimates are downloaded every 30 or 60 seconds and count down on screen in between; the route and stop lists are downloaded once a day and kept in the app's folder, so names are matched offline. Stops: one 'route@stop' per line (e.g. 307@臺北車站); both directions are listed, add the destination for one only, e.g. 307@臺北車站@撫遠街. 台/臺, full-width characters and English stop names are understood. Chinese is drawn with the Windows font Microsoft JhengHei; without it the English names are shown. The national TDX platform needs a key and is not supported in this version."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/taipeibus/1.0.0/app.py",
-   "sha256": "63da214c32c72c9649819feccc7a040d87d6593f9590134637ebe03cd3475c5d",
-   "size": 87707,
+   "file": "apps/taipeibus/1.0.1/app.py",
+   "sha256": "c2c85cd6938ee302fe85ec215b3ea41f975c23054982eb7d9419e972c6c203dd",
+   "size": 88765,
    "shots": [
-    "apps/taipeibus/1.0.0/shot1.png",
-    "apps/taipeibus/1.0.0/shot2.png",
-    "apps/taipeibus/1.0.0/shot3.png"
+    "apps/taipeibus/1.0.1/shot1.png",
+    "apps/taipeibus/1.0.1/shot2.png",
+    "apps/taipeibus/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -13337,15 +13337,15 @@
     "zh": "即時路況需要交通部 TDX 的免費會員：到 tdx.transportdata.tw 註冊並登入，在「會員中心 → API 金鑰」取得 Client Id 與 Client Secret，填到下面的設定。金鑰只存在這台電腦上，程式用它向 TDX 換取存取權杖，權杖只放在記憶體裡、到期前才更新，不會顯示或寫進紀錄。目前只顯示國道（高速公路）路段，路況每 2–5 分鐘更新一次，出錯時會自動拉長間隔。地圖：© OpenStreetMap 貢獻者（ODbL），每張圖磚在本機保存至少 7 天、一次最多下載畫面需要的 2×2 張、不預先下載。路況資料：交通部 TDX 運輸資料流通服務。選「自動」時位置由網路位址推估（ipwho.is／geojs.io），只是大約位置，可能差好幾公里；要準確請選城市或填經緯度。只有按住 INS 時才會攔截後面的按鍵；F9–F11 執行時會被攔截。",
     "en": "Live traffic needs a free MOTC TDX account: register and sign in at tdx.transportdata.tw, get a Client Id and Client Secret under Member Center > API keys, and enter them below. They stay on this PC; the app trades them for an access token that is kept in memory only, renewed shortly before it expires, and never shown or logged. Freeway sections only; traffic refreshes every 2-5 minutes and waits longer after errors. Map: (c) OpenStreetMap contributors (ODbL); each tile is kept on this PC for at least 7 days, at most the 2x2 tiles the view needs are fetched, nothing is prefetched. Traffic data: MOTC TDX (Transport Data eXchange). With AUTO the location is estimated from this PC's internet address (ipwho.is / geojs.io) and can be several km off; pick a city or enter lat,lon for accuracy. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/traffic/1.0.0/app.py",
-   "sha256": "e2f7dfa04ad613c00a4181d431bf4065a4e0e151bd3e8b8e2a7d25c5ad9680e1",
-   "size": 146188,
+   "file": "apps/traffic/1.0.1/app.py",
+   "sha256": "4ebda0953eba651af970c345245cfa001898c2515d79786e256cf2a918f74be6",
+   "size": 147246,
    "shots": [
-    "apps/traffic/1.0.0/shot1.png",
-    "apps/traffic/1.0.0/shot2.png",
-    "apps/traffic/1.0.0/shot3.png"
+    "apps/traffic/1.0.1/shot1.png",
+    "apps/traffic/1.0.1/shot2.png",
+    "apps/traffic/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -13592,15 +13592,15 @@
     "zh": "只有按住 INS 時才會攔截後面那個鍵，平常打字完全不受影響；另外攔截 F9 到 F12。新聞來自 Google 新聞台灣版的「財經」分類與「台股」搜尋 RSS，可另外開啟中央社財經 RSS（皆免金鑰），依設定每 10、15 或 30 分鐘更新；重複的新聞只顯示一次，版權屬各新聞來源。加權指數來自證交所公開即時資訊（mis.twse.com.tw），證交所沒有回應時改用 Yahoo 財經（非官方）；開盤時每 60 秒、收盤後每 10 分鐘更新，國定假日不另判斷。只顯示標題與數據，不構成任何投資建議。中文字需要 Windows 的字型；沒有時只會顯示標題中的英文與數字。商店截圖中的標題與數字都是範例，使用文泉驛正黑字型繪製。",
     "en": "A key is only taken while INS is held, so normal typing is never affected; F9 to F12 are also swallowed. Headlines from the Google News Taiwan business section and a search for 台股 (Taiwan stocks), plus the CNA finance RSS if switched on (all without keys), refreshed every 10, 15 or 30 minutes; the same story is shown once, and headlines belong to their sources. TAIEX from the TWSE public real-time feed (mis.twse.com.tw), or Yahoo Finance (unofficial) when TWSE does not answer: every 60 s while the market is open, every 10 minutes when shut (holidays are not known). Headlines and data only, not investment advice. Chinese needs the Windows font; without it only the Latin letters and digits of a headline are shown. The store screenshots use sample headlines and numbers drawn with WenQuanYi Zen Hei."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/twbiznews/1.0.0/app.py",
-   "sha256": "b147b5637796c5eb0449c0f7b2d369e2aaee455837b30c95e1a0932c03fca3c8",
-   "size": 89214,
+   "file": "apps/twbiznews/1.0.1/app.py",
+   "sha256": "87d31ada241e5c98cc1a8963d28635f821173a19a43ff53c30623b2deeccf334",
+   "size": 90272,
    "shots": [
-    "apps/twbiznews/1.0.0/shot1.png",
-    "apps/twbiznews/1.0.0/shot2.png",
-    "apps/twbiznews/1.0.0/shot3.png"
+    "apps/twbiznews/1.0.1/shot1.png",
+    "apps/twbiznews/1.0.1/shot2.png",
+    "apps/twbiznews/1.0.1/shot3.png"
    ],
    "options": [
     {
@@ -14691,15 +14691,15 @@
     "zh": "【未經實際連線驗證，非官方】這個程式沒有使用 YouTube Data API，而是讀取頻道的公開網頁（www.youtube.com/@代號）並從中解析訂閱數，所以：(1) 開發時的環境連不上 youtube.com，解析程式只用依 YouTube 頁面格式寫成的範例測試過，尚未對真實 YouTube 驗證；(2) YouTube 改版時可能失效，失效時會顯示「NO DATA」或「HIDDEN」（頁面上讀不到數字）；(3) YouTube 可能拒絕請求（同意頁面、驗證碼、「異常流量」、HTTP 429／403），這時畫面顯示 BLOCKED，程式會休息一小時再試；(4) YouTube 只給縮寫數字，超過 1000 就是 1.23K、12.3K、1.23M 這種三位有效數字，所以「比昨天」只有在四捨五入後的數字改變時才看得到變化，不會假裝比較精確。每個頻道最快每 15 分鐘讀取一次（預設 30 分鐘），一次只送一個請求，請求之間隨機間隔 6–15 秒；最新影片標題來自頻道的公開 RSS（只在頁面讀到頻道 ID 時請求）。每日數字只存在本機，保留 60 天。頻道若隱藏訂閱數會顯示 HIDDEN。只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；F9–F12 執行時會被攔截。鍵盤螢幕的字型沒有 @ 符號；中文等頻道名稱在 Windows 上用系統字型繪製，其他系統只顯示英數字。送出的請求只有一般瀏覽器標頭與同意 Cookie（CONSENT、SOCS，用來略過歐洲的同意頁面），不含任何個人資料。",
     "en": "UNVERIFIED AGAINST LIVE YOUTUBE, UNOFFICIAL. This app does not use the YouTube Data API: it reads the channel's PUBLIC web page (www.youtube.com/@handle) and parses the count from it. So: (1) the build environment could not reach youtube.com, so the parsers were only tested on sample pages written from YouTube's known page formats, not on the real site; (2) it may break whenever YouTube changes its pages: you will then see NO DATA or HIDDEN (no number readable on the page); (3) YouTube may refuse the request (consent page, captcha, \"unusual traffic\", HTTP 429/403): the screen then shows BLOCKED and the app rests for an hour; (4) YouTube only gives abbreviated counts above 1000 (1.23K, 12.3K, 1.23M: three significant digits), so \"since yesterday\" can only be seen when the rounded value changes, and no precision is invented. Each channel is read at most every 15 minutes (default 30), one request at a time, with a random 6-15 second pause between requests; the latest video title comes from the channel's public RSS feed (requested only when the channel ID was found on the page). Daily numbers are kept only on this PC for 60 days. A channel that hides its count shows HIDDEN. Keys after INS are taken only while INS is held; let go and everything types as usual. F9-F12 are swallowed while it runs. The screen font has no @ sign; Chinese and other non-Latin channel names are drawn with a Windows font on Windows and shown as Latin letters only elsewhere. Requests carry only ordinary browser headers plus the consent cookies (CONSENT, SOCS, used to skip the European consent wall); nothing personal is sent."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": true,
-   "file": "apps/ytsubs/1.0.0/app.py",
-   "sha256": "7542f7666ae45aea72c2ccd21210b326b068c1605a5e8dcd40ebc6085a9f82b5",
-   "size": 115121,
+   "file": "apps/ytsubs/1.0.1/app.py",
+   "sha256": "fd6f1f73f7920e488f2eedf07ab9f9237baf09978ce612f551d336236c53e2d0",
+   "size": 116179,
    "shots": [
-    "apps/ytsubs/1.0.0/shot1.png",
-    "apps/ytsubs/1.0.0/shot2.png",
-    "apps/ytsubs/1.0.0/shot3.png"
+    "apps/ytsubs/1.0.1/shot1.png",
+    "apps/ytsubs/1.0.1/shot2.png",
+    "apps/ytsubs/1.0.1/shot3.png"
    ],
    "options": [
     {

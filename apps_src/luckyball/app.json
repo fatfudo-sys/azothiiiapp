@@ -10,7 +10,7 @@
     {"key": "lang", "type": "choice", "choices": [["zh", "中文"], ["en", "English"], ["both", "中英輪流"]], "default": "zh",
      "label": {"zh": "答案語言", "en": "Answer language"}}
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_ask.png", "2_answer.png", "3_history.png"]}
 }

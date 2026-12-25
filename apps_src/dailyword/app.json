@@ -47,7 +47,7 @@
     "zh": "單字、中文意思與例句都內建在 App 裡（例句為原創），不連網。中文用 Windows 的「微軟正黑體」繪製。學習進度存在本機 azoth_dailyword_save.json；沒開電腦的日子不會補發新單字，到期的複習會累積到下次。在商店頁可選程度、測驗方向（英→中或中→英）與每天幾個新字，改變後隔天起生效。只有按住 INS 時才會攔截後面的按鍵；F9–F12 執行時會被攔截。3 分鐘沒按鍵會回到今天的單字。",
     "en": "Words, meanings and the (original) example sentences are built in; no network. Chinese is drawn with the Windows font Microsoft JhengHei. Progress is kept on this PC in azoth_dailyword_save.json; days the PC was off add no new words, and reviews that fall due simply wait. The level, the quiz direction (English to Chinese or Chinese to English) and the new words per day are set on the store page and apply from the next day. Keys after INS are taken only while INS is held; F9-F12 are swallowed while it runs. After 3 minutes without a key it returns to today's word."
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "options": [
     {

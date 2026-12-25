@@ -51,7 +51,7 @@
     "zh": "即時路況需要交通部 TDX 的免費會員：到 tdx.transportdata.tw 註冊並登入，在「會員中心 → API 金鑰」取得 Client Id 與 Client Secret，填到下面的設定。金鑰只存在這台電腦上，程式用它向 TDX 換取存取權杖，權杖只放在記憶體裡、到期前才更新，不會顯示或寫進紀錄。目前只顯示國道（高速公路）路段，路況每 2–5 分鐘更新一次，出錯時會自動拉長間隔。地圖：© OpenStreetMap 貢獻者（ODbL），每張圖磚在本機保存至少 7 天、一次最多下載畫面需要的 2×2 張、不預先下載。路況資料：交通部 TDX 運輸資料流通服務。選「自動」時位置由網路位址推估（ipwho.is／geojs.io），只是大約位置，可能差好幾公里；要準確請選城市或填經緯度。只有按住 INS 時才會攔截後面的按鍵；F9–F11 執行時會被攔截。",
     "en": "Live traffic needs a free MOTC TDX account: register and sign in at tdx.transportdata.tw, get a Client Id and Client Secret under Member Center > API keys, and enter them below. They stay on this PC; the app trades them for an access token that is kept in memory only, renewed shortly before it expires, and never shown or logged. Freeway sections only; traffic refreshes every 2-5 minutes and waits longer after errors. Map: (c) OpenStreetMap contributors (ODbL); each tile is kept on this PC for at least 7 days, at most the 2x2 tiles the view needs are fetched, nothing is prefetched. Traffic data: MOTC TDX (Transport Data eXchange). With AUTO the location is estimated from this PC's internet address (ipwho.is / geojs.io) and can be several km off; pick a city or enter lat,lon for accuracy. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs."
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": true,
   "options": [
     {

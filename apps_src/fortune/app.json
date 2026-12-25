@@ -10,7 +10,7 @@
     {"key": "lang", "type": "choice", "choices": [["zh", "中文"], ["en", "English"]], "default": "zh",
      "label": {"zh": "籤詩語言", "en": "Language"}}
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_result.png", "2_poem.png", "3_readings.png"]}
 }

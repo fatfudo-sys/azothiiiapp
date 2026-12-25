@@ -427,9 +427,24 @@ class Sessions:
         out.sort(key=lambda r: (URGENCY[r["state"]], -r["since"], r["sid"]))
         return out
 
-def hook_snippet(script_path, python="python"):
+def hook_python(exe=None, exists=os.path.isfile):
+    """The interpreter the hooks run: the one running this app, since a bare "python" may not be on PATH (or be the Store's
+    placeholder). pythonw is swapped for python when that is there, because a hook reads its input from stdin."""
+    exe = (exe or sys.executable or "python").replace("\\", "/")
+    folder, slash, name = exe.rpartition("/")
+    if name.lower().startswith("pythonw"):
+        console = folder + slash + name[:6] + name[7:]
+        if exists(console):
+            exe = console
+    return exe
+
+def hook_snippet(script_path, python=None):
     """The JSON to add to ~/.claude/settings.json (the app never edits that file): every hook runs the helper."""
-    cmd = '%s "%s"' % (python, script_path)
+    exe = python or hook_python()
+    # a plain path stays unquoted: PowerShell, unlike bash and cmd, will not run a command that starts with a quote
+    if not re.fullmatch(r"[\w.:/~+-]+", exe):
+        exe = '"%s"' % exe
+    cmd = '%s "%s"' % (exe, script_path.replace("\\", "/"))
     hooks = {}
     for ev in HOOK_EVENTS:
         entry = {"hooks": [{"type": "command", "command": cmd}]}
@@ -1195,7 +1210,17 @@ def sim():
     snippet = json.load(open(os.path.join(data, SNIPPET_FILE)))
     check("snippet covers all events with the helper's path", (sorted(snippet["hooks"]),
         snippet["hooks"]["Stop"][0]["hooks"][0]["command"]),
-          (sorted(HOOK_EVENTS), 'python "%s"' % os.path.abspath(helper)))
+          (sorted(HOOK_EVENTS), json.loads(hook_snippet(os.path.abspath(helper)))["hooks"]["Stop"][0]["hooks"][0]["command"]))
+    check("hooks run this interpreter, not whatever python is on PATH",
+          (hook_python() in snippet["hooks"]["Stop"][0]["hooks"][0]["command"], "\\" in hook_python()), (True, False))
+    cmd_of = lambda exe: json.loads(hook_snippet("C:\\d\\h.py", exe))["hooks"]["Stop"][0]["hooks"][0]["command"]
+    check("pythonw becomes python, forward slashes",
+          hook_python("C:\\Py 3\\pythonw.exe", lambda p: True), "C:/Py 3/python.exe")
+    check("pythonw stays when there is no python beside it", hook_python("C:\\Py\\pythonw.exe", lambda p: False),
+          "C:/Py/pythonw.exe")
+    check("a path with spaces is quoted", cmd_of("C:/Program Files/Python/python.exe"),
+          '"C:/Program Files/Python/python.exe" "C:/d/h.py"')
+    check("a plain path needs no quotes", cmd_of("C:/Python312/python.exe"), 'C:/Python312/python.exe "C:/d/h.py"')
     check("tool hooks match every tool", snippet["hooks"]["PreToolUse"][0]["matcher"], "*")
     def run_hook(payload, raw=None):
         r = sp.run([sys.executable, "-I", helper], input=raw if raw is not None else json.dumps(payload).encode(),

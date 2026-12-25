@@ -236,6 +236,10 @@ def clip(measure, text, width):
         text = text[:-1]
     return text
 
+def utf16_len(s):
+    """The length Windows counts: a character beyond U+FFFF (an emoji, a rare Han character) takes two units."""
+    return len(s.encode("utf-16-le", "surrogatepass")) // 2
+
 class GdiText:
     """Text drawn by Windows GDI (anti-aliased, white on black) and read back as rows of coverage digits 0-f.
     Built only when needed and only on Windows; any failure leaves the app with the ASCII fallback."""
@@ -276,15 +280,16 @@ class GdiText:
     def width(self, s, px):
         self._use(px)
         sz = wt.SIZE()
-        self.g.GetTextExtentPoint32W(self.dc, s, len(s), ctypes.byref(sz))
+        self.g.GetTextExtentPoint32W(self.dc, s, utf16_len(s), ctypes.byref(sz))
         return sz.cx
     def raster(self, s, px):
         self._use(px)
         sz = wt.SIZE()
-        self.g.GetTextExtentPoint32W(self.dc, s, len(s), ctypes.byref(sz))
+        self.g.GetTextExtentPoint32W(self.dc, s, utf16_len(s), ctypes.byref(sz))
         w, h = min(sz.cx, self.WB), min(sz.cy, self.HB)
         ctypes.memset(self.bits, 0, self.WB * self.HB * 4)
-        self.g.TextOutW(self.dc, 0, 0, s, len(s))
+        self.g.TextOutW(self.dc, 0, 0, s, utf16_len(s))
+        self.g.GdiFlush()                                      # GDI batches calls: finish before reading the bits
         b = bytes(self.buf)
         return w, tuple("".join("%x" % (b[(y * self.WB + x) * 4 + 1] >> 4) for x in range(w)) for y in range(h))
 
@@ -821,6 +826,18 @@ def sim():
                                ("", dict(v, quote=quote_view(big, False))), ("", dict(v, quote=None)),
                                ("", a.view(None, 0.0, "", 0, (big, 0.0, "")))]:
         render(sn)
+    class UnitGdi:                                             # notes the lengths GDI is given and when it is flushed
+        calls = []
+        def CreateFontW(self, *a): return 0
+        def SelectObject(self, dc, obj): pass
+        def GetTextExtentPoint32W(self, dc, s, n, size): self.calls.append(n)
+        def TextOutW(self, dc, x, y, s, n): self.calls.append(n)
+        def GdiFlush(self): self.calls.append("flush")
+    g = object.__new__(GdiText)
+    g.g, g.dc, g.face, g.fonts = UnitGdi(), 0, "", {}
+    g.bits = g.buf = ctypes.create_string_buffer(GdiText.WB * GdiText.HB * 4)
+    g.width("A\U0001F600", 12); g.raster("A\U0001F600", 12)
+    check("GDI gets UTF-16 units, then is flushed", g.g.calls, [3, 3, 3, "flush"])
     print("twbiznews sim:", "ok" if ok else "FAILED")
     return ok
 

@@ -9,7 +9,7 @@
   "options": [
     {"key": "sound", "type": "bool", "default": false, "label": {"zh": "敲擊聲（輕柔木魚聲）", "en": "Knock sound (soft woodblock)"}}
   ],
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "preview": {"mode": "dir", "ext": "png", "shots": ["1_quiet.png", "2_typing.png", "3_milestone.png"]}
 }

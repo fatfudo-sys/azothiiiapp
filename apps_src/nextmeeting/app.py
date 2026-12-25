@@ -1222,6 +1222,7 @@ class GdiText:
         w, h = min(sz.cx, self.WB), min(sz.cy, self.HB)
         ctypes.memset(self.bits, 0, self.WB * self.HB * 4)
         self.g.TextOutW(self.dc, 0, 0, s, utf16_len(s))
+        self.g.GdiFlush()                                      # GDI batches calls: finish before reading the bits
         b = bytes(self.buf)
         return w, tuple("".join("%x" % (b[(y * self.WB + x) * 4 + 1] >> 4) for x in range(w)) for y in range(h))
 
@@ -2027,6 +2028,7 @@ def sim():
             self.counts.append(n)
             size._obj.cx, size._obj.cy = 7 * n, 16
         def TextOutW(self, dc, x, y, s, n): self.counts.append(n)
+        def GdiFlush(self): pass
     gdi = GdiText.__new__(GdiText)
     gdi.g, gdi.fonts, gdi.dc = FakeGdi(), {}, 1
     gdi.bits = gdi.buf = (ctypes.c_ubyte * (GdiText.WB * GdiText.HB * 4))()

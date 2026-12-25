@@ -51,7 +51,7 @@
     "zh": "只有按住 INS 時才會攔截後面的方向鍵與 Enter，放開 INS 一切照常打字；F9–F12 執行時會被攔截。資料來源：臺北市政府資料開放平臺的公車動態資料（tcgbusfs.blob.core.windows.net，免金鑰），涵蓋臺北市聯營公車，含許多行駛到新北市的路線；只由新北市營運的路線可能查不到。預估到站時間依設定每 30 或 60 秒下載一次，兩次下載之間畫面會自己倒數；路線與站牌名單每天下載一次並存在 App 的資料夾，查站名不必每次連網。站牌格式：一行一個「路線@站牌」（例如 307@臺北車站），兩個方向都會列出；只要一個方向就加上終點，例如 307@臺北車站@撫遠街。台／臺、全形／半形、英文站名都認得。中文用 Windows 的「微軟正黑體」顯示，沒有時改用英文站名。全國的 TDX 平臺需要申請金鑰，這一版尚未支援。",
     "en": "Arrow keys and Enter are taken only while INS is held; let go of INS and everything types as usual. F9-F12 are swallowed while it runs. Data: Taipei City open data bus feeds (tcgbusfs.blob.core.windows.net, no key), covering the Taipei joint bus network including many routes into New Taipei; routes run only by New Taipei may be missing. Estimates are downloaded every 30 or 60 seconds and count down on screen in between; the route and stop lists are downloaded once a day and kept in the app's folder, so names are matched offline. Stops: one 'route@stop' per line (e.g. 307@臺北車站); both directions are listed, add the destination for one only, e.g. 307@臺北車站@撫遠街. 台/臺, full-width characters and English stop names are understood. Chinese is drawn with the Windows font Microsoft JhengHei; without it the English names are shown. The national TDX platform needs a key and is not supported in this version."
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": true,
   "options": [
     {

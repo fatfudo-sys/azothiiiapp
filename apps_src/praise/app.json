@@ -17,7 +17,7 @@
   ],
   "notes": {"zh": "打字只會被「計數」（按了幾下、其中幾下是 Backspace），從來不記錄按了哪些鍵、打了什麼字，也不會存檔或傳出去；不連網。只有按住 INS 時才會攔截後面的按鍵，F9–F11 執行時會被攔截。中文用 Windows 的「微軟正黑體」繪製。暱稱會放進部分句子裡（例如「小美，你真的很厲害」），沒填就自然略過。收藏與最近看過的句子存在這台電腦上這個程式的資料夾裡。",
             "en": "Typing is only counted (how many presses, how many of them Backspace); which keys you press and what you type is never recorded, saved or sent. No network. Keys after INS are taken only while INS is held; F9-F11 are swallowed while it runs. Chinese is drawn with the Windows font Microsoft JhengHei. Your nickname goes into some lines (\"Amy, you are amazing\"); left empty, it is simply left out. Favourites and the recently shown lines are kept in this app's folder on this PC."},
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "options": [
     {"key": "name", "type": "text", "default": "", "label": {"zh": "暱稱（可不填）", "en": "Nickname (optional)"},

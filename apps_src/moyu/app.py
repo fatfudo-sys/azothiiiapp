@@ -708,6 +708,10 @@ def latin_name(name):
     return plain or "HOLIDAY"
 
 # ---------------------------------------------------------------- Chinese text (GDI)
+def units(s):
+    """The length GDI wants: UTF-16 units, so an emoji counts as two."""
+    return len(s.encode("utf-16-le", "surrogatepass")) // 2
+
 class GdiText:
     """Text drawn by Windows GDI (anti-aliased, white on black) and read back as rows of coverage digits 0-f.
     Built only when needed and only on Windows; any failure leaves the app with English labels."""
@@ -748,10 +752,10 @@ class GdiText:
             self.fonts[px] = self.g.CreateFontW(-px, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 4, 0, "Microsoft YaHei")
         self.g.SelectObject(self.dc, self.fonts[px])
         sz = wt.SIZE()
-        self.g.GetTextExtentPoint32W(self.dc, s, len(s), ctypes.byref(sz))
+        self.g.GetTextExtentPoint32W(self.dc, s, units(s), ctypes.byref(sz))
         w, h = min(sz.cx, self.WB), min(sz.cy, self.HB)
         ctypes.memset(self.bits, 0, self.WB * self.HB * 4)
-        self.g.TextOutW(self.dc, 0, 0, s, len(s))
+        self.g.TextOutW(self.dc, 0, 0, s, units(s))
         self.g.GdiFlush()                              # required before reading a DIB section's bits
         b = bytes(self.buf)
         return w, tuple("".join("%x" % (b[(y * self.WB + x) * 4 + 1] >> 4) for x in range(w)) for y in range(h))

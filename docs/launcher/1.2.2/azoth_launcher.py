@@ -10,7 +10,8 @@ config.json into that app's own data folder and nowhere else.
 
 Safety: it only talks to this PC (127.0.0.1) and only accepts requests from the store page origin (CORS +
 Origin/Host checks). Apps are downloaded only from the catalog's own host over https and must match the
-sha256 in the catalog. Apps run as `python -I app.py` (isolated mode) and only one runs at a time.
+sha256 in the catalog. Apps run as `python -I -u -X utf8 app.py` (isolated mode; the log is written at once, in UTF-8) and
+only one runs at a time.
 The launcher updates itself the same way (same host, same sha256 check) and restarts when no app is running;
 the version it replaced is kept next to it as azoth_launcher.py.bak and is put back if the new one does not start.
 Needs Windows + Python 3.8+ (stdlib only) and ROG MCP Service installed.
@@ -19,7 +20,7 @@ import argparse, glob, hashlib, http.client, json, os, re, shutil, subprocess, s
 import urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "1.2.0"                             # bump on every change: running launchers update themselves to it
+VERSION = "1.2.2"                             # bump on every change: running launchers update themselves to it
 PORT = 47321
 DEFAULT_CATALOG = "https://fatfudo-sys.github.io/azothiiiapp/catalog.json"
 ALLOWED_ORIGINS = {"https://fatfudo-sys.github.io"}           # plus http://localhost / http://127.0.0.1 (any port)
@@ -126,10 +127,19 @@ def fetch_verified(a):
         raise ValueError("sha256/size mismatch: refusing to install")
     return data
 
-def install(app_id):
-    """Download the catalog's current version of app_id, verify it, make it the installed version."""
+def known(app_id):
+    """The catalog entry of an app, re-reading the catalog once if it is not there (it may have been published after the
+    last read; the catalog is only read every few hours)."""
     with lock:
         a = catalog["apps"].get(app_id)
+    if not a and refresh_catalog():
+        with lock:
+            a = catalog["apps"].get(app_id)
+    return a
+
+def install(app_id):
+    """Download the catalog's current version of app_id, verify it, make it the installed version."""
+    a = known(app_id)
     if not a:
         raise KeyError("unknown app (catalog not loaded?)")
     data = fetch_verified(a)
@@ -292,10 +302,11 @@ def run_app(app_id):
             raise RuntimeError("ROG MCP Service.exe not found. Install ROG MCP Service, or set ROG_MCP_EXE.")
         os.makedirs(LOG_DIR, exist_ok=True); os.makedirs(os.path.join(DATA_DIR, app_id), exist_ok=True)
         env = dict(os.environ, ROG_MCP_EXE=exe, AZOTH_DATA=os.path.join(DATA_DIR, app_id),
-                   PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+                   PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")   # for what the app starts itself: -I ignores them
         log = open(os.path.join(LOG_DIR, app_id + ".log"), "wb")
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        proc = subprocess.Popen([sys.executable, "-I", path], cwd=os.path.dirname(path), env=env, stdout=log,
+        argv = [sys.executable, "-I", "-u", "-X", "utf8", path]       # -u: the log fills while it runs; utf8: not ANSI
+        proc = subprocess.Popen(argv, cwd=os.path.dirname(path), env=env, stdout=log,
                                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags)
         running.update(id=app_id, proc=proc, since=time.time(), exit=None)
         try:                                                         # the store page turns this count into a star rating
@@ -448,8 +459,11 @@ def set_autostart(on):
     cmd = os.path.join(startup, "AzothStoreLauncher.cmd")
     if on:
         pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
-        with open(cmd, "w") as f:
-            f.write('@start "" /min "%s" "%s"\n' % (pyw if os.path.isfile(pyw) else sys.executable, os.path.abspath(__file__)))
+        paths = (pyw if os.path.isfile(pyw) else sys.executable, os.path.abspath(__file__))
+        # cmd.exe reads a batch file in the console's code page, not the one Python writes by default: switch to UTF-8 first,
+        # so a user name outside ASCII survives. A % starts a variable even inside quotes, so it is doubled.
+        with open(cmd, "w", encoding="utf-8", newline="\r\n") as f:
+            f.write('@chcp 65001 >nul\n@start "" /min "%s" "%s"\n' % tuple(p.replace("%", "%%") for p in paths))
         print("autostart on:", cmd)
     else:
         try: os.remove(cmd); print("autostart off")

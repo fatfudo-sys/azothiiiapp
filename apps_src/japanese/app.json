@@ -25,7 +25,7 @@
     "zh": "所有假名、單字、羅馬拼音、中文意思與例句都內建在 App 裡（例句為原創），不連網。單字程度為概略分組，並非官方詞表；羅馬拼音採赫本式，長音直接寫出（例如 ou、oo），を 顯示為 wo、ぢ／づ 顯示為 di／du。日文用 Windows 內建字型繪製（優先使用「Yu Gothic UI」，其次 Meiryo、MS Gothic），中文意思用「微軟正黑體」；若找不到字型，字卡只顯示羅馬拼音。學習進度存在本機 azoth_japanese_save.json；沒開電腦的日子不會補發新卡片，到期的複習會累積到下次。在商店頁可選牌組、題型與每天新卡片數，改變後立即生效：「日文→中文」看日文想讀音與意思，「中文→日文」看中文想日文（假名牌組則是羅馬拼音→假名），「讀音」看漢字想讀音。只有按住 INS 時才會攔截後面的按鍵；F7–F11 執行時會被攔截。3 分鐘沒按鍵會回到字卡。",
     "en": "All kana, words, romaji, Chinese meanings and the (original) example sentences are built in; no network. The levels are an approximate grouping, not an official list. Romaji is Hepburn with long vowels written out (ou, oo); wo, di and du are shown for を, ぢ and づ. Japanese is drawn with a Windows font (Yu Gothic UI first, then Meiryo, MS Gothic), Chinese meanings with Microsoft JhengHei; without a font the cards show romaji only. Progress is kept on this PC in azoth_japanese_save.json; days the PC was off add no new cards, and reviews that fall due simply wait. The deck, the quiz direction and the new cards per day are set on the store page and apply at once: Japanese to Chinese shows the word and asks for reading and meaning, Chinese to Japanese shows the meaning and asks for the word (romaji to kana for the kana decks), Reading shows a kanji word and asks for its reading. Keys after INS are taken only while INS is held; F7-F11 are swallowed while it runs. After 3 minutes without a key it returns to the card."
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "network": false,
   "options": [
     {"key": "deck", "type": "choice",
