@@ -1,0 +1,37 @@
+{
+  "id": "moyu",
+  "name": {"zh": "下班倒數看板", "en": "Off-work Countdown"},
+  "category": "time",
+  "tagline": {"zh": "距離下班、週末、發薪、下一個假期還有多久（中國大陸假期表，螢幕為簡體中文）", "en": "Time to the end of work, the weekend, payday and the next holiday (mainland China, screen in Chinese)"},
+  "intro": {"zh": "用幾張自動輪播的卡片顯示：今天距離下班（或上班）的倒數、距離週末幾天與還要上幾天班、距離發薪日幾天、下一個中國大陸法定假期與調休補班日。填了月薪才會多一張「今日已賺」的估算卡。按住 INS 再按 Enter 進入隱私模式，螢幕只剩一個普通時鐘。上下班時間、工作日、發薪日、假期表都能在商店頁改。", "en": "Cards that rotate by themselves: the countdown to the end of today's work (or to its start), days to the weekend and the workdays left, days to payday, and the next mainland China public holiday with its make-up workdays. A card with an estimate of today's earnings appears only when you enter a monthly salary. Hold INS and press Enter for privacy mode: nothing but an ordinary clock. Hours, workdays, payday and the holiday table are set on the store page. The text on the screen is Simplified Chinese."},
+  "keys": [["INS", "下一張卡片"], ["INS+Enter", "隱私模式開／關（只顯示時鐘）"], ["INS+Esc", "離開"], ["Ctrl+Alt+Q", "離開（或按商店的停止按鈕；不占用 F12）"]],
+  "notes": {"zh": "內建假期表是中國大陸國務院辦公廳公布的 2026、2027 年安排（含調休與補班日），整理時未能直接開啟政府網站逐字核對，且官方可能臨時調整；每年請以官方通知為準，2028 年起要自行在商店頁填寫（一行一段，例如 2028-01-01..2028-01-03 元旦；補班日寫成 +2028-02-20）。在商店頁儲存過設定後，程式更新不會覆蓋你的假期表。畫面出現「未含調休」表示那一年還沒有任何補班日資料。假期表裡有讀不懂的行時，假期卡下方會顯示有幾行無法讀取。「今日已賺」是估算：月薪 ÷ 21.75 天，再按今天上班時間已過的比例計算，不扣午休、稅與社保，休息日顯示 0。發薪日遇休息日預設提前到前一個工作日，各公司做法可能不同。月薪只存在這台電腦的應用資料夾（純文字），不會傳送到任何地方；隱私模式只是把畫面換成時鐘，重新開啟程式後仍會保持。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。只攔截 INS 組合鍵，F12 與其他按鍵照常使用。", "en": "The built-in table is the 2026 and 2027 arrangement announced by the General Office of the State Council of mainland China, make-up workdays included; it was not compared word for word on the government site, and arrangements can change, so follow the official notice. From 2028 on, fill in the list on the store page (one line per period, a date range followed by the name; a make-up workday starts with +). Once you have saved the options, an app update does not overwrite your list. The card warns while a year has no make-up days, and says how many lines of your list could not be read. Today's earnings are an estimate: monthly salary / 21.75 days, times the share of today's working hours that has passed; lunch breaks, tax and insurance are not taken out, and a rest day shows 0. A payday on a rest day is moved to the workday before by default; employers differ. The salary stays in the app's data folder on this PC as plain text and is sent nowhere; privacy mode only swaps the picture for a clock and is remembered across restarts. No network. Chinese text uses a Windows font, with English labels where that is not possible. Only INS chords are swallowed; F12 and every other key work as usual."},
+  "options": [
+    {"key": "start", "type": "text", "label": {"zh": "上班時間", "en": "Work starts"}, "help": {"zh": "24 小時制，例如 09:00", "en": "24-hour clock, e.g. 09:00"}, "default": "09:00"},
+    {"key": "end", "type": "text", "label": {"zh": "下班時間", "en": "Work ends"}, "help": {"zh": "例如 18:00；比上班時間早代表跨夜班", "en": "e.g. 18:00; earlier than the start means a night shift"}, "default": "18:00"},
+    {"key": "workdays", "type": "text", "label": {"zh": "每週上班日", "en": "Workdays"}, "help": {"zh": "1=週一 … 7=週日。12345 是雙休，123456 是單休", "en": "1 = Monday ... 7 = Sunday, e.g. 12345 or 123456"}, "default": "12345"},
+    {"key": "payday", "type": "number", "min": 1, "max": 31, "label": {"zh": "發薪日（每月幾號）", "en": "Payday (day of month)"}, "help": {"zh": "當月沒有這一天時算最後一天", "en": "The last day in months that are shorter"}, "default": 10},
+    {"key": "payrule", "type": "choice", "choices": [["before", "提前到前一個工作日"], ["after", "順延到下一個工作日"], ["none", "不調整"]], "default": "before", "label": {"zh": "發薪日遇休息日", "en": "Payday on a rest day"}},
+    {"key": "salary", "type": "number", "min": 0, "max": 100000000, "label": {"zh": "月薪（0 = 不顯示）", "en": "Monthly salary (0 = hidden)"}, "help": {"zh": "只用來估算今天已賺多少，只存在這台電腦", "en": "Only for today's estimate; stored on this PC only"}, "default": 0},
+    {"key": "secs", "type": "number", "min": 0, "max": 300, "label": {"zh": "自動換卡秒數（0 = 只用 INS 換）", "en": "Seconds per card (0 = INS only)"}, "default": 8},
+    {"key": "holidays", "type": "lines", "max": 200, "label": {"zh": "假期與補班日（中國大陸）", "en": "Holidays and make-up workdays (mainland China)"}, "help": {"zh": "放假：2027-01-01..2027-01-03 元旦；補班：+2027-02-20。每年請依國務院辦公廳通知核對", "en": "Days off: 2027-01-01..2027-01-03 name; make-up workday: +2027-02-20. Check against the official notice"}, "default": [
+      "2026-01-01..2026-01-03 元旦", "+2026-01-04",
+      "2026-02-15..2026-02-23 春节", "+2026-02-14", "+2026-02-28",
+      "2026-04-04..2026-04-06 清明节",
+      "2026-05-01..2026-05-05 劳动节", "+2026-05-09",
+      "2026-06-19..2026-06-21 端午节",
+      "2026-09-25..2026-09-27 中秋节",
+      "2026-10-01..2026-10-07 国庆节", "+2026-09-20", "+2026-10-10",
+      "2027-01-01..2027-01-03 元旦",
+      "2027-02-05..2027-02-13 春节", "+2027-01-31", "+2027-02-14",
+      "2027-04-03..2027-04-05 清明节",
+      "2027-05-01..2027-05-05 劳动节", "+2027-05-08",
+      "2027-06-09 端午节",
+      "2027-09-15 中秋节",
+      "2027-10-01..2027-10-07 国庆节", "+2027-09-26", "+2027-10-09"
+    ]}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_offwork.png", "2_holiday.png", "3_earned.png"]}
+}

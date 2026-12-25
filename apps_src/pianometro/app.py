@@ -6,9 +6,11 @@ signature, one dot per beat and a small piano keyboard whose keys light with the
 Keys: hold INS (only INS chords are swallowed, normal typing is untouched):
   INS start / stop   INS+LEFT / INS+RIGHT slower / faster by 1 BPM (hold: it speeds up)   INS+ESC quit
   Spare keys: F9 start / stop   F10 slower   F11 faster   F12 quit
-Sound: three tones are rendered once as 16-bit mono WAV files in memory (stdlib wave / struct / math) and played with
-winsound.PlaySound(SND_MEMORY | SND_ASYNC), so nothing blocks. Beats are scheduled on absolute times of a monotonic
-clock, so the tempo does not drift. The screen refreshes only ~1.8x/s: the beat dots flash once per beat and skip beats
+Sound: three tones are rendered as 16-bit mono WAV files (stdlib wave / struct / math), written once to the app's data
+folder (AZOTH_DATA, else a temp folder) and again only when volume or timbre changes. They are played with
+winsound.PlaySound(SND_FILENAME | SND_ASYNC | SND_NODEFAULT), so nothing blocks (CPython refuses to play from memory in
+the background). A new beat cuts the tail of the one before. Beats are scheduled on absolute times of the performance
+counter, so the tempo does not drift. The screen refreshes only ~1.8x/s: the beat dots flash once per beat and skip beats
 at high tempos; the sound is the reference. Time signature, subdivision, volume, timbre and default BPM are options on
 the store page and apply within a few seconds. Where winsound is missing (not Windows) the screen runs silently.
 Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in Custom Widget mode.
@@ -492,7 +494,9 @@ SUB_LABEL = {"none": "", "eighth": "EIGHTHS", "triplet": "TRIPLETS", "sixteenth"
 RATE = 44100
 START_LEAD = 0.05                 # seconds between the key press and the first beat
 OPT_EVERY = 3.0                   # the store page's options are read again this often
-REPEAT_GAP = 0.6                  # presses closer together than this count as one held key (the first repeat comes ~0.5 s)
+# Presses handled closer together than this count as one held key. The first repeat comes ~0.5 s after the press, and the
+# main loop only sees keys between frames (a send blocks ~0.55 s), so the gap has to be well above one frame.
+REPEAT_GAP = 1.0
 ACCENT_C = SYS_ORANGE
 # timbre -> (frequency factor, [(harmonic, amplitude, decay per second)], seconds, attack seconds)
 TIMBRES = {
@@ -535,24 +539,75 @@ def make_tones(timbre, volume):
     return {k: make_wav(f, lv, timbre, volume) for k, (f, lv) in TONES.items()}
 
 class Player:
-    """Plays the pre-rendered tones with winsound; silent (and harmless) where winsound does not exist."""
-    def __init__(self):
-        self.tones, self.key, self.snd = {}, None, None
+    """Plays the pre-rendered tones from .wav files with winsound; silent (and harmless) where winsound does not exist."""
+    def __init__(self, folder=None):
+        self.folder = folder or os.environ.get("AZOTH_DATA") or ""          # empty: a temp folder, made when needed
+        self.temp, self.paths, self.key, self.snd = False, {}, None, None
     def prepare(self, timbre, volume):
-        if (timbre, volume) != self.key:
-            self.key = (timbre, volume)
-            self.tones = make_tones(timbre, volume) if volume > 0 else {}
+        """Write the tones for this timbre and volume. The names carry both, so a file that may be playing is never
+        rewritten with other sound."""
+        if (timbre, volume) == self.key:
+            return
+        paths, self.key = {}, (timbre, volume)
+        try:
+            if volume > 0:
+                if not self.folder:
+                    self.folder, self.temp = tempfile.mkdtemp(prefix="azoth_pianometro_"), True
+                for kind, data in make_tones(timbre, volume).items():
+                    path = os.path.join(self.folder, "tone_%s_%s_%d.wav" % (kind, timbre, volume))
+                    with open(path + ".tmp", "wb") as f:
+                        f.write(data)
+                    os.replace(path + ".tmp", path)
+                    paths[kind] = path
+        except OSError:
+            self.key = None                                    # not written: try again at the next change
+        self.paths = paths                                     # swapped in one step: the beat thread reads it
+        self._sweep(paths.values())
+    def _sweep(self, keep):
+        """Remove tone files of earlier settings."""
+        try:
+            for name in os.listdir(self.folder) if self.folder else ():
+                path = os.path.join(self.folder, name)
+                if name.startswith("tone_") and name.endswith((".wav", ".wav.tmp")) and path not in keep:
+                    os.remove(path)
+        except OSError:
+            pass                                               # still in use: it goes at a later change
     def play(self, kind):
-        data = self.tones.get(kind)
-        if not data or self.snd is False:
+        path = self.paths.get(kind)
+        if not path or self.snd is False:
             return
         try:
             if self.snd is None:
                 import winsound
                 self.snd = winsound
-            self.snd.PlaySound(data, self.snd.SND_MEMORY | self.snd.SND_ASYNC)
+            self.snd.PlaySound(path, self.snd.SND_FILENAME | self.snd.SND_ASYNC | self.snd.SND_NODEFAULT)
+        except ImportError:
+            self.snd = False                                   # no winsound: stay silent
         except Exception:
-            self.snd = False                                   # no winsound or it failed: stay silent, keep running
+            pass                                               # e.g. no audio device just now: the next beat tries again
+    def close(self):
+        """Stop the sound and remove the temp folder if one was made (files in the data folder stay)."""
+        if self.snd:
+            try:
+                self.snd.PlaySound(None, 0)
+            except Exception:
+                pass
+        if self.temp:
+            self.paths, self.key = {}, None
+            self._sweep(())
+            try:
+                os.rmdir(self.folder)
+                self.folder, self.temp = "", False
+            except OSError:
+                pass
+
+def timer_resolution(on):
+    """Windows timers tick every 15.6 ms unless 1 ms is asked for, which matters to Event.wait (and to time.sleep before
+    Python 3.11). Elsewhere this does nothing."""
+    try:
+        getattr(ctypes.windll.winmm, "timeBeginPeriod" if on else "timeEndPeriod")(1)
+    except (AttributeError, OSError):
+        pass
 
 class Engine:
     """The beat schedule, with no clock of its own. Tick n happens at t0 + n * step, an absolute time, so a late wake-up
@@ -612,44 +667,56 @@ def clean(o):
     return d
 
 class App:
-    def __init__(self, clock=time.monotonic, player=None, options=None, persist=True):
-        self.clock, self.persist = clock, persist
+    def __init__(self, clock=time.perf_counter, player=None, options=None, persist=True, load=None, save=None):
+        self.clock = clock                 # perf_counter: monotonic() only steps every 15.6 ms on Windows before 3.13
+        self.load = load or (load_settings if persist else dict)
+        self.save = save or (save_settings if persist else lambda d: None)
         self.player = player or Player()
         self.get_options = options or (load_options if persist else dict)
         self.lock, self.halt, self.wake = threading.Lock(), threading.Event(), threading.Event()
         self.thread = None
         self.opt = clean(self.get_options(DEFAULTS))
-        self.s = load_settings({"bpm": 0, "run": False}) if persist else {"bpm": 0, "run": False}
-        bpm = self.s["bpm"] if BPM_MIN <= self.s["bpm"] <= BPM_MAX else self.opt["bpm"]   # a remembered tempo wins at start
+        self.s = self.load({"bpm": 0, "run": False, "opt_bpm": 0})
+        # The remembered tempo wins at start, unless the BPM option was changed since it was saved (opt_bpm: the option's
+        # value at that time, 0 if unknown).
+        remembered = BPM_MIN <= self.s["bpm"] <= BPM_MAX and self.s["opt_bpm"] in (0, self.opt["bpm"])
+        bpm = self.s["bpm"] if remembered else self.opt["bpm"]
         self.eng = Engine(bpm, SIGS[self.opt["sig"]], SUBS[self.opt["sub"]], self.opt["accent"])
         self.lit = -1                      # the beat that sounded last, -1 while stopped
         self.next_opt = clock() + OPT_EVERY
         self.press = (None, 0.0, 0)        # last tempo key, when, how many presses in a row
-        self.autostart = bool(self.opt["autostart"] or (persist and self.s["run"]))
+        self.autostart = bool(self.opt["autostart"] or self.s["run"])
     def start(self):
         self.player.prepare(self.opt["timbre"], self.opt["vol"])
         if self.autostart:
             self._go()
+        if self.s["opt_bpm"] != self.opt["bpm"]:      # note the option this run started from; "run" stays as it was saved
+            self.save({"bpm": self.eng.bpm, "run": self.s["run"], "opt_bpm": self.opt["bpm"]})
+        timer_resolution(True)
         self.thread = threading.Thread(target=self._loop, daemon=True)
         self.thread.start()
     def stop(self):
         self.halt.set(); self.wake.set()
         if self.thread:
             self.thread.join(1.0)
+            timer_resolution(False)
+        self.player.close()
     def _go(self):
         with self.lock:
             self.eng.start(self.clock())
         self.wake.set()
     def _loop(self):
-        """The timer thread: sleep until just before the next tick, then wait out the last few milliseconds."""
+        """The timer thread: wait on the wake event (a key ends it early) until 20 ms before the tick, then time.sleep
+        (a high-resolution timer on Windows from Python 3.11) until 2 ms before it, then spin."""
         while not self.halt.is_set():
             with self.lock:
                 nt = self.eng.next_time() if self.eng.running else None
             if nt is None:
                 self.wake.wait(0.25); self.wake.clear(); continue
             d = nt - self.clock()
-            if d > 0.004:
-                self.wake.wait(min(d - 0.003, 0.25)); self.wake.clear(); continue
+            if d > 0.02:
+                self.wake.wait(min(d - 0.02, 0.25)); self.wake.clear(); continue
+            time.sleep(max(0.0, d - 0.002))
             while self.clock() < nt and not self.halt.is_set():
                 time.sleep(0)
             self.pump()
@@ -667,18 +734,19 @@ class App:
     def _apply(self, new):
         old = self.opt
         self.opt = new
+        changed = new["bpm"] != old["bpm"]
         with self.lock:
-            if new["bpm"] != old["bpm"]:
+            if changed:
                 self.eng.set(bpm=new["bpm"])
-                self._save()
             self.eng.set(num=SIGS[new["sig"]], div=SUBS[new["sub"]], accent=new["accent"])
             if self.lit >= self.eng.num:
                 self.lit = -1
+        if changed:
+            self._save()                              # outside the lock: the beat thread must not wait for the disk
         if (new["timbre"], new["vol"]) != (old["timbre"], old["vol"]):
             self.player.prepare(new["timbre"], new["vol"])
     def _save(self):
-        if self.persist:
-            save_settings({"bpm": self.eng.bpm, "run": self.eng.running})
+        self.save({"bpm": self.eng.bpm, "run": self.eng.running, "opt_bpm": self.opt["bpm"]})
     def on_key(self, key):
         now = self.clock()
         if key == "F9":
@@ -758,6 +826,29 @@ class FakePlayer:
     def __init__(self): self.log, self.prepared = [], []
     def prepare(self, timbre, volume): self.prepared.append((timbre, volume))
     def play(self, kind): self.log.append(kind)
+    def close(self): pass
+
+class FakeWinsound:
+    """winsound as CPython behaves where it matters here: it refuses to play from memory in the background."""
+    SND_ASYNC, SND_NODEFAULT, SND_MEMORY, SND_FILENAME = 0x0001, 0x0002, 0x0004, 0x20000
+    def __init__(self):
+        self.played, self.failures = [], 0                   # played: (path or bytes, flags, the WAV's bytes)
+    def PlaySound(self, sound, flags):
+        if sound is None:
+            return
+        if flags & self.SND_MEMORY:
+            if flags & self.SND_ASYNC:
+                raise RuntimeError("Cannot play asynchronously from memory")
+            data = bytes(memoryview(sound))
+        elif not isinstance(sound, str):
+            raise TypeError("sound must be str or None")
+        if self.failures:
+            self.failures -= 1
+            raise RuntimeError("Failed to play sound")
+        if not flags & self.SND_MEMORY:
+            with open(sound, "rb") as f:                     # a path that does not exist is a failure
+                data = f.read()
+        self.played.append((sound, flags, data))
 
 def sample(bpm, sig, sub, running, beat, clock=None):
     o = dict(DEFAULTS, sig=sig, sub=sub, bpm=bpm)
@@ -912,16 +1003,91 @@ def sim():
     b.start()
     check("autostart", b.snapshot()["running"], True)
     b.stop()
+    # held key as the main loop sees it: the repeats arrive in one batch per frame, 0.65 s apart
+    h = App(c, FakePlayer(), options=lambda d: dict(DEFAULTS), persist=False)
+    for _ in range(3):
+        c.t += 0.65
+        for _ in range(10): h.on_key("F11")
+    check("batched repeats keep accelerating", h.snapshot()["bpm"], BPM_DEFAULT + 7 * 1 + 12 * 2 + 11 * 4)
+    # the BPM option against the remembered tempo, across restarts
+    disk, opts = {}, dict(DEFAULTS, bpm=100)
+    def launch():
+        a = App(c, FakePlayer(), options=lambda d: dict(opts), load=lambda d: dict(d, **disk), save=disk.update)
+        a.start(); a.stop()
+        return a
+    a = launch()
+    check("first start notes the option", (a.eng.bpm, disk), (100, {"bpm": 100, "run": False, "opt_bpm": 100}))
+    c.t += 10; a.on_key("F11")
+    check("the tempo set with keys is remembered", launch().eng.bpm, 101)
+    opts["bpm"] = 140
+    check("an option changed while closed wins", (launch().eng.bpm, disk["opt_bpm"]), (140, 140))
+    c.t += 10; a = launch(); a.on_key("F10")
+    check("and then the keys again", launch().eng.bpm, 139)
+    disk.clear(); disk.update(bpm=90, run=False)
+    check("a save from 1.0.0 keeps its tempo", (launch().eng.bpm, disk["opt_bpm"]), (90, 140))
+    locked = []
+    opts["bpm"] = 100
+    a = App(c, FakePlayer(), options=lambda d: dict(opts), persist=False, save=lambda d: locked.append(a.lock.locked()))
+    opts["bpm"] = 120; c.t += OPT_EVERY + 0.1; a.snapshot()
+    check("an option change is saved without holding the lock", locked, [False])
     # the timer thread really runs (real clock, short): a few beats at 300 bpm
     pr = FakePlayer()
-    r = App(time.monotonic, pr, options=lambda d: dict(DEFAULTS, bpm=300), persist=False)
+    r = App(player=pr, options=lambda d: dict(DEFAULTS, bpm=300), persist=False)
     r.start(); r.on_key("F9"); time.sleep(1.0); r.stop()
     check("thread plays ~5 beats a second", 3 <= len(pr.log) <= 7, True)
     check("thread: bar starts with the accent", pr.log[:1], ["accent"])
-    # no winsound: the real Player does not crash
-    p = Player(); p.prepare("clave", 20)
-    p.play("accent"); p.play("normal"); p.play("sub"); p.play("missing")
-    check("real player without winsound", p.snd in (False, None) or hasattr(p.snd, "PlaySound"), True)
+    # the real Player against a winsound that refuses what CPython refuses (the module the app imports is replaced)
+    had, old = "winsound" in sys.modules, sys.modules.get("winsound")
+    fw = sys.modules["winsound"] = FakeWinsound()
+    folder = tempfile.mkdtemp(prefix="azoth_sim_")
+    try:
+        try:
+            fw.PlaySound(b"RIFF", fw.SND_MEMORY | fw.SND_ASYNC); refused = False
+        except RuntimeError:
+            refused = True
+        check("the fake refuses memory + async", refused, True)
+        flags = fw.SND_FILENAME | fw.SND_ASYNC | fw.SND_NODEFAULT
+        opts = dict(DEFAULTS, bpm=100)
+        a = App(c, Player(folder), options=lambda d: dict(opts), persist=False)
+        a.start(); a.stop()                                      # writes the files; the beats are pumped by hand below
+        a.on_key("F9"); c.t += START_LEAD; a.pump(); c.t += 0.6; a.pump()
+        check("every beat is played", len(fw.played), 2)
+        check("from a file, in the background", [f for _, f, _ in fw.played], [flags, flags])
+        check("a real .wav path in the data folder",
+              [(os.path.dirname(x) == folder, os.path.isfile(x), x.endswith(".wav")) for x, _, _ in fw.played],
+              [(True, True, True)] * 2)
+        check("with the right tones", [d for _, _, d in fw.played],
+              [make_wav(*TONES[k], "piano", 70) for k in ("accent", "normal")])
+        first = fw.played[0][0]
+        a.player.prepare("piano", 70)
+        check("written once: three files", sorted(os.listdir(folder)),
+              ["tone_%s_piano_70.wav" % k for k in ("accent", "normal", "sub")])
+        for timbre, vol in (("piano", 30), ("wood", 30)):
+            opts.update(vol=vol, timbre=timbre); c.t += OPT_EVERY + 0.1; a.snapshot()
+            check("rewritten for %s %d" % (timbre, vol), (sorted(os.listdir(folder)), os.path.exists(first)),
+                  (["tone_%s_%s_%d.wav" % (k, timbre, vol) for k in ("accent", "normal", "sub")], False))
+            a.player.play("accent")
+            check("and played %s %d" % (timbre, vol), fw.played[-1][2], make_wav(*TONES["accent"], timbre, vol))
+        fw.failures, n = 1, len(fw.played)
+        a.player.play("accent"); a.player.play("accent")
+        check("one failed beat does not end the sound", len(fw.played), n + 1)
+        a.player.prepare("wood", 0); a.player.play("accent")
+        check("volume 0: no files, no sound", (os.listdir(folder), len(fw.played)), ([], n + 1))
+        own = Player(); own.folder = ""                          # without AZOTH_DATA: a temp folder, removed on exit
+        own.prepare("clave", 20); own.play("sub")
+        made = own.folder
+        check("temp folder used", (os.path.isfile(fw.played[-1][0]), os.path.dirname(fw.played[-1][0]) == made), (True, True))
+        own.close()
+        check("and removed", os.path.exists(made), False)
+        sys.modules["winsound"] = None                           # importing it now fails, as away from Windows
+        q = Player(folder); q.prepare("clave", 20); q.play("accent"); q.play("missing")
+        check("no winsound: silent, no crash", q.snd, False)
+    finally:
+        if had: sys.modules["winsound"] = old
+        else: sys.modules.pop("winsound", None)
+        for name in os.listdir(folder):
+            os.remove(os.path.join(folder, name))
+        os.rmdir(folder)
     # screens: every state renders and stays inside the safe area
     snaps = [x for _, x in previews()]
     for sig in SIGS:
@@ -1053,7 +1219,7 @@ def ins_check(keys, own):
             want(OL.key_down(vk)[:2], (True, own_t[fk]), "this app's " + fk)
     return ok
 
-def start_hook(swallow, repeat=(), watch=None, ins=None):
+def start_hook(swallow, repeat=(), watch=None, ins=None, quit_key=True):
     """Swallow only the keys in `swallow` (vk -> name) and queue their names; every other key passes through untouched.
     F12 or Ctrl+Alt+Q quits. While Ctrl or Alt is held nothing is swallowed, so shortcuts keep working everywhere.
     `watch(vk)`, if given, is called for every key press (not for auto-repeat) and must return at once.
@@ -1102,10 +1268,10 @@ def start_hook(swallow, repeat=(), watch=None, ins=None):
                         watch(vk)
                     if vk == 0x51 and ctrl and alt:
                         quit_flag.set()                                # Ctrl+Alt+Q, passed on
-                    elif (vk == 0x7B or vk in swallow) and not ctrl and not alt and \
+                    elif ((vk == 0x7B and quit_key) or vk in swallow) and not ctrl and not alt and \
                             (0x70 <= vk <= 0x87 or not typing_paused.is_set()):
                         if vk not in held or vk in repeat:
-                            if vk == 0x7B:
+                            if vk == 0x7B and quit_key:
                                 quit_flag.set()                        # F12
                             else:
                                 keys_q.put(swallow[vk])                # the main loop handles it: keep the hook fast
@@ -1185,8 +1351,11 @@ def main():
     app.start()
     if not a.selftest:
         keyless = not KEYS and not globals().get("INS_KEYS")          # no keys: no INS layer, F12 / Ctrl+Alt+Q only
-        start_hook(KEYS, REPEAT, globals().get("watch_key"), None if keyless else ins_table(KEYS, globals().get("INS_KEYS")))
-        print("Running. F12 or Ctrl+Alt+Q quits." if keyless else "Running. F12, INS+Esc or Ctrl+Alt+Q quits.")
+        quit_key = globals().get("QUIT_KEY", True)                    # False: F12 stays with the other programs
+        start_hook(KEYS, REPEAT, globals().get("watch_key"),
+                   None if keyless else ins_table(KEYS, globals().get("INS_KEYS")), quit_key)
+        how = ["F12"] * quit_key + ["INS+Esc"] * (not keyless) + ["Ctrl+Alt+Q"]
+        print("Running. %s quits." % (", ".join(how[:-1]) + " or " + how[-1] if how[1:] else how[0]))
     last, frames = None, 0
     try:
         while not quit_flag.is_set():

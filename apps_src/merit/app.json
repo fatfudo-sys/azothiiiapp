@@ -1,0 +1,15 @@
+{
+  "id": "merit",
+  "name": {"zh": "打字積功德", "en": "Merit Fish"},
+  "category": "games",
+  "tagline": {"zh": "電子木魚：每打一個鍵，功德 +1", "en": "An electronic wooden fish: every key you type adds 1 merit"},
+  "intro": {"zh": "把打字變成敲木魚：每按下一個鍵，小槌敲一下、木魚彈一下、飄出「功德+1」。螢幕顯示今日與累積功德，今天到了整數關卡會跳出一句鼓勵。按一下 INS 可以手動敲。可在商店頁開啟輕柔的木魚聲（預設關閉）。純屬流行文化的趣味計數，不帶宗教意義。", "en": "Typing turns into knocking on a wooden fish, the popular internet toy: each key press swings the mallet, bounces the fish and floats a +1. The screen shows today's and the all-time merit, with a short cheer at round numbers. Tap INS to knock by hand. A soft woodblock sound can be switched on in the store page (off by default). A light bit of pop culture with no religious meaning."},
+  "keys": [["INS", "手動敲一下"], ["INS+Esc", "離開"], ["Ctrl+Alt+Q", "離開（或按商店的停止按鈕；不占用 F12）"]],
+  "notes": {"zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數，不記錄按了哪個鍵；長按連發只算一次，Shift、Ctrl 等也算一次，螢幕鍵盤或巨集軟體送出的模擬按鍵不算。只在本機存日期、今日次數、累積次數三項（最多每 5 秒寫一次，若程式被強制結束可能少記最後幾秒）。今日次數在電腦日期改變時歸零。不連網。聲音為程式合成，由 Windows 播放，打字很快時不會每鍵一聲。3 分鐘沒有動作會調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。", "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, never which key. A held key counts once, Shift, Ctrl and the like count too, and keystrokes injected by software (on-screen keyboards, macros) do not. Only the date, today's count and the total are saved, on this PC (at most every 5 seconds, so a forced stop may lose the last few seconds). Today's count starts again when the PC's date changes. No network. The sound is synthesized and played by Windows; fast typing does not get one knock per key. The picture dims after 3 idle minutes. Chinese text uses a Windows font, with English labels where that is not possible."},
+  "options": [
+    {"key": "sound", "type": "bool", "default": false, "label": {"zh": "敲擊聲（輕柔木魚聲）", "en": "Knock sound (soft woodblock)"}}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_quiet.png", "2_typing.png", "3_milestone.png"]}
+}

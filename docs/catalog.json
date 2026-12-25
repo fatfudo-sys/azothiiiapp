@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-21T10:52:34Z",
+ "updated": "2026-12-25T03:55:08Z",
  "launcher": {
   "version": "1.2.1",
   "file": "launcher/1.2.1/azoth_launcher.py",
@@ -7440,6 +7440,61 @@
    ]
   },
   {
+   "id": "merit",
+   "name": {
+    "zh": "打字積功德",
+    "en": "Merit Fish"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "電子木魚：每打一個鍵，功德 +1",
+    "en": "An electronic wooden fish: every key you type adds 1 merit"
+   },
+   "intro": {
+    "zh": "把打字變成敲木魚：每按下一個鍵，小槌敲一下、木魚彈一下、飄出「功德+1」。螢幕顯示今日與累積功德，今天到了整數關卡會跳出一句鼓勵。按一下 INS 可以手動敲。可在商店頁開啟輕柔的木魚聲（預設關閉）。純屬流行文化的趣味計數，不帶宗教意義。",
+    "en": "Typing turns into knocking on a wooden fish, the popular internet toy: each key press swings the mallet, bounces the fish and floats a +1. The screen shows today's and the all-time merit, with a short cheer at round numbers. Tap INS to knock by hand. A soft woodblock sound can be switched on in the store page (off by default). A light bit of pop culture with no religious meaning."
+   },
+   "keys": [
+    [
+     "INS",
+     "手動敲一下"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止按鈕；不占用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數，不記錄按了哪個鍵；長按連發只算一次，Shift、Ctrl 等也算一次，螢幕鍵盤或巨集軟體送出的模擬按鍵不算。只在本機存日期、今日次數、累積次數三項（最多每 5 秒寫一次，若程式被強制結束可能少記最後幾秒）。今日次數在電腦日期改變時歸零。不連網。聲音為程式合成，由 Windows 播放，打字很快時不會每鍵一聲。3 分鐘沒有動作會調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。",
+    "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, never which key. A held key counts once, Shift, Ctrl and the like count too, and keystrokes injected by software (on-screen keyboards, macros) do not. Only the date, today's count and the total are saved, on this PC (at most every 5 seconds, so a forced stop may lose the last few seconds). Today's count starts again when the PC's date changes. No network. The sound is synthesized and played by Windows; fast typing does not get one knock per key. The picture dims after 3 idle minutes. Chinese text uses a Windows font, with English labels where that is not possible."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/merit/1.0.0/app.py",
+   "sha256": "db52e9f85ddb3e2403822bfc02fc66fa7af593d7e6d6659b85d6a0c6c2373699",
+   "size": 74949,
+   "shots": [
+    "apps/merit/1.0.0/shot1.png",
+    "apps/merit/1.0.0/shot2.png",
+    "apps/merit/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "sound",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "敲擊聲（輕柔木魚聲）",
+      "en": "Knock sound (soft woodblock)"
+     }
+    }
+   ]
+  },
+  {
    "id": "messageboard",
    "name": {
     "zh": "留言板",
@@ -7661,6 +7716,199 @@
    "in_boards": [
     "board_chill",
     "carousel"
+   ]
+  },
+  {
+   "id": "moyu",
+   "name": {
+    "zh": "下班倒數看板",
+    "en": "Off-work Countdown"
+   },
+   "category": "time",
+   "tagline": {
+    "zh": "距離下班、週末、發薪、下一個假期還有多久（中國大陸假期表，螢幕為簡體中文）",
+    "en": "Time to the end of work, the weekend, payday and the next holiday (mainland China, screen in Chinese)"
+   },
+   "intro": {
+    "zh": "用幾張自動輪播的卡片顯示：今天距離下班（或上班）的倒數、距離週末幾天與還要上幾天班、距離發薪日幾天、下一個中國大陸法定假期與調休補班日。填了月薪才會多一張「今日已賺」的估算卡。按住 INS 再按 Enter 進入隱私模式，螢幕只剩一個普通時鐘。上下班時間、工作日、發薪日、假期表都能在商店頁改。",
+    "en": "Cards that rotate by themselves: the countdown to the end of today's work (or to its start), days to the weekend and the workdays left, days to payday, and the next mainland China public holiday with its make-up workdays. A card with an estimate of today's earnings appears only when you enter a monthly salary. Hold INS and press Enter for privacy mode: nothing but an ordinary clock. Hours, workdays, payday and the holiday table are set on the store page. The text on the screen is Simplified Chinese."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一張卡片"
+    ],
+    [
+     "INS+Enter",
+     "隱私模式開／關（只顯示時鐘）"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止按鈕；不占用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "內建假期表是中國大陸國務院辦公廳公布的 2026、2027 年安排（含調休與補班日），整理時未能直接開啟政府網站逐字核對，且官方可能臨時調整；每年請以官方通知為準，2028 年起要自行在商店頁填寫（一行一段，例如 2028-01-01..2028-01-03 元旦；補班日寫成 +2028-02-20）。在商店頁儲存過設定後，程式更新不會覆蓋你的假期表。畫面出現「未含調休」表示那一年還沒有任何補班日資料。假期表裡有讀不懂的行時，假期卡下方會顯示有幾行無法讀取。「今日已賺」是估算：月薪 ÷ 21.75 天，再按今天上班時間已過的比例計算，不扣午休、稅與社保，休息日顯示 0。發薪日遇休息日預設提前到前一個工作日，各公司做法可能不同。月薪只存在這台電腦的應用資料夾（純文字），不會傳送到任何地方；隱私模式只是把畫面換成時鐘，重新開啟程式後仍會保持。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。只攔截 INS 組合鍵，F12 與其他按鍵照常使用。",
+    "en": "The built-in table is the 2026 and 2027 arrangement announced by the General Office of the State Council of mainland China, make-up workdays included; it was not compared word for word on the government site, and arrangements can change, so follow the official notice. From 2028 on, fill in the list on the store page (one line per period, a date range followed by the name; a make-up workday starts with +). Once you have saved the options, an app update does not overwrite your list. The card warns while a year has no make-up days, and says how many lines of your list could not be read. Today's earnings are an estimate: monthly salary / 21.75 days, times the share of today's working hours that has passed; lunch breaks, tax and insurance are not taken out, and a rest day shows 0. A payday on a rest day is moved to the workday before by default; employers differ. The salary stays in the app's data folder on this PC as plain text and is sent nowhere; privacy mode only swaps the picture for a clock and is remembered across restarts. No network. Chinese text uses a Windows font, with English labels where that is not possible. Only INS chords are swallowed; F12 and every other key work as usual."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/moyu/1.0.0/app.py",
+   "sha256": "16b0d2b0b2bc51d41df99a8abd7007c0e4c44c02b9e5593c64a337005d34824b",
+   "size": 91479,
+   "shots": [
+    "apps/moyu/1.0.0/shot1.png",
+    "apps/moyu/1.0.0/shot2.png",
+    "apps/moyu/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "start",
+     "type": "text",
+     "label": {
+      "zh": "上班時間",
+      "en": "Work starts"
+     },
+     "help": {
+      "zh": "24 小時制，例如 09:00",
+      "en": "24-hour clock, e.g. 09:00"
+     },
+     "default": "09:00"
+    },
+    {
+     "key": "end",
+     "type": "text",
+     "label": {
+      "zh": "下班時間",
+      "en": "Work ends"
+     },
+     "help": {
+      "zh": "例如 18:00；比上班時間早代表跨夜班",
+      "en": "e.g. 18:00; earlier than the start means a night shift"
+     },
+     "default": "18:00"
+    },
+    {
+     "key": "workdays",
+     "type": "text",
+     "label": {
+      "zh": "每週上班日",
+      "en": "Workdays"
+     },
+     "help": {
+      "zh": "1=週一 … 7=週日。12345 是雙休，123456 是單休",
+      "en": "1 = Monday ... 7 = Sunday, e.g. 12345 or 123456"
+     },
+     "default": "12345"
+    },
+    {
+     "key": "payday",
+     "type": "number",
+     "min": 1,
+     "max": 31,
+     "label": {
+      "zh": "發薪日（每月幾號）",
+      "en": "Payday (day of month)"
+     },
+     "help": {
+      "zh": "當月沒有這一天時算最後一天",
+      "en": "The last day in months that are shorter"
+     },
+     "default": 10
+    },
+    {
+     "key": "payrule",
+     "type": "choice",
+     "choices": [
+      [
+       "before",
+       "提前到前一個工作日"
+      ],
+      [
+       "after",
+       "順延到下一個工作日"
+      ],
+      [
+       "none",
+       "不調整"
+      ]
+     ],
+     "default": "before",
+     "label": {
+      "zh": "發薪日遇休息日",
+      "en": "Payday on a rest day"
+     }
+    },
+    {
+     "key": "salary",
+     "type": "number",
+     "min": 0,
+     "max": 100000000,
+     "label": {
+      "zh": "月薪（0 = 不顯示）",
+      "en": "Monthly salary (0 = hidden)"
+     },
+     "help": {
+      "zh": "只用來估算今天已賺多少，只存在這台電腦",
+      "en": "Only for today's estimate; stored on this PC only"
+     },
+     "default": 0
+    },
+    {
+     "key": "secs",
+     "type": "number",
+     "min": 0,
+     "max": 300,
+     "label": {
+      "zh": "自動換卡秒數（0 = 只用 INS 換）",
+      "en": "Seconds per card (0 = INS only)"
+     },
+     "default": 8
+    },
+    {
+     "key": "holidays",
+     "type": "lines",
+     "max": 200,
+     "label": {
+      "zh": "假期與補班日（中國大陸）",
+      "en": "Holidays and make-up workdays (mainland China)"
+     },
+     "help": {
+      "zh": "放假：2027-01-01..2027-01-03 元旦；補班：+2027-02-20。每年請依國務院辦公廳通知核對",
+      "en": "Days off: 2027-01-01..2027-01-03 name; make-up workday: +2027-02-20. Check against the official notice"
+     },
+     "default": [
+      "2026-01-01..2026-01-03 元旦",
+      "+2026-01-04",
+      "2026-02-15..2026-02-23 春节",
+      "+2026-02-14",
+      "+2026-02-28",
+      "2026-04-04..2026-04-06 清明节",
+      "2026-05-01..2026-05-05 劳动节",
+      "+2026-05-09",
+      "2026-06-19..2026-06-21 端午节",
+      "2026-09-25..2026-09-27 中秋节",
+      "2026-10-01..2026-10-07 国庆节",
+      "+2026-09-20",
+      "+2026-10-10",
+      "2027-01-01..2027-01-03 元旦",
+      "2027-02-05..2027-02-13 春节",
+      "+2027-01-31",
+      "+2027-02-14",
+      "2027-04-03..2027-04-05 清明节",
+      "2027-05-01..2027-05-05 劳动节",
+      "+2027-05-08",
+      "2027-06-09 端午节",
+      "2027-09-15 中秋节",
+      "2027-10-01..2027-10-07 国庆节",
+      "+2027-09-26",
+      "+2027-10-09"
+     ]
+    }
    ]
   },
   {
@@ -8784,18 +9032,18 @@
     ]
    ],
    "notes": {
-    "zh": "節拍以聲音為準：螢幕每秒只更新約 1.8 次，所以拍點動畫是「每拍亮一下」，速度超過約 110 BPM 時畫面會跳拍。聲音由電腦的 Windows 音訊播放（winsound），每拍播一次，速度很快時前一拍的尾音會被下一拍截斷；音色是合成的，聽起來只是鋼琴風。BPM 20 到 300，拍號 2/4 3/4 4/4 5/4 6/8 7/8（BPM 一律是每一拍的速度）。商店頁的設定幾秒內生效；BPM 與是否開始會被記住（「開機自動開始」打開時一定會開始）。只攔截 INS 組合鍵與 F9 到 F12，其他按鍵照常打字。",
-    "en": "The sound is the reference: the screen only refreshes about 1.8 times a second, so the beat dots flash once per beat and skip beats above roughly 110 BPM. The audio is played by Windows (winsound), one sound per beat, so at high tempos the tail of one beat is cut by the next; the tone is synthesized and only piano-like. BPM 20 to 300; signatures 2/4 3/4 4/4 5/4 6/8 7/8 (BPM is always the rate of the beats shown). Store page options apply within a few seconds. The BPM and whether it was running are remembered (with Autostart on it always starts). Only INS chords and F9 to F12 are swallowed; normal typing is untouched."
+    "zh": "節拍以聲音為準：螢幕每秒只更新約 1.8 次，所以拍點動畫是「每拍亮一下」，速度超過約 110 BPM 時畫面會跳拍。聲音由電腦的 Windows 音訊播放（winsound），每拍播一次，速度很快時前一拍的尾音會被下一拍截斷（三個音檔存在本程式的資料夾，改音量或音色時重寫）；音色是合成的，聽起來只是鋼琴風。BPM 20 到 300，拍號 2/4 3/4 4/4 5/4 6/8 7/8（BPM 一律是每一拍的速度）。商店頁的設定幾秒內生效；BPM 與是否開始會被記住（「開機自動開始」打開時一定會開始）。只攔截 INS 組合鍵與 F9 到 F12，其他按鍵照常打字。",
+    "en": "The sound is the reference: the screen only refreshes about 1.8 times a second, so the beat dots flash once per beat and skip beats above roughly 110 BPM. The audio is played by Windows (winsound), one sound per beat, so at high tempos the tail of one beat is cut by the next (the three tone files are kept in the app's data folder and rewritten when volume or timbre changes); the tone is synthesized and only piano-like. BPM 20 to 300; signatures 2/4 3/4 4/4 5/4 6/8 7/8 (BPM is always the rate of the beats shown). Store page options apply within a few seconds. The BPM and whether it was running are remembered (with Autostart on it always starts). Only INS chords and F9 to F12 are swallowed; normal typing is untouched."
    },
-   "version": "1.0.0",
+   "version": "1.0.1",
    "network": false,
-   "file": "apps/pianometro/1.0.0/app.py",
-   "sha256": "e941d38c10d4ffab5d9377efb983abbbade0d3fe16d833a9e50ebe85fadbb215",
-   "size": 65248,
+   "file": "apps/pianometro/1.0.1/app.py",
+   "sha256": "58ef06bc1a4efa6824566af1c38aaf2302a45ee0f7a3f0b4ed622680e4d32945",
+   "size": 75139,
    "shots": [
-    "apps/pianometro/1.0.0/shot1.png",
-    "apps/pianometro/1.0.0/shot2.png",
-    "apps/pianometro/1.0.0/shot3.png"
+    "apps/pianometro/1.0.1/shot1.png",
+    "apps/pianometro/1.0.1/shot2.png",
+    "apps/pianometro/1.0.1/shot3.png"
    ],
    "options": [
     {
