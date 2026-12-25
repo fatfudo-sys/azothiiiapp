@@ -2,7 +2,8 @@
 
 For every ID: validate app.json, assemble app.py, run `--sim`, render `--preview` (with the network cut off: previews
 and checks must not need it), make a contact sheet of the screenshots, and run the real main loop for one frame
-against a stand-in for the ROG MCP Service.
+against a stand-in for the ROG MCP Service. An app with demo() also has its frames rendered (`--demo`): 8..32 of
+them, written as DIR/<id>_demo.png (animated, as the store shows it) and DIR/<id>_demo_sheet.png (all side by side).
 
 A page of a host app (the carousel) is checked on its own, as if it were an app: write it as HOST/PAGE.
 It must also fit the host: start with App(persist=False), use only F9-F11, and have no `global` statement.
@@ -14,9 +15,10 @@ import json, os, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import apng
 import asm
 
-CATEGORIES = ("time", "weather", "finance", "system", "focus", "info", "dev", "tools", "games", "pets", "board")
+CATEGORIES = ("time", "weather", "finance", "system", "focus", "info", "dev", "tools", "games", "pets", "board", "art")
 NO_NET = {"http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9",
           "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
 
@@ -70,6 +72,30 @@ if hasattr(m, "attention"):
 a.on_key("F9"); m.render(a.snapshot())
 """
 
+def check_demo(app_id, app, out, env):
+    """Render demo() and make the animation and a frame sheet of it. Returns (number of frames, error text)."""
+    d = os.path.join(out, app_id + "_demo")
+    shutil.rmtree(d, ignore_errors=True)
+    r = subprocess.run([sys.executable, "-I", app, "--demo", d], capture_output=True, text=True, timeout=180, env=env)
+    if r.returncode != 0:
+        return 0, "--demo failed:\n" + (r.stdout + r.stderr)[-1500:]
+    names = sorted(os.listdir(d), key=lambda n: (len(n), n)) if os.path.isdir(d) else []
+    if not 8 <= len(names) <= 32:
+        return 0, "demo() must return 8..32 snapshots, got %d" % len(names)
+    frames = [apng.read_png(os.path.join(d, n)) for n in names]
+    if any(f[:2] != (320, 172) for f in frames):
+        return 0, "demo frames are not 320x172"
+    apng.write_apng(os.path.join(out, app_id + "_demo.png"), 320, 172, [f[2] for f in frames], 500)
+    gap, rows = b"\x40\x40\x40" * 6, []
+    blank = [b"\x40\x40\x40" * 320] * 172
+    for i in range(0, len(frames), 4):
+        line = [f[2] for f in frames[i:i + 4]]
+        line += [blank] * (4 - len(line))
+        rows += [gap.join(p[y] for p in line) for y in range(172)] + [b"\x40\x40\x40" * (320 * 4 + 18)] * 6
+    import sheet
+    sheet.write_png(os.path.join(out, app_id + "_demo_sheet.png"), 320 * 4 + 18, len(rows), rows)
+    return len(names), ""
+
 def check(app_id, out):
     host, _, page = app_id.partition("/")
     if page:                                                  # a page of a host app, checked as a stand-alone app
@@ -116,6 +142,11 @@ def check(app_id, out):
             return "screenshot %s is missing or not 640x344" % os.path.basename(p)
     import sheet
     sheet.write_sheet(os.path.join(out, app_id + "_sheet.png"), files)
+    demo = 0
+    if re.search(r"^def demo\(\s*\)\s*(?:->[^\n]*)?:", text, re.M):
+        demo, err = check_demo(app_id, app, out, quiet)
+        if err:
+            return err
     data = tempfile.mkdtemp(prefix="azoth_data_", dir=out)
     log = os.path.join(out, app_id + "_frames.log")
     if os.path.exists(log):
@@ -131,7 +162,8 @@ def check(app_id, out):
         shutil.rmtree(data, ignore_errors=True)
     if r.returncode != 0 or not frames or any(not f.endswith(" ok") for f in frames):
         return "--selftest failed (frames: %s):\n%s" % (frames, (r.stdout + r.stderr)[-1500:])
-    print("ok   %-12s sim, 3 screenshots, main loop%s (%d lines)" % (app_id, "" if meta else ", fits the host", text.count("\n")))
+    print("ok   %-12s sim, 3 screenshots, main loop%s%s (%d lines)" % (app_id, "" if meta else ", fits the host",
+          ", demo of %d frames" % demo if demo else "", text.count("\n")))
     return ""
 
 def main():

@@ -4,79 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AZOTH Store</title>
-<meta name="description" content="ROG AZOTH II 螢幕小程式商店：看截圖、讀介紹、一鍵執行、自動更新。">
-<link rel="stylesheet" href="store.css?v=d5b39490">
+<meta name="description" content="ROG AZOTH II 螢幕小程式商店：看動畫示範、讀介紹、一鍵執行、自動更新。">
+<link rel="stylesheet" href="store.css?v=7b82697c">
 </head>
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <div class="brand">
+    <a class="brand" href="./" id="home-link">
       <span class="logo" aria-hidden="true"></span>
-      <div>
+      <span>
         <h1>AZOTH Store</h1>
-        <p class="sub">ROG AZOTH II 螢幕小程式</p>
-      </div>
+        <span class="sub">ROG AZOTH II 螢幕小程式</span>
+      </span>
+    </a>
+    <div class="top-actions">
+      <button id="b-random" class="tool" type="button" title="隨機打開一個程式" aria-label="隨便看看">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><g class="fill"><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/></g></svg>
+        <span class="tool-text">隨便看看</span>
+      </button>
+      <button id="b-show" class="tool strong" type="button" title="全螢幕自動播放" aria-label="展示模式">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l11-6.5z"/></svg>
+        <span class="tool-text">展示模式</span>
+      </button>
+      <button id="launcher-pill" class="pill" type="button">
+        <span class="dot"></span><span id="launcher-text" aria-live="polite">檢查啟動器…</span>
+      </button>
     </div>
-    <button id="launcher-pill" class="pill" type="button" aria-live="polite">
-      <span class="dot"></span><span id="launcher-text">檢查啟動器…</span>
-    </button>
   </div>
 </header>
 
 <main class="wrap">
   <section id="setup" class="setup" hidden>
-    <h2>先在你的電腦啟動「啟動器」</h2>
-    <p>網頁不能直接執行你電腦上的程式，所以需要一個很小的啟動器（只在本機 127.0.0.1 運作）。裝好後，這個頁面就能一鍵安裝、執行與自動更新程式。</p>
-    <ol>
-      <li>電腦要有 <strong>Python 3</strong> 和 <strong>ROG MCP Service</strong>，並把鍵盤螢幕切到 <strong>Custom Widget</strong> 模式。</li>
-      <li>下載 <a id="dl-launcher" href="https://raw.githubusercontent.com/fatfudo-sys/azothiiiapp/main/launcher/azoth_launcher.py" download>azoth_launcher.py</a>，在終端機執行：
-        <code class="cmd">python azoth_launcher.py</code></li>
-      <li>想開機自動啟動：<code class="cmd">python azoth_launcher.py --autostart on</code></li>
-    </ol>
-    <p class="fine">用 Chrome、Edge 或 Firefox 開啟。Safari 會擋掉對本機的連線。</p>
+    <details id="setup-more">
+      <summary>
+        <h2>先在你的電腦啟動「啟動器」</h2>
+        <span class="fine">看動畫和介紹不需要；要在鍵盤上執行才需要。按這裡看步驟。</span>
+      </summary>
+      <p>網頁不能直接執行你電腦上的程式，所以需要一個很小的啟動器（只在本機 127.0.0.1 運作）。裝好後，這個頁面就能一鍵安裝、執行與自動更新程式。</p>
+      <ol>
+        <li>電腦要有 <strong>Python 3</strong> 和 <strong>ROG MCP Service</strong>，並把鍵盤螢幕切到 <strong>Custom Widget</strong> 模式。</li>
+        <li>下載 <a id="dl-launcher" href="https://raw.githubusercontent.com/fatfudo-sys/azothiiiapp/main/launcher/azoth_launcher.py" download>azoth_launcher.py</a>，在終端機執行：
+          <code class="cmd">python azoth_launcher.py</code></li>
+        <li>想開機自動啟動：<code class="cmd">python azoth_launcher.py --autostart on</code></li>
+      </ol>
+      <p class="fine">用 Chrome、Edge 或 Firefox 開啟。Safari 會擋掉對本機的連線。</p>
+    </details>
   </section>
 
   <section id="warn" class="warn" hidden></section>
 
   <div class="finder">
-    <input id="q" class="search" type="search" placeholder="搜尋程式" aria-label="搜尋程式" autocomplete="off">
+    <div class="finder-row">
+      <input id="q" class="search" type="search" placeholder="搜尋程式" aria-label="搜尋程式" autocomplete="off">
+      <div class="seg views" id="views" role="group" aria-label="版面">
+        <button type="button" data-view="cards" aria-pressed="true">探索</button>
+        <button type="button" data-view="list" aria-pressed="false">清單</button>
+        <button type="button" data-view="wall" aria-pressed="false">螢幕牆</button>
+      </div>
+      <button id="b-motion" class="chip motion" type="button" aria-pressed="true">畫面動畫</button>
+    </div>
     <nav class="chips" id="chips" aria-label="分類"></nav>
   </div>
-  <div id="grid" class="grid" aria-live="polite"></div>
+
+  <div id="home" hidden></div>
+  <section id="colhead" class="colhead" hidden></section>
+  <div class="list-head" id="list-head" hidden>
+    <h2 id="list-title">全部程式</h2>
+    <span id="count" class="fine" role="status"></span>
+  </div>
+  <div id="grid" class="grid"></div>
   <p id="empty" class="empty" hidden>目錄載入失敗，請稍後重新整理。</p>
   <p id="none" class="empty" hidden>沒有符合的程式。</p>
 </main>
 
 <dialog id="dlg" aria-labelledby="d-title">
   <article>
-    <button id="d-close" class="x" type="button" aria-label="關閉">×</button>
+    <div class="x-bar"><button id="d-close" class="x" type="button" aria-label="關閉">×</button></div>
     <div class="d-grid">
       <div class="d-media">
-        <div class="screen"><img id="d-img" alt=""></div>
-        <div id="d-thumbs" class="thumbs"></div>
+        <div class="kb kb-lg"><span class="glass"><img id="d-img" alt="" width="320" height="172"></span></div>
+        <div class="stepper">
+          <button id="d-prev" class="step" type="button" aria-label="上一個畫面">‹</button>
+          <div id="d-thumbs" class="thumbs" role="group" aria-label="畫面"></div>
+          <button id="d-next" class="step" type="button" aria-label="下一個畫面">›</button>
+        </div>
+        <div class="d-tools">
+          <button id="d-link" class="btn small" type="button">複製連結</button>
+          <button id="d-play" class="btn small" type="button">在展示模式播放</button>
+          <button id="d-again" class="btn small" type="button">換一個看看</button>
+        </div>
       </div>
       <div class="d-body">
         <h2 id="d-title"></h2>
         <p id="d-en" class="en"></p>
         <div id="d-rating"></div>
         <p id="d-intro"></p>
+        <div class="actions" id="d-actions"></div>
+        <p id="d-msg" class="msg" role="status"></p>
         <h3>按鍵</h3>
         <table id="d-keys"><tbody></tbody></table>
         <p id="d-notes" class="fine"></p>
         <p id="d-meta" class="fine"></p>
-        <div class="actions" id="d-actions"></div>
-        <p id="d-msg" class="msg" role="status"></p>
         <details id="d-logbox"><summary>執行紀錄</summary><pre id="d-log"></pre></details>
       </div>
     </div>
     <section id="d-config" class="config" hidden></section>
+    <section id="d-related" class="related" hidden></section>
   </article>
 </dialog>
 
+<dialog id="show" aria-label="展示模式">
+  <div class="s-root" id="s-root" tabindex="-1">
+    <img id="s-bg" class="s-bg" alt="" aria-hidden="true">
+    <div class="s-top s-ui">
+      <label>播放<select id="s-filter" aria-label="要播放哪些程式"></select></label>
+      <label>每個<select id="s-dwell" aria-label="每個程式停留秒數">
+        <option value="6">6 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option><option value="30">30 秒</option>
+      </select></label>
+      <span class="s-gap"></span>
+      <button id="s-full" class="s-btn" type="button">全螢幕</button>
+      <button id="s-close" class="s-btn round" type="button" aria-label="離開展示模式">×</button>
+    </div>
+    <div class="s-main">
+      <div id="s-stage" class="s-stage"></div>
+      <div class="s-info" id="s-info">
+        <p id="s-cat" class="s-cat"></p>
+        <h2 id="s-name"></h2>
+        <p id="s-tag" class="s-tag"></p>
+        <div id="s-keys" class="s-keys"></div>
+      </div>
+    </div>
+    <div class="s-bottom s-ui">
+      <div class="s-progress" id="s-progress" aria-hidden="true"><i></i></div>
+      <div class="s-controls">
+        <span id="s-count" class="s-count"></span>
+        <span class="s-transport">
+          <button id="s-prev" class="s-btn round" type="button" aria-label="上一個">‹</button>
+          <button id="s-toggle" class="s-btn round big" type="button" aria-label="暫停">❚❚</button>
+          <button id="s-next" class="s-btn round" type="button" aria-label="下一個">›</button>
+        </span>
+        <button id="s-more" class="s-btn" type="button">看介紹</button>
+      </div>
+      <div id="s-queue" class="s-queue" aria-label="接下來"></div>
+      <p class="s-hint">← → 換程式 · 空白鍵 暫停／繼續 · Esc 離開</p>
+    </div>
+  </div>
+</dialog>
+
 <footer class="wrap foot">
-  <p>程式只在你自己的電腦上執行，並用 sha256 驗證後才安裝。鍵盤上的 Custom Widget 螢幕一秒更新約兩次，所以動作類程式採回合制。</p>
+  <p>程式只在你自己的電腦上執行，並用 sha256 驗證後才安裝。鍵盤上的 Custom Widget 螢幕一秒更新約兩次，所以動作類程式採回合制；這裡的動畫示範也用同樣的速度播放。</p>
   <p>星等依這台電腦的啟動次數計算（1、3、10、30、100 次以上為 1–5 顆星），次數只存在你的電腦上，不會上傳。</p>
 </footer>
-<script src="store.js?v=91a3fb17"></script>
+<script src="store.js?v=2709b8a3"></script>
 </body>
 </html>

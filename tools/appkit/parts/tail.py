@@ -223,10 +223,20 @@ class Link:
         try: self.p.terminate()
         except Exception: pass
 
+def demo_frames():
+    """The snapshots of the app's demo(), or [] without one. demo() takes no parameters: a helper that happens to be
+    called demo but needs or accepts arguments is not it."""
+    f = globals().get("demo")
+    c = getattr(f, "__code__", None)
+    if c is None or c.co_argcount or c.co_kwonlyargcount or c.co_flags & 0x0C:         # 0x0C: *args / **kwargs
+        return []
+    return list(f())
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--preview", metavar="DIR", help="write PNGs of sample screens to DIR and exit (no keyboard needed)")
     ap.add_argument("--sim", action="store_true", help="run the built-in logic checks and exit")
+    ap.add_argument("--demo", metavar="DIR", help="write the frames of demo() as PNGs to DIR (nothing without one) and exit")
     ap.add_argument("--selftest", type=int, default=0, metavar="N", help="send N frames to the keyboard without hooking keys")
     a = ap.parse_args()
     if a.sim:
@@ -236,6 +246,11 @@ def main():
         os.makedirs(a.preview, exist_ok=True)
         for name, s in previews():
             render(s).save_png(os.path.join(a.preview, name))
+        return
+    if a.demo:
+        for i, s in enumerate(demo_frames()):
+            os.makedirs(a.demo, exist_ok=True)
+            render(s).save_png(os.path.join(a.demo, "demo_%02d.png" % i), 2)
         return
     app = App()
     frame = os.path.join(tempfile.mkdtemp(prefix="azoth_%s_" % APP), "frame.bmp")

@@ -17,6 +17,8 @@ python3 -I tools/build_catalog.py --only ID [ID ...]           # publish to docs
 `check.py` needs neither Windows nor the keyboard. For each app it validates `app.json`, assembles `app.py`,
 runs `--sim`, renders `--preview` **with the network cut off**, writes `<out>/<id>_sheet.png` (the three
 screenshots side by side: look at it), and runs the real main loop for one frame against `fake_mcp.py`.
+If the app has `demo()` it also renders those frames into `<out>/<id>_demo.png` (animated) and
+`<out>/<id>_demo_sheet.png` (side by side).
 
 After changing a part, assemble and check **every** kit app, and raise the `version` in each `app.json`: the bytes
 of every `app.py` change, and installed copies only update when the version goes up.
@@ -82,7 +84,7 @@ Needs Windows + Python 3 (stdlib only), keyboard attached to this PC, screen in 
 Options: --preview DIR (PNG of sample screens, no keyboard), --sim (logic checks), --selftest N frames.
 """
 # imports: datetime, random          <- optional: extra stdlib modules, comma separated
-# uses: net                          <- optional: adds http_json() and Poller
+# uses: net                          <- optional: adds http_json() and Poller (also viz, image; comma separated)
 KEYS = {0x78: "F9", 0x79: "F10", 0x7A: "F11"}      # virtual-key code -> name queued for on_key()
 REPEAT = ()                                         # key codes that may auto-repeat while held
 
@@ -95,6 +97,7 @@ class App:
 
 def render(s): ...                                  # snapshot -> Canvas (pure: no clocks, no I/O)
 def previews(): ...                                 # -> exactly 3 (file name, snapshot) pairs
+def demo(): ...                                     # optional -> 8..32 snapshots: the store's animation
 def sim(): ...                                      # logic checks; prints "<id> sim: ok", returns True/False
 ```
 
@@ -117,6 +120,42 @@ Rules that keep an app checkable and safe:
   key handling through `on_key`, edge cases (wrap-around, empty data, errors), and calls `render()` on every
   kind of snapshot including waiting/error states. Use a local `check(name, got, want)` helper like the existing apps.
 - Lines are at most 132 characters. Standard library only. Comments say why, in English.
+
+### The store's animation: `demo()`
+
+The store shows every app moving. An app may define `demo()`, with **no parameters**, returning a list of **8..32
+snapshots** (the same kind `render()` takes). They play in a loop at 2 frames per second, like the real screen, so 16
+snapshots are 8 seconds. (A helper of yours that happens to be called `demo` but takes arguments is ignored.)
+
+- Tell a small story: the normal page, something happening, the result, the other pages. Every frame should differ
+  from the one before in a way you can see.
+- The same rules as `previews()`: fixed sample data, `persist=False`, no network, no real clock, no random numbers
+  that are not seeded. Running it twice must give the same pictures.
+- Animated looks take the time from the snapshot (`t`), because `render()` has no clock. Live, keep `t` at whole
+  seconds (`t = int(now)`), since a snapshot must not change more often than once a second.
+
+```python
+def demo():
+    a = App(now=lambda: 0.0, persist=False)
+    frames = []
+    for i in range(16):
+        if i == 8:
+            a.on_key("F9")                                # half way through, show the other page
+        frames.append(dict(a.snapshot(), t=i * 0.5))
+    return frames
+```
+
+`app.py --demo DIR` writes the frames as `demo_00.png ...` (320x172), and nothing for an app without `demo()`.
+`build_catalog.py` turns them into `docs/apps/<id>/<version>/demo.png`, an animated PNG, and puts its path in the
+catalog entry as `"demo"`. An app without `demo()` gets one made from its three preview screenshots (1.5 s each).
+`python3 -I tools/build_catalog.py --demos-only [--only ID ...]` (re)makes `demo.png` and the collections for apps
+that are already published, without touching their `app.py`, version or sha256.
+
+### Collections
+
+`tools/collections.json` holds the themed lists of the store: `[{"id", "name": {"zh", "en"}, "tagline":
+{"zh", "en"}, "apps": [ids]}]`. The catalog gets them as `"collections"`; ids that are not in the catalog are left
+out, so an app may be listed before it is published. Keep the names and taglines neutral.
 
 ### Keys
 
@@ -229,6 +268,297 @@ other programs untouched; only F12 and Ctrl+Alt+Q still quit. Its `App` still ne
 - Split fetching from parsing (`parse(json) -> plain data`) so `sim()` and `previews()` can feed a sample answer.
 - Name the data source in the docstring and in `app.json` notes, with whatever credit its terms ask for.
 
+## Visual styles (`# uses: viz`)
+
+`parts/viz.py` holds looks that differ clearly from the kit's usual cards, so that apps need not all look alike. All
+functions are pure: what moves takes a time `t` in seconds. Each has a docstring with its arguments and the measured
+render time; a whole screen stays well inside the 0.5 s of one frame. Pick one look per app and keep text readable:
+a busy background wants a solid card under the numbers. See them all with
+
+```
+python3 tools/appkit/viz_gallery.py OUT_DIR        # one PNG per example below, contact sheets, index.html, timings
+python3 tools/appkit/viz_gallery.py --times        # one call of every viz_ function, in ms
+```
+
+Each example draws on a new `cv = Canvas()` at time `t`, and is run by the gallery as written here.
+
+Seven-segment LCD (themes `lcd`, `led`, `vfd`, `amber`, `ice`):
+
+```python
+# style: lcd
+viz_lcd_panel(cv, "lcd")
+viz_lcd(cv, "12:45", None, 24, 34, "lcd", blink=int(t * 2) % 2 == 1)
+ink = VIZ_LCD["lcd"][1]
+draw_text(cv, "TUE 25 DEC", 29, 9, 1, ink)
+rtext(cv, "23°C", 130, 9, 1, ink)
+draw_text(cv, "ALARM 07:30", 29, 70, 1, ink)
+```
+
+The same readout as a glowing clock radio:
+
+```python
+# style: led
+viz_lcd_panel(cv, "led")
+viz_lcd(cv, "07:30", None, 20, 36, "led")
+viz_lcd(cv, "25.12", None, 63, 14, "led")
+```
+
+Split-flap departure board (`progress` below 1 keeps the tiles turning):
+
+```python
+# style: flaps
+p = min(1.0, t / 3.0)
+draw_text(cv, "DEPARTURES", 26, 5, 1, SYS_YELLOW)
+viz_flaps(cv, "TOKYO", 17, progress=p, seed=1)
+viz_flaps(cv, "GATE B12", 38, progress=p, seed=2)
+viz_flaps(cv, "ON TIME", 59, fg=SYS_GREEN, progress=p, seed=3)
+```
+
+Flip clock (`flip` 0..1 turns the card from the old value to the new one):
+
+```python
+# style: flipclock
+viz_flip_clock(cv, "10", "09", old=("10", "08"), flip=min(1.0, 0.3 + t / 2.0))
+csmooth(cv, "THURSDAY", 76, 7, GRAY1, 0.16)
+```
+
+Neon sign:
+
+```python
+# style: neon
+viz_neon_frame(cv, 25, 5, 110, 76, SYS_PURPLE, 14)
+viz_neon_text(cv, "OPEN", 17, 28, SYS_PINK, on=int(t * 2) % 7 != 6)
+viz_neon_text(cv, "24 HOURS", 55, 13, SYS_CYAN, glow=4.0)
+```
+
+CRT terminal (`typed` = characters shown so far):
+
+```python
+# style: crt
+viz_crt(cv, ["AZOTH OS 2.0", "> STATUS", "CPU  12%  OK", "MEM  48%  OK", "NET  UP", "> _"], t, typed=int(20 + t * 24))
+```
+
+Ink wash on paper, with a red seal:
+
+```python
+# style: inkwash
+viz_paper(cv)
+viz_inkwash(cv, t)
+draw_smooth(cv, "STILL MIND", 27, 7, 9, (36, 32, 30), 0.14)
+viz_seal(cv, 27, 20, "A", 17)
+```
+
+Blueprint with dimension lines:
+
+```python
+# style: blueprint
+viz_blueprint(cv, t)
+cv.rframe(40, 30, 80, 36, 5, (235, 244, 255), 1.2)
+for i in range(6):
+    cv.rframe(45 + i * 12, 36, 9, 9, 2, (170, 214, 255), 1.0)
+cv.rframe(56, 52, 48, 9, 2, (170, 214, 255), 1.0)
+viz_dimension(cv, 40, 119, 20, "310 MM")
+draw_text(cv, "PLAN A-01", 27, 73, 1, (170, 214, 255))
+```
+
+Analog gauge / speedometer:
+
+```python
+# style: gauge
+viz_gauge(cv, 80, 44, 38, 0.3 + 0.4 * min(1.0, t / 4.0), unit="KM/H", hi=240)
+```
+
+Radar sweep (blips = bearing and distance):
+
+```python
+# style: radar
+viz_radar(cv, 63, 43, 39, t + 2.4, [(40, 0.7), (150, 0.45), (290, 0.82)])
+for i, (name, v) in enumerate((("BRG", "040"), ("RNG", "12"), ("TGT", "3"))):
+    draw_text(cv, name, 108, 14 + i * 22, 1, (40, 150, 80))
+    draw_text(cv, v, 108, 23 + i * 22, 1, (130, 255, 170))
+```
+
+Concentric rings:
+
+```python
+# style: rings
+g = min(1.0, t / 2.0 + 0.2)
+viz_rings(cv, [(0.82 * g, SYS_PINK), (0.55 * g, SYS_GREEN), (0.68 * g, SYS_CYAN)], 57, 43, 33)
+for i, (v, col) in enumerate((("82%", SYS_PINK), ("55%", SYS_GREEN), ("68%", SYS_CYAN))):
+    rsmooth(cv, v, 135, 18 + i * 20, 11, col, 0.17)
+```
+
+Heatmap (`green`, `fire`, `ice`, `sakura`):
+
+```python
+# style: heatmap
+weeks = [[viz_rand(w * 7 + d, 4) * (w + 4) / 19.0 for d in range(7)] for w in range(16)]
+header(cv, "STREAK", SYS_GREEN, "42 DAYS")
+viz_heatmap(cv, weeks, 25, 20, 6, 1, mark=(15, int(t) % 7))
+footer(cv, "LAST 16 WEEKS")
+```
+
+Area chart:
+
+```python
+# style: area
+data = [52 + 18 * viz_noise((i + t * 2) / 4.0, 8) + i * 0.7 for i in range(30)]
+header(cv, "AZT", SYS_MINT, "+2.4%")
+draw_smooth(cv, "%.1f" % data[-1], 23, 14, 18, LABEL, 0.16)
+viz_area(cv, data, 23, 38, 115, 45, SYS_MINT)
+```
+
+Column chart:
+
+```python
+# style: bars
+header(cv, "STEPS", SYS_ORANGE, "8,240")
+week = [0.45, 0.7, 0.55, 0.9, 0.62, 0.35, 0.2 + 0.6 * min(1.0, t / 3.0)]
+viz_bars(cv, week, 26, 16, 108, 66, SYS_ORANGE, 1.0, "MTWTFSS", mark=6)
+```
+
+Donut:
+
+```python
+# style: donut
+viz_donut(cv, 58, 43, 35, [(46, SYS_BLUE), (28, SYS_PURPLE), (16, SYS_PINK), (10, GRAY3)], 11)
+csmooth(cv, "46%", 37, 12, LABEL, 0.17, 58)
+for i, (name, col) in enumerate((("APPS", SYS_BLUE), ("GAMES", SYS_PURPLE), ("MEDIA", SYS_PINK), ("FREE", GRAY2))):
+    cv.dot(102, 22 + i * 14, 2.6, col)
+    draw_text(cv, name, 108, 19 + i * 14, 1, LABEL2)
+```
+
+Isometric blocks:
+
+```python
+# style: iso
+v = [[viz_noise(i * 1.9 + j * 3.1 + t * 0.4, 2) for j in range(4)] for i in range(4)]
+hs = [[int(3 + 30 * v[i][j] ** 2) for j in range(4)] for i in range(4)]
+cols = [[viz_ramp((SYS_INDIGO, SYS_PURPLE, SYS_PINK, SYS_ORANGE), v[i][j]) for j in range(4)] for i in range(4)]
+viz_iso(cv, hs, cx=80, y=83, w=28, colors=cols)
+draw_text(cv, "BLOCK CITY", 23, 3, 1, LABEL2)
+```
+
+Sky by the hour with parallax hills:
+
+```python
+# style: sky
+viz_sky(cv, 17.6, t)
+viz_hills(cv, t)
+csmooth(cv, "17:36", 6, 15, LABEL, 0.15)
+```
+
+```python
+# style: night
+viz_sky(cv, 22.5, t)
+viz_hills(cv, t, ((28, 36, 70), (18, 26, 48), (8, 14, 26)))
+viz_stars(cv, t, 1, shooting=True, area=(21, 0, 119, 40))
+```
+
+Retro sunset grid:
+
+```python
+# style: synthwave
+viz_synthwave(cv, t)
+csmooth(cv, "19:45", 5, 12, LABEL, 0.17)
+```
+
+Particles (deterministic from `t`): rain, snow, stars, embers, confetti.
+
+```python
+# style: rain
+viz_vgrad(cv, ((18, 24, 40), (40, 54, 80)))
+viz_rain(cv, t + 1.0)
+csmooth(cv, "RAIN 80%", 34, 14, LABEL, 0.17)
+```
+
+```python
+# style: snow
+viz_vgrad(cv, ((10, 18, 46), (48, 72, 116)))
+viz_snow(cv, t + 3.0)
+csmooth(cv, "-4°", 27, 26, LABEL, 0.16)
+```
+
+```python
+# style: stars
+viz_stars(cv, t + 0.8, 90, shooting=True)
+csmooth(cv, "02:14", 34, 18, LABEL, 0.14)
+```
+
+```python
+# style: embers
+viz_embers(cv, t + 2.0)
+csmooth(cv, "FOCUS", 18, 14, (255, 226, 190), 0.17)
+csmooth(cv, "24:00", 40, 12, LABEL, 0.15)
+```
+
+```python
+# style: confetti
+viz_confetti(cv, t + 1.5)
+cv.rrect(36, 27, 88, 32, 10, (18, 18, 24), 0.92)
+csmooth(cv, "DONE!", 34, 18, SYS_YELLOW, 0.18)
+```
+
+LED dot matrix (`scroll` = columns moved):
+
+```python
+# style: dotmatrix
+viz_dotmatrix(cv, "LINE 2", 5, SYS_ORANGE)
+viz_dotmatrix(cv, "NEXT TRAIN TAIPEI 101", 33, SYS_RED, scroll=int(t * 12) + 8)
+viz_dotmatrix(cv, "3 MIN", 61, SYS_GREEN)
+```
+
+Speech bubble with a pixel speaker:
+
+```python
+# style: bubble
+cv.rect(X0, 0, VIZ_W, H, (70, 60, 130))
+viz_bubble(cv, "Time for a glass of water!", h=48)
+viz_sprite(cv, "cat", 30, 60 + int(t * 2) % 2, "gold", 2)
+rtext(cv, "14:00", 134, 74, 1, LABEL)
+```
+
+Receipt / ticket:
+
+```python
+# style: ticket
+viz_ticket(cv, "Day summary", [("Focus", "3H 20M"), ("Water", "6 CUPS"), ("Keys", "8,412")], ("Score", "92"))
+```
+
+Comic panel: focus lines and screen tone.
+
+```python
+# style: comic
+cv.rect(X0, 0, VIZ_W, H, (250, 246, 236))
+viz_halftone(cv, X0, 40, VIZ_W, 46, (255, 120, 150), 6)
+viz_speedlines(cv, t)
+csmooth(cv, "GO!!", 29, 28, (16, 14, 18), 0.2)
+```
+
+Esports scoreboard:
+
+```python
+# style: scoreboard
+viz_scoreboard(cv, ("ALPHA", 12), ("BRAVO", 9), "Map 2 - Round 22", "Match point", t)
+```
+
+Pixel sprites with palettes (`VIZ_SPRITES`, `VIZ_PALETTES`, or your own rows and a dict):
+
+```python
+# style: sprites
+cv.rect(X0, 0, VIZ_W, H, (26, 22, 46))
+for i, (name, pal) in enumerate((("heart", "candy"), ("star", "gold"), ("coin", "gold"), ("ghost", "ghost"),
+                                 ("slime", "leaf"), ("cat", "mono"), ("sword", "sky"), ("potion", "candy"))):
+    x, y = 27 + (i % 4) * 29, 14 + (i // 4) * 36
+    viz_sprite(cv, name, x, y - int(t * 2 + i) % 2 * 2, pal, 2, shadow=True)
+```
+
+Smaller tools used above and useful on their own: `viz_vgrad`, `viz_poly` (filled polygons), `viz_shade` /
+`viz_scanlines`, `viz_dash`, `viz_barcode`, `viz_slant`, `viz_chevrons`, `viz_flip_card` (one card alone),
+`viz_neon_path` (tubes along your own points), `viz_iso_block`, `viz_lcd_width`, `viz_dot_width`,
+`viz_sprite_size`, `viz_rand` / `viz_noise` (repeatable randomness), `viz_mix` / `viz_ramp` (colours) and
+`viz_clip` (blank the side strips).
+
 ## Pages and the carousel
 
 `apps_src/carousel` is a **host**: one app that shows many pages in turn. Its `pages.json` lists them, and
@@ -278,7 +608,8 @@ switched on for a new user: keep that list short. After adding pages, raise the 
 }
 ```
 
-- `category`: `time`, `weather`, `finance`, `system`, `focus`, `info`, `dev`, `tools`, `games` or `pets`.
+- `category`: `time`, `weather`, `finance`, `system`, `focus`, `info`, `dev`, `tools`, `games`, `pets`, `board`
+  (the carousels) or `art` (視覺藝術: pictures and animations that are there to be looked at).
 - Chinese text is Traditional Chinese as used in Taiwan; key descriptions are in Chinese.
 - `tagline`: one short line. `intro`: what it shows and does, 2-4 sentences. `notes`: which keys are swallowed,
   data source and its limits, anything surprising.

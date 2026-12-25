@@ -1,12 +1,302 @@
 {
  "schema": 1,
- "updated": "2026-12-25T04:11:13Z",
+ "updated": "2026-12-25T04:18:28Z",
  "launcher": {
   "version": "1.2.2",
   "file": "launcher/1.2.2/azoth_launcher.py",
   "sha256": "8ed03c1220e7a2948cc24e35798a979f697378ca1f8d62d4ee0afbd2dc3ecfab",
   "size": 25876
  },
+ "collections": [
+  {
+   "id": "china",
+   "name": {
+    "zh": "中國市場",
+    "en": "China Market"
+   },
+   "tagline": {
+    "zh": "中國大陸假期表、港股匯率，和大家常玩的手遊體力",
+    "en": "Mainland holidays, Hong Kong and FX quotes, popular mobile game timers"
+   },
+   "apps": [
+    "moyu",
+    "merit",
+    "stamina",
+    "animetoday",
+    "market",
+    "fx",
+    "currencycalc",
+    "commodities",
+    "fortune",
+    "horoscope"
+   ]
+  },
+  {
+   "id": "global",
+   "name": {
+    "zh": "國際市場",
+    "en": "International"
+   },
+   "tagline": {
+    "zh": "跨時區、匯率、行情與世界大小事",
+    "en": "Time zones, exchange rates, markets and world news"
+   },
+   "apps": [
+    "clock",
+    "market",
+    "fx",
+    "currencycalc",
+    "crypto",
+    "commodities",
+    "worldnews",
+    "holidays",
+    "weathernow",
+    "flights",
+    "iss",
+    "earthquakes",
+    "worldcams",
+    "board_market"
+   ]
+  },
+  {
+   "id": "usa",
+   "name": {
+    "zh": "美國市場",
+    "en": "United States"
+   },
+   "tagline": {
+    "zh": "美股、美國職業聯賽與常用服務",
+    "en": "US stocks, American sports leagues and popular services"
+   },
+   "apps": [
+    "market",
+    "livescores",
+    "standings",
+    "crypto",
+    "feargreed",
+    "steam",
+    "ytsubs",
+    "followers",
+    "github",
+    "teamsstatus",
+    "freesteam",
+    "freeios",
+    "holidays"
+   ]
+  },
+  {
+   "id": "germany",
+   "name": {
+    "zh": "德國市場",
+    "en": "Germany"
+   },
+   "tagline": {
+    "zh": "德國生活資訊、假日、天氣與歐元行情",
+    "en": "Everyday information for Germany: holidays, weather and euro rates"
+   },
+   "apps": [
+    "germanyboard",
+    "holidays",
+    "weathernow",
+    "rain",
+    "market",
+    "fx",
+    "currencycalc",
+    "clock",
+    "worktimer",
+    "breakreminder"
+   ]
+  },
+  {
+   "id": "esports",
+   "name": {
+    "zh": "Esports",
+    "en": "Esports"
+   },
+   "tagline": {
+    "zh": "對戰數據、網路延遲、音訊切換與電腦狀態",
+    "en": "Match numbers, latency, audio switching and PC status"
+   },
+   "apps": [
+    "gamestats",
+    "ping",
+    "netspeed",
+    "online",
+    "audiodev",
+    "sysmon",
+    "steam",
+    "keys",
+    "typing",
+    "screentime"
+   ]
+  },
+  {
+   "id": "games",
+   "name": {
+    "zh": "遊戲",
+    "en": "Games"
+   },
+   "tagline": {
+    "zh": "鍵盤上的小遊戲、遊戲體力和特價消息",
+    "en": "Small games on the keyboard, stamina timers and game deals"
+   },
+   "apps": [
+    "stamina",
+    "gamestats",
+    "steamprice",
+    "steam",
+    "freesteam",
+    "freeios",
+    "freeandroid",
+    "dino",
+    "snake",
+    "merge",
+    "mines",
+    "sudoku",
+    "memory",
+    "wordlock",
+    "omni",
+    "shooter",
+    "slots",
+    "blackjack",
+    "boxpusher",
+    "idleminer",
+    "coinpusher",
+    "lcdcatch",
+    "hangman",
+    "chesspuzzle"
+   ]
+  },
+  {
+   "id": "acg",
+   "name": {
+    "zh": "ACG",
+    "en": "Anime & Games"
+   },
+   "tagline": {
+    "zh": "追番、體力、日文和桌面上的小夥伴",
+    "en": "Airing anime, stamina timers, Japanese study and desk companions"
+   },
+   "apps": [
+    "animetoday",
+    "stamina",
+    "japanese",
+    "omni",
+    "omnimood",
+    "talkmouth",
+    "cat",
+    "chicken",
+    "typingeyes",
+    "praise"
+   ]
+  },
+  {
+   "id": "work",
+   "name": {
+    "zh": "工作",
+    "en": "Work"
+   },
+   "tagline": {
+    "zh": "會議、狀態燈、待辦、專注和下班倒數",
+    "en": "Meetings, status lights, to-dos, focus and the countdown to the end of the day"
+   },
+   "apps": [
+    "nextmeeting",
+    "meetlight",
+    "teamsstatus",
+    "onair",
+    "todo",
+    "pomodoro",
+    "worktimer",
+    "calendar",
+    "moyu",
+    "breakreminder",
+    "focustree",
+    "clipboard",
+    "calculator",
+    "linkqr",
+    "mediaremote"
+   ]
+  },
+  {
+   "id": "ai",
+   "name": {
+    "zh": "AI",
+    "en": "AI"
+   },
+   "tagline": {
+    "zh": "本機模型、顯示卡和 AI 程式開發工具的狀態",
+    "en": "Local models, the GPU and the state of your AI coding tools"
+   },
+   "apps": [
+    "localai",
+    "claudemon",
+    "claudekeys",
+    "sysmon",
+    "topprocess",
+    "github",
+    "cistatus",
+    "packages"
+   ]
+  },
+  {
+   "id": "visual",
+   "name": {
+    "zh": "視覺系",
+    "en": "Visual"
+   },
+   "tagline": {
+    "zh": "畫面好看、放著也賞心悅目",
+    "en": "Pleasant to leave on: pictures, skies and living scenes"
+   },
+   "apps": [
+    "clockfaces",
+    "earthlive",
+    "streetwalk",
+    "worldcams",
+    "slideshow",
+    "photomemories",
+    "fishtank",
+    "life",
+    "ecosystem",
+    "starchart",
+    "sundial",
+    "moonphase",
+    "wordclock",
+    "board_chill"
+   ]
+  },
+  {
+   "id": "featured",
+   "name": {
+    "zh": "精選示範",
+    "en": "Featured Demos"
+   },
+   "tagline": {
+    "zh": "先看這幾個：鍵盤小螢幕能做到什麼",
+    "en": "Start here: what the little screen can do"
+   },
+   "apps": [
+    "clock",
+    "weathernow",
+    "market",
+    "nowplaying",
+    "audiodev",
+    "streetwalk",
+    "earthlive",
+    "fishtank",
+    "ecosystem",
+    "starchart",
+    "pomodoro",
+    "snake",
+    "gamestats",
+    "animetoday",
+    "localai",
+    "meetlight",
+    "germanyboard"
+   ]
+  }
+ ],
  "apps": [
   {
    "id": "airquality",
@@ -65,7 +355,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/airquality/1.0.0/demo.png"
   },
   {
    "id": "alarm",
@@ -136,7 +427,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/alarm/1.0.0/demo.png"
   },
   {
    "id": "animetoday",
@@ -307,7 +599,8 @@
       "en": "INS+Enter switches while running"
      }
     }
-   ]
+   ],
+   "demo": "apps/animetoday/1.0.0/demo.png"
   },
   {
    "id": "asusnews",
@@ -440,7 +733,8 @@
       "en": "Refresh news and filings"
      }
     }
-   ]
+   ],
+   "demo": "apps/asusnews/1.0.1/demo.png"
   },
   {
    "id": "audiodev",
@@ -496,7 +790,8 @@
     "apps/audiodev/1.0.1/shot1.png",
     "apps/audiodev/1.0.1/shot2.png",
     "apps/audiodev/1.0.1/shot3.png"
-   ]
+   ],
+   "demo": "apps/audiodev/1.0.1/demo.png"
   },
   {
    "id": "battery",
@@ -552,7 +847,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/battery/1.0.0/demo.png"
   },
   {
    "id": "blackjack",
@@ -616,7 +912,8 @@
     "apps/blackjack/1.1.0/shot1.png",
     "apps/blackjack/1.1.0/shot2.png",
     "apps/blackjack/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/blackjack/1.1.0/demo.png"
   },
   {
    "id": "board_chill",
@@ -776,7 +1073,8 @@
      "default": true,
      "shot": "apps/board_chill/1.0.0/page_messageboard.png"
     }
-   ]
+   ],
+   "demo": "apps/board_chill/1.0.0/demo.png"
   },
   {
    "id": "board_desk",
@@ -971,7 +1269,8 @@
      "default": true,
      "shot": "apps/board_desk/1.0.0/page_wordofday.png"
     }
-   ]
+   ],
+   "demo": "apps/board_desk/1.0.0/demo.png"
   },
   {
    "id": "board_dev",
@@ -1136,7 +1435,8 @@
      "default": true,
      "shot": "apps/board_dev/1.0.0/page_clock.png"
     }
-   ]
+   ],
+   "demo": "apps/board_dev/1.0.0/demo.png"
   },
   {
    "id": "board_market",
@@ -1266,7 +1566,8 @@
      "default": true,
      "shot": "apps/board_market/1.0.0/page_clock.png"
     }
-   ]
+   ],
+   "demo": "apps/board_market/1.0.0/demo.png"
   },
   {
    "id": "board_news",
@@ -1446,7 +1747,8 @@
      "default": true,
      "shot": "apps/board_news/1.0.0/page_steam.png"
     }
-   ]
+   ],
+   "demo": "apps/board_news/1.0.0/demo.png"
   },
   {
    "id": "board_pc",
@@ -1636,7 +1938,8 @@
      },
      "shot": "apps/board_pc/1.0.0/page_sitemonitor.png"
     }
-   ]
+   ],
+   "demo": "apps/board_pc/1.0.0/demo.png"
   },
   {
    "id": "boxpusher",
@@ -1708,7 +2011,8 @@
     "apps/boxpusher/1.1.0/shot1.png",
     "apps/boxpusher/1.1.0/shot2.png",
     "apps/boxpusher/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/boxpusher/1.1.0/demo.png"
   },
   {
    "id": "breakreminder",
@@ -1776,7 +2080,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/breakreminder/1.0.0/demo.png"
   },
   {
    "id": "calculator",
@@ -1852,7 +2157,8 @@
     "apps/calculator/1.1.0/shot1.png",
     "apps/calculator/1.1.0/shot2.png",
     "apps/calculator/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/calculator/1.1.0/demo.png"
   },
   {
    "id": "calendar",
@@ -1920,7 +2226,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/calendar/1.2.0/demo.png"
   },
   {
    "id": "carousel",
@@ -2710,7 +3017,8 @@
      },
      "shot": "apps/carousel/1.9.1/page_deskyoga.png"
     }
-   ]
+   ],
+   "demo": "apps/carousel/1.9.1/demo.png"
   },
   {
    "id": "cat",
@@ -2782,7 +3090,8 @@
     "apps/cat/2.0.0/shot1.png",
     "apps/cat/2.0.0/shot2.png",
     "apps/cat/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/cat/2.0.0/demo.png"
   },
   {
    "id": "chesspuzzle",
@@ -2862,7 +3171,8 @@
     "apps/chesspuzzle/1.1.0/shot1.png",
     "apps/chesspuzzle/1.1.0/shot2.png",
     "apps/chesspuzzle/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/chesspuzzle/1.1.0/demo.png"
   },
   {
    "id": "chicken",
@@ -2914,7 +3224,8 @@
     "apps/chicken/2.0.0/shot1.png",
     "apps/chicken/2.0.0/shot2.png",
     "apps/chicken/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/chicken/2.0.0/demo.png"
   },
   {
    "id": "cistatus",
@@ -2982,7 +3293,8 @@
    "in_boards": [
     "board_dev",
     "carousel"
-   ]
+   ],
+   "demo": "apps/cistatus/1.0.0/demo.png"
   },
   {
    "id": "claudekeys",
@@ -3636,7 +3948,8 @@
       "en": "Click on send"
      }
     }
-   ]
+   ],
+   "demo": "apps/claudekeys/1.0.0/demo.png"
   },
   {
    "id": "claudemon",
@@ -3783,7 +4096,8 @@
       "en": "Hook status is checked every 2 seconds; this only affects the usage logs."
      }
     }
-   ]
+   ],
+   "demo": "apps/claudemon/1.0.1/demo.png"
   },
   {
    "id": "clipboard",
@@ -3842,7 +4156,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/clipboard/1.0.0/demo.png"
   },
   {
    "id": "clock",
@@ -3912,7 +4227,8 @@
     "board_dev",
     "board_market",
     "carousel"
-   ]
+   ],
+   "demo": "apps/clock/1.2.0/demo.png"
   },
   {
    "id": "clockfaces",
@@ -3980,7 +4296,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/clockfaces/1.0.0/demo.png"
   },
   {
    "id": "coffee46",
@@ -4120,7 +4437,8 @@
       "en": "Pour beeps"
      }
     }
-   ]
+   ],
+   "demo": "apps/coffee46/1.0.0/demo.png"
   },
   {
    "id": "coinpusher",
@@ -4188,7 +4506,8 @@
     "apps/coinpusher/1.0.0/shot1.png",
     "apps/coinpusher/1.0.0/shot2.png",
     "apps/coinpusher/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/coinpusher/1.0.0/demo.png"
   },
   {
    "id": "commodities",
@@ -4256,7 +4575,8 @@
    "in_boards": [
     "board_market",
     "carousel"
-   ]
+   ],
+   "demo": "apps/commodities/1.0.0/demo.png"
   },
   {
    "id": "countdown",
@@ -4323,7 +4643,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/countdown/1.2.0/demo.png"
   },
   {
    "id": "crypto",
@@ -4391,7 +4712,8 @@
    "in_boards": [
     "board_market",
     "carousel"
-   ]
+   ],
+   "demo": "apps/crypto/1.2.0/demo.png"
   },
   {
    "id": "currencycalc",
@@ -4479,7 +4801,8 @@
     "apps/currencycalc/1.1.0/shot1.png",
     "apps/currencycalc/1.1.0/shot2.png",
     "apps/currencycalc/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/currencycalc/1.1.0/demo.png"
   },
   {
    "id": "dailyword",
@@ -4610,7 +4933,8 @@
       "en": "New words a day"
      }
     }
-   ]
+   ],
+   "demo": "apps/dailyword/1.0.1/demo.png"
   },
   {
    "id": "deskyoga",
@@ -4674,7 +4998,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/deskyoga/1.0.0/demo.png"
   },
   {
    "id": "dice",
@@ -4741,7 +5066,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/dice/1.0.0/demo.png"
   },
   {
    "id": "dino",
@@ -4805,7 +5131,8 @@
     "apps/dino/2.0.0/shot1.png",
     "apps/dino/2.0.0/shot2.png",
     "apps/dino/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/dino/2.0.0/demo.png"
   },
   {
    "id": "diskspace",
@@ -4857,7 +5184,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/diskspace/1.0.0/demo.png"
   },
   {
    "id": "earthlive",
@@ -4987,7 +5315,8 @@
       "en": "Fit"
      }
     }
-   ]
+   ],
+   "demo": "apps/earthlive/1.0.0/demo.png"
   },
   {
    "id": "earthquakes",
@@ -5055,7 +5384,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/earthquakes/1.0.0/demo.png"
   },
   {
    "id": "ecosystem",
@@ -5123,7 +5453,8 @@
     "apps/ecosystem/1.0.0/shot1.png",
     "apps/ecosystem/1.0.0/shot2.png",
     "apps/ecosystem/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/ecosystem/1.0.0/demo.png"
   },
   {
    "id": "f1",
@@ -5183,7 +5514,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/f1/1.0.0/demo.png"
   },
   {
    "id": "feargreed",
@@ -5235,7 +5567,8 @@
    "in_boards": [
     "board_market",
     "carousel"
-   ]
+   ],
+   "demo": "apps/feargreed/1.0.0/demo.png"
   },
   {
    "id": "fishtank",
@@ -5303,7 +5636,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/fishtank/1.0.0/demo.png"
   },
   {
    "id": "flights",
@@ -5370,7 +5704,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/flights/1.0.0/demo.png"
   },
   {
    "id": "focustree",
@@ -5438,7 +5773,8 @@
    "in_boards": [
     "board_dev",
     "carousel"
-   ]
+   ],
+   "demo": "apps/focustree/1.0.0/demo.png"
   },
   {
    "id": "followers",
@@ -5541,7 +5877,8 @@
       "en": "GitHub accounts at most every 30 minutes"
      }
     }
-   ]
+   ],
+   "demo": "apps/followers/1.0.0/demo.png"
   },
   {
    "id": "fortune",
@@ -5626,7 +5963,8 @@
       "en": "Language"
      }
     }
-   ]
+   ],
+   "demo": "apps/fortune/1.0.1/demo.png"
   },
   {
    "id": "freeandroid",
@@ -5686,7 +6024,8 @@
     "apps/freeandroid/1.0.0/shot1.png",
     "apps/freeandroid/1.0.0/shot2.png",
     "apps/freeandroid/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/freeandroid/1.0.0/demo.png"
   },
   {
    "id": "freeios",
@@ -5746,7 +6085,8 @@
     "apps/freeios/1.0.0/shot1.png",
     "apps/freeios/1.0.0/shot2.png",
     "apps/freeios/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/freeios/1.0.0/demo.png"
   },
   {
    "id": "freesteam",
@@ -5806,7 +6146,8 @@
     "apps/freesteam/1.0.0/shot1.png",
     "apps/freesteam/1.0.0/shot2.png",
     "apps/freesteam/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/freesteam/1.0.0/demo.png"
   },
   {
    "id": "fx",
@@ -5874,7 +6215,8 @@
    "in_boards": [
     "board_market",
     "carousel"
-   ]
+   ],
+   "demo": "apps/fx/1.2.0/demo.png"
   },
   {
    "id": "gamestats",
@@ -5993,7 +6335,8 @@
       "en": "Connects to 127.0.0.1:2999 only (self-signed; not verified for that address alone)"
      }
     }
-   ]
+   ],
+   "demo": "apps/gamestats/1.0.0/demo.png"
   },
   {
    "id": "germanyboard",
@@ -6341,7 +6684,8 @@
       "en": "Week and holiday card"
      }
     }
-   ]
+   ],
+   "demo": "apps/germanyboard/1.0.0/demo.png"
   },
   {
    "id": "github",
@@ -6401,7 +6745,8 @@
    "in_boards": [
     "board_dev",
     "carousel"
-   ]
+   ],
+   "demo": "apps/github/1.0.0/demo.png"
   },
   {
    "id": "guitartuner",
@@ -6606,7 +6951,8 @@
       "en": "In-tune tolerance"
      }
     }
-   ]
+   ],
+   "demo": "apps/guitartuner/1.0.0/demo.png"
   },
   {
    "id": "habits",
@@ -6673,7 +7019,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/habits/1.0.0/demo.png"
   },
   {
    "id": "hangman",
@@ -6741,7 +7088,8 @@
     "apps/hangman/1.1.0/shot1.png",
     "apps/hangman/1.1.0/shot2.png",
     "apps/hangman/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/hangman/1.1.0/demo.png"
   },
   {
    "id": "holidays",
@@ -6813,7 +7161,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/holidays/1.0.0/demo.png"
   },
   {
    "id": "horoscope",
@@ -6953,7 +7302,8 @@
       "en": "Language"
      }
     }
-   ]
+   ],
+   "demo": "apps/horoscope/1.0.1/demo.png"
   },
   {
    "id": "idleminer",
@@ -7017,7 +7367,8 @@
     "apps/idleminer/1.1.0/shot1.png",
     "apps/idleminer/1.1.0/shot2.png",
     "apps/idleminer/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/idleminer/1.1.0/demo.png"
   },
   {
    "id": "iss",
@@ -7069,7 +7420,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/iss/1.0.0/demo.png"
   },
   {
    "id": "japanese",
@@ -7220,7 +7572,8 @@
       "en": "New cards a day"
      }
     }
-   ]
+   ],
+   "demo": "apps/japanese/1.0.1/demo.png"
   },
   {
    "id": "keys",
@@ -7272,7 +7625,8 @@
     "apps/keys/2.0.0/shot1.png",
     "apps/keys/2.0.0/shot2.png",
     "apps/keys/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/keys/2.0.0/demo.png"
   },
   {
    "id": "kolposts",
@@ -7375,7 +7729,8 @@
       "en": "Check each creator every"
      }
     }
-   ]
+   ],
+   "demo": "apps/kolposts/1.0.0/demo.png"
   },
   {
    "id": "launches",
@@ -7439,7 +7794,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/launches/1.0.0/demo.png"
   },
   {
    "id": "lcdcatch",
@@ -7503,7 +7859,8 @@
     "apps/lcdcatch/1.1.0/shot1.png",
     "apps/lcdcatch/1.1.0/shot2.png",
     "apps/lcdcatch/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/lcdcatch/1.1.0/demo.png"
   },
   {
    "id": "life",
@@ -7575,7 +7932,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/life/1.0.0/demo.png"
   },
   {
    "id": "linkqr",
@@ -7631,7 +7989,8 @@
     "apps/linkqr/1.0.0/shot1.png",
     "apps/linkqr/1.0.0/shot2.png",
     "apps/linkqr/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/linkqr/1.0.0/demo.png"
   },
   {
    "id": "livescores",
@@ -7703,7 +8062,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/livescores/1.0.0/demo.png"
   },
   {
    "id": "localai",
@@ -7828,7 +8188,8 @@
       "en": "Only needed when LM Studio requires authentication. Stored as plain text on this PC, sent only to LM Studio."
      }
     }
-   ]
+   ],
+   "demo": "apps/localai/1.0.0/demo.png"
   },
   {
    "id": "luckyball",
@@ -7909,7 +8270,8 @@
       "en": "Answer language"
      }
     }
-   ]
+   ],
+   "demo": "apps/luckyball/1.0.1/demo.png"
   },
   {
    "id": "market",
@@ -7977,7 +8339,8 @@
    "in_boards": [
     "board_market",
     "carousel"
-   ]
+   ],
+   "demo": "apps/market/1.2.0/demo.png"
   },
   {
    "id": "mediaremote",
@@ -8048,7 +8411,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/mediaremote/1.0.0/demo.png"
   },
   {
    "id": "meetlight",
@@ -8158,7 +8522,8 @@
       "en": "One program name per line (part of it is enough, e.g. obs); their microphone or camera use does not light up."
      }
     }
-   ]
+   ],
+   "demo": "apps/meetlight/1.0.0/demo.png"
   },
   {
    "id": "memory",
@@ -8238,7 +8603,8 @@
     "apps/memory/1.1.0/shot1.png",
     "apps/memory/1.1.0/shot2.png",
     "apps/memory/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/memory/1.1.0/demo.png"
   },
   {
    "id": "merge",
@@ -8310,7 +8676,8 @@
     "apps/merge/1.1.0/shot1.png",
     "apps/merge/1.1.0/shot2.png",
     "apps/merge/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/merge/1.1.0/demo.png"
   },
   {
    "id": "merit",
@@ -8365,7 +8732,8 @@
       "en": "Knock sound (soft woodblock)"
      }
     }
-   ]
+   ],
+   "demo": "apps/merit/1.0.1/demo.png"
   },
   {
    "id": "messageboard",
@@ -8437,7 +8805,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/messageboard/1.0.0/demo.png"
   },
   {
    "id": "mines",
@@ -8517,7 +8886,8 @@
     "apps/mines/1.1.0/shot1.png",
     "apps/mines/1.1.0/shot2.png",
     "apps/mines/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/mines/1.1.0/demo.png"
   },
   {
    "id": "moonphase",
@@ -8589,7 +8959,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/moonphase/1.0.0/demo.png"
   },
   {
    "id": "moyu",
@@ -8782,7 +9153,8 @@
       "+2027-10-09"
      ]
     }
-   ]
+   ],
+   "demo": "apps/moyu/1.0.1/demo.png"
   },
   {
    "id": "netinfo",
@@ -8838,7 +9210,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/netinfo/1.0.0/demo.png"
   },
   {
    "id": "netspeed",
@@ -8902,7 +9275,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/netspeed/1.0.0/demo.png"
   },
   {
    "id": "news",
@@ -8966,7 +9340,8 @@
     "apps/news/2.0.1/shot1.png",
     "apps/news/2.0.1/shot2.png",
     "apps/news/2.0.1/shot3.png"
-   ]
+   ],
+   "demo": "apps/news/2.0.1/demo.png"
   },
   {
    "id": "nextmeeting",
@@ -9067,7 +9442,8 @@
       "en": "List all-day events in today's list"
      }
     }
-   ]
+   ],
+   "demo": "apps/nextmeeting/1.0.1/demo.png"
   },
   {
    "id": "nowplaying",
@@ -9143,7 +9519,8 @@
     "apps/nowplaying/1.0.1/shot1.png",
     "apps/nowplaying/1.0.1/shot2.png",
     "apps/nowplaying/1.0.1/shot3.png"
-   ]
+   ],
+   "demo": "apps/nowplaying/1.0.1/demo.png"
   },
   {
    "id": "omni",
@@ -9219,7 +9596,8 @@
     "apps/omni/2.0.1/shot1.png",
     "apps/omni/2.0.1/shot2.png",
     "apps/omni/2.0.1/shot3.png"
-   ]
+   ],
+   "demo": "apps/omni/2.0.1/demo.png"
   },
   {
    "id": "omnimood",
@@ -9534,7 +9912,8 @@
       "en": "Show one face all the time (AUTO pauses)"
      }
     }
-   ]
+   ],
+   "demo": "apps/omnimood/1.0.1/demo.png"
   },
   {
    "id": "onair",
@@ -9605,7 +9984,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/onair/1.0.0/demo.png"
   },
   {
    "id": "online",
@@ -9665,7 +10045,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/online/1.0.0/demo.png"
   },
   {
    "id": "onthisday",
@@ -9729,7 +10110,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/onthisday/1.0.0/demo.png"
   },
   {
    "id": "packages",
@@ -9793,7 +10175,8 @@
    "in_boards": [
     "board_dev",
     "carousel"
-   ]
+   ],
+   "demo": "apps/packages/1.0.0/demo.png"
   },
   {
    "id": "photomemories",
@@ -9954,7 +10337,8 @@
       "en": "Fit"
      }
     }
-   ]
+   ],
+   "demo": "apps/photomemories/1.0.0/demo.png"
   },
   {
    "id": "pianometro",
@@ -10149,7 +10533,8 @@
       "en": "Start automatically"
      }
     }
-   ]
+   ],
+   "demo": "apps/pianometro/1.0.1/demo.png"
   },
   {
    "id": "ping",
@@ -10201,7 +10586,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/ping/1.0.0/demo.png"
   },
   {
    "id": "plant",
@@ -10273,7 +10659,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/plant/1.0.0/demo.png"
   },
   {
    "id": "pomodoro",
@@ -10337,7 +10724,8 @@
     "apps/pomodoro/2.0.0/shot1.png",
     "apps/pomodoro/2.0.0/shot2.png",
     "apps/pomodoro/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/pomodoro/2.0.0/demo.png"
   },
   {
    "id": "praise",
@@ -10479,7 +10867,8 @@
       "en": "Colours"
      }
     }
-   ]
+   ],
+   "demo": "apps/praise/1.0.1/demo.png"
   },
   {
    "id": "quotes",
@@ -10551,7 +10940,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/quotes/1.0.0/demo.png"
   },
   {
    "id": "rain",
@@ -10614,7 +11004,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/rain/1.0.0/demo.png"
   },
   {
    "id": "randomnumber",
@@ -10718,7 +11109,8 @@
       "en": "Show the previous 5 numbers"
      }
     }
-   ]
+   ],
+   "demo": "apps/randomnumber/1.0.0/demo.png"
   },
   {
    "id": "rogdevices",
@@ -10774,7 +11166,8 @@
     "apps/rogdevices/1.0.0/shot1.png",
     "apps/rogdevices/1.0.0/shot2.png",
     "apps/rogdevices/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/rogdevices/1.0.0/demo.png"
   },
   {
    "id": "screentime",
@@ -10825,7 +11218,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/screentime/1.0.0/demo.png"
   },
   {
    "id": "shooter",
@@ -10893,7 +11287,8 @@
     "apps/shooter/2.0.0/shot1.png",
     "apps/shooter/2.0.0/shot2.png",
     "apps/shooter/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/shooter/2.0.0/demo.png"
   },
   {
    "id": "sitemonitor",
@@ -10966,7 +11361,8 @@
     "board_dev",
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/sitemonitor/1.0.0/demo.png"
   },
   {
    "id": "slideshow",
@@ -11038,7 +11434,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/slideshow/1.1.0/demo.png"
   },
   {
    "id": "slots",
@@ -11118,7 +11515,8 @@
     "apps/slots/2.0.0/shot1.png",
     "apps/slots/2.0.0/shot2.png",
     "apps/slots/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/slots/2.0.0/demo.png"
   },
   {
    "id": "snake",
@@ -11190,7 +11588,8 @@
     "apps/snake/1.1.0/shot1.png",
     "apps/snake/1.1.0/shot2.png",
     "apps/snake/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/snake/1.1.0/demo.png"
   },
   {
    "id": "sprout",
@@ -11262,7 +11661,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/sprout/1.0.0/demo.png"
   },
   {
    "id": "stamina",
@@ -11426,7 +11826,8 @@
       "en": "Once, at the moment a timer fills while the app runs"
      }
     }
-   ]
+   ],
+   "demo": "apps/stamina/1.0.0/demo.png"
   },
   {
    "id": "standings",
@@ -11498,7 +11899,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/standings/1.0.0/demo.png"
   },
   {
    "id": "starchart",
@@ -11733,7 +12135,8 @@
       "en": "E.g. ORI (Orion), UMA (Great Bear); the HORIZON view also names the brightest stars"
      }
     }
-   ]
+   ],
+   "demo": "apps/starchart/1.0.0/demo.png"
   },
   {
    "id": "steam",
@@ -11805,7 +12208,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/steam/1.0.0/demo.png"
   },
   {
    "id": "steamprice",
@@ -11992,7 +12396,8 @@
       "en": "The PC plays two short tones when a sale starts"
      }
     }
-   ]
+   ],
+   "demo": "apps/steamprice/1.0.0/demo.png"
   },
   {
    "id": "stock",
@@ -12056,7 +12461,8 @@
     "apps/stock/2.0.0/shot1.png",
     "apps/stock/2.0.0/shot2.png",
     "apps/stock/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/stock/2.0.0/demo.png"
   },
   {
    "id": "streetwalk",
@@ -12273,7 +12679,8 @@
       "en": "Deletes the browser profile folder (the sign-in) at the next start. While on, it is deleted at every start: turn it off afterwards"
      }
     }
-   ]
+   ],
+   "demo": "apps/streetwalk/1.0.0/demo.png"
   },
   {
    "id": "sudoku",
@@ -12361,7 +12768,8 @@
     "apps/sudoku/1.1.0/shot1.png",
     "apps/sudoku/1.1.0/shot2.png",
     "apps/sudoku/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/sudoku/1.1.0/demo.png"
   },
   {
    "id": "sundial",
@@ -12548,7 +12956,8 @@
       "en": "Move the shadow every second (else every minute)"
      }
     }
-   ]
+   ],
+   "demo": "apps/sundial/1.0.0/demo.png"
   },
   {
    "id": "suntimes",
@@ -12620,7 +13029,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/suntimes/1.0.0/demo.png"
   },
   {
    "id": "sysmon",
@@ -12672,7 +13082,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/sysmon/1.2.0/demo.png"
   },
   {
    "id": "taipeibus",
@@ -12780,7 +13191,8 @@
       "en": "Beep when the bus is 2 minutes away"
      }
     }
-   ]
+   ],
+   "demo": "apps/taipeibus/1.0.1/demo.png"
   },
   {
    "id": "talkmouth",
@@ -12840,7 +13252,8 @@
     "apps/talkmouth/1.0.0/shot1.png",
     "apps/talkmouth/1.0.0/shot2.png",
     "apps/talkmouth/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/talkmouth/1.0.0/demo.png"
   },
   {
    "id": "tally",
@@ -12911,7 +13324,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/tally/1.0.0/demo.png"
   },
   {
    "id": "teamsstatus",
@@ -13015,7 +13429,8 @@
      ],
      "max": 5
     }
-   ]
+   ],
+   "demo": "apps/teamsstatus/1.0.0/demo.png"
   },
   {
    "id": "tempgraph",
@@ -13082,7 +13497,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/tempgraph/1.0.0/demo.png"
   },
   {
    "id": "timer",
@@ -13150,7 +13566,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/timer/1.2.0/demo.png"
   },
   {
    "id": "todo",
@@ -13230,7 +13647,8 @@
     "apps/todo/1.1.0/shot1.png",
     "apps/todo/1.1.0/shot2.png",
     "apps/todo/1.1.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/todo/1.1.0/demo.png"
   },
   {
    "id": "topprocess",
@@ -13282,7 +13700,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/topprocess/1.0.0/demo.png"
   },
   {
    "id": "traffic",
@@ -13537,7 +13956,8 @@
       "en": "TDX Client Secret"
      }
     }
-   ]
+   ],
+   "demo": "apps/traffic/1.0.1/demo.png"
   },
   {
    "id": "twbiznews",
@@ -13657,7 +14077,8 @@
       "en": "Refresh headlines"
      }
     }
-   ]
+   ],
+   "demo": "apps/twbiznews/1.0.1/demo.png"
   },
   {
    "id": "typing",
@@ -13725,7 +14146,8 @@
     "apps/typing/2.0.0/shot1.png",
     "apps/typing/2.0.0/shot2.png",
     "apps/typing/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/typing/2.0.0/demo.png"
   },
   {
    "id": "typingeyes",
@@ -13789,7 +14211,8 @@
     "apps/typingeyes/1.0.0/shot1.png",
     "apps/typingeyes/1.0.0/shot2.png",
     "apps/typingeyes/1.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/typingeyes/1.0.0/demo.png"
   },
   {
    "id": "typingstats",
@@ -13849,7 +14272,8 @@
    "in_boards": [
     "board_dev",
     "carousel"
-   ]
+   ],
+   "demo": "apps/typingstats/1.0.0/demo.png"
   },
   {
    "id": "uptime",
@@ -13901,7 +14325,8 @@
    "in_boards": [
     "board_pc",
     "carousel"
-   ]
+   ],
+   "demo": "apps/uptime/1.0.0/demo.png"
   },
   {
    "id": "uv",
@@ -13956,7 +14381,8 @@
    ],
    "in_boards": [
     "carousel"
-   ]
+   ],
+   "demo": "apps/uv/1.0.0/demo.png"
   },
   {
    "id": "water",
@@ -14024,7 +14450,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/water/1.0.0/demo.png"
   },
   {
    "id": "weather",
@@ -14088,7 +14515,8 @@
     "apps/weather/2.0.0/shot1.png",
     "apps/weather/2.0.0/shot2.png",
     "apps/weather/2.0.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/weather/2.0.0/demo.png"
   },
   {
    "id": "weathernow",
@@ -14156,7 +14584,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/weathernow/1.2.0/demo.png"
   },
   {
    "id": "wordclock",
@@ -14216,7 +14645,8 @@
    "in_boards": [
     "board_chill",
     "carousel"
-   ]
+   ],
+   "demo": "apps/wordclock/1.0.0/demo.png"
   },
   {
    "id": "wordlock",
@@ -14284,7 +14714,8 @@
     "apps/wordlock/1.2.0/shot1.png",
     "apps/wordlock/1.2.0/shot2.png",
     "apps/wordlock/1.2.0/shot3.png"
-   ]
+   ],
+   "demo": "apps/wordlock/1.2.0/demo.png"
   },
   {
    "id": "wordofday",
@@ -14356,7 +14787,8 @@
    "in_boards": [
     "board_desk",
     "carousel"
-   ]
+   ],
+   "demo": "apps/wordofday/1.0.0/demo.png"
   },
   {
    "id": "worktimer",
@@ -14424,7 +14856,8 @@
    "in_boards": [
     "board_dev",
     "carousel"
-   ]
+   ],
+   "demo": "apps/worktimer/1.0.0/demo.png"
   },
   {
    "id": "worldcams",
@@ -14568,7 +15001,8 @@
       "en": "Fit"
      }
     }
-   ]
+   ],
+   "demo": "apps/worldcams/1.0.0/demo.png"
   },
   {
    "id": "worldnews",
@@ -14640,7 +15074,8 @@
    "in_boards": [
     "board_news",
     "carousel"
-   ]
+   ],
+   "demo": "apps/worldnews/1.0.0/demo.png"
   },
   {
    "id": "ytsubs",
@@ -14827,7 +15262,8 @@
       "en": "Moves to the next channel by itself; the list view does not rotate"
      }
     }
-   ]
+   ],
+   "demo": "apps/ytsubs/1.0.1/demo.png"
   }
  ]
 }
