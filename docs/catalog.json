@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-25T03:55:08Z",
+ "updated": "2026-12-25T04:02:49Z",
  "launcher": {
   "version": "1.2.1",
   "file": "launcher/1.2.1/azoth_launcher.py",
@@ -5706,6 +5706,473 @@
    ]
   },
   {
+   "id": "gamestats",
+   "name": {
+    "zh": "遊戲即時數據",
+    "en": "Live Game Stats"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "CS2、Dota 2、英雄聯盟：你自己的即時數據",
+    "en": "Your own live numbers from CS2, Dota 2 and League of Legends"
+   },
+   "intro": {
+    "zh": "打遊戲時在鍵盤螢幕上看自己的數據。CS2 顯示血量、護甲、彈藥、金錢、K/A/D、回合比分與回合階段；Dota 2 顯示 KDA、正反補、金錢、GPM、遊戲時間與自己的重生倒數；英雄聯盟顯示 KDA、每分鐘 CS、持有金錢與遊戲時間。只用官方提供的本機介面，沒有任何按鍵操作，自動切換到正在玩的遊戲。",
+    "en": "Your own stats on the keyboard while you play. CS2: health, armour, ammo, money, K/A/D, round score and round phase. Dota 2: KDA, last hits and denies, gold, GPM, game clock and your respawn countdown. League of Legends: KDA, CS per minute, gold in hand and game time. Only official local interfaces, no keys to press, and it follows whichever game you are playing."
+   },
+   "keys": [
+    [
+     "Ctrl+Alt+Q",
+     "離開（或在商店按停止）；不攔截任何按鍵"
+    ]
+   ],
+   "notes": {
+    "zh": "按鍵：完全不攔截任何按鍵（F12 也不占用）；用 Ctrl+Alt+Q 或商店的停止按鈕離開。為了認得 Ctrl+Alt+Q，程式會裝一個只觀察、不記錄的鍵盤掛勾。資料來源只有官方的本機介面：CS2 與 Dota 2 的 Game State Integration（遊戲把 JSON 傳到本程式在 127.0.0.1 開的小伺服器，需符合 cfg 裡的驗證碼，超過 128 KB 一律拒收），以及英雄聯盟的 Live Client Data API（https://127.0.0.1:2999，只讀 activeplayer、playerscores、gamestats）。該介面使用自簽憑證，因此只對這個固定的本機位址 127.0.0.1:2999 關閉憑證驗證，代表程式無法確認回應者一定是英雄聯盟。不送出任何輸入、不讀遊戲記憶體、不注入、不連到網際網路。非官方工具，與 Valve、Riot 無關；Valve 與 Riot 的服務條款和第三方工具政策仍然適用，請自行確認。只顯示自己的數據：CS2 只在 player 與 provider 的 SteamID 相同時讀取個人數值，觀戰隊友時只顯示自己死前最後的 K/A/D 與雙方回合比分（遊戲畫面上本來就有）；Dota 2 的觀戰資料（依隊伍分組的格式）一律忽略；Dota 2 的訊息可能不附你的 SteamID，那時只能靠訊息格式分辨是不是你自己，想多一道檢查請在設定填 SteamID64；英雄聯盟不讀玩家清單與事件。不顯示敵方資訊、技能冷卻或任何看不到的計時（重生倒數是你自己的）。CS/分鐘是用 CS 除以遊戲時間算出來的（開場 1 分鐘內顯示 --）；CS 數值來自遊戲介面，可能不是每隻兵都即時更新。英雄聯盟的 GOLD 是目前持有的金錢，不是總收入。設定 cfg：在商店設定填入遊戲的 cfg 資料夾，程式才會在那裡寫 gamestate_integration_azoth.cfg（Dota 2 會寫在其中的 gamestate_integration 子資料夾）；已存在而且不是本程式寫的（或被改過）的同名檔案絕不覆蓋，畫面顯示 NOT OURS，要換新請自己刪掉它。清空設定不會刪除檔案。寫好或改了連接埠、驗證碼後要重開遊戲。Dota 2 可能還要在 Steam 啟動選項加上 -gamestateintegration。不想讓程式寫檔：先在商店設定填一組自己的驗證碼（8–64 個英數字），再自己建立 gamestate_integration_azoth.cfg，貼上下面的文字並把 MY-TOKEN 換成那組驗證碼（有改連接埠時 32147 也要換）。CS2（放在 game\\csgo\\cfg）：\"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"round\" \"1\" \"player_id\" \"1\" \"player_state\" \"1\" \"player_weapons\" \"1\" \"player_match_stats\" \"1\" } }　Dota 2（放在 game\\dota\\cfg\\gamestate_integration）：\"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"player\" \"1\" \"hero\" \"1\" } }　程式的資料夾裡 cfg_copy\\cs2 與 cfg_copy\\dota 也各有一份填好的檔案。驗證碼以明文存在這台電腦的程式資料夾與 cfg 檔裡，只在本機使用。尚未用實際的遊戲測試過：格式依公開文件與常見實作撰寫。",
+    "en": "Keys: no key is ever swallowed (F12 is not taken); quit with Ctrl+Alt+Q or the store's stop button. To notice Ctrl+Alt+Q the app installs a keyboard hook that only watches and records nothing. Data comes only from official local interfaces: CS2 and Dota 2 Game State Integration (the game posts JSON to a small server this app opens on 127.0.0.1; it must carry the token from the cfg, and anything over 128 KB is refused) and the League of Legends Live Client Data API (https://127.0.0.1:2999, only activeplayer, playerscores and gamestats). That API uses a self-signed certificate, so certificate verification is switched off for that one fixed loopback address, 127.0.0.1:2999, only; this means the app cannot prove that what answers there is League. No input is sent, no game memory is read, nothing is injected, nothing goes to the internet. Unofficial, not affiliated with Valve or Riot; their terms of service and third-party tool policies still apply, please check them yourself. Only your own numbers are shown: in CS2 personal values are read only when the player's SteamID matches yours; while you spectate a teammate it shows just your last K/A/D from before you died and the round score (which the game shows anyway); Dota 2 spectator data (grouped by team) is ignored. Dota 2 may not send your own SteamID with a message, in which case only the layout tells that it is about you; enter your SteamID64 in the settings for an extra check. League's player list and events are never requested. No enemy information, cooldowns or hidden timers (the respawn countdown is your own). CS/min is computed as CS divided by game time (-- in the first minute); the CS figure comes from the game and may not update on every minion. League's GOLD is what you hold now, not total income. Cfg: only if you enter the game's cfg folder on the store page does the app write gamestate_integration_azoth.cfg there (for Dota 2 in its gamestate_integration subfolder). A file of that name that this app did not write (or that was edited) is never overwritten: the screen says NOT OURS, delete it yourself if you want a new one. Clearing the setting does not delete the file. Restart the game after the file is written or the port or token changes. Dota 2 may also need the Steam launch option -gamestateintegration. To write the file yourself: first set your own token on the store page (8-64 letters or digits), then create gamestate_integration_azoth.cfg with the text below, replacing MY-TOKEN with that token (and 32147 if you changed the port). CS2 (in game\\csgo\\cfg): \"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"round\" \"1\" \"player_id\" \"1\" \"player_state\" \"1\" \"player_weapons\" \"1\" \"player_match_stats\" \"1\" } }  Dota 2 (in game\\dota\\cfg\\gamestate_integration): \"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"player\" \"1\" \"hero\" \"1\" } }  Ready-filled copies are also in the app's data folder under cfg_copy\\cs2 and cfg_copy\\dota. The token is stored as plain text on this PC (app data folder and cfg file) and is used only locally. Not tested against a running game: the formats follow public documentation and common implementations."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/gamestats/1.0.0/app.py",
+   "sha256": "1239025854aa4ce543f84563f0d00c5e135fbf9a48f23532c754721117ae520d",
+   "size": 81009,
+   "shots": [
+    "apps/gamestats/1.0.0/shot1.png",
+    "apps/gamestats/1.0.0/shot2.png",
+    "apps/gamestats/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "cs2_dir",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "CS2 的 cfg 資料夾（選填）",
+      "en": "CS2 cfg folder (optional)"
+     },
+     "help": {
+      "zh": "填了才會寫入 cfg 檔。通常是 …\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg",
+      "en": "The cfg file is written only if set. Usually …\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg"
+     }
+    },
+    {
+     "key": "dota_dir",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "Dota 2 的 cfg 資料夾（選填）",
+      "en": "Dota 2 cfg folder (optional)"
+     },
+     "help": {
+      "zh": "填了才會寫入 cfg 檔。通常是 …\\steamapps\\common\\dota 2 beta\\game\\dota\\cfg",
+      "en": "The cfg file is written only if set. Usually …\\steamapps\\common\\dota 2 beta\\game\\dota\\cfg"
+     }
+    },
+    {
+     "key": "token",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "驗證碼（選填）",
+      "en": "Token (optional)"
+     },
+     "help": {
+      "zh": "8–64 個英數字、- 或 _。留空會自動產生；自己貼 cfg 文字時請先在這裡設定。明文存在本機",
+      "en": "8-64 letters, digits, - or _. Empty: one is generated. Set it if you paste the cfg yourself. Stored as plain text on this PC"
+     }
+    },
+    {
+     "key": "port",
+     "type": "number",
+     "min": 1024,
+     "max": 65535,
+     "default": 32147,
+     "label": {
+      "zh": "本機連接埠",
+      "en": "Local port"
+     },
+     "help": {
+      "zh": "被占用時才需要改；改了要重開遊戲",
+      "en": "Change it only if it is taken; restart the game afterwards"
+     }
+    },
+    {
+     "key": "steamid",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "你的 SteamID64（選填）",
+      "en": "Your SteamID64 (optional)"
+     },
+     "help": {
+      "zh": "多一道檢查：只顯示這個帳號的數據（17 位數字）",
+      "en": "An extra check: only this account's numbers are shown (17 digits)"
+     }
+    },
+    {
+     "key": "lol",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "讀取英雄聯盟本機介面",
+      "en": "Read League of Legends"
+     },
+     "help": {
+      "zh": "只連 127.0.0.1:2999（自簽憑證，僅對此位址不驗證）",
+      "en": "Connects to 127.0.0.1:2999 only (self-signed; not verified for that address alone)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "germanyboard",
+   "name": {
+    "zh": "德國生活看板",
+    "en": "Deutschland Board"
+   },
+   "category": "info",
+   "tagline": {
+    "zh": "花粉、民防警報、隔日電價、週數與下一個假日，德文輪播",
+    "en": "Pollen, civil protection warnings, day-ahead power price, calendar week and next holiday, in German"
+   },
+   "intro": {
+    "zh": "給住在德國的人：四張卡片輪流顯示 DWD 花粉指數、你所在行政區的 NINA 官方警報、德國日前電力交易價格（含最便宜時段與長條圖），以及 Kalenderwoche 與你所在邦的下一個國定假日。螢幕文字是德文。這不是警報系統，安全相關請一律使用官方 NINA App。",
+    "en": "For people living in Germany: four cards take turns showing the DWD pollen index, the official NINA warnings of your district, the German day-ahead electricity exchange price (with the cheapest hours and a bar chart), and the calendar week with the next public holiday of your state. Screen text is German. It is not a warning system: for your safety always use the official NINA app."
+   },
+   "keys": [
+    [
+     "INS 或 INS＋→",
+     "下一張卡片"
+    ],
+    [
+     "INS＋←",
+     "上一張卡片"
+    ],
+    [
+     "INS＋Enter",
+     "暫停／繼續輪播"
+    ],
+    [
+     "INS＋↓",
+     "看更多（花粉明天後天／下一則警報／最便宜時段／接下來的假日）"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止鈕）"
+    ]
+   ],
+   "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 DWD、NINA 與 aWATTar，資料格式依公開文件與社群規格撰寫，只用自製範例測試過；Windows 上的德文字型繪製也未在實機測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤，請以官方 NINA App 與主管機關公告為準。沒有收到訊息不代表沒有危險。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。\n資料來源：花粉＝Quelle: Deutscher Wetterdienst（DWD 開放資料 opendata.dwd.de，Pollenflug-Gefahrenindex，每 3 小時查一次；DWD 通常每天上午更新，顯示的「今天」依發布日期換算；Windows 上德文變音字母用系統字型繪製）。警報＝Bundesamt für Bevölkerungsschutz und Katastrophenhilfe（BBK，warnung.bund.de 的 NINA 資料，每 5 分鐘查一次；只提供到縣市（Kreis）層級，只顯示標題與嚴重程度；這個介面是 NINA 使用的公開網址，沒有正式的第三方保證）。電價＝aWATTar（api.awattar.de，EPEX Spot 日前市場價格，德國），換算成 ct/kWh，是交易所價格，不含稅金、電網費與供應商加價，不是你帳單上的價格；15 分鐘資料會平均成每小時；每天最多查 6 次，通常 1–2 次，明天價格約下午 2 點後才有。週數（ISO 8601）與假日由程式在電腦上計算：依各邦法定假日規則，日後修法不會自動更新；巴伐利亞的聖母升天節只在部分鄉鎮適用（標示 teils），奧格斯堡和平節、部分薩克森／圖林根鄉鎮的聖體節未列入。\n螢幕上的時間與日期用這台電腦的時區。花粉、警報、電價查詢只送出固定網址、行政區代碼與日期範圍，不送任何個人資料。電價與當天查詢次數暫存在 App 資料夾。非 Windows 或字型繪製失敗時，變音字母寫成 AE／OE／UE／SS（預覽圖即是如此）。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICES: the build environment could not reach DWD, NINA or aWATTar, so the parsers follow public documentation and community specifications and were only tested on made-up samples; the Windows drawing of German letters was not tried on a PC either. SAFETY: this is not a warning system. It can be late, miss a warning or show it wrongly: rely on the official NINA app and the authorities. No message here does not mean there is no danger.\nKeys: no ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken.\nSources: pollen - Quelle: Deutscher Wetterdienst (DWD open data, opendata.dwd.de, Pollenflug-Gefahrenindex, read every 3 hours; DWD updates it once a day, and 'today' is counted from the issue date). Warnings - Bundesamt fuer Bevoelkerungsschutz und Katastrophenhilfe (BBK; NINA data from warnung.bund.de, every 5 minutes; district (Kreis) level only; headline and severity only; this is the public address the NINA app uses, with no promise to third parties). Electricity - aWATTar (api.awattar.de, EPEX Spot day-ahead prices for Germany), shown in ct/kWh: an exchange price without taxes, grid fees or supplier margin, not what you pay; 15-minute values are averaged per hour; at most 6 requests a day, usually 1-2; tomorrow's prices appear after about 14:00. Calendar week (ISO 8601) and holidays are computed on this PC from each state's rules; later changes of law are not picked up. Assumption Day in Bavaria holds only in some municipalities (marked 'teils'); the Augsburg Peace Festival and Corpus Christi in parts of Saxony and Thuringia are not listed.\nTimes and dates use this PC's time zone. Requests carry only fixed addresses, the district key and a date range, nothing personal. The prices and the day's request count are kept in the app's data folder. Away from Windows, or if the font drawing fails, umlauts are written AE / OE / UE / SS (as in the preview pictures)."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/germanyboard/1.0.0/app.py",
+   "sha256": "8f3a1645dff329bc60052093035ecad53875d21e3fd3fd5d208538a682d16ed6",
+   "size": 106039,
+   "shots": [
+    "apps/germanyboard/1.0.0/shot1.png",
+    "apps/germanyboard/1.0.0/shot2.png",
+    "apps/germanyboard/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "pollen_region",
+     "type": "choice",
+     "choices": [
+      [
+       50,
+       "柏林／布蘭登堡 Berlin und Brandenburg"
+      ],
+      [
+       11,
+       "石勒蘇益格-霍爾斯坦與漢堡：島嶼與沼澤區 Inseln und Marschen"
+      ],
+      [
+       12,
+       "石勒蘇益格-霍爾斯坦與漢堡：內陸 Geest"
+      ],
+      [
+       20,
+       "梅克倫堡-前波莫瑞 Mecklenburg-Vorpommern"
+      ],
+      [
+       31,
+       "下薩克森西部與布萊梅 West"
+      ],
+      [
+       32,
+       "下薩克森東部 Östliches Niedersachsen"
+      ],
+      [
+       41,
+       "北萊茵-西伐利亞：低地 Tiefland"
+      ],
+      [
+       42,
+       "北萊茵-西伐利亞：東西伐利亞 Ostwestfalen"
+      ],
+      [
+       43,
+       "北萊茵-西伐利亞：山區 Mittelgebirge"
+      ],
+      [
+       61,
+       "薩克森-安哈特：低地 Tiefland"
+      ],
+      [
+       62,
+       "哈茨山區 Harz"
+      ],
+      [
+       71,
+       "圖林根：低地 Tiefland"
+      ],
+      [
+       72,
+       "圖林根：山區 Mittelgebirge"
+      ],
+      [
+       81,
+       "薩克森：低地 Tiefland"
+      ],
+      [
+       82,
+       "薩克森：山區 Mittelgebirge"
+      ],
+      [
+       91,
+       "黑森北部與山區 Nordhessen"
+      ],
+      [
+       92,
+       "黑森：萊茵-美茵 Rhein-Main"
+      ],
+      [
+       101,
+       "萊茵蘭-普法爾茨：萊茵、普法爾茨、納厄、摩澤爾"
+      ],
+      [
+       102,
+       "萊茵蘭-普法爾茨：山區 Mittelgebirge"
+      ],
+      [
+       103,
+       "薩爾蘭 Saarland"
+      ],
+      [
+       111,
+       "巴登-符騰堡：上萊茵與下內卡河谷 Oberrhein"
+      ],
+      [
+       112,
+       "巴登-符騰堡：霍恩洛厄／內卡中游／上施瓦本"
+      ],
+      [
+       113,
+       "巴登-符騰堡：山區 Mittelgebirge"
+      ],
+      [
+       121,
+       "巴伐利亞：阿爾高／上巴伐利亞／巴伐利亞森林"
+      ],
+      [
+       122,
+       "巴伐利亞：多瑙河低地 Donauniederungen"
+      ],
+      [
+       123,
+       "巴伐利亞：多瑙河以北 nördlich der Donau"
+      ],
+      [
+       124,
+       "巴伐利亞：美因法蘭肯 Mainfranken"
+      ]
+     ],
+     "default": 50,
+     "label": {
+      "zh": "花粉地區（DWD 分區）",
+      "en": "Pollen region (DWD)"
+     },
+     "help": {
+      "zh": "德國氣象局的花粉預報分區",
+      "en": "The pollen forecast regions of the German Weather Service"
+     }
+    },
+    {
+     "key": "ars",
+     "type": "text",
+     "default": "",
+     "label": {
+      "zh": "警報用的行政區代碼（Regionalschlüssel）",
+      "en": "District key for warnings (Regionalschlüssel)"
+     },
+     "help": {
+      "zh": "8 到 12 位數字的 Amtlicher Regionalschlüssel 或 Gemeindeschlüssel，例如柏林 110000000000、慕尼黑 091620000000。可搜尋「Regionalschlüssel＋你的城市」或查德國聯邦統計局（Destatis）的清單。只用前 5 位（縣市層級）；留空則不查警報。",
+      "en": "The 8 to 12 digit Amtlicher Regionalschlüssel or Gemeindeschlüssel, e.g. Berlin 110000000000, Munich 091620000000 (search for your town, or see the Destatis list). Only the first 5 digits (the district) are used; empty: no warnings are fetched."
+     }
+    },
+    {
+     "key": "state",
+     "type": "choice",
+     "choices": [
+      [
+       "BE",
+       "柏林 Berlin"
+      ],
+      [
+       "BW",
+       "巴登-符騰堡 Baden-Württemberg"
+      ],
+      [
+       "BY",
+       "巴伐利亞 Bayern"
+      ],
+      [
+       "BB",
+       "布蘭登堡 Brandenburg"
+      ],
+      [
+       "HB",
+       "布萊梅 Bremen"
+      ],
+      [
+       "HH",
+       "漢堡 Hamburg"
+      ],
+      [
+       "HE",
+       "黑森 Hessen"
+      ],
+      [
+       "MV",
+       "梅克倫堡-前波莫瑞 Mecklenburg-Vorpommern"
+      ],
+      [
+       "NI",
+       "下薩克森 Niedersachsen"
+      ],
+      [
+       "NW",
+       "北萊茵-西伐利亞 Nordrhein-Westfalen"
+      ],
+      [
+       "RP",
+       "萊茵蘭-普法爾茨 Rheinland-Pfalz"
+      ],
+      [
+       "SL",
+       "薩爾蘭 Saarland"
+      ],
+      [
+       "SN",
+       "薩克森 Sachsen"
+      ],
+      [
+       "ST",
+       "薩克森-安哈特 Sachsen-Anhalt"
+      ],
+      [
+       "SH",
+       "石勒蘇益格-霍爾斯坦 Schleswig-Holstein"
+      ],
+      [
+       "TH",
+       "圖林根 Thüringen"
+      ]
+     ],
+     "default": "BE",
+     "label": {
+      "zh": "所在的邦（假日用）",
+      "en": "Federal state (for holidays)"
+     },
+     "help": {
+      "zh": "決定下一個國定假日",
+      "en": "Decides which public holidays apply"
+     }
+    },
+    {
+     "key": "rotate",
+     "type": "choice",
+     "choices": [
+      [
+       10,
+       "10 秒"
+      ],
+      [
+       15,
+       "15 秒"
+      ],
+      [
+       20,
+       "20 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ],
+      [
+       0,
+       "不自動輪播"
+      ]
+     ],
+     "default": 15,
+     "label": {
+      "zh": "每張卡片停留時間",
+      "en": "Seconds per card"
+     },
+     "help": {
+      "zh": "按鍵切換後至少停留 30 秒",
+      "en": "A card chosen with the keys stays at least 30 seconds"
+     }
+    },
+    {
+     "key": "show_pollen",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示花粉卡片",
+      "en": "Pollen card"
+     }
+    },
+    {
+     "key": "show_warn",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示警報卡片",
+      "en": "Warning card"
+     },
+     "help": {
+      "zh": "沒填代碼時不會自動輪到，只有手動切換看得到",
+      "en": "Without a district key it is skipped by the rotation"
+     }
+    },
+    {
+     "key": "show_price",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示電價卡片",
+      "en": "Electricity price card"
+     }
+    },
+    {
+     "key": "show_cal",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "顯示週數與假日卡片",
+      "en": "Week and holiday card"
+     }
+    }
+   ]
+  },
+  {
    "id": "github",
    "name": {
     "zh": "GitHub 星數",
@@ -7065,6 +7532,131 @@
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "localai",
+   "name": {
+    "zh": "本地 AI 面板",
+    "en": "Local AI Monitor"
+   },
+   "category": "dev",
+   "tagline": {
+    "zh": "這台電腦上的 Ollama、LM Studio、ComfyUI 和顯示卡在做什麼",
+    "en": "What Ollama, LM Studio, ComfyUI and the GPU are doing on this PC"
+   },
+   "intro": {
+    "zh": "一眼看到本機 AI 工具的狀態：Ollama 和 LM Studio 載入了哪些模型（Ollama 另顯示佔用的顯示記憶體和自動卸載倒數）、ComfyUI 是否在跑以及還有幾個排隊，還有 NVIDIA 顯示卡的使用率、顯示記憶體、溫度和功耗。只顯示有回應的工具，按 INS 切換畫面；什麼都沒開時顯示 NOTHING RUNNING（只有顯示卡讀得到時顯示 NO AI TOOL RUNNING）。只連這台電腦，不連網際網路。",
+    "en": "The state of the local AI tools at a glance: which models Ollama and LM Studio have loaded (Ollama also with the video memory they take and the countdown to unloading), whether ComfyUI is working and how many jobs wait, and the NVIDIA card's load, video memory, temperature and power. Only tools that answer are shown, INS switches views, and NOTHING RUNNING appears when none is up (NO AI TOOL RUNNING when only the GPU reads). It talks to this PC only, never to the internet."
+   },
+   "keys": [
+    [
+     "INS／INS＋→",
+     "下一個畫面"
+    ],
+    [
+     "INS＋←",
+     "上一個畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開（也可按 Ctrl＋Alt＋Q 或商店的停止鈕；不佔用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "只有按住 INS（含單按 INS）時才會攔截，其他打字照常，F8–F12 不佔用；Num Lock 關閉時數字鍵盤的 0 就是 INS。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止鈕。資料來源（皆為本機 HTTP 或本機程式）：Ollama /api/ps、/api/tags；LM Studio 要先啟動它的本機伺服器，讀 /api/v0/models（LM Studio 自家的 REST 介面，日後可能改變），不支援的版本改讀 /v1/models，此時只能列出模型名稱（LISTED），不知道是否已載入；ComfyUI /queue、/system_stats（排隊內容超過 2 MB 時改讀 /prompt，只有工作數，不顯示 SEEN FOR）；顯示卡用 nvidia-smi（隱藏視窗，有時間限制）。ComfyUI 沒有不用 websocket 就能取得的進度百分比，所以不顯示進度；「SEEN FOR」是本程式看到這個工作執行了多久，不是工作實際總時間。ComfyUI 桌面版常用連接埠 8000 而非 8188，請在設定裡改。預設只接受本機位址；開啟「允許區域網路位址」後可填私有網段的 IP（10.x、172.16–31.x、192.168.x 等），不接受主機名稱和公開 IP；區域網路連線是未加密的 HTTP。不使用系統代理、不跟隨轉址。LM Studio 若開啟了 API 驗證，請在設定填入自己的權杖：它以純文字存在這台電腦本程式的資料夾，只傳給你設定的 LM Studio 位址，不會顯示或寫入紀錄。定時查詢會出現在 Ollama／LM Studio 的伺服器紀錄裡。筆電上每 2 秒讀一次 nvidia-smi 可能讓獨立顯卡無法休眠、較耗電，可在設定關閉。只支援 NVIDIA 顯示卡的讀值。GB 以 1024 計。本程式尚未在實機的 Ollama、LM Studio、ComfyUI 和 NVIDIA 顯示卡上測試，是依公開的介面格式製作。",
+    "en": "Keys are taken only while INS is held (and a tap of INS itself); typing is otherwise untouched and F8-F12 are not taken. With Num Lock off the number pad 0 is INS. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Sources, all local HTTP or a local program: Ollama /api/ps and /api/tags; LM Studio (start its local server first) /api/v0/models, LM Studio's own REST API which may change, else /v1/models, which only lists model names (LISTED) without saying whether they are loaded; ComfyUI /queue and /system_stats (a queue answer over 2 MB is replaced by /prompt, which only gives the number of jobs, so no SEEN FOR); the GPU through nvidia-smi (hidden, with a time limit). ComfyUI gives no percentage without a websocket, so none is shown; \"SEEN FOR\" is how long this app has seen the job running, not its whole run time. The ComfyUI desktop app commonly uses port 8000 instead of 8188: change it in the settings. Only this PC's addresses are accepted by default; with \"LAN addresses\" switched on, private IP addresses (10.x, 172.16-31.x, 192.168.x and the like) may be entered, never host names or public addresses; LAN traffic is unencrypted HTTP. No system proxy is used and redirects are not followed. If LM Studio requires API authentication, enter your own token: it is stored as plain text in this app's data folder on this PC, sent only to the LM Studio address you set, never shown or logged. The polling appears in the Ollama / LM Studio server logs. On laptops, reading nvidia-smi every 2 seconds can keep the discrete GPU awake and cost battery: it can be switched off. Only NVIDIA cards are read. GB counts 1024. Not yet tested against a real Ollama, LM Studio, ComfyUI or NVIDIA card: built from their published formats."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/localai/1.0.0/app.py",
+   "sha256": "916d016fc41a0ee9737637258f8344f9777f7f5577ef41db2f82d3e80f0f302a",
+   "size": 95080,
+   "shots": [
+    "apps/localai/1.0.0/shot1.png",
+    "apps/localai/1.0.0/shot2.png",
+    "apps/localai/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "ollama",
+     "type": "text",
+     "default": "127.0.0.1:11434",
+     "label": {
+      "zh": "Ollama 位址",
+      "en": "Ollama address"
+     },
+     "help": {
+      "zh": "連接埠或 IP:連接埠。留空＝預設；填 off 表示不查詢。",
+      "en": "A port or IP:port. Empty = default; off = do not ask."
+     }
+    },
+    {
+     "key": "lmstudio",
+     "type": "text",
+     "default": "127.0.0.1:1234",
+     "label": {
+      "zh": "LM Studio 位址",
+      "en": "LM Studio address"
+     },
+     "help": {
+      "zh": "連接埠或 IP:連接埠。留空＝預設；填 off 表示不查詢。",
+      "en": "A port or IP:port. Empty = default; off = do not ask."
+     }
+    },
+    {
+     "key": "comfyui",
+     "type": "text",
+     "default": "127.0.0.1:8188",
+     "label": {
+      "zh": "ComfyUI 位址",
+      "en": "ComfyUI address"
+     },
+     "help": {
+      "zh": "連接埠或 IP:連接埠（桌面版常用 8000）。留空＝預設；填 off 表示不查詢。",
+      "en": "A port or IP:port (the desktop app commonly uses 8000). Empty = default; off = do not ask."
+     }
+    },
+    {
+     "key": "gpu",
+     "type": "bool",
+     "default": true,
+     "label": {
+      "zh": "讀取 NVIDIA 顯示卡（nvidia-smi）",
+      "en": "Read the NVIDIA GPU (nvidia-smi)"
+     },
+     "help": {
+      "zh": "筆電想省電可關閉。",
+      "en": "Switch off on a laptop to save battery."
+     }
+    },
+    {
+     "key": "lan",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "允許區域網路位址",
+      "en": "Allow LAN addresses"
+     },
+     "help": {
+      "zh": "開啟後上面的位址可填私有網段 IP（例如 192.168.1.20:11434）。關閉時只連這台電腦。公開 IP 一律拒絕。",
+      "en": "Lets the addresses above be private IPs (e.g. 192.168.1.20:11434). Off: this PC only. Public addresses are always refused."
+     }
+    },
+    {
+     "key": "lmstudio_token",
+     "type": "text",
+     "secret": true,
+     "default": "",
+     "label": {
+      "zh": "LM Studio API 權杖（選填）",
+      "en": "LM Studio API token (optional)"
+     },
+     "help": {
+      "zh": "只有 LM Studio 開啟驗證時需要。以純文字存在本機，只傳給 LM Studio。",
+      "en": "Only needed when LM Studio requires authentication. Stored as plain text on this PC, sent only to LM Studio."
+     }
+    }
    ]
   },
   {
@@ -10667,6 +11259,193 @@
    "in_boards": [
     "board_news",
     "carousel"
+   ]
+  },
+  {
+   "id": "steamprice",
+   "name": {
+    "zh": "Steam 降價提醒",
+    "en": "Steam Price Watch"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "盯著你列出的 Steam 遊戲：價格、折扣，開始特價時螢幕閃爍提醒",
+    "en": "Watches the Steam games you list: price, discount, and a flashing notice when a sale starts"
+   },
+   "intro": {
+    "zh": "在商店頁面填入最多 15 個遊戲的 App ID 或 Steam 商店網址，再填國家代碼（預設 tw）。鍵盤螢幕會一款一款顯示：名稱、目前價格、折扣標籤、原價（劃掉），以及「這個程式看過的最低價」。清單畫面一次看三款。原本沒特價的遊戲開始打折（或折得更低）時，螢幕會閃爍提醒。免費遊戲、即將推出、沒有標價等狀態會照實顯示。",
+    "en": "List up to 15 games by app ID or Steam store address on the store page, plus a country code (default tw). The keyboard screen shows one game at a time: name, current price, discount badge, the price before the discount (struck through) and the lowest price this app has seen. The list view shows three games at once. When a game that was at full price goes on sale (or gets cheaper), the screen flashes. Free games, coming-soon games and games without a price are shown as such."
+   },
+   "keys": [
+    [
+     "INS",
+     "下一款遊戲（提醒畫面時：關閉提醒）"
+    ],
+    [
+     "INS＋→ / INS＋↓",
+     "下一款遊戲"
+    ],
+    [
+     "INS＋← / INS＋↑",
+     "上一款遊戲"
+    ],
+    [
+     "INS＋Enter",
+     "清單畫面／單款畫面"
+    ],
+    [
+     "INS＋Esc",
+     "離開"
+    ],
+    [
+     "F13 / F14 / F15",
+     "備用：下一款／上一款／清單（一般鍵盤沒有這些鍵）"
+    ],
+    [
+     "Ctrl＋Alt＋Q",
+     "離開（F12 不會被攔截）"
+    ]
+   ],
+   "notes": {
+    "zh": "【非官方、未經實際連線驗證】價格來自 store.steampowered.com/api/appdetails：這是 Steam 商店網站公開可讀、但沒有官方文件的介面，不需要金鑰或帳號，隨時可能改版、限流或停用；開發環境連不上 Steam，解析只用依已知格式寫成的範例測試過。本程式與 Valve 無關。\n「LOWEST SEEN／看過的最低價」只是這台電腦上的程式自開始記錄以來讀到過的最低價，不是史上最低價；程式沒開著時的特價不會記到。每個國家分開記錄。價格以商店回傳的幣別顯示（畫面字型沒有各國貨幣符號，所以寫幣別代碼），實際金額以結帳頁面為準。\n讀取頻率：預設每 6 小時一次（可選 3／6／12 小時），所有遊戲合併成一個請求（若商店拒絕合併請求，改為一款一個、間隔至少 5 秒）；每款遊戲的名稱只讀一次（沒有標價、查不到名稱或尚未推出的遊戲每天重讀一次；查不到名稱的，換國家時也會重讀）。連線失敗時 5 分鐘後重試，逐次拉長到 1 小時。遇到 HTTP 429／403 會暫停至少 15 分鐘並逐次加長，最長 6 小時。請求只送出 App ID、國家代碼與名稱語言，不含任何個人資料。\n只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；F12 不會被攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。中文／日文名稱在 Windows 上用系統字型繪製（未在實機驗證），其他系統只顯示英數字。",
+    "en": "UNOFFICIAL, NOT TESTED AGAINST THE LIVE STORE. Prices come from store.steampowered.com/api/appdetails: a public but UNDOCUMENTED interface of the Steam store, no key or account needed, which may change, limit or refuse requests at any time. The build environment could not reach Steam, so the parsers were only tested on samples written from the known answer format. Not affiliated with Valve.\n\"LOWEST SEEN\" is only the lowest price this app on this PC has read since it started recording, NOT the all-time low; sales that happen while the app is not running are missed. Each country has its own record. Prices are shown in the currency the store returns, by its code (the screen font has no other currency signs); the checkout page is what counts.\nHow often: every 6 hours by default (3 / 6 / 12), all games in one request (if the store refuses that, one game per request, at least 5 seconds apart); each name is read once (a game without a price, without a name or not out yet is re-read once a day, and one without a name also after a country change). A failed request is retried after 5 minutes, growing to an hour. On HTTP 429 / 403 the app waits at least 15 minutes, longer each time, up to 6 hours. A request carries only the app IDs, the country code and the name language: nothing personal.\nKeys after INS are taken only while INS is held; let go and everything types as usual. F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Chinese and Japanese names are drawn with a Windows font on Windows (not tried on real hardware) and as Latin letters only elsewhere."
+   },
+   "version": "1.0.0",
+   "network": true,
+   "file": "apps/steamprice/1.0.0/app.py",
+   "sha256": "916850405daaddab88189b70c3c77fd6a714931f2da11d11237af575c672c83a",
+   "size": 107224,
+   "shots": [
+    "apps/steamprice/1.0.0/shot1.png",
+    "apps/steamprice/1.0.0/shot2.png",
+    "apps/steamprice/1.0.0/shot3.png"
+   ],
+   "options": [
+    {
+     "key": "apps",
+     "type": "lines",
+     "label": {
+      "zh": "追蹤的遊戲",
+      "en": "Games"
+     },
+     "help": {
+      "zh": "一行一款：App ID（商店網址 /app/ 後面的數字）或整段商店網址；可在前面自訂名稱，例如「我的願望=620」（最多 15 款，不支援組合包）",
+      "en": "One per line: the app ID (the number after /app/ in the store address) or the whole store address; an optional name in front, e.g. \"Wish=620\" (up to 15, no bundles)"
+     },
+     "default": [],
+     "max": 15
+    },
+    {
+     "key": "country",
+     "type": "text",
+     "default": "tw",
+     "label": {
+      "zh": "國家／地區代碼",
+      "en": "Country code"
+     },
+     "help": {
+      "zh": "兩個英文字母，決定看哪個商店區域的價格與幣別，例如 tw、us、jp",
+      "en": "Two letters: which store region's price and currency to show, e.g. tw, us, jp"
+     }
+    },
+    {
+     "key": "every",
+     "type": "choice",
+     "choices": [
+      [
+       3,
+       "3 小時"
+      ],
+      [
+       6,
+       "6 小時"
+      ],
+      [
+       12,
+       "12 小時"
+      ]
+     ],
+     "default": 6,
+     "label": {
+      "zh": "價格更新頻率",
+      "en": "Read prices every"
+     },
+     "help": {
+      "zh": "不提供更頻繁的選項，以免被商店限流",
+      "en": "Nothing faster is offered, so the store does not limit you"
+     }
+    },
+    {
+     "key": "lang",
+     "type": "choice",
+     "choices": [
+      [
+       "tchinese",
+       "繁體中文"
+      ],
+      [
+       "english",
+       "English"
+      ],
+      [
+       "japanese",
+       "日本語"
+      ]
+     ],
+     "default": "tchinese",
+     "label": {
+      "zh": "遊戲名稱語言",
+      "en": "Game name language"
+     },
+     "help": {
+      "zh": "商店有提供該語言名稱時使用",
+      "en": "Used when the store has a name in that language"
+     }
+    },
+    {
+     "key": "rotate_seconds",
+     "type": "choice",
+     "choices": [
+      [
+       0,
+       "不輪播"
+      ],
+      [
+       8,
+       "8 秒"
+      ],
+      [
+       15,
+       "15 秒"
+      ],
+      [
+       30,
+       "30 秒"
+      ]
+     ],
+     "default": 15,
+     "label": {
+      "zh": "自動輪播間隔",
+      "en": "Auto-rotate between games"
+     },
+     "help": {
+      "zh": "單款畫面自動換下一款；按鍵後暫停 30 秒",
+      "en": "The one-game view moves on by itself; it pauses 30 seconds after a key"
+     }
+    },
+    {
+     "key": "sound",
+     "type": "bool",
+     "default": false,
+     "label": {
+      "zh": "降價提示音",
+      "en": "Sound on a new discount"
+     },
+     "help": {
+      "zh": "開始特價時由電腦播放兩聲短音",
+      "en": "The PC plays two short tones when a sale starts"
+     }
+    }
    ]
   },
   {

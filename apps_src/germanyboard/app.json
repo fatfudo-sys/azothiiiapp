@@ -1,0 +1,349 @@
+{
+  "id": "germanyboard",
+  "name": {
+    "zh": "德國生活看板",
+    "en": "Deutschland Board"
+  },
+  "category": "info",
+  "tagline": {
+    "zh": "花粉、民防警報、隔日電價、週數與下一個假日，德文輪播",
+    "en": "Pollen, civil protection warnings, day-ahead power price, calendar week and next holiday, in German"
+  },
+  "intro": {
+    "zh": "給住在德國的人：四張卡片輪流顯示 DWD 花粉指數、你所在行政區的 NINA 官方警報、德國日前電力交易價格（含最便宜時段與長條圖），以及 Kalenderwoche 與你所在邦的下一個國定假日。螢幕文字是德文。這不是警報系統，安全相關請一律使用官方 NINA App。",
+    "en": "For people living in Germany: four cards take turns showing the DWD pollen index, the official NINA warnings of your district, the German day-ahead electricity exchange price (with the cheapest hours and a bar chart), and the calendar week with the next public holiday of your state. Screen text is German. It is not a warning system: for your safety always use the official NINA app."
+  },
+  "keys": [
+    [
+      "INS 或 INS＋→",
+      "下一張卡片"
+    ],
+    [
+      "INS＋←",
+      "上一張卡片"
+    ],
+    [
+      "INS＋Enter",
+      "暫停／繼續輪播"
+    ],
+    [
+      "INS＋↓",
+      "看更多（花粉明天後天／下一則警報／最便宜時段／接下來的假日）"
+    ],
+    [
+      "INS＋Esc",
+      "離開"
+    ],
+    [
+      "Ctrl+Alt+Q",
+      "離開（或按商店的停止鈕）"
+    ]
+  ],
+  "notes": {
+    "zh": "【尚未實際連線驗證】開發環境連不上 DWD、NINA 與 aWATTar，資料格式依公開文件與社群規格撰寫，只用自製範例測試過；Windows 上的德文字型繪製也未在實機測試。【安全】本程式不是警報系統，可能延遲、漏掉或顯示錯誤，請以官方 NINA App 與主管機關公告為準。沒有收到訊息不代表沒有危險。\n按鍵：不攔截任何一般按鍵（F8–F12 照常給其他程式），只用 INS 組合鍵；執行時單按 INS 不會傳給其他程式（Ctrl／Shift／Alt＋Insert 不受影響）。離開：INS＋Esc、Ctrl+Alt+Q 或商店的停止鈕，F12 不會被占用。\n資料來源：花粉＝Quelle: Deutscher Wetterdienst（DWD 開放資料 opendata.dwd.de，Pollenflug-Gefahrenindex，每 3 小時查一次；DWD 通常每天上午更新，顯示的「今天」依發布日期換算；Windows 上德文變音字母用系統字型繪製）。警報＝Bundesamt für Bevölkerungsschutz und Katastrophenhilfe（BBK，warnung.bund.de 的 NINA 資料，每 5 分鐘查一次；只提供到縣市（Kreis）層級，只顯示標題與嚴重程度；這個介面是 NINA 使用的公開網址，沒有正式的第三方保證）。電價＝aWATTar（api.awattar.de，EPEX Spot 日前市場價格，德國），換算成 ct/kWh，是交易所價格，不含稅金、電網費與供應商加價，不是你帳單上的價格；15 分鐘資料會平均成每小時；每天最多查 6 次，通常 1–2 次，明天價格約下午 2 點後才有。週數（ISO 8601）與假日由程式在電腦上計算：依各邦法定假日規則，日後修法不會自動更新；巴伐利亞的聖母升天節只在部分鄉鎮適用（標示 teils），奧格斯堡和平節、部分薩克森／圖林根鄉鎮的聖體節未列入。\n螢幕上的時間與日期用這台電腦的時區。花粉、警報、電價查詢只送出固定網址、行政區代碼與日期範圍，不送任何個人資料。電價與當天查詢次數暫存在 App 資料夾。非 Windows 或字型繪製失敗時，變音字母寫成 AE／OE／UE／SS（預覽圖即是如此）。",
+    "en": "NOT YET TESTED AGAINST THE LIVE SERVICES: the build environment could not reach DWD, NINA or aWATTar, so the parsers follow public documentation and community specifications and were only tested on made-up samples; the Windows drawing of German letters was not tried on a PC either. SAFETY: this is not a warning system. It can be late, miss a warning or show it wrongly: rely on the official NINA app and the authorities. No message here does not mean there is no danger.\nKeys: no ordinary key is taken (F8-F12 stay with other programs); only INS chords are used, and while the app runs a tap of INS alone no longer reaches other programs (Ctrl / Shift / Alt+Insert are unaffected). Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button; F12 is not taken.\nSources: pollen - Quelle: Deutscher Wetterdienst (DWD open data, opendata.dwd.de, Pollenflug-Gefahrenindex, read every 3 hours; DWD updates it once a day, and 'today' is counted from the issue date). Warnings - Bundesamt fuer Bevoelkerungsschutz und Katastrophenhilfe (BBK; NINA data from warnung.bund.de, every 5 minutes; district (Kreis) level only; headline and severity only; this is the public address the NINA app uses, with no promise to third parties). Electricity - aWATTar (api.awattar.de, EPEX Spot day-ahead prices for Germany), shown in ct/kWh: an exchange price without taxes, grid fees or supplier margin, not what you pay; 15-minute values are averaged per hour; at most 6 requests a day, usually 1-2; tomorrow's prices appear after about 14:00. Calendar week (ISO 8601) and holidays are computed on this PC from each state's rules; later changes of law are not picked up. Assumption Day in Bavaria holds only in some municipalities (marked 'teils'); the Augsburg Peace Festival and Corpus Christi in parts of Saxony and Thuringia are not listed.\nTimes and dates use this PC's time zone. Requests carry only fixed addresses, the district key and a date range, nothing personal. The prices and the day's request count are kept in the app's data folder. Away from Windows, or if the font drawing fails, umlauts are written AE / OE / UE / SS (as in the preview pictures)."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {
+      "key": "pollen_region",
+      "type": "choice",
+      "choices": [
+        [
+          50,
+          "柏林／布蘭登堡 Berlin und Brandenburg"
+        ],
+        [
+          11,
+          "石勒蘇益格-霍爾斯坦與漢堡：島嶼與沼澤區 Inseln und Marschen"
+        ],
+        [
+          12,
+          "石勒蘇益格-霍爾斯坦與漢堡：內陸 Geest"
+        ],
+        [
+          20,
+          "梅克倫堡-前波莫瑞 Mecklenburg-Vorpommern"
+        ],
+        [
+          31,
+          "下薩克森西部與布萊梅 West"
+        ],
+        [
+          32,
+          "下薩克森東部 Östliches Niedersachsen"
+        ],
+        [
+          41,
+          "北萊茵-西伐利亞：低地 Tiefland"
+        ],
+        [
+          42,
+          "北萊茵-西伐利亞：東西伐利亞 Ostwestfalen"
+        ],
+        [
+          43,
+          "北萊茵-西伐利亞：山區 Mittelgebirge"
+        ],
+        [
+          61,
+          "薩克森-安哈特：低地 Tiefland"
+        ],
+        [
+          62,
+          "哈茨山區 Harz"
+        ],
+        [
+          71,
+          "圖林根：低地 Tiefland"
+        ],
+        [
+          72,
+          "圖林根：山區 Mittelgebirge"
+        ],
+        [
+          81,
+          "薩克森：低地 Tiefland"
+        ],
+        [
+          82,
+          "薩克森：山區 Mittelgebirge"
+        ],
+        [
+          91,
+          "黑森北部與山區 Nordhessen"
+        ],
+        [
+          92,
+          "黑森：萊茵-美茵 Rhein-Main"
+        ],
+        [
+          101,
+          "萊茵蘭-普法爾茨：萊茵、普法爾茨、納厄、摩澤爾"
+        ],
+        [
+          102,
+          "萊茵蘭-普法爾茨：山區 Mittelgebirge"
+        ],
+        [
+          103,
+          "薩爾蘭 Saarland"
+        ],
+        [
+          111,
+          "巴登-符騰堡：上萊茵與下內卡河谷 Oberrhein"
+        ],
+        [
+          112,
+          "巴登-符騰堡：霍恩洛厄／內卡中游／上施瓦本"
+        ],
+        [
+          113,
+          "巴登-符騰堡：山區 Mittelgebirge"
+        ],
+        [
+          121,
+          "巴伐利亞：阿爾高／上巴伐利亞／巴伐利亞森林"
+        ],
+        [
+          122,
+          "巴伐利亞：多瑙河低地 Donauniederungen"
+        ],
+        [
+          123,
+          "巴伐利亞：多瑙河以北 nördlich der Donau"
+        ],
+        [
+          124,
+          "巴伐利亞：美因法蘭肯 Mainfranken"
+        ]
+      ],
+      "default": 50,
+      "label": {
+        "zh": "花粉地區（DWD 分區）",
+        "en": "Pollen region (DWD)"
+      },
+      "help": {
+        "zh": "德國氣象局的花粉預報分區",
+        "en": "The pollen forecast regions of the German Weather Service"
+      }
+    },
+    {
+      "key": "ars",
+      "type": "text",
+      "default": "",
+      "label": {
+        "zh": "警報用的行政區代碼（Regionalschlüssel）",
+        "en": "District key for warnings (Regionalschlüssel)"
+      },
+      "help": {
+        "zh": "8 到 12 位數字的 Amtlicher Regionalschlüssel 或 Gemeindeschlüssel，例如柏林 110000000000、慕尼黑 091620000000。可搜尋「Regionalschlüssel＋你的城市」或查德國聯邦統計局（Destatis）的清單。只用前 5 位（縣市層級）；留空則不查警報。",
+        "en": "The 8 to 12 digit Amtlicher Regionalschlüssel or Gemeindeschlüssel, e.g. Berlin 110000000000, Munich 091620000000 (search for your town, or see the Destatis list). Only the first 5 digits (the district) are used; empty: no warnings are fetched."
+      }
+    },
+    {
+      "key": "state",
+      "type": "choice",
+      "choices": [
+        [
+          "BE",
+          "柏林 Berlin"
+        ],
+        [
+          "BW",
+          "巴登-符騰堡 Baden-Württemberg"
+        ],
+        [
+          "BY",
+          "巴伐利亞 Bayern"
+        ],
+        [
+          "BB",
+          "布蘭登堡 Brandenburg"
+        ],
+        [
+          "HB",
+          "布萊梅 Bremen"
+        ],
+        [
+          "HH",
+          "漢堡 Hamburg"
+        ],
+        [
+          "HE",
+          "黑森 Hessen"
+        ],
+        [
+          "MV",
+          "梅克倫堡-前波莫瑞 Mecklenburg-Vorpommern"
+        ],
+        [
+          "NI",
+          "下薩克森 Niedersachsen"
+        ],
+        [
+          "NW",
+          "北萊茵-西伐利亞 Nordrhein-Westfalen"
+        ],
+        [
+          "RP",
+          "萊茵蘭-普法爾茨 Rheinland-Pfalz"
+        ],
+        [
+          "SL",
+          "薩爾蘭 Saarland"
+        ],
+        [
+          "SN",
+          "薩克森 Sachsen"
+        ],
+        [
+          "ST",
+          "薩克森-安哈特 Sachsen-Anhalt"
+        ],
+        [
+          "SH",
+          "石勒蘇益格-霍爾斯坦 Schleswig-Holstein"
+        ],
+        [
+          "TH",
+          "圖林根 Thüringen"
+        ]
+      ],
+      "default": "BE",
+      "label": {
+        "zh": "所在的邦（假日用）",
+        "en": "Federal state (for holidays)"
+      },
+      "help": {
+        "zh": "決定下一個國定假日",
+        "en": "Decides which public holidays apply"
+      }
+    },
+    {
+      "key": "rotate",
+      "type": "choice",
+      "choices": [
+        [
+          10,
+          "10 秒"
+        ],
+        [
+          15,
+          "15 秒"
+        ],
+        [
+          20,
+          "20 秒"
+        ],
+        [
+          30,
+          "30 秒"
+        ],
+        [
+          0,
+          "不自動輪播"
+        ]
+      ],
+      "default": 15,
+      "label": {
+        "zh": "每張卡片停留時間",
+        "en": "Seconds per card"
+      },
+      "help": {
+        "zh": "按鍵切換後至少停留 30 秒",
+        "en": "A card chosen with the keys stays at least 30 seconds"
+      }
+    },
+    {
+      "key": "show_pollen",
+      "type": "bool",
+      "default": true,
+      "label": {
+        "zh": "顯示花粉卡片",
+        "en": "Pollen card"
+      }
+    },
+    {
+      "key": "show_warn",
+      "type": "bool",
+      "default": true,
+      "label": {
+        "zh": "顯示警報卡片",
+        "en": "Warning card"
+      },
+      "help": {
+        "zh": "沒填代碼時不會自動輪到，只有手動切換看得到",
+        "en": "Without a district key it is skipped by the rotation"
+      }
+    },
+    {
+      "key": "show_price",
+      "type": "bool",
+      "default": true,
+      "label": {
+        "zh": "顯示電價卡片",
+        "en": "Electricity price card"
+      }
+    },
+    {
+      "key": "show_cal",
+      "type": "bool",
+      "default": true,
+      "label": {
+        "zh": "顯示週數與假日卡片",
+        "en": "Week and holiday card"
+      }
+    }
+  ],
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_pollen.png",
+      "2_strom.png",
+      "3_kalender.png"
+    ]
+  }
+}

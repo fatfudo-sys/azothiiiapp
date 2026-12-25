@@ -1,0 +1,48 @@
+{
+  "id": "steamprice",
+  "name": {"zh": "Steam 降價提醒", "en": "Steam Price Watch"},
+  "category": "games",
+  "tagline": {
+    "zh": "盯著你列出的 Steam 遊戲：價格、折扣，開始特價時螢幕閃爍提醒",
+    "en": "Watches the Steam games you list: price, discount, and a flashing notice when a sale starts"
+  },
+  "intro": {
+    "zh": "在商店頁面填入最多 15 個遊戲的 App ID 或 Steam 商店網址，再填國家代碼（預設 tw）。鍵盤螢幕會一款一款顯示：名稱、目前價格、折扣標籤、原價（劃掉），以及「這個程式看過的最低價」。清單畫面一次看三款。原本沒特價的遊戲開始打折（或折得更低）時，螢幕會閃爍提醒。免費遊戲、即將推出、沒有標價等狀態會照實顯示。",
+    "en": "List up to 15 games by app ID or Steam store address on the store page, plus a country code (default tw). The keyboard screen shows one game at a time: name, current price, discount badge, the price before the discount (struck through) and the lowest price this app has seen. The list view shows three games at once. When a game that was at full price goes on sale (or gets cheaper), the screen flashes. Free games, coming-soon games and games without a price are shown as such."
+  },
+  "keys": [
+    ["INS", "下一款遊戲（提醒畫面時：關閉提醒）"],
+    ["INS＋→ / INS＋↓", "下一款遊戲"],
+    ["INS＋← / INS＋↑", "上一款遊戲"],
+    ["INS＋Enter", "清單畫面／單款畫面"],
+    ["INS＋Esc", "離開"],
+    ["F13 / F14 / F15", "備用：下一款／上一款／清單（一般鍵盤沒有這些鍵）"],
+    ["Ctrl＋Alt＋Q", "離開（F12 不會被攔截）"]
+  ],
+  "notes": {
+    "zh": "【非官方、未經實際連線驗證】價格來自 store.steampowered.com/api/appdetails：這是 Steam 商店網站公開可讀、但沒有官方文件的介面，不需要金鑰或帳號，隨時可能改版、限流或停用；開發環境連不上 Steam，解析只用依已知格式寫成的範例測試過。本程式與 Valve 無關。\n「LOWEST SEEN／看過的最低價」只是這台電腦上的程式自開始記錄以來讀到過的最低價，不是史上最低價；程式沒開著時的特價不會記到。每個國家分開記錄。價格以商店回傳的幣別顯示（畫面字型沒有各國貨幣符號，所以寫幣別代碼），實際金額以結帳頁面為準。\n讀取頻率：預設每 6 小時一次（可選 3／6／12 小時），所有遊戲合併成一個請求（若商店拒絕合併請求，改為一款一個、間隔至少 5 秒）；每款遊戲的名稱只讀一次（沒有標價、查不到名稱或尚未推出的遊戲每天重讀一次；查不到名稱的，換國家時也會重讀）。連線失敗時 5 分鐘後重試，逐次拉長到 1 小時。遇到 HTTP 429／403 會暫停至少 15 分鐘並逐次加長，最長 6 小時。請求只送出 App ID、國家代碼與名稱語言，不含任何個人資料。\n只有按住 INS 時才會攔截後面的按鍵，放開 INS 一切照常打字；F12 不會被攔截。離開：INS＋Esc、Ctrl＋Alt＋Q 或商店的停止按鈕。中文／日文名稱在 Windows 上用系統字型繪製（未在實機驗證），其他系統只顯示英數字。",
+    "en": "UNOFFICIAL, NOT TESTED AGAINST THE LIVE STORE. Prices come from store.steampowered.com/api/appdetails: a public but UNDOCUMENTED interface of the Steam store, no key or account needed, which may change, limit or refuse requests at any time. The build environment could not reach Steam, so the parsers were only tested on samples written from the known answer format. Not affiliated with Valve.\n\"LOWEST SEEN\" is only the lowest price this app on this PC has read since it started recording, NOT the all-time low; sales that happen while the app is not running are missed. Each country has its own record. Prices are shown in the currency the store returns, by its code (the screen font has no other currency signs); the checkout page is what counts.\nHow often: every 6 hours by default (3 / 6 / 12), all games in one request (if the store refuses that, one game per request, at least 5 seconds apart); each name is read once (a game without a price, without a name or not out yet is re-read once a day, and one without a name also after a country change). A failed request is retried after 5 minutes, growing to an hour. On HTTP 429 / 403 the app waits at least 15 minutes, longer each time, up to 6 hours. A request carries only the app IDs, the country code and the name language: nothing personal.\nKeys after INS are taken only while INS is held; let go and everything types as usual. F12 is not taken. Quit with INS+Esc, Ctrl+Alt+Q or the store's stop button. Chinese and Japanese names are drawn with a Windows font on Windows (not tried on real hardware) and as Latin letters only elsewhere."
+  },
+  "version": "1.0.0",
+  "network": true,
+  "options": [
+    {"key": "apps", "type": "lines", "label": {"zh": "追蹤的遊戲", "en": "Games"},
+     "help": {"zh": "一行一款：App ID（商店網址 /app/ 後面的數字）或整段商店網址；可在前面自訂名稱，例如「我的願望=620」（最多 15 款，不支援組合包）",
+              "en": "One per line: the app ID (the number after /app/ in the store address) or the whole store address; an optional name in front, e.g. \"Wish=620\" (up to 15, no bundles)"},
+     "default": [], "max": 15},
+    {"key": "country", "type": "text", "default": "tw", "label": {"zh": "國家／地區代碼", "en": "Country code"},
+     "help": {"zh": "兩個英文字母，決定看哪個商店區域的價格與幣別，例如 tw、us、jp", "en": "Two letters: which store region's price and currency to show, e.g. tw, us, jp"}},
+    {"key": "every", "type": "choice", "choices": [[3, "3 小時"], [6, "6 小時"], [12, "12 小時"]], "default": 6,
+     "label": {"zh": "價格更新頻率", "en": "Read prices every"},
+     "help": {"zh": "不提供更頻繁的選項，以免被商店限流", "en": "Nothing faster is offered, so the store does not limit you"}},
+    {"key": "lang", "type": "choice", "choices": [["tchinese", "繁體中文"], ["english", "English"], ["japanese", "日本語"]], "default": "tchinese",
+     "label": {"zh": "遊戲名稱語言", "en": "Game name language"},
+     "help": {"zh": "商店有提供該語言名稱時使用", "en": "Used when the store has a name in that language"}},
+    {"key": "rotate_seconds", "type": "choice", "choices": [[0, "不輪播"], [8, "8 秒"], [15, "15 秒"], [30, "30 秒"]], "default": 15,
+     "label": {"zh": "自動輪播間隔", "en": "Auto-rotate between games"},
+     "help": {"zh": "單款畫面自動換下一款；按鍵後暫停 30 秒", "en": "The one-game view moves on by itself; it pauses 30 seconds after a key"}},
+    {"key": "sound", "type": "bool", "default": false, "label": {"zh": "降價提示音", "en": "Sound on a new discount"},
+     "help": {"zh": "開始特價時由電腦播放兩聲短音", "en": "The PC plays two short tones when a sale starts"}}
+  ],
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_sale.png", "2_list.png", "3_new_discount.png"]}
+}

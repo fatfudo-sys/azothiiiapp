@@ -1,0 +1,120 @@
+{
+  "id": "gamestats",
+  "name": {
+    "zh": "遊戲即時數據",
+    "en": "Live Game Stats"
+  },
+  "category": "games",
+  "tagline": {
+    "zh": "CS2、Dota 2、英雄聯盟：你自己的即時數據",
+    "en": "Your own live numbers from CS2, Dota 2 and League of Legends"
+  },
+  "intro": {
+    "zh": "打遊戲時在鍵盤螢幕上看自己的數據。CS2 顯示血量、護甲、彈藥、金錢、K/A/D、回合比分與回合階段；Dota 2 顯示 KDA、正反補、金錢、GPM、遊戲時間與自己的重生倒數；英雄聯盟顯示 KDA、每分鐘 CS、持有金錢與遊戲時間。只用官方提供的本機介面，沒有任何按鍵操作，自動切換到正在玩的遊戲。",
+    "en": "Your own stats on the keyboard while you play. CS2: health, armour, ammo, money, K/A/D, round score and round phase. Dota 2: KDA, last hits and denies, gold, GPM, game clock and your respawn countdown. League of Legends: KDA, CS per minute, gold in hand and game time. Only official local interfaces, no keys to press, and it follows whichever game you are playing."
+  },
+  "keys": [
+    [
+      "Ctrl+Alt+Q",
+      "離開（或在商店按停止）；不攔截任何按鍵"
+    ]
+  ],
+  "notes": {
+    "zh": "按鍵：完全不攔截任何按鍵（F12 也不占用）；用 Ctrl+Alt+Q 或商店的停止按鈕離開。為了認得 Ctrl+Alt+Q，程式會裝一個只觀察、不記錄的鍵盤掛勾。資料來源只有官方的本機介面：CS2 與 Dota 2 的 Game State Integration（遊戲把 JSON 傳到本程式在 127.0.0.1 開的小伺服器，需符合 cfg 裡的驗證碼，超過 128 KB 一律拒收），以及英雄聯盟的 Live Client Data API（https://127.0.0.1:2999，只讀 activeplayer、playerscores、gamestats）。該介面使用自簽憑證，因此只對這個固定的本機位址 127.0.0.1:2999 關閉憑證驗證，代表程式無法確認回應者一定是英雄聯盟。不送出任何輸入、不讀遊戲記憶體、不注入、不連到網際網路。非官方工具，與 Valve、Riot 無關；Valve 與 Riot 的服務條款和第三方工具政策仍然適用，請自行確認。只顯示自己的數據：CS2 只在 player 與 provider 的 SteamID 相同時讀取個人數值，觀戰隊友時只顯示自己死前最後的 K/A/D 與雙方回合比分（遊戲畫面上本來就有）；Dota 2 的觀戰資料（依隊伍分組的格式）一律忽略；Dota 2 的訊息可能不附你的 SteamID，那時只能靠訊息格式分辨是不是你自己，想多一道檢查請在設定填 SteamID64；英雄聯盟不讀玩家清單與事件。不顯示敵方資訊、技能冷卻或任何看不到的計時（重生倒數是你自己的）。CS/分鐘是用 CS 除以遊戲時間算出來的（開場 1 分鐘內顯示 --）；CS 數值來自遊戲介面，可能不是每隻兵都即時更新。英雄聯盟的 GOLD 是目前持有的金錢，不是總收入。設定 cfg：在商店設定填入遊戲的 cfg 資料夾，程式才會在那裡寫 gamestate_integration_azoth.cfg（Dota 2 會寫在其中的 gamestate_integration 子資料夾）；已存在而且不是本程式寫的（或被改過）的同名檔案絕不覆蓋，畫面顯示 NOT OURS，要換新請自己刪掉它。清空設定不會刪除檔案。寫好或改了連接埠、驗證碼後要重開遊戲。Dota 2 可能還要在 Steam 啟動選項加上 -gamestateintegration。不想讓程式寫檔：先在商店設定填一組自己的驗證碼（8–64 個英數字），再自己建立 gamestate_integration_azoth.cfg，貼上下面的文字並把 MY-TOKEN 換成那組驗證碼（有改連接埠時 32147 也要換）。CS2（放在 game\\csgo\\cfg）：\"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"round\" \"1\" \"player_id\" \"1\" \"player_state\" \"1\" \"player_weapons\" \"1\" \"player_match_stats\" \"1\" } }　Dota 2（放在 game\\dota\\cfg\\gamestate_integration）：\"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"player\" \"1\" \"hero\" \"1\" } }　程式的資料夾裡 cfg_copy\\cs2 與 cfg_copy\\dota 也各有一份填好的檔案。驗證碼以明文存在這台電腦的程式資料夾與 cfg 檔裡，只在本機使用。尚未用實際的遊戲測試過：格式依公開文件與常見實作撰寫。",
+    "en": "Keys: no key is ever swallowed (F12 is not taken); quit with Ctrl+Alt+Q or the store's stop button. To notice Ctrl+Alt+Q the app installs a keyboard hook that only watches and records nothing. Data comes only from official local interfaces: CS2 and Dota 2 Game State Integration (the game posts JSON to a small server this app opens on 127.0.0.1; it must carry the token from the cfg, and anything over 128 KB is refused) and the League of Legends Live Client Data API (https://127.0.0.1:2999, only activeplayer, playerscores and gamestats). That API uses a self-signed certificate, so certificate verification is switched off for that one fixed loopback address, 127.0.0.1:2999, only; this means the app cannot prove that what answers there is League. No input is sent, no game memory is read, nothing is injected, nothing goes to the internet. Unofficial, not affiliated with Valve or Riot; their terms of service and third-party tool policies still apply, please check them yourself. Only your own numbers are shown: in CS2 personal values are read only when the player's SteamID matches yours; while you spectate a teammate it shows just your last K/A/D from before you died and the round score (which the game shows anyway); Dota 2 spectator data (grouped by team) is ignored. Dota 2 may not send your own SteamID with a message, in which case only the layout tells that it is about you; enter your SteamID64 in the settings for an extra check. League's player list and events are never requested. No enemy information, cooldowns or hidden timers (the respawn countdown is your own). CS/min is computed as CS divided by game time (-- in the first minute); the CS figure comes from the game and may not update on every minion. League's GOLD is what you hold now, not total income. Cfg: only if you enter the game's cfg folder on the store page does the app write gamestate_integration_azoth.cfg there (for Dota 2 in its gamestate_integration subfolder). A file of that name that this app did not write (or that was edited) is never overwritten: the screen says NOT OURS, delete it yourself if you want a new one. Clearing the setting does not delete the file. Restart the game after the file is written or the port or token changes. Dota 2 may also need the Steam launch option -gamestateintegration. To write the file yourself: first set your own token on the store page (8-64 letters or digits), then create gamestate_integration_azoth.cfg with the text below, replacing MY-TOKEN with that token (and 32147 if you changed the port). CS2 (in game\\csgo\\cfg): \"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"round\" \"1\" \"player_id\" \"1\" \"player_state\" \"1\" \"player_weapons\" \"1\" \"player_match_stats\" \"1\" } }  Dota 2 (in game\\dota\\cfg\\gamestate_integration): \"AZOTH Game Stats\" { \"uri\" \"http://127.0.0.1:32147/\" \"timeout\" \"2.0\" \"buffer\" \"0.2\" \"throttle\" \"0.5\" \"heartbeat\" \"10.0\" \"auth\" { \"token\" \"MY-TOKEN\" } \"data\" { \"provider\" \"1\" \"map\" \"1\" \"player\" \"1\" \"hero\" \"1\" } }  Ready-filled copies are also in the app's data folder under cfg_copy\\cs2 and cfg_copy\\dota. The token is stored as plain text on this PC (app data folder and cfg file) and is used only locally. Not tested against a running game: the formats follow public documentation and common implementations."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "options": [
+    {
+      "key": "cs2_dir",
+      "type": "text",
+      "default": "",
+      "label": {
+        "zh": "CS2 的 cfg 資料夾（選填）",
+        "en": "CS2 cfg folder (optional)"
+      },
+      "help": {
+        "zh": "填了才會寫入 cfg 檔。通常是 …\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg",
+        "en": "The cfg file is written only if set. Usually …\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg"
+      }
+    },
+    {
+      "key": "dota_dir",
+      "type": "text",
+      "default": "",
+      "label": {
+        "zh": "Dota 2 的 cfg 資料夾（選填）",
+        "en": "Dota 2 cfg folder (optional)"
+      },
+      "help": {
+        "zh": "填了才會寫入 cfg 檔。通常是 …\\steamapps\\common\\dota 2 beta\\game\\dota\\cfg",
+        "en": "The cfg file is written only if set. Usually …\\steamapps\\common\\dota 2 beta\\game\\dota\\cfg"
+      }
+    },
+    {
+      "key": "token",
+      "type": "text",
+      "secret": true,
+      "default": "",
+      "label": {
+        "zh": "驗證碼（選填）",
+        "en": "Token (optional)"
+      },
+      "help": {
+        "zh": "8–64 個英數字、- 或 _。留空會自動產生；自己貼 cfg 文字時請先在這裡設定。明文存在本機",
+        "en": "8-64 letters, digits, - or _. Empty: one is generated. Set it if you paste the cfg yourself. Stored as plain text on this PC"
+      }
+    },
+    {
+      "key": "port",
+      "type": "number",
+      "min": 1024,
+      "max": 65535,
+      "default": 32147,
+      "label": {
+        "zh": "本機連接埠",
+        "en": "Local port"
+      },
+      "help": {
+        "zh": "被占用時才需要改；改了要重開遊戲",
+        "en": "Change it only if it is taken; restart the game afterwards"
+      }
+    },
+    {
+      "key": "steamid",
+      "type": "text",
+      "default": "",
+      "label": {
+        "zh": "你的 SteamID64（選填）",
+        "en": "Your SteamID64 (optional)"
+      },
+      "help": {
+        "zh": "多一道檢查：只顯示這個帳號的數據（17 位數字）",
+        "en": "An extra check: only this account's numbers are shown (17 digits)"
+      }
+    },
+    {
+      "key": "lol",
+      "type": "bool",
+      "default": true,
+      "label": {
+        "zh": "讀取英雄聯盟本機介面",
+        "en": "Read League of Legends"
+      },
+      "help": {
+        "zh": "只連 127.0.0.1:2999（自簽憑證，僅對此位址不驗證）",
+        "en": "Connects to 127.0.0.1:2999 only (self-signed; not verified for that address alone)"
+      }
+    }
+  ],
+  "preview": {
+    "mode": "dir",
+    "ext": "png",
+    "shots": [
+      "1_cs2.png",
+      "2_dota.png",
+      "3_lol.png"
+    ]
+  }
+}
