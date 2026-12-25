@@ -270,6 +270,7 @@ function updateCard(app, c) {
   const sig = stateSig(app);
   if (sig === c.sig) return;
   c.sig = sig;
+  c.node.classList.toggle("running", !!appState(app).running);
   const stars = rating(app);
   c.rate.replaceChildren(...(stars ? [stars] : []));
   c.badgeBox.replaceChildren(...badges(app));
@@ -292,6 +293,8 @@ function renderGrid() {
   $("list-title").textContent = col ? "合集裡的程式" : query.trim() ? "搜尋結果" : filter !== "all" ? catName(filter) : "全部程式";
   const count = list.length + " 個";
   if ($("count").textContent !== count) $("count").textContent = count;
+  const here = col ? "合集" : query.trim() ? "搜尋" : filter !== "all" ? catName(filter) : view === "list" ? "清單" : view === "wall" ? "螢幕牆" : "首頁";
+  if ($("crumb").textContent !== here) $("crumb").textContent = here;
   const wall = view === "wall";
   const nodes = list.map((app) => {
     if (wall) {
@@ -321,14 +324,32 @@ function renderChips() {
   if (key !== chipsKey) {
     chipsKey = key;
     nav.replaceChildren(...items.map(([k, label]) =>
-      el("button", { class: "chip", type: "button", "data-cat": k, onclick: () => chooseCategory(k) }, label)));
+      el("button", { class: "chip", type: "button", "data-cat": k, "data-count": k === "all" ? catalog.length : catalog.filter((a) => a.category === k).length,
+        onclick: () => chooseCategory(k) }, label)));
   }
   for (const b of nav.children) b.setAttribute("aria-pressed", String(!col && filter === b.dataset.cat));
+  renderColNav();
+}
+let shownCol = null;
+function renderColNav() {
+  const nav = $("colnav");
+  if (nav.children.length !== collections.length) {
+    nav.replaceChildren(...collections.map((c) => el("a", { class: "col-link", href: "#collection=" + c.id, "data-col": c.id, "data-count": c.apps.length }, c.name.zh)));
+    $("col-title").hidden = collections.length === 0;
+  }
+  for (const a of nav.children) {
+    if (col === a.dataset.col) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  if (col === shownCol) return;                              // on a phone the list is a strip: bring the open one into it
+  shownCol = col;
+  const on = nav.querySelector("[aria-current]");
+  if (on) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth) / 2;
 }
 function chooseCategory(k) {
   filter = k; col = null;
   setHash(viewHash());
   render();
+  window.scrollTo(0, 0);                                     // the side rail stays on screen while the list is scrolled
 }
 
 let pillKey = "";
@@ -374,7 +395,7 @@ async function copyLink(button, hash) {
   setTimeout(() => { button.textContent = was; delete button.dataset.busy; renderGrid(); }, 1600);
 }
 
-// ---------------------------------------------------------------- home: a spotlight on one screen, then the collections
+// ---------------------------------------------------------------- home: a featured carousel, then a card track per collection
 const hero = { list: [], i: 0, playing: false, secs: 0, hover: false, seen: true, deck: null };
 
 function shuffled(a) {
@@ -389,19 +410,28 @@ function makeHero() {
   if (ids.length < 4) ids = ids.concat(shuffled(catalog).map((a) => a.id).filter((id) => !ids.includes(id))).slice(0, 8);
   hero.list = ids; hero.i = 0; hero.playing = motion();
   hero.deck = makeDeck();
+  // the dimmed neighbours are for the mouse and finger; the keyboard has the arrows and the dots
+  const peek = (side, dir) => el("button", { class: "peek " + side, id: "hero-peek-" + side, type: "button", tabindex: "-1", "aria-hidden": "true",
+    onclick: () => setHero(hero.i + dir) });
   const box = el("section", { class: "hero", "aria-roledescription": "輪播", "aria-label": "精選程式" },
-    el("div", { class: "hero-text" },
-      el("p", { class: "eyebrow" }, "精選示範 · 共 " + catalog.length + " 個程式"),
-      el("div", { id: "hero-words" }),
-      el("div", { class: "hero-actions" },
-        el("button", { class: "btn primary", type: "button", onclick: () => openDetail(hero.list[hero.i]) }, "看介紹"),
-        el("button", { class: "btn", type: "button", onclick: () => openShow("all", hero.list[hero.i]) }, "全螢幕展示")),
-      el("div", { class: "hero-nav" },
-        el("button", { class: "step", type: "button", "aria-label": "上一個精選", onclick: () => setHero(hero.i - 1) }, "‹"),
-        el("button", { class: "step", id: "hero-toggle", type: "button", onclick: () => { hero.playing = !hero.playing; heroToggle(); } }),
-        el("button", { class: "step", type: "button", "aria-label": "下一個精選", onclick: () => setHero(hero.i + 1) }, "›"),
-        el("span", { id: "hero-pos", class: "fine" }))),
-    el("div", { class: "hero-scene" }, hero.deck.node));
+    el("p", { class: "eyebrow" }, "精選示範 · 共 " + catalog.length + " 個程式"),
+    el("div", { class: "car" },
+      peek("prev", -1),
+      el("div", { class: "feature" },
+        el("div", { class: "hero-scene" }, hero.deck.node),
+        el("div", { class: "hero-text" },
+          el("div", { id: "hero-words" }),
+          el("div", { class: "hero-actions" },
+            el("button", { class: "btn primary", type: "button", onclick: () => openDetail(hero.list[hero.i]) }, "看介紹"),
+            el("button", { class: "btn", type: "button", onclick: () => openShow("all", hero.list[hero.i]) }, "全螢幕展示")))),
+      peek("next", 1),
+      el("button", { class: "car-arrow prev", type: "button", "aria-label": "上一個精選", onclick: () => setHero(hero.i - 1) }, "‹"),
+      el("button", { class: "car-arrow next", type: "button", "aria-label": "下一個精選", onclick: () => setHero(hero.i + 1) }, "›")),
+    el("div", { class: "hero-nav" },
+      el("button", { class: "step", id: "hero-toggle", type: "button", onclick: () => { hero.playing = !hero.playing; heroToggle(); } }),
+      el("div", { id: "hero-dots", class: "dots", role: "group", "aria-label": "選擇精選程式" }, hero.list.map((id, i) =>
+        el("button", { class: "dot-btn", type: "button", "aria-label": "第 " + (i + 1) + " 個精選：" + byId.get(id).name.zh, onclick: () => setHero(i) }))),
+      el("span", { id: "hero-pos", class: "fine" })));
   box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hero.hover = true; });
   box.addEventListener("pointerleave", () => { hero.hover = false; });
   new IntersectionObserver((es) => { hero.seen = es[es.length - 1].isIntersecting; }).observe(box);
@@ -419,8 +449,13 @@ function setHero(i) {
   hero.deck.holder.replaceChildren(el("button", { class: "shot", type: "button", "aria-label": "查看 " + app.name.zh + " 的介紹",
     onclick: () => openDetail(app.id) }, screen(app, "lg", { eager: true, alt: app.name.zh + " 的螢幕畫面" })));
   hero.deck.light(app);
-  $("hero-words").replaceChildren(el("h2", {}, app.name.zh), el("p", { class: "hero-en" }, app.name.en + " · " + catName(app.category)),
-    el("p", { class: "hero-tag" }, app.tagline.zh));
+  $("hero-words").replaceChildren(el("h2", {}, app.name.zh), el("p", { class: "hero-en" }, app.name.en),
+    el("p", { class: "hero-tag" }, app.tagline.zh), el("p", { class: "hero-cat" }, el("span", { class: "badge" }, catName(app.category))));
+  for (const [side, dir] of [["prev", -1], ["next", 1]]) {
+    const other = byId.get(hero.list[(hero.i + dir + hero.list.length) % hero.list.length]);
+    $("hero-peek-" + side).replaceChildren(screen(other, "md", { fixed: true }), el("span", { class: "peek-name" }, other.name.zh));
+  }
+  [...$("hero-dots").children].forEach((b, k) => b.setAttribute("aria-current", String(k === hero.i)));
   $("hero-pos").textContent = (hero.i + 1) + " / " + hero.list.length;
 }
 setInterval(() => {
@@ -432,48 +467,39 @@ setInterval(() => {
 
 function tile(app, size, extra) {
   return el("button", { class: "tile" + (extra ? " " + extra : ""), type: "button", onclick: () => openDetail(app.id) },
-    screen(app, size), el("span", { class: "tile-name" }, app.name.zh), el("span", { class: "tile-tag" }, app.tagline.zh));
+    el("span", { class: "art" }, screen(app, size)),
+    el("span", { class: "tile-info" }, el("span", { class: "tile-name" }, app.name.zh), el("span", { class: "tile-tag" }, app.tagline.zh)));
 }
 
-// each collection block gets the next of these shapes, so the page does not read as one long grid
-const LAYOUTS = {
-  bento: (apps) => el("div", { class: "bento" }, apps.slice(0, 5).map((a, i) => tile(a, i ? "sm" : "lg", i ? "" : "lead"))),
-  strip: (apps) => {
-    const rail = el("div", { class: "rail" }, apps.slice(0, 14).map((a) => tile(a, "md")));
-    const go = (dir) => rail.scrollBy({ left: dir * rail.clientWidth * .8, behavior: motion() ? "smooth" : "auto" });
-    return el("div", { class: "rail-box" }, rail,
-      el("button", { class: "rail-btn prev", type: "button", "aria-label": "往左捲", onclick: () => go(-1) }, "‹"),
-      el("button", { class: "rail-btn next", type: "button", "aria-label": "往右捲", onclick: () => go(1) }, "›"));
-  },
-  fan: (apps) => el("div", { class: "fan-box" },
-    el("div", { class: "fan n" + Math.min(3, apps.length) }, apps.slice(0, 3).map((a) =>
-      el("button", { class: "fan-card", type: "button", "aria-label": a.name.zh + "：" + a.tagline.zh, onclick: () => openDetail(a.id) }, screen(a, "md")))),
-    el("div", { class: "fan-names" }, apps.slice(0, 10).map((a) =>
-      el("button", { class: "name-chip", type: "button", onclick: () => openDetail(a.id) }, a.name.zh)))),
-  chart: (apps) => el("ol", { class: "chart" }, apps.slice(0, 9).map((a, i) => el("li", {},
-    el("button", { type: "button", onclick: () => openDetail(a.id) },
-      el("span", { class: "rank", "aria-hidden": "true" }, i + 1), screen(a, "xs"),
-      el("span", { class: "chart-text" }, el("strong", {}, a.name.zh), el("span", {}, a.tagline.zh)))))),
-  mosaic: (apps) => el("div", { class: "mosaic" }, apps.slice(0, 12).map((a) => tile(a, "sm", "bare"))),
-  duo: (apps) => el("div", { class: "duo" }, apps.slice(0, 2).map((a) => tile(a, "lg")),
-    apps.length > 2 ? el("div", { class: "duo-more" }, apps.slice(2, 8).map((a) => tile(a, "xs", "row-tile"))) : null),
-};
-const SHAPES = ["bento", "strip", "fan", "chart", "mosaic", "duo"];
-const HUES = [211, 340, 265, 160, 28, 190, 4, 235];
+// a row of cards that scrolls sideways, with an arrow at each end
+function track(apps) {
+  const rail = el("div", { class: "track" }, apps.slice(0, 15).map((a) => tile(a, "sm")));
+  const go = (dir) => rail.scrollBy({ left: dir * (rail.clientWidth + 12), behavior: motion() ? "smooth" : "auto" });
+  const prev = el("button", { class: "rail-btn prev", type: "button", "aria-label": "往左捲", onclick: () => go(-1) }, "‹");
+  const next = el("button", { class: "rail-btn next", type: "button", "aria-label": "往右捲", onclick: () => go(1) }, "›");
+  const ends = () => {                                  // dim the arrow that has nowhere left to go (it keeps the focus)
+    if (!rail.clientWidth) return;                      // not laid out yet
+    prev.setAttribute("aria-disabled", String(rail.scrollLeft <= 1));
+    next.setAttribute("aria-disabled", String(rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1));
+  };
+  rail.addEventListener("scroll", ends, { passive: true });
+  new ResizeObserver(ends).observe(rail);
+  return el("div", { class: "track-box" }, rail, prev, next);
+}
 
 function collectionBlock(c, i) {
-  const shape = SHAPES[i % SHAPES.length], apps = c.apps.map((id) => byId.get(id));
+  const apps = c.apps.map((id) => byId.get(id));
   const link = el("button", { class: "linkish", type: "button", onclick: () => copyLink(link, "#collection=" + c.id) }, "複製連結");
-  return el("section", { class: "block block-" + shape, style: "--hue:" + HUES[i % HUES.length], "aria-labelledby": "col-" + i },
+  return el("section", { class: "block", "aria-labelledby": "col-" + i },
     el("div", { class: "block-head" },
-      el("div", {},
+      el("div", { class: "block-title" },
         el("h2", { id: "col-" + i }, c.name.zh),
         el("p", {}, (c.tagline && c.tagline.zh) || "")),
       el("div", { class: "block-actions" },
         el("button", { class: "btn small", type: "button", "aria-label": "播放合集 " + c.name.zh, onclick: () => openShow("col:" + c.id) }, "▶ 播放"),
         el("a", { class: "btn small", href: "#collection=" + c.id }, "全部 " + apps.length + " 個"),
         link)),
-    LAYOUTS[shape](apps));
+    track(apps));
 }
 
 function buildHome() {
@@ -490,7 +516,6 @@ function renderColHead() {
   box.hidden = false;
   if (box.dataset.id === c.id) return;
   box.dataset.id = c.id;
-  box.style.setProperty("--hue", HUES[collections.indexOf(c) % HUES.length]);
   const link = el("button", { class: "btn", type: "button", onclick: () => copyLink(link, "#collection=" + c.id) }, "複製連結");
   box.replaceChildren(
     el("button", { class: "linkish back", type: "button", onclick: () => { chooseCategory("all"); window.scrollTo(0, 0); } }, "‹ 所有合集"),
@@ -600,12 +625,12 @@ function mergeConfig(app, saved) {
 }
 
 async function loadConfig(app) {
-  cfg = { id: app.id, data: defaultConfig(app), ready: false, msg: "", err: false, can: canConfig() };
+  const form = cfg = { id: app.id, data: defaultConfig(app), ready: false, read: false, msg: "", err: false, can: canConfig() };
   renderConfig();
-  if (cfg.can) {
-    try { const r = await api("/config/" + app.id); if (cfg && cfg.id === app.id) cfg.data = mergeConfig(app, r.config); } catch { /* keep the defaults */ }
+  if (form.can) {
+    try { const r = await api("/config/" + app.id); form.data = mergeConfig(app, r.config); form.read = true; } catch { /* keep the defaults */ }
   }
-  if (cfg && cfg.id === app.id) { cfg.ready = true; renderConfig(); }
+  if (cfg === form) { form.ready = true; renderConfig(); }
 }
 
 async function saveConfig(app) {
@@ -625,8 +650,24 @@ function pick(options, value, onchange, label) {
   return s;
 }
 
+// The form is rebuilt after most changes: the keyboard stays on the control it was on.
 function renderConfig() {
-  const box = $("d-config"), app = byId.get(openId);
+  const box = $("d-config"), on = box.contains(document.activeElement) ? document.activeElement : null;
+  const controls = () => [...box.querySelectorAll("button, input, select, textarea")];
+  const mark = (n) => n.tagName + " " + (n.getAttribute("aria-label") || n.textContent);
+  const key = on && mark(on), at = on ? controls().indexOf(on) : -1;
+  const nth = on ? controls().filter((n) => mark(n) === key).indexOf(on) : -1;
+  drawConfig(box);
+  box.inert = !!cfg && cfg.can && !cfg.ready;      // nothing to edit until the saved settings are here: they would replace it
+  if (!on || on.isConnected) return;
+  const all = controls();
+  let next = all.filter((n) => mark(n) === key)[nth] || all[Math.min(at, all.length - 1)];
+  if (next && next.disabled) next = [...next.parentNode.children].find((n) => !n.disabled);      // "move up" at the top
+  if (next) next.focus({ preventScroll: true });
+}
+
+function drawConfig(box) {
+  const app = byId.get(openId);
   if (app && app.options && !app.pages) { renderOptions(app, box); return; }
   if (!app || !app.pages || !cfg || cfg.id !== app.id) { box.hidden = true; box.replaceChildren(); return; }
   box.hidden = false;
@@ -723,12 +764,12 @@ function mergeOptions(app, saved) {
 }
 
 async function loadOptions(app) {
-  cfg = { id: app.id, data: defaultOptions(app), ready: false, msg: "", err: false, can: canConfig() };
+  const form = cfg = { id: app.id, data: defaultOptions(app), ready: false, read: false, msg: "", err: false, can: canConfig() };
   renderConfig();
-  if (cfg.can) {
-    try { const r = await api("/config/" + app.id); if (cfg && cfg.id === app.id) cfg.data = mergeOptions(app, r.config); } catch { /* keep the defaults */ }
+  if (form.can) {
+    try { const r = await api("/config/" + app.id); form.data = mergeOptions(app, r.config); form.read = true; } catch { /* keep the defaults */ }
   }
-  if (cfg && cfg.id === app.id) { cfg.ready = true; renderConfig(); }
+  if (cfg === form) { form.ready = true; renderConfig(); }
 }
 
 async function saveOptions(app) {
@@ -782,7 +823,8 @@ function render() {
     renderDetail();
     if (cfg && cfg.can !== canConfig()) {                                                       // the launcher came or went
       const a = byId.get(cfg.id);
-      if (a && a.pages) loadConfig(a); else if (a && a.options) loadOptions(a);
+      if (cfg.read) { cfg.can = canConfig(); renderConfig(); }          // already read: keep the form, unsaved changes and all
+      else if (a && a.pages) loadConfig(a); else if (a && a.options) loadOptions(a);
     }
   }
 }

@@ -5,25 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AZOTH Store</title>
 <meta name="description" content="ROG AZOTH II 螢幕小程式商店：看動畫示範、讀介紹、一鍵執行、自動更新。">
-<link rel="stylesheet" href="store.css?v=7b82697c">
+<meta name="color-scheme" content="dark light">
+<link rel="preload" href="fonts/roboto-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="store.css?v=d879a103">
 </head>
 <body>
 <header class="top">
-  <div class="wrap top-in">
+  <div class="top-in">
     <a class="brand" href="./" id="home-link">
       <span class="logo" aria-hidden="true"></span>
-      <span>
+      <span class="brand-text">
         <h1>AZOTH Store</h1>
         <span class="sub">ROG AZOTH II 螢幕小程式</span>
       </span>
     </a>
+    <div class="tabs views" id="views" role="group" aria-label="版面">
+      <button type="button" data-view="cards" aria-pressed="true" title="探索">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20.5h-6v-6h-5v6h-6z"/></svg>
+        <span class="sr">探索</span>
+      </button>
+      <button type="button" data-view="list" aria-pressed="false" title="清單">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h5v5h-5zM3.5 14.5h5v5h-5zM12 7h8.5M12 17h8.5"/></svg>
+        <span class="sr">清單</span>
+      </button>
+      <button type="button" data-view="wall" aria-pressed="false" title="螢幕牆">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v5.5h-7zM13.5 5h7v5.5h-7zM3.5 13.5h7V19h-7zM13.5 13.5h7V19h-7z"/></svg>
+        <span class="sr">螢幕牆</span>
+      </button>
+    </div>
     <div class="top-actions">
       <button id="b-random" class="tool" type="button" title="隨機打開一個程式" aria-label="隨便看看">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><g class="fill"><circle cx="8.5" cy="8.5" r="1.6"/><circle cx="15.5" cy="15.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/></g></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h13l4 4v13h-17z"/><path class="fill" d="M7 7h3v3H7zM14 14h3v3h-3zM10.5 10.5h3v3h-3z"/></svg>
         <span class="tool-text">隨便看看</span>
       </button>
       <button id="b-show" class="tool strong" type="button" title="全螢幕自動播放" aria-label="展示模式">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l11-6.5z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h18v13H3zM8.5 21h7"/><path class="fill" d="M10 8v6l5-3z"/></svg>
         <span class="tool-text">展示模式</span>
       </button>
       <button id="launcher-pill" class="pill" type="button">
@@ -33,7 +49,27 @@
   </div>
 </header>
 
-<main class="wrap">
+<div class="shell">
+<div class="toolbar">
+  <p class="crumb">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/></svg>
+    <span id="crumb">首頁</span>
+  </p>
+  <label class="search-field">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+    <input id="q" class="search" type="search" placeholder="搜尋程式" aria-label="搜尋程式" autocomplete="off">
+  </label>
+  <button id="b-motion" class="btn small motion" type="button" aria-pressed="true">畫面動畫</button>
+</div>
+
+<aside class="side">
+  <p class="side-title" aria-hidden="true">分類</p>
+  <nav class="chips" id="chips" aria-label="分類"></nav>
+  <p class="side-title" id="col-title" aria-hidden="true">合集</p>
+  <nav class="colnav" id="colnav" aria-label="合集"></nav>
+</aside>
+
+<main class="content">
   <section id="setup" class="setup" hidden>
     <details id="setup-more">
       <summary>
@@ -53,19 +89,6 @@
 
   <section id="warn" class="warn" hidden></section>
 
-  <div class="finder">
-    <div class="finder-row">
-      <input id="q" class="search" type="search" placeholder="搜尋程式" aria-label="搜尋程式" autocomplete="off">
-      <div class="seg views" id="views" role="group" aria-label="版面">
-        <button type="button" data-view="cards" aria-pressed="true">探索</button>
-        <button type="button" data-view="list" aria-pressed="false">清單</button>
-        <button type="button" data-view="wall" aria-pressed="false">螢幕牆</button>
-      </div>
-      <button id="b-motion" class="chip motion" type="button" aria-pressed="true">畫面動畫</button>
-    </div>
-    <nav class="chips" id="chips" aria-label="分類"></nav>
-  </div>
-
   <div id="home" hidden></div>
   <section id="colhead" class="colhead" hidden></section>
   <div class="list-head" id="list-head" hidden>
@@ -76,6 +99,7 @@
   <p id="empty" class="empty" hidden>目錄載入失敗，請稍後重新整理。</p>
   <p id="none" class="empty" hidden>沒有符合的程式。</p>
 </main>
+</div>
 
 <dialog id="dlg" aria-labelledby="d-title">
   <article>
@@ -151,10 +175,10 @@
   </div>
 </dialog>
 
-<footer class="wrap foot">
+<footer class="foot">
   <p>程式只在你自己的電腦上執行，並用 sha256 驗證後才安裝。鍵盤上的 Custom Widget 螢幕一秒更新約兩次，所以動作類程式採回合制；這裡的動畫示範也用同樣的速度播放。</p>
   <p>星等依這台電腦的啟動次數計算（1、3、10、30、100 次以上為 1–5 顆星），次數只存在你的電腦上，不會上傳。</p>
 </footer>
-<script src="store.js?v=0f5be631"></script>
+<script src="store.js?v=fc01cd51"></script>
 </body>
 </html>
