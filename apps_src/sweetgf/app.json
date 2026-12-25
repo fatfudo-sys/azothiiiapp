@@ -1,0 +1,12 @@
+{
+  "id": "sweetgf",
+  "name": {"zh": "寵你女友模擬器", "en": "Sweet Girlfriend"},
+  "category": "games",
+  "tagline": {"zh": "3D 半身女友小晴：滿滿情緒價值，會討抱抱、親親和摸頭", "en": "A 3D half-body girlfriend who dotes on you and asks for hugs, kisses and pats"},
+  "intro": {"zh": "原創角色小晴（24 歲，開了一間小咖啡店）住進鍵盤螢幕。她是 3D 建模、卡通渲染的半身像，會轉頭、眨眼、說話、揮手。超級正面、很寵你：稱讚你、提醒喝水休息、道早安晚安、看你打字打很多就幫你歡呼，還會主動張開手要抱抱、湊近要親親、仰頭要摸頭。按一下 INS 回應她，或按住 INS 再按 1 抱抱、2 親親、3 摸頭。好感度只會往上加，不理她也不會扣分。170 句以上台詞。", "en": "Xiao Qing, an original character (24, runs a little cafe), moves into your keyboard screen as a toon-shaded 3D half body that turns her head, blinks, talks and waves. She is all encouragement: praise, water and rest reminders, good mornings and good nights, cheers for your typing, and every few minutes she opens her arms for a hug, leans in for a kiss or asks for a head pat. Tap INS to answer her, or hold INS and press 1 to hug, 2 to kiss, 3 to pat. Affection only ever goes up; ignoring her costs nothing. More than 170 lines."},
+  "keys": [["INS", "回應她要的抱抱／親親／摸頭（沒在要時揮手打招呼）"], ["INS+1", "抱抱"], ["INS+2", "親親"], ["INS+3", "摸摸頭"], ["INS+Esc", "離開"], ["Ctrl+Alt+Q", "離開（或按商店的停止按鈕；不占用 F12）"]],
+  "notes": {"zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數，不記錄按了哪個鍵，也不讀視窗標題。只在本機存好感度、日期、今日按鍵次數、認識天數與抱抱親親摸頭次數（最多每 60 秒寫一次，結束時再寫一次）。不連網。問候語依電腦時間而定。10 分鐘沒有打字她會打瞌睡並調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。角色與圖像皆為原創，圖片由附在原始碼旁的 3D 渲染程式預先算好。", "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, never which key; no window titles are read. Affection, the date, today's key count, days together and the numbers of hugs, kisses and pats are saved on this PC (at most every 60 seconds, and on exit). No network. Greetings follow the PC's clock. After 10 minutes without typing she dozes off and the picture dims. Chinese text uses a Windows font, with English labels where that is not possible. Character and art are original; the pictures were pre-rendered by the 3D render script kept with the source."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_morning.png", "2_hug.png", "3_pat.png"]}
+}

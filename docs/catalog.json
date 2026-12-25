@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-25T08:29:16Z",
+ "updated": "2026-12-25T10:31:29Z",
  "launcher": {
   "version": "1.2.2",
   "file": "launcher/1.2.2/azoth_launcher.py",
@@ -8,6 +8,25 @@
   "size": 25876
  },
  "collections": [
+  {
+   "id": "sim",
+   "name": {
+    "zh": "模擬體驗",
+    "en": "Simulators"
+   },
+   "tagline": {
+    "zh": "女友、老闆、修仙與旅行：螢幕上的另一段生活",
+    "en": "Companions, a pushy boss, cultivation and travel"
+   },
+   "apps": [
+    "sweetgf",
+    "yandere",
+    "princess",
+    "xiuxian",
+    "cat",
+    "omni"
+   ]
+  },
   {
    "id": "china",
    "name": {
@@ -187,7 +206,11 @@
     "hangman",
     "chesspuzzle",
     "typingrpg",
-    "retrolcd"
+    "retrolcd",
+    "xiuxian",
+    "sweetgf",
+    "yandere",
+    "princess"
    ]
   },
   {
@@ -215,7 +238,11 @@
     "pixelcafe",
     "pixeltrain",
     "typingrpg",
-    "korean"
+    "korean",
+    "sweetgf",
+    "yandere",
+    "princess",
+    "xiuxian"
    ]
   },
   {
@@ -338,6 +365,8 @@
     "en": "Start here: what the little screen can do"
    },
    "apps": [
+    "sweetgf",
+    "xiuxian",
     "neoncity",
     "synthwave",
     "inkmountain",
@@ -14427,6 +14456,51 @@
    "demo": "apps/praise/1.0.1/demo.png"
   },
   {
+   "id": "princess",
+   "name": {
+    "zh": "公主病模擬器",
+    "en": "Princess Syndrome"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "嬌嬌公主自顧自講個不停，你只能回「好的～」",
+    "en": "Princess Jiaojiao never stops talking; all you get to say is yes"
+   },
+   "intro": {
+    "zh": "原創角色金嬌嬌，24 歲，自封公主：皇冠、大捲髮，扇子、鏡子和手機不離手。她自顧自地下命令、開購物清單、誇自己、改規定、怪你、假哭，偶爾（很偶爾）誇你一句；心情值還會沒來由地往下掉。你插不上話，按一下 INS 回她「好的～」，她照樣挑得出毛病。給喜歡被使喚的人。",
+    "en": "Jiaojiao, an original character aged 24, has appointed herself a princess: tiara, big curls, fan and mirror. She orders you about, reads out shopping lists, praises herself, moves the goalposts, blames you, fakes tears and very rarely says something nice, while her mood drops for no reason. You never get a word in: tap INS to answer yes, and she finds fault with that too. For people who like being bossed around."
+   },
+   "keys": [
+    [
+     "INS",
+     "回她「好的～」"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止按鈕；不占用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。為了讓她抱怨你只顧打字，程式會計算「有按下」的次數，不知道也不記錄按了哪個鍵。只在本機存心情值、回話次數、被誇次數三個數字。不連網、不讀視窗標題。台詞純屬搞笑演出。10 分鐘沒有按鍵會調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。",
+    "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. So that she can complain about your typing, key presses are counted; which key is never looked at or kept. Only three numbers are saved on this PC: her mood, your answers and her kind words. No network, no window titles. Her lines are comedy. The picture dims after 10 minutes without a key press. Chinese text uses a Windows font, with English where that is not possible."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/princess/1.0.0/app.py",
+   "sha256": "bcb1c0d9c538d7c33d6e53f3f82b815937fb5231b6071c8e09e21584d1cb5326",
+   "size": 133676,
+   "shots": [
+    "apps/princess/1.0.0/shot1.png",
+    "apps/princess/1.0.0/shot2.png",
+    "apps/princess/1.0.0/shot3.png"
+   ],
+   "demo": "apps/princess/1.0.0/demo.png"
+  },
+  {
    "id": "prwatch",
    "name": {
     "zh": "待審 PR",
@@ -17259,6 +17333,63 @@
     "board_chill",
     "carousel"
    ]
+  },
+  {
+   "id": "sweetgf",
+   "name": {
+    "zh": "寵你女友模擬器",
+    "en": "Sweet Girlfriend"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "3D 半身女友小晴：滿滿情緒價值，會討抱抱、親親和摸頭",
+    "en": "A 3D half-body girlfriend who dotes on you and asks for hugs, kisses and pats"
+   },
+   "intro": {
+    "zh": "原創角色小晴（24 歲，開了一間小咖啡店）住進鍵盤螢幕。她是 3D 建模、卡通渲染的半身像，會轉頭、眨眼、說話、揮手。超級正面、很寵你：稱讚你、提醒喝水休息、道早安晚安、看你打字打很多就幫你歡呼，還會主動張開手要抱抱、湊近要親親、仰頭要摸頭。按一下 INS 回應她，或按住 INS 再按 1 抱抱、2 親親、3 摸頭。好感度只會往上加，不理她也不會扣分。170 句以上台詞。",
+    "en": "Xiao Qing, an original character (24, runs a little cafe), moves into your keyboard screen as a toon-shaded 3D half body that turns her head, blinks, talks and waves. She is all encouragement: praise, water and rest reminders, good mornings and good nights, cheers for your typing, and every few minutes she opens her arms for a hug, leans in for a kiss or asks for a head pat. Tap INS to answer her, or hold INS and press 1 to hug, 2 to kiss, 3 to pat. Affection only ever goes up; ignoring her costs nothing. More than 170 lines."
+   },
+   "keys": [
+    [
+     "INS",
+     "回應她要的抱抱／親親／摸頭（沒在要時揮手打招呼）"
+    ],
+    [
+     "INS+1",
+     "抱抱"
+    ],
+    [
+     "INS+2",
+     "親親"
+    ],
+    [
+     "INS+3",
+     "摸摸頭"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止按鈕；不占用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數，不記錄按了哪個鍵，也不讀視窗標題。只在本機存好感度、日期、今日按鍵次數、認識天數與抱抱親親摸頭次數（最多每 60 秒寫一次，結束時再寫一次）。不連網。問候語依電腦時間而定。10 分鐘沒有打字她會打瞌睡並調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。角色與圖像皆為原創，圖片由附在原始碼旁的 3D 渲染程式預先算好。",
+    "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, never which key; no window titles are read. Affection, the date, today's key count, days together and the numbers of hugs, kisses and pats are saved on this PC (at most every 60 seconds, and on exit). No network. Greetings follow the PC's clock. After 10 minutes without typing she dozes off and the picture dims. Chinese text uses a Windows font, with English labels where that is not possible. Character and art are original; the pictures were pre-rendered by the 3D render script kept with the source."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/sweetgf/1.0.0/app.py",
+   "sha256": "891c4c6262be3260df9aca5b8c6d144240e5fec43f8f06ea238727d0b9c01d75",
+   "size": 278327,
+   "shots": [
+    "apps/sweetgf/1.0.0/shot1.png",
+    "apps/sweetgf/1.0.0/shot2.png",
+    "apps/sweetgf/1.0.0/shot3.png"
+   ],
+   "demo": "apps/sweetgf/1.0.0/demo.png"
   },
   {
    "id": "synthwave",
@@ -20405,6 +20536,92 @@
     "board_news",
     "carousel"
    ]
+  },
+  {
+   "id": "xiuxian",
+   "name": {
+    "zh": "放置修仙",
+    "en": "Idle Cultivation"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "自己打坐、自己渡劫；身死便輪迴重來",
+    "en": "A cultivator who meditates, breaks through, dies and is reborn on your keyboard"
+   },
+   "intro": {
+    "zh": "鍵盤螢幕上的放置修仙。原創的修士（每一世都從二十歲開始）在孤峰上打坐，自己累積修為、遇上奇遇、妖獸、丹藥、宗門與心魔，從煉氣、築基、金丹、元嬰、化神、煉虛、合體、大乘一路衝到渡劫飛升。突破可能失敗，壽元也會耗盡；一旦身死，就以新的姓名、靈根與出身輪迴轉世，帶著少許道韻重新開始。飛升很難，要靠許多世的累積。你唯一能做的是按一下 INS 送他一點隨機機緣（靈石、靈草、回氣丹、功法殘頁，偶爾一枚破境丹），幫得上一點忙，但決定不了命運。",
+    "en": "An idle cultivation story for the keyboard screen. An original character, twenty years old at the start of every life, meditates on a lone peak, gathers cultivation, meets fortune, beasts, pills, sects and inner doubts, and climbs nine realms toward ascension. Breakthroughs can fail and lifespans run out; when a life ends the next begins with a new name, spiritual root and background, keeping a little of the past. Ascension is rare and takes many lives. All you can do is tap INS to send a small random gift: it helps a little and never decides anything."
+   },
+   "keys": [
+    [
+     "INS",
+     "贈與機緣（最多存 3 份，每 30 秒回復 1 份）"
+    ],
+    [
+     "INS+Esc",
+     "離開"
+    ],
+    [
+     "Ctrl+Alt+Q",
+     "離開（或按商店的停止按鈕；不占用 F12）"
+    ]
+   ],
+   "notes": {
+    "zh": "一般打字完全不受影響，也不會被讀取；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。一世大約幾分鐘到兩小時。關掉程式或電腦睡眠的時間，再開啟時會補算（最多 8 小時）並顯示摘要。進度存在本機（每分鐘一次、大事發生時與結束時；被強制結束可能少記最後一分鐘）。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。",
+    "en": "Normal typing is neither swallowed nor read, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. One life lasts from a few minutes to about two hours. Time when the app was closed or the PC asleep is made up on return (8 hours at most), with a short summary. Progress is saved on this PC (once a minute, at big events and on exit; a forced stop may lose the last minute). No network. Chinese text uses a Windows font, with English labels where that is not possible."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/xiuxian/1.0.0/app.py",
+   "sha256": "825bf0d46c8dbe5f7bab053e3daa5c9921c3721652fcbd31e7745dc2f6fbc5f1",
+   "size": 218142,
+   "shots": [
+    "apps/xiuxian/1.0.0/shot1.png",
+    "apps/xiuxian/1.0.0/shot2.png",
+    "apps/xiuxian/1.0.0/shot3.png"
+   ],
+   "demo": "apps/xiuxian/1.0.0/demo.png"
+  },
+  {
+   "id": "yandere",
+   "name": {
+    "zh": "病嬌女友模擬器",
+    "en": "Clingy Girlfriend"
+   },
+   "category": "games",
+   "tagline": {
+    "zh": "她一直黏著你說話，你不理她也沒關係",
+    "en": "She never stops talking at you, answered or not"
+   },
+   "intro": {
+    "zh": "念念，22 歲，一位住在鍵盤小螢幕裡的原創病嬌女友（虛構角色，純屬娛樂）。她會自顧自地一直對你說話：甜笑、撒嬌、嘟嘴、淚眼汪汪、吃醋瞪人、眼神黑化、開心到暈船。左邊的愛心是病嬌值，會自己慢慢上升，越高她越黏；滿了會爆發一陣子再冷靜下來。她會依時段問候，你很久沒動鍵盤滑鼠她會自言自語，突然打很多字她會問你在跟誰聊天。你什麼都不用做；想理她就點一下 INS。",
+    "en": "Nian, 22, is an original clingy girlfriend who lives on the keyboard screen. She is fiction, just for fun. She keeps talking at you by herself: sweet, pouty, teary, jealous, shadow-eyed and love-struck. The heart on the left is her obsession meter; it rises on its own, she gets clingier as it fills, and when it is full she bursts for a while and then calms down. She greets you by the time of day, talks to herself when you are away and asks who you are chatting with after a burst of typing. You need not do anything; tap INS if you want to answer her."
+   },
+   "keys": [
+    [
+     "INS（點一下）",
+     "理她一下 / answer her"
+    ],
+    [
+     "INS+Esc",
+     "結束（Ctrl+Alt+Q 也可以）/ quit (Ctrl+Alt+Q too)"
+    ]
+   ],
+   "notes": {
+    "zh": "虛構的戀愛喜劇角色，不是真人，也看不到你的畫面、檔案或訊息。一般打字不會被攔截，程式只數「有按鍵按下」的次數（用來判斷你在打字或離開了），不記是哪一個鍵。唯一例外是 Insert 鍵：它由本程式使用（不再切換覆寫模式），按住它時的字母、數字、方向鍵、Enter、Esc、Space、Backspace、Delete、Tab 也會被攔下；Shift+Insert、Ctrl+Insert 照常。為了判斷你在不在，程式也會向 Windows 詢問「多久沒有任何輸入（含滑鼠）」，只拿到時間長度。只在本機儲存病嬌值、理她的次數、認識日期和上次執行時間。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。",
+    "en": "A made-up romantic-comedy character, not a person; she cannot see your screen, files or messages. Normal typing is not swallowed: the app only counts that a key went down (to notice a burst of typing), never which key. The one exception is Insert: the app takes it (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. To tell whether you are away it also asks Windows how long there has been no input at all, mouse included: a length of time, nothing else. Only the meter, the number of taps, the first day and the last run time are saved, on this PC. No network. Chinese text uses a Windows font, with English where that is not possible."
+   },
+   "version": "1.0.0",
+   "network": false,
+   "file": "apps/yandere/1.0.0/app.py",
+   "sha256": "dbb40cd62a8cf00b40770f45e178d7e485d634b0e9308329becbde0d533da880",
+   "size": 129027,
+   "shots": [
+    "apps/yandere/1.0.0/shot1.png",
+    "apps/yandere/1.0.0/shot2.png",
+    "apps/yandere/1.0.0/shot3.png"
+   ],
+   "demo": "apps/yandere/1.0.0/demo.png"
   },
   {
    "id": "ytsubs",

@@ -1,5 +1,26 @@
 [
  {
+  "id": "sim",
+  "name": {
+   "zh": "模擬體驗",
+   "en": "Simulators"
+  },
+  "tagline": {
+   "zh": "女友、老闆、修仙與旅行：螢幕上的另一段生活",
+   "en": "Companions, a pushy boss, cultivation and travel"
+  },
+  "apps": [
+   "sweetgf",
+   "yandere",
+   "princess",
+   "boss",
+   "travel",
+   "xiuxian",
+   "cat",
+   "omni"
+  ]
+ },
+ {
   "id": "china",
   "name": {
    "zh": "中國市場",
@@ -178,7 +199,12 @@
    "hangman",
    "chesspuzzle",
    "typingrpg",
-   "retrolcd"
+   "retrolcd",
+   "xiuxian",
+   "sweetgf",
+   "yandere",
+   "princess",
+   "boss"
   ]
  },
  {
@@ -206,7 +232,11 @@
    "pixelcafe",
    "pixeltrain",
    "typingrpg",
-   "korean"
+   "korean",
+   "sweetgf",
+   "yandere",
+   "princess",
+   "xiuxian"
   ]
  },
  {
@@ -329,6 +359,8 @@
    "en": "Start here: what the little screen can do"
   },
   "apps": [
+   "sweetgf",
+   "xiuxian",
    "neoncity",
    "synthwave",
    "inkmountain",

@@ -1,0 +1,21 @@
+{
+  "id": "yandere",
+  "name": {"zh": "病嬌女友模擬器", "en": "Clingy Girlfriend"},
+  "tagline": {"zh": "她一直黏著你說話，你不理她也沒關係", "en": "She never stops talking at you, answered or not"},
+  "intro": {
+    "zh": "念念，22 歲，一位住在鍵盤小螢幕裡的原創病嬌女友（虛構角色，純屬娛樂）。她會自顧自地一直對你說話：甜笑、撒嬌、嘟嘴、淚眼汪汪、吃醋瞪人、眼神黑化、開心到暈船。左邊的愛心是病嬌值，會自己慢慢上升，越高她越黏；滿了會爆發一陣子再冷靜下來。她會依時段問候，你很久沒動鍵盤滑鼠她會自言自語，突然打很多字她會問你在跟誰聊天。你什麼都不用做；想理她就點一下 INS。",
+    "en": "Nian, 22, is an original clingy girlfriend who lives on the keyboard screen. She is fiction, just for fun. She keeps talking at you by herself: sweet, pouty, teary, jealous, shadow-eyed and love-struck. The heart on the left is her obsession meter; it rises on its own, she gets clingier as it fills, and when it is full she bursts for a while and then calms down. She greets you by the time of day, talks to herself when you are away and asks who you are chatting with after a burst of typing. You need not do anything; tap INS if you want to answer her."
+  },
+  "keys": [
+    ["INS（點一下）", "理她一下 / answer her"],
+    ["INS+Esc", "結束（Ctrl+Alt+Q 也可以）/ quit (Ctrl+Alt+Q too)"]
+  ],
+  "category": "games",
+  "notes": {
+    "zh": "虛構的戀愛喜劇角色，不是真人，也看不到你的畫面、檔案或訊息。一般打字不會被攔截，程式只數「有按鍵按下」的次數（用來判斷你在打字或離開了），不記是哪一個鍵。唯一例外是 Insert 鍵：它由本程式使用（不再切換覆寫模式），按住它時的字母、數字、方向鍵、Enter、Esc、Space、Backspace、Delete、Tab 也會被攔下；Shift+Insert、Ctrl+Insert 照常。為了判斷你在不在，程式也會向 Windows 詢問「多久沒有任何輸入（含滑鼠）」，只拿到時間長度。只在本機儲存病嬌值、理她的次數、認識日期和上次執行時間。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。",
+    "en": "A made-up romantic-comedy character, not a person; she cannot see your screen, files or messages. Normal typing is not swallowed: the app only counts that a key went down (to notice a burst of typing), never which key. The one exception is Insert: the app takes it (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. To tell whether you are away it also asks Windows how long there has been no input at all, mouse included: a length of time, nothing else. Only the meter, the number of taps, the first day and the last run time are saved, on this PC. No network. Chinese text uses a Windows font, with English where that is not possible."
+  },
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_sweet.png", "2_jealous.png", "3_lovesick.png"]}
+}

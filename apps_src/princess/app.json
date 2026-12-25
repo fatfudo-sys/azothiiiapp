@@ -1,0 +1,12 @@
+{
+  "id": "princess",
+  "name": {"zh": "公主病模擬器", "en": "Princess Syndrome"},
+  "category": "games",
+  "tagline": {"zh": "嬌嬌公主自顧自講個不停，你只能回「好的～」", "en": "Princess Jiaojiao never stops talking; all you get to say is yes"},
+  "intro": {"zh": "原創角色金嬌嬌，24 歲，自封公主：皇冠、大捲髮，扇子、鏡子和手機不離手。她自顧自地下命令、開購物清單、誇自己、改規定、怪你、假哭，偶爾（很偶爾）誇你一句；心情值還會沒來由地往下掉。你插不上話，按一下 INS 回她「好的～」，她照樣挑得出毛病。給喜歡被使喚的人。", "en": "Jiaojiao, an original character aged 24, has appointed herself a princess: tiara, big curls, fan and mirror. She orders you about, reads out shopping lists, praises herself, moves the goalposts, blames you, fakes tears and very rarely says something nice, while her mood drops for no reason. You never get a word in: tap INS to answer yes, and she finds fault with that too. For people who like being bossed around."},
+  "keys": [["INS", "回她「好的～」"], ["INS+Esc", "離開"], ["Ctrl+Alt+Q", "離開（或按商店的停止按鈕；不占用 F12）"]],
+  "notes": {"zh": "一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。為了讓她抱怨你只顧打字，程式會計算「有按下」的次數，不知道也不記錄按了哪個鍵。只在本機存心情值、回話次數、被誇次數三個數字。不連網、不讀視窗標題。台詞純屬搞笑演出。10 分鐘沒有按鍵會調暗畫面。中文用 Windows 的字型繪製，無法繪製時改顯示英文。", "en": "Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. So that she can complain about your typing, key presses are counted; which key is never looked at or kept. Only three numbers are saved on this PC: her mood, your answers and her kind words. No network, no window titles. Her lines are comedy. The picture dims after 10 minutes without a key press. Chinese text uses a Windows font, with English where that is not possible."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_orders.png", "2_answer.png", "3_crumb.png"]}
+}

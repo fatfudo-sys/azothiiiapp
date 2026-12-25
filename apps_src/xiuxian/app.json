@@ -1,0 +1,12 @@
+{
+  "id": "xiuxian",
+  "name": {"zh": "放置修仙", "en": "Idle Cultivation"},
+  "category": "games",
+  "tagline": {"zh": "自己打坐、自己渡劫；身死便輪迴重來", "en": "A cultivator who meditates, breaks through, dies and is reborn on your keyboard"},
+  "intro": {"zh": "鍵盤螢幕上的放置修仙。原創的修士（每一世都從二十歲開始）在孤峰上打坐，自己累積修為、遇上奇遇、妖獸、丹藥、宗門與心魔，從煉氣、築基、金丹、元嬰、化神、煉虛、合體、大乘一路衝到渡劫飛升。突破可能失敗，壽元也會耗盡；一旦身死，就以新的姓名、靈根與出身輪迴轉世，帶著少許道韻重新開始。飛升很難，要靠許多世的累積。你唯一能做的是按一下 INS 送他一點隨機機緣（靈石、靈草、回氣丹、功法殘頁，偶爾一枚破境丹），幫得上一點忙，但決定不了命運。", "en": "An idle cultivation story for the keyboard screen. An original character, twenty years old at the start of every life, meditates on a lone peak, gathers cultivation, meets fortune, beasts, pills, sects and inner doubts, and climbs nine realms toward ascension. Breakthroughs can fail and lifespans run out; when a life ends the next begins with a new name, spiritual root and background, keeping a little of the past. Ascension is rare and takes many lives. All you can do is tap INS to send a small random gift: it helps a little and never decides anything."},
+  "keys": [["INS", "贈與機緣（最多存 3 份，每 30 秒回復 1 份）"], ["INS+Esc", "離開"], ["Ctrl+Alt+Q", "離開（或按商店的停止按鈕；不占用 F12）"]],
+  "notes": {"zh": "一般打字完全不受影響，也不會被讀取；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。一世大約幾分鐘到兩小時。關掉程式或電腦睡眠的時間，再開啟時會補算（最多 8 小時）並顯示摘要。進度存在本機（每分鐘一次、大事發生時與結束時；被強制結束可能少記最後一分鐘）。不連網。中文用 Windows 的字型繪製，無法繪製時改顯示英文。", "en": "Normal typing is neither swallowed nor read, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. One life lasts from a few minutes to about two hours. Time when the app was closed or the PC asleep is made up on return (8 hours at most), with a short summary. Progress is saved on this PC (once a minute, at big events and on exit; a forced stop may lose the last minute). No network. Chinese text uses a Windows font, with English labels where that is not possible."},
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_meditating.png", "2_tribulation.png", "3_rebirth.png"]}
+}
