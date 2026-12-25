@@ -1,0 +1,31 @@
+{
+  "id": "boss",
+  "name": {"zh": "老闆模擬器", "en": "Boss Simulator"},
+  "category": "games",
+  "tagline": {"zh": "輸入名字和職稱，他會不停迫你工作", "en": "Tell him your name and job, and he never stops pushing work at you"},
+  "intro": {"zh": "在商店頁填你的名字、職位和你老闆的職位，螢幕上的老闆就會用這三個詞不停催你：倒數的急件、討論開會的會議、「今天下班前給我」、改了又改的版本、停手就抓你摸魚、稱讚完再加工作、下班時間伸手攔人、週末傳訊息。待辦只會越疊越高，壓力條越來越紅。按 INS 回「好的，老闆」，他馬上給你更多；按 INS+↓ 是老闆鍵，切成一張很正經的預算表。", "en": "Fill in your name, your job title and your boss's title on the store page, and a cartoon boss keeps pushing you with them, in Traditional Chinese: urgent jobs with countdowns, meetings about meetings, before-you-leave deadlines, revisions of revisions, a word when you stop typing, praise with more work, a hand in your face at off-work time and weekend messages. The task pile only grows and the stress meter turns red. Tap INS to say yes, boss, and he hands you more; INS+Down is the boss key, a very serious budget sheet."},
+  "keys": [
+    ["INS", "回覆「好的，老闆」（他會馬上給你更多）"],
+    ["INS+↓", "老闆鍵：切成假的預算表／切回來"],
+    ["INS+↑", "說「我想下班了」"],
+    ["INS+Esc", "離開"],
+    ["Ctrl+Alt+Q", "離開（或按商店的停止按鈕；不占用 F12）"]
+  ],
+  "notes": {"zh": "純屬搞笑的玩具。一般打字不會被攔截；例外是 INS：單按 Insert，以及按住 INS 時再按的字母、數字、方向鍵、Enter、Esc、空白鍵、Backspace、Delete、Tab 會被本程式接走（Insert 原本的覆寫模式切換也因此停用），Shift+Insert 與 Ctrl+Insert 照常傳給其他程式。只計「有按下」的次數用來判斷你有沒有在打字，不記錄按了哪個鍵。你填的名字與職稱存在本機的 config.json；顯示用的畫面圖檔（上面看得到這些字）放在本機暫存資料夾，交給本機的 ROG 服務送到鍵盤螢幕。本程式不會把它們傳到網路上。另存的只有日期、待辦數、回覆次數與版本數。不連網。下班時間依電腦時鐘：週一到週五，從下班時間起的 8 小時內（可跨過午夜）他會攔你；週末則改傳週末訊息。45 秒沒打字會被抓；10 分鐘沒動作畫面調暗。名字與老闆職稱最長約 6 個中文字或 12 個英文字母，你的職位約 8 個中文字或 16 個字母，超過會截短。表情符號是否顯示得出來要看 Windows 字型。中文用 Windows 的字型繪製，無法繪製時改顯示簡短英文。", "en": "A comedy toy. Normal typing is not swallowed, with one exception: the app takes the Insert key (so it no longer toggles overwrite mode) and, while it is held, letters, digits, arrows, Enter, Esc, Space, Backspace, Delete and Tab; Shift+Insert and Ctrl+Insert still pass through. Only the fact that a key went down is counted, to tell whether you are typing, never which key. The name and titles you enter are kept in config.json on this PC; the picture of the screen, which shows them, is written to a temporary folder on this PC and handed to the local ROG service for the keyboard. The app sends nothing over a network. Apart from that only the date, the task count, the number of replies and the version number are saved. No network. Off-work time follows the PC clock: Monday to Friday he blocks you for the 8 hours after it, past midnight too; weekends get weekend messages instead. 45 seconds without typing gets you caught; the picture dims after 10 idle minutes. Your name and the boss's title are cut at about 6 Chinese characters or 12 letters, your job title at about 8 or 16. Whether emoji show depends on the Windows font. The lines are in Chinese, drawn with a Windows font, with short English ones where that is not possible."},
+  "options": [
+    {"key": "name", "type": "text", "label": {"zh": "你的名字", "en": "Your name"},
+     "help": {"zh": "老闆怎麼叫你，例如 小明、Amy（最長約 6 個中文字）", "en": "What the boss calls you (about 12 letters at most)"}, "default": "小明"},
+    {"key": "job", "type": "text", "label": {"zh": "你的職位", "en": "Your job title"},
+     "help": {"zh": "例如 工程師、設計師、業務、會計、行銷、老師、護理師、客服、人資、助理；其他職稱也可以", "en": "Words such as engineer, designer, sales, teacher, nurse get their own lines; any title works"}, "default": "專員"},
+    {"key": "boss", "type": "text", "label": {"zh": "你老闆的職位", "en": "Your boss's title"},
+     "help": {"zh": "例如 經理、主任、王總監", "en": "For example: Manager, Director"}, "default": "老闆"},
+    {"key": "off", "type": "text", "label": {"zh": "下班時間", "en": "Off-work time"},
+     "help": {"zh": "24 小時制，例如 18:00 或 17:30", "en": "24-hour, e.g. 18:00 or 17:30"}, "default": "18:00"},
+    {"key": "style", "type": "choice", "label": {"zh": "老闆個性", "en": "Boss personality"},
+     "choices": [["random", "隨機"], ["fire", "急驚風"], ["smile", "笑面虎"], ["meet", "會議魔人"], ["micro", "控制狂"]],
+     "default": "random"}
+  ],
+  "version": "1.0.0",
+  "network": false,
+  "preview": {"mode": "dir", "ext": "png", "shots": ["1_urgent.png", "2_off_work.png", "3_boss_key.png"]}
+}
